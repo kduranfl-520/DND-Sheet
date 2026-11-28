@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3154";
+const SHEET_VERSION = "v3155";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7316,7 +7316,8 @@ function App() {
   const devilsSightDV=(char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Devil's Sight"))?120:0;
   const ghostTaken=char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Ghostly Gaze");
   const ghostlyDV=(ghostTaken&&char.warInvUsed&&char.warInvUsed["Ghostly Gaze"])?30:0;
-  const darkvisionRange=Math.max(racialDV,eyesOfNightDV,stoneRuneDV,umbralSightDV,shadowDV,devilsSightDV,ghostlyDV);
+  const transStoneDV=(char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&eonLvl>=6&&char.wizStone==="Darkvision"&&!char.wizStoneGone)?60:0;
+  const darkvisionRange=Math.max(racialDV,eyesOfNightDV,stoneRuneDV,umbralSightDV,shadowDV,devilsSightDV,ghostlyDV,transStoneDV);
   const details=[];
   if(racialDV>0) details.push(racialDV+"ft Racial darkvision");
   if(eyesOfNightDV>0) details.push("300ft Eyes of Night");
@@ -7325,6 +7326,7 @@ function App() {
   if(shadowDV>0) details.push(shadowDV+"ft Eyes of the Dark");
   if(devilsSightDV>0) details.push(devilsSightDV+"ft Devil's Sight");
   if(ghostlyDV>0) details.push("30ft Ghostly Gaze");
+  if(transStoneDV>0) details.push("60ft Transmuter's Stone");
   return {range:darkvisionRange,details};
  })();
  const passPerc = 10 + skBonus({name:"Perception",ability:"WIS"});
