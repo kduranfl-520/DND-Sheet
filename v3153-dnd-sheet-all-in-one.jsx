@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3152";
+const SHEET_VERSION = "v3153";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7191,7 +7191,7 @@ function App() {
  return b + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
   };
  const resilientAbilities = new Set(Object.values(char.asiChoices||{}).filter(v=>v.choice==="feat"&&v.feat==="Resilient"&&v.featAb).map(v=>v.featAb));
- const elegantCourtierAbilities = (()=>{
+ const _ecBase = (()=>{
    const ecLvl2=char.multiClassLevel>0?char.classLevel:char.level||1;
    const isSamuraiEC=char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&ecLvl2>=7;
    const isIronMind=char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&ecLvl2>=7;
@@ -7202,6 +7202,8 @@ function App() {
    const pickEC=isIronMind?char.ironMindSave:char.elegantCourtierSave;
    return pickEC?new Set([pickEC]):new Set();
  })();
+ const stoneConSave = char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.wizStone==="Constitution Saves"&&!char.wizStoneGone;
+ const elegantCourtierAbilities = (stoneConSave&&!_ecBase.has("CON"))?new Set([..._ecBase,"CON"]):_ecBase;
  const svBonus = k => abilityMod(eff[k]) + ((cls?.savingThrows?.includes(k)||(resilientAbilities.has(k)&&!cls?.savingThrows?.includes(k))||(elegantCourtierAbilities.has(k)&&!cls?.savingThrows?.includes(k)&&!resilientAbilities.has(k))) ? pb : 0);
 
  const racialSpellAbility = RACIAL_SPELL_ABILITY[char.species] || RACIAL_SPELL_ABILITY[char.subrace] || null;
@@ -8544,7 +8546,7 @@ function App() {
                             <span style={{position:"relative",display:"inline-block"}}>
                               <span className="ab-save-class-tag" style={{color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",cursor:"pointer"}}
                                 onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===eck?null:eck);}}>subclass</span>
-                              {wearingInfo===eck&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={char.charClass==="Rogue"?"Slippery Mind (Rogue, 15th): grants proficiency in Wisdom saving throws.":char.charClass==="Ranger"?"Iron Mind (Gloom Stalker, 7th): grants proficiency in this saving throw.":"Elegant Courtier (Samurai, 7th): grants proficiency in this saving throw."}/></>)}
+                              {wearingInfo===eck&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={(stoneConSave&&k==="CON")?"Transmuter's Stone (Transmutation Wizard, 6th): grants proficiency in Constitution saving throws.":char.charClass==="Rogue"?"Slippery Mind (Rogue, 15th): grants proficiency in Wisdom saving throws.":char.charClass==="Ranger"?"Iron Mind (Gloom Stalker, 7th): grants proficiency in this saving throw.":"Elegant Courtier (Samurai, 7th): grants proficiency in this saving throw."}/></>)}
                             </span>
                           );})()}
                           <span className="sv-bonus">{fmt(svBonus(k))}</span>
