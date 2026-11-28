@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3144";
+const SHEET_VERSION = "v3145";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23236,7 +23236,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Illusion copy: 1 hr · 25 gp per spell level</span>)}
                                               </FC>,
                                               <FC key="imi" label="Improved Minor Illusion (2nd)" minLvl={2}>
-                                                <Body>You learn the minor illusion cantrip, and it doesn't count against your cantrips known. If you already know it, pick a different wizard cantrip instead. When you cast it, a single casting can create both a sound and an image.</Body>
+                                                <Body>When you cast minor illusion, you create both a sound and an image with a single casting.</Body>
                                                 {(()=>{
                                                   const hasMI=(char.spellsKnown||[]).includes("Minor Illusion");
                                                   if(!hasMI) return <div style={{marginTop:6}}><SpellSaveBox name="Minor Illusion" sd={SPELL_DATA["Minor Illusion"]} dc={spellDC} saveKey="wizMinorIllBox" char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/></div>;
