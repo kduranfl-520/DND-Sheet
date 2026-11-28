@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3153";
+const SHEET_VERSION = "v3154";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8741,7 +8741,8 @@ function App() {
                   const drunkenTechSpeedBonus=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Drunken Master (Monk)"&&char.monkDrunkenTechniqueActive)?10:0;
                   const alacrityOn = char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7&&!hasHeavyArmor;
                   const scoutMobilityOn = rogueLvlC>=9&&char.rogueArchetype==="Scout (Rogue)";
-                  const displaySpeed = (char.speed||30)+(scoutMobilityOn?10:0)+(fmActive?10:0)+(elkActive?15:0)+(elkAspectActive?15:0)+(hasMobileFeat?10:0)+(hasSquatNimble?5:0)+monkMoveBonus+drunkenTechSpeedBonus+(alacrityOn?10:0);
+                  const stoneSpeedOn = (char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.wizStone==="Speed"&&!char.wizStoneGone);
+                  const displaySpeed = (char.speed||30)+(stoneSpeedOn?10:0)+(scoutMobilityOn?10:0)+(fmActive?10:0)+(elkActive?15:0)+(elkAspectActive?15:0)+(hasMobileFeat?10:0)+(hasSquatNimble?5:0)+monkMoveBonus+drunkenTechSpeedBonus+(alacrityOn?10:0);
 
                   const hasFM2=CLASSES[char.charClass]?.features&&Object.entries(CLASSES[char.charClass].features).some(([l,fs])=>Number(l)<=(char.level||1)&&fs.some(f=>f.toLowerCase().includes("fast movement")));
                   const beastSpd=(char.speed||30)+(hasFM2&&!hasHeavyArmor?10:0)+(elkActive?15:0)+(elkAspectActive?15:0);
@@ -8800,7 +8801,7 @@ function App() {
                   const padH=cellCount<=3?6:cellCount===4?4:2;
 
                   const isWoodElf=char.subrace==="Wood Elf";
-                  const hasSpeedBonus=isWoodElf||scoutMobilityOn||fmActive||elkActive||elkAspectActive||hasMobileFeat||hasSquatNimble||monkMoveActive||drunkenTechSpeedBonus>0||alacrityOn;
+                  const hasSpeedBonus=isWoodElf||scoutMobilityOn||fmActive||elkActive||elkAspectActive||hasMobileFeat||hasSquatNimble||monkMoveActive||drunkenTechSpeedBonus>0||alacrityOn||stoneSpeedOn;
 
                   return (
                     <div className="cstat-card cstat-wide">
@@ -8825,14 +8826,15 @@ function App() {
                                 {monkMoveActive&&<span style={{color:"var(--green)"}}>+{monkMoveBonus}ft Unarmored Movement (Monk)</span>}
                                 {drunkenTechSpeedBonus>0&&<span style={{color:"var(--green)"}}>+10ft Drunken Technique (this turn)</span>}
                                 {alacrityOn&&<span style={{color:"var(--green)"}}>+10ft Aura of Alacrity</span>}
+                                {stoneSpeedOn&&<span style={{color:"var(--green)"}}>+10ft Transmuter's Stone (while unencumbered)</span>}
                               </div>
                               </>
                             )}
                           </div>
                           <div style={{display:"flex",alignItems:"baseline",justifyContent:"center",gap:0}}>
                             <input className="cstat-val cstat-input" type="number" value={displaySpeed}
- onChange={e=>setCharSaving(p=>({...p,speed:Number(e.target.value)-(scoutMobilityOn?10:0)-(fmActive?10:0)-(elkActive?15:0)-(elkAspectActive?15:0)-(hasMobileFeat?10:0)-(hasSquatNimble?5:0)-monkMoveBonus-drunkenTechSpeedBonus-(alacrityOn?10:0)||30}))}
- style={{width:(String(displaySpeed).length*(valSize-3)), fontSize:valSize, color:(scoutMobilityOn||fmActive||elkActive||elkAspectActive||hasMobileFeat||hasSquatNimble||monkMoveActive||drunkenTechSpeedBonus>0||alacrityOn)?"var(--green)":char.subrace==="Wood Elf"?"var(--green)":"var(--text)",textAlign:"right",padding:0}}/>
+ onChange={e=>setCharSaving(p=>({...p,speed:Number(e.target.value)-(scoutMobilityOn?10:0)-(fmActive?10:0)-(elkActive?15:0)-(elkAspectActive?15:0)-(hasMobileFeat?10:0)-(hasSquatNimble?5:0)-monkMoveBonus-drunkenTechSpeedBonus-(alacrityOn?10:0)-(stoneSpeedOn?10:0)||30}))}
+ style={{width:(String(displaySpeed).length*(valSize-3)), fontSize:valSize, color:(scoutMobilityOn||fmActive||elkActive||elkAspectActive||hasMobileFeat||hasSquatNimble||monkMoveActive||drunkenTechSpeedBonus>0||alacrityOn||stoneSpeedOn)?"var(--green)":char.subrace==="Wood Elf"?"var(--green)":"var(--text)",textAlign:"right",padding:0}}/>
                             <span style={{fontFamily:"'DM Mono',monospace",fontSize:unitSize,fontWeight:700,color:(scoutMobilityOn||fmActive||elkActive||elkAspectActive||hasMobileFeat||hasSquatNimble||monkMoveActive)?"var(--green)":char.subrace==="Wood Elf"?"var(--green)":"var(--muted)",marginLeft:0}}>ft</span>
                           </div>
                           {hasBladeFlourishSpeed&&cellCount<=3&&<div title="Blade Flourish (College of Swords): When you take the Attack action, your walking speed increases by 10 ft until the end of your turn." style={{fontSize:10,color:"var(--accent)",textAlign:"center",marginTop:2,cursor:"default"}}>+10 ft on Attack ⚔️</div>}
@@ -36652,7 +36654,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const drunkenTechSpeedBonusR=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Drunken Master (Monk)"&&char.monkDrunkenTechniqueActive)?10:0;
  const alacrityOnR = char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7&&!hasHeavyArmorRounds;
  const scoutMobilityOnR = rogueLvlC>=9&&char.rogueArchetype==="Scout (Rogue)";
- const totalSpeed = (char.speed||30)+(scoutMobilityOnR?10:0)+(hasFastMovement&&!hasHeavyArmorRounds?10:0)+(elkRaging?15:0)+(elkAspectNotRaging?15:0)+(Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Mobile")?10:0)+(hasSquatNimbleR?5:0)+bladeFlourishSpeedBonus+monkMoveBonusR+drunkenTechSpeedBonusR+(alacrityOnR?10:0);
+ const totalSpeed = (char.speed||30)+(char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.wizStone==="Speed"&&!char.wizStoneGone)*10+(scoutMobilityOnR?10:0)+(hasFastMovement&&!hasHeavyArmorRounds?10:0)+(elkRaging?15:0)+(elkAspectNotRaging?15:0)+(Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Mobile")?10:0)+(hasSquatNimbleR?5:0)+bladeFlourishSpeedBonus+monkMoveBonusR+drunkenTechSpeedBonusR+(alacrityOnR?10:0);
  const increments = [5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120];
  const moveUsed = char.moveUsed||0;
 
