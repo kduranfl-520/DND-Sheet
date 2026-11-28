@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3140";
+const SHEET_VERSION = "v3141";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5957,7 +5957,7 @@ function App() {
    const prior=char.wizOverUses||0;
    const spL=(sd.cantripDie||!sd.level)?0:sl;
    let back=null;
-   if(prior>=1&&spL>=1){const per=prior+1;const n=per*spL;let t=0;for(let i=0;i<n;i++)t+=Math.floor(Math.random()*12)+1;back={total:t,per,lvl:spL,n};}
+   if(prior>=1&&spL>=1){const per=prior+1;const n=per*spL;let t=0;const rolls=[];for(let i=0;i<n;i++){const d=Math.floor(Math.random()*12)+1;rolls.push(d);t+=d;}back={total:t,per,lvl:spL,n,rolls};}
    setCharSaving(p=>({...p,wizOverUses:prior+1,wizOverArmed:false,wizOverBack:back}));
  }
  // Trigger skillRoll popup for save spells with half damage
@@ -8305,6 +8305,7 @@ function App() {
             <div style={{fontSize:13,fontWeight:800,color:"var(--red)",marginBottom:4}}>Overchannel backlash</div>
             <div style={{fontSize:12,color:"var(--muted)",marginBottom:8}}>{char.wizOverBack.per}d12 necrotic per spell level × level {char.wizOverBack.lvl} = {char.wizOverBack.n}d12. This ignores resistance and immunity.</div>
             <div style={{fontSize:28,fontWeight:800,textAlign:"center",marginBottom:10}}>{char.wizOverBack.total} <span style={{fontSize:12,fontWeight:600,color:"var(--muted)"}}>necrotic</span></div>
+            {char.wizOverBack.rolls&&char.wizOverBack.rolls.length>0&&<div style={{fontSize:11,color:"var(--muted)",textAlign:"center",marginTop:-6,marginBottom:10,lineHeight:1.4}}>{char.wizOverBack.rolls.join(" + ")}</div>}
             <div style={{display:"flex",gap:8,justifyContent:"flex-end",alignItems:"center"}}>
               <button style={{background:"none",border:"none",color:"var(--muted)",fontSize:12,cursor:"pointer",textDecoration:"underline"}} onClick={()=>setF("wizOverBack",null)}>Dismiss</button>
               <button style={{padding:"8px 14px",fontSize:13,fontWeight:700,borderRadius:8,border:"1px solid var(--red)",background:"rgba(239,68,68,0.12)",color:"var(--red)",cursor:"pointer"}} onClick={()=>{const t=char.wizOverBack.total;setF("wizOverBack",null);applyDamage(t);}}>Take {char.wizOverBack.total} damage</button>
