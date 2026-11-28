@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3145";
+const SHEET_VERSION = "v3146";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23264,6 +23264,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>,
                                               <FC key="ir" label="Illusory Reality (14th)" minLvl={14} headerBadge={rlOn?<DurationBadge id="wiz-reality-duration" short="1 min" full="Duration: 1 minute." total={60} unit="sec" openFeat={openFeat} setOpenFeat={setOpenFeat} char={char} setF={setF}/>:null}>
                                                 <Body>When you cast an illusion spell of 1st level or higher, you can pick one inanimate, nonmagical object that is part of it and make it real. You do this as a bonus action on your turn while the spell is running, and the object stays real for 1 minute. It can't deal damage or directly harm anyone.</Body>
+                                                {note("For example, picture an illusory bridge over a chasm, then make it real long enough for your allies to cross.")}
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
                                                   {rlOn?<>
                                                     <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Object is real</span>
