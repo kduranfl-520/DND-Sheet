@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3143";
+const SHEET_VERSION = "v3144";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7452,6 +7452,11 @@ function App() {
  if(totalLvl>=(minLevel||0)&&!result.find(r=>r.spell===spell)) result.push({spell,source});
  });
  domainSpellSet.forEach(spell=>{if(!result.find(r=>r.spell===spell)) result.push({spell,source:"DOMAIN"});});
+ // School of Illusion Improved Minor Illusion (Wizard 2nd) — Minor Illusion is always known; if already known in the list, the chosen replacement cantrip is always known instead (neither counts against cantrips known)
+ if(char.charClass==="Wizard"&&char.wizTradition==="School of Illusion (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2){
+   const iiSp=(char.spellsKnown||[]).includes("Minor Illusion")?(char.wizImprovedCantrip||""):"Minor Illusion";
+   if(iiSp&&!result.find(r=>r.spell===iiSp)) result.push({spell:iiSp,source:"Class"});
+ }
  // Light Domain Bonus Cantrip — always know Light, doesn't count against cantrips known
  if(char.charClass==="Cleric"&&char.divineDomain==="Light Domain (Cleric)"&&!result.find(r=>r.spell==="Light")) result.push({spell:"Light",source:"DOMAIN"});
  // Swarmkeeper Magic (Ranger 3rd) — always know Mage Hand, doesn't count against anything
