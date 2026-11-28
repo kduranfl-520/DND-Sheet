@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3119";
+const SHEET_VERSION = "v3120";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23076,7 +23076,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
                                                   {port.map((d,i)=><button key={i} style={{...neutralBtn,minWidth:44,fontWeight:800,textDecoration:d.u?"line-through":"none",opacity:d.u?0.45:1}} onClick={e=>{e.stopPropagation();usePort(i);}}>{d.v}</button>)}
                                                   {port.length>0&&<span style={{fontSize:11,color:"var(--muted)"}}>tap a die to use it</span>}
-                                                  <button style={port.length?linkBtn:neutralBtn} onClick={e=>{e.stopPropagation();rollPortent();}}>{port.length?"↺ Re-roll":"Roll Portent ("+nPort+"d20)"}</button>
+                                                  {port.length?<button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizPortent",[]);}}>↺ Reset</button>:<button style={neutralBtn} onClick={e=>{e.stopPropagation();rollPortent();}}>{"Roll Portent ("+nPort+"d20)"}</button>}
                                                 </div>
                                               </FC>,
                                               <FC key="ed" label="Expert Divination (6th)" minLvl={6}>
