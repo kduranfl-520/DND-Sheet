@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3120";
+const SHEET_VERSION = "v3121";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8257,6 +8257,24 @@ function App() {
       <div ref={tabBodyRef} className={`tab-body ${tab==="core"?"tab-body-core":""}`}>
 
         {/* CORE */}
+        {(char.wizExpertPend||0)>=2&&char.charClass==="Wizard"&&(()=>{
+          const pend=char.wizExpertPend;const maxR=Math.min(pend-1,5);
+          const susE=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];
+          const opts=Array.from({length:maxR},(_,k)=>k+1).filter(l=>(susE[l-1]||0)>0);
+          const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+          const regainE=(l)=>setCharSaving(p=>{const cur=Array.from({length:9},(_,k)=>(Array.isArray(p.spellSlotsUsed)?p.spellSlotsUsed:[])[k]||0);cur[l-1]=Math.max(0,cur[l-1]-1);return {...p,spellSlotsUsed:cur,wizExpertPend:0};});
+          return(<>
+            <div onClick={()=>setF("wizExpertPend",0)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:400}}/>
+            <div style={{position:"fixed",top:"50%",left:"50%",transform:"translate(-50%,-50%)",zIndex:401,background:"var(--card)",border:"1px solid var(--accent)",borderRadius:14,padding:"14px 16px",width:"min(320px,92vw)"}}>
+              <div style={{fontSize:13,fontWeight:800,color:"var(--accent)",marginBottom:4}}>Expert Divination</div>
+              <div style={{fontSize:12,color:"var(--muted)",marginBottom:10}}>Choose an expended spell slot to regain (lower than the spell you cast, 5th level at most).</div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:10}}>
+                {opts.length?opts.map(l=><button key={l} style={{flex:"1 1 70px",padding:"10px 8px",fontSize:14,fontWeight:700,borderRadius:8,border:"1px solid var(--accent)",background:"var(--surface)",color:"var(--accent)",cursor:"pointer"}} onClick={()=>regainE(l)}>{ord(l)}</button>):<span style={{fontSize:12,color:"var(--muted)"}}>You have no expended slots of a level you can regain.</span>}
+              </div>
+              <div style={{display:"flex",justifyContent:"flex-end"}}><button style={{background:"none",border:"none",color:"var(--muted)",fontSize:12,cursor:"pointer",textDecoration:"underline"}} onClick={()=>setF("wizExpertPend",0)}>Skip</button></div>
+            </div>
+          </>);
+        })()}
         {tab==="core" && (
           <div className="panel panel-core">
 
