@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3151";
+const SHEET_VERSION = "v3152";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23449,10 +23449,10 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 <Body>Spend 8 hours creating a stone that holds one benefit of your choice. Whoever carries it gets the benefit, and you can keep it or give it away. Whenever you cast a transmutation spell of 1st level or higher, you can change the stone's effect if it is on your person. Making a new stone ends the old one.</Body>
                                                 {gone?<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Stone destroyed — can't be remade until you finish a long rest</span></div>:
                                                 <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:6}}>
-                                                  {stoneOpts.map(([o,t])=>{const on=stone===o;return(
+                                                  {(stone?stoneOpts.filter(x=>x[0]===stone):stoneOpts).map(([o,t])=>{const on=stone===o;return(
                                                     <div key={o} style={{display:"flex",alignItems:"center",gap:8}}>
                                                       <span style={{color:"var(--muted)"}}>•</span>
-                                                      <button style={{...neutralBtn,flexShrink:0,...(on?{borderColor:"var(--accent)",color:"var(--accent)",fontWeight:800}:{})}} onClick={e=>{e.stopPropagation();setF("wizStone",on?"":o);}}>{o}</button>
+                                                      <button style={{...neutralBtn,flexShrink:0,...(on?{borderColor:"var(--accent)",color:"var(--accent)",fontWeight:800}:{})}} disabled={on} onClick={e=>{e.stopPropagation();setF("wizStone",o);}}>{o}</button>
                                                       <span style={{fontSize:12,lineHeight:1.35,flex:1}}>{t}</span>
                                                     </div>);})}
                                                   {stone==="Resistance"&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8}}>
@@ -23461,7 +23461,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                       {["Acid","Cold","Fire","Lightning","Thunder"].map(d=><option key={d} value={d}>{d}</option>)}
                                                     </select>
                                                   </div>}
-                                                  {!stone&&<div style={{display:"flex",justifyContent:"flex-end"}}><span style={{fontSize:11,color:"var(--muted)"}}>No stone made yet — tap a benefit to set it</span></div>}
+                                                  {stone?<div style={{display:"flex",justifyContent:"flex-end"}}><button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizStone","");}}>↺ Change</button></div>:<div style={{display:"flex",justifyContent:"flex-end"}}><span style={{fontSize:11,color:"var(--muted)"}}>No stone made yet — tap a benefit to set it</span></div>}
                                                 </div>}
                                               </FC>,
                                               <FC key="sc" label="Shapechanger (10th)" minLvl={10}>
