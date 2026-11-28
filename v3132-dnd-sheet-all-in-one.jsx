@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3131";
+const SHEET_VERSION = "v3132";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23153,7 +23153,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>,
                                               <FC key="am" label="Alter Memories (14th)" minLvl={14}>
                                                 <Body>When you cast an enchantment spell to charm one or more creatures, you can make one of them unaware it was charmed. Also, once before the spell expires, use your action to make that creature forget some of the time it spent charmed; it makes an Intelligence save, and on a success it loses no memories. You can choose a shorter span, but never longer than the spell's duration.</Body>
-                                                {saveRow("wizAlterMem","INT",spellDC,"The creature resists: it loses no memories.","The creature forgets up to "+memHrs+(memHrs===1?" hour":" hours")+" of the time it spent charmed (1 + your Charisma modifier, minimum 1). You can choose less, and no more than the spell's duration.")}
+                                                {saveRow("wizAlterMem","INT",spellDC,"The creature resists: it loses no memories.","The creature forgets up to "+memHrs+(memHrs===1?" hour":" hours")+" of the time it spent charmed. You can choose less, and no more than the spell's duration.")}
                                               </FC>
                                             );
                                           }
