@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3136";
+const SHEET_VERSION = "v3137";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5960,7 +5960,7 @@ function App() {
    setCharSaving(p=>({...p,wizOverUses:prior+1,wizOverArmed:false,wizOverBack:back}));
  }
  // Trigger skillRoll popup for save spells with half damage
- if(sd.atkType==="save"&&(sd.desc||"").toLowerCase().includes("half")){
+ if(!spellPopup&&sd.atkType==="save"&&(sd.desc||"").toLowerCase().includes("half")){
  const diceMatch=dice.match(/(\d+)d(\d+)/);
  const allRolls=diceMatch?Array.from({length:Number(diceMatch[1])},()=>(overOn?Number(diceMatch[2]):Math.floor(Math.random()*Number(diceMatch[2]))+1)):[];
  const rollTotal=allRolls.reduce((a,b)=>a+b,0)+modBonus;
