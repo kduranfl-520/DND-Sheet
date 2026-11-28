@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3127";
+const SHEET_VERSION = "v3128";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23146,7 +23146,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>,
                                               <FC key="ic" label="Instinctive Charm (6th)" minLvl={6}>
                                                 <Body>When a creature you can see within 30 feet makes an attack roll against you, use your reaction to divert it, provided another creature is within the attack's range. The attacker makes a Wisdom save. On a failure, it must target the creature closest to it, not counting you or itself (the attacker picks if several are tied). On a success, you can't use this on that attacker again until you finish a long rest. Decide before you know whether the attack hits. Creatures that can't be charmed are immune.</Body>
-                                                {dcPill("WIS save DC "+spellDC)}
+                                                {saveRow("wizInstCharm","WIS",spellDC,"The attacker resists: the attack goes ahead as normal, and you can't use Instinctive Charm on it again until you finish a long rest.","The attacker must target the creature closest to it, not counting you or itself. If several are tied, the attacker chooses.")}
                                               </FC>,
                                               <FC key="se" label="Split Enchantment (10th)" minLvl={10}>
                                                 <Body>When you cast an enchantment spell of 1st level or higher that targets only one creature, you can have it target a second creature.</Body>
@@ -31930,7 +31930,18 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       }
                                       if(nm==="Instinctive Charm"&&char.charClass==="Wizard"){
                                         const iDC=8+profBonus(oLvl)+abilityMod(eff.INT||10);
-                                        return wrapO(endO(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>WIS save DC {iDC}</span>));
+                                        const iRes=char.saveResults?.wizInstCharm;
+                                        const iSet=v=>setCharSaving(p=>({...p,saveResults:{...(p.saveResults||{}),wizInstCharm:v}}));
+                                        return wrapO(<>
+                                          <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+                                            <span style={{fontSize:12,color:"var(--red)",fontWeight:700}}>WIS save DC {iDC}</span>
+                                            <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(34,197,94,0.4)",background:iRes==="success"?"rgba(34,197,94,0.18)":"rgba(34,197,94,0.08)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();iSet("success");}}>✓ Succeeded</button>
+                                            <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(239,68,68,0.4)",background:iRes==="fail"?"rgba(239,68,68,0.18)":"rgba(239,68,68,0.08)",color:"var(--red)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();iSet("fail");}}>✗ Failed</button>
+                                            {iRes&&<button style={oLink} onClick={e=>{e.stopPropagation();setCharSaving(p=>{const n={...(p.saveResults||{})};delete n.wizInstCharm;return {...p,saveResults:n};});}}>↺ Clear</button>}
+                                          </div>
+                                          {iRes==="success"&&<div style={{fontSize:11,color:"var(--green)",marginTop:4}}>The attacker resists: the attack goes ahead as normal, and you can't use Instinctive Charm on it again until a long rest.</div>}
+                                          {iRes==="fail"&&<div style={{fontSize:11,color:"var(--red)",marginTop:4}}>The attacker must target the creature closest to it, not counting you or itself. If several are tied, the attacker chooses.</div>}
+                                        </>);
                                       }
                                       if(nm==="Projected Ward"&&char.charClass==="Wizard"){
                                         const wMax=Math.max(0,2*oLvl+abilityMod(eff.INT||10));
