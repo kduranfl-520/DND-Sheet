@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3138";
+const SHEET_VERSION = "v3139";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5871,6 +5871,7 @@ function App() {
   const [slotsOpen, setSlotsOpen] = useState(true);
   const [bookOpen, setBookOpen] = useState(true);
   const [spellPopup, setSpellPopup] = useState(null);
+  React.useEffect(()=>{ if(spellPopup) return; setCharSaving(p=>{ const sr=p.saveResults||{}; const ks=Object.keys(sr).filter(k=>k.indexOf("spSave_")===0); if(!ks.length) return p; const n={...sr}; ks.forEach(k=>delete n[k]); return {...p,saveResults:n}; }); },[spellPopup]);
   const [spellRoll, setSpellRoll] = useState({});
   const [spellAtkRoll, setSpellAtkRoll] = useState({});
   const doSpellAtk = (key, mod) => {
