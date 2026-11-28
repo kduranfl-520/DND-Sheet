@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3155";
+const SHEET_VERSION = "v3156";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -9246,6 +9246,7 @@ function App() {
                   ...avatarOfBattleResistances.map(d=>({type:"Resistance",damage:d+" (nonmagical)",racial:false,auto:true,label:"Avatar of Battle"})),
                   ...(hasForgeFireResist?[{type:"Resistance",damage:"Fire",racial:false,auto:true,label:"Soul of the Forge"}]:[]),
                   ...(char.charClass==="Wizard"&&char.wizTradition==="School of Necromancy (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10&&!(char.resistances||[]).find(x=>x.toLowerCase()==="necrotic")?[{type:"Resistance",damage:"Necrotic",racial:false,auto:true,label:"Inured to Undeath"}]:[]),
+                  ...(char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.wizStone==="Resistance"&&!char.wizStoneGone&&!(char.resistances||[]).find(x=>x.toLowerCase()===(char.wizStoneDmg||"Acid").toLowerCase())?[{type:"Resistance",damage:char.wizStoneDmg||"Acid",racial:false,auto:true,label:"Transmuter's Stone"}]:[]),
                   ...(hasGuardedMind?[{type:"Resistance",damage:"Psychic",racial:false,auto:true,label:"Guarded Mind"}]:[]),
                   ...(hasHillRunePoison?[{type:"Resistance",damage:"Poison",racial:false,auto:true,label:"Hill Rune"}]:[]),
                   ...hillRuneActiveTypes.map(d=>({type:"Resistance",damage:d,racial:false,auto:true,label:"Hill Rune (invoked)"})),
