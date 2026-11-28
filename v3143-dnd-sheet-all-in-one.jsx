@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3142";
+const SHEET_VERSION = "v3143";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23232,7 +23232,23 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>,
                                               <FC key="imi" label="Improved Minor Illusion (2nd)" minLvl={2}>
                                                 <Body>You learn the minor illusion cantrip, and it doesn't count against your cantrips known. If you already know it, pick a different wizard cantrip instead. When you cast it, a single casting can create both a sound and an image.</Body>
-                                                <div style={{marginTop:6}}><SpellSaveBox name="Minor Illusion" sd={SPELL_DATA["Minor Illusion"]} dc={spellDC} saveKey="wizMinorIllBox" char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/></div>
+                                                {(()=>{
+                                                  const hasMI=(char.spellsKnown||[]).includes("Minor Illusion");
+                                                  if(!hasMI) return <div style={{marginTop:6}}><SpellSaveBox name="Minor Illusion" sd={SPELL_DATA["Minor Illusion"]} dc={spellDC} saveKey="wizMinorIllBox" char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/></div>;
+                                                  const wizCans=(CLASSES.Wizard?.spells?.cantrips||[]).filter(c=>c!=="Minor Illusion"&&!(char.spellsKnown||[]).includes(c)).sort();
+                                                  const ic=char.wizImprovedCantrip||"";
+                                                  const icd=ic?SPELL_DATA[ic]:null;
+                                                  return(
+                                                    <div style={{marginTop:6}}>
+                                                      <select value={ic} onClick={e=>e.stopPropagation()} onChange={e=>setF("wizImprovedCantrip",e.target.value)}
+                                                        style={{width:"100%",padding:"4px 6px",borderRadius:6,background:"var(--card)",border:"1px solid "+(ic?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:ic?"var(--accent)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit"}}>
+                                                        <option value="">-- You know Minor Illusion: choose another wizard cantrip --</option>
+                                                        {wizCans.map(c=><option key={c} value={c}>{c}</option>)}
+                                                      </select>
+                                                      {icd&&<SpellSaveBox name={ic} sd={icd} dc={spellDC} saveKey="wizImprovedCantripBox" char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/>}
+                                                    </div>
+                                                  );
+                                                })()}
                                               </FC>,
                                               <FC key="mi" label="Malleable Illusions (6th)" minLvl={6}>
                                                 <Body>While one of your illusion spells with a duration of 1 minute or longer is running, you can use your action to reshape it within the spell's normal parameters, as long as you can see the illusion.</Body>
