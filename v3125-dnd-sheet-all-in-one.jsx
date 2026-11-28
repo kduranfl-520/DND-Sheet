@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3124";
+const SHEET_VERSION = "v3125";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23109,10 +23109,10 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <FC key="te" label="The Third Eye (10th)" minLvl={10}>
                                                 <Body>As an action, pick one benefit. It lasts until you are incapacitated or take a short or long rest, and you can't use this again until you finish a rest.</Body>
                                                 <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:6}}>
-                                                  {(teOn?[teOn]:teUsed?[]:teOpts).map(o=><div key={o} style={{display:"flex",alignItems:"flex-start",gap:8}}>
-                                                    <span style={{color:"var(--muted)",lineHeight:"28px"}}>•</span>
+                                                  {(teOn?[teOn]:teUsed?[]:teOpts).map(o=><div key={o} style={{display:"flex",alignItems:"center",gap:8}}>
+                                                    <span style={{color:"var(--muted)"}}>•</span>
                                                     <button style={{...neutralBtn,flexShrink:0,...(teOn?{borderColor:"var(--accent)",color:"var(--accent)",fontWeight:800}:{})}} disabled={!!teOn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizThirdEye:o,wizThirdEyeUsed:true}));}}>{o}</button>
-                                                    <span style={{fontSize:12,lineHeight:"28px",flex:1}}>{teNote[o]}</span>
+                                                    <span style={{fontSize:12,lineHeight:1.35,flex:1}}>{teNote[o]}</span>
                                                   </div>)}
                                                   {teOn&&<div style={{display:"flex",justifyContent:"flex-end"}}><button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizThirdEye","");}}>↺ End</button></div>}
                                                   {!teOn&&teUsed&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8}}><span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Used — recharges on a short or long rest</span><button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizThirdEyeUsed",false);}}>↺ Reset</button></div>}
@@ -31861,10 +31861,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         const tOn=char.wizThirdEye||"";const tUsed=!!char.wizThirdEyeUsed;
                                         const tNote={"Darkvision":"You gain darkvision out to 60 feet.","Ethereal Sight":"You can see into the Ethereal Plane within 60 feet of you.","Greater Comprehension":"You can read any language.","See Invisibility":"You can see invisible creatures and objects within 10 feet of you that are in your line of sight."};
                                         return wrapO(endO(<div style={{display:"flex",flexDirection:"column",gap:6,width:"100%"}}>
-                                          {(tOn?[tOn]:tUsed?[]:["Darkvision","Ethereal Sight","Greater Comprehension","See Invisibility"]).map(o=><div key={o} style={{display:"flex",alignItems:"flex-start",gap:8}}>
-                                            <span style={{color:"var(--muted)",lineHeight:"28px"}}>•</span>
+                                          {(tOn?[tOn]:tUsed?[]:["Darkvision","Ethereal Sight","Greater Comprehension","See Invisibility"]).map(o=><div key={o} style={{display:"flex",alignItems:"center",gap:8}}>
+                                            <span style={{color:"var(--muted)"}}>•</span>
                                             <button style={{...oBtn,flexShrink:0,...(tOn?{fontWeight:800}:{})}} disabled={!!tOn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizThirdEye:o,wizThirdEyeUsed:true}));}}>{o}</button>
-                                            <span style={{fontSize:12,lineHeight:"28px",flex:1}}>{tNote[o]}</span>
+                                            <span style={{fontSize:12,lineHeight:1.35,flex:1}}>{tNote[o]}</span>
                                           </div>)}
                                           {tOn&&<div style={{display:"flex",justifyContent:"flex-end"}}><button style={oLink} onClick={e=>{e.stopPropagation();setF("wizThirdEye","");}}>↺ End</button></div>}
                                           {!tOn&&tUsed&&<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Used — short or long rest</span>}
