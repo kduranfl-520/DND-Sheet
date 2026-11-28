@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3123";
+const SHEET_VERSION = "v3124";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -31859,13 +31859,16 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       }
                                       if(nm==="The Third Eye"&&char.charClass==="Wizard"){
                                         const tOn=char.wizThirdEye||"";const tUsed=!!char.wizThirdEyeUsed;
-                                        return wrapO(endO(<>
-                                          {tOn?<>
-                                            <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{tOn}</span>
-                                            <button style={oLink} onClick={e=>{e.stopPropagation();setF("wizThirdEye","");}}>↺ End</button>
-                                          </>:tUsed?<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Used — short or long rest</span>
-                                          :["Darkvision","Ethereal Sight","Greater Comprehension","See Invisibility"].map(o=><button key={o} style={oBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizThirdEye:o,wizThirdEyeUsed:true}));}}>{o}</button>)}
-                                        </>));
+                                        const tNote={"Darkvision":"You gain darkvision out to 60 feet.","Ethereal Sight":"You can see into the Ethereal Plane within 60 feet of you.","Greater Comprehension":"You can read any language.","See Invisibility":"You can see invisible creatures and objects within 10 feet of you that are in your line of sight."};
+                                        return wrapO(endO(<div style={{display:"flex",flexDirection:"column",gap:6,width:"100%"}}>
+                                          {(tOn?[tOn]:tUsed?[]:["Darkvision","Ethereal Sight","Greater Comprehension","See Invisibility"]).map(o=><div key={o} style={{display:"flex",alignItems:"flex-start",gap:8}}>
+                                            <span style={{color:"var(--muted)",lineHeight:"28px"}}>•</span>
+                                            <button style={{...oBtn,flexShrink:0,...(tOn?{fontWeight:800}:{})}} disabled={!!tOn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizThirdEye:o,wizThirdEyeUsed:true}));}}>{o}</button>
+                                            <span style={{fontSize:12,lineHeight:"28px",flex:1}}>{tNote[o]}</span>
+                                          </div>)}
+                                          {tOn&&<div style={{display:"flex",justifyContent:"flex-end"}}><button style={oLink} onClick={e=>{e.stopPropagation();setF("wizThirdEye","");}}>↺ End</button></div>}
+                                          {!tOn&&tUsed&&<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Used — short or long rest</span>}
+                                        </div>));
                                       }
                                       if(nm==="Projected Ward"&&char.charClass==="Wizard"){
                                         const wMax=Math.max(0,2*oLvl+abilityMod(eff.INT||10));
