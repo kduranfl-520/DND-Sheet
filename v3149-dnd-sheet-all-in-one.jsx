@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3148";
+const SHEET_VERSION = "v3149";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23284,6 +23284,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             const gLvl=gSpell?Math.max(gBase,char.wizGrimSlot||0):0;
                                             const gNec=gSpell?SPELL_DATA[gSpell].school==="Necromancy":false;
                                             const gHeal=gLvl*(gNec?3:2);
+                                            const gFlash=!!char.wizGrimFlash&&(Date.now()-char.wizGrimFlash)<1200;
                                             const gOrd=n=>n+(n===1?"st":n===2?"nd":n===3?"rd":"th");
                                             const gBullet=(t)=><div style={{display:"flex",gap:6}}><span style={{color:"var(--accent)"}}>•</span><span>{t}</span></div>;
                                             return wrapCol(
@@ -23307,7 +23308,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 </div>}
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
                                                   {gSpell&&<span style={{fontSize:11,color:gNec?"var(--accent)":"var(--muted)",fontWeight:700}}>{gNec?"Necromancy spell: 3× level":"Not necromancy: 2× level"}</span>}
-                                                  <button style={gSpell?neutralBtn:{...neutralBtn,opacity:0.45,cursor:"default"}} disabled={!gSpell} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,hp:{...p.hp,current:Math.min(p.hp?.max||0,(p.hp?.current||0)+gHeal)}}));}}>{gSpell?"Regain "+gHeal+" HP":"Pick the spell"}</button>
+                                                  <button style={(gSpell&&!gFlash)?neutralBtn:{...neutralBtn,opacity:0.4,cursor:"default"}} disabled={!gSpell||gFlash} onClick={e=>{e.stopPropagation();setTimeout(()=>setF("wizGrimFlash",0),1200);setCharSaving(p=>({...p,wizGrimFlash:Date.now(),hp:{...p.hp,current:Math.min(p.hp?.max||0,(p.hp?.current||0)+gHeal)}}));}}>{gSpell?"Regain "+gHeal+" HP":"Pick the spell"}</button>
                                                 </div>
                                               </FC>,
                                               <FC key="ut" label="Undead Thralls (6th)" minLvl={6}>
