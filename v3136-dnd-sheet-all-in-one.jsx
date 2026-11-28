@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3135";
+const SHEET_VERSION = "v3136";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -27091,6 +27091,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                 <FitText>{s}</FitText>
                                 {RITUAL_SPELLS.has(s)&&<span style={{fontSize:9,fontWeight:800,color:"var(--green)",background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",borderRadius:3,padding:"1px 4px",flexShrink:0}}>R</span>}
                                 {sd3&&sd3.dur&&sd3.dur.toLowerCase().includes("concentration")&&<span style={{fontSize:9,fontWeight:800,color:"#f59e0b",background:"rgba(245,158,11,0.1)",border:"1px solid rgba(245,158,11,0.3)",borderRadius:3,padding:"1px 4px",flexShrink:0}}>C</span>}
+                                {(sd3?.dmg||sd3?.variants)&&<svg viewBox="0 0 64 64" width="12" height="12" fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinejoin="round" style={{flexShrink:0,marginLeft:2,opacity:.85}}><polygon points="32,4 58,18 58,46 32,60 6,46 6,18"/><polygon points="32,4 58,18 6,18"/><polygon points="32,22 48,44 16,44"/><line x1="32" y1="4" x2="32" y2="22"/><line x1="58" y1="18" x2="48" y2="44"/><line x1="6" y1="18" x2="16" y2="44"/><line x1="32" y1="60" x2="32" y2="44"/><line x1="58" y1="46" x2="48" y2="44"/><line x1="6" y1="46" x2="16" y2="44"/></svg>}
                                 {sd3&&<span className="ft-info-icon" style={{flexShrink:0,marginLeft:4}} onClick={e=>{e.stopPropagation();setSpellPopup(spellPopup===s?null:s);}}>i</span>}
                                 <button title="Remove from spellbook" onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizSpellbook:(p.wizSpellbook||[]).filter(x=>x!==s),spellsKnown:(p.spellsKnown||[]).filter(x=>x!==s)}));}} style={{flexShrink:0,marginLeft:2,width:14,height:14,borderRadius:"50%",background:"rgba(239,68,68,0.1)",border:"1px solid rgba(239,68,68,0.25)",color:"var(--red)",fontSize:10,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",padding:0,lineHeight:1}}>×</button>
                                 {!prepared&&spellPopup===s&&sd3&&(
