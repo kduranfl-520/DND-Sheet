@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3134";
+const SHEET_VERSION = "v3135";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7187,6 +7187,9 @@ function App() {
    const bs=(on,c)=>({fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba("+c+","+(on?"0.5":"0.3")+")",background:"rgba("+c+","+(on?"0.18":"0.08")+")",color:c==="34,197,94"?"var(--green)":"var(--red)",cursor:"pointer",fontFamily:"inherit"});
    const set=(v)=>setCharSaving(p=>({...p,saveResults:{...(p.saveResults||{}),[sk]:v}}));
    const half=(sd.desc||"").toLowerCase().includes("half");
+   const rtot=spellRoll&&spellRoll[key]&&typeof spellRoll[key].total==="number"?spellRoll[key].total:null;
+   const halfN=rtot!=null?": "+Math.floor(rtot/2):"";
+   const fullN=rtot!=null?": "+rtot:"";
    const potent=char.charClass==="Wizard"&&char.wizTradition==="School of Evocation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&sd.atkType==="save"&&!!sd.cantripDie;
    return(
      <div style={{marginTop:6}} onClick={e=>e.stopPropagation()}>
@@ -7196,8 +7199,8 @@ function App() {
          <button style={bs(res==="fail","239,68,68")} onClick={()=>set("fail")}>✗ Failed</button>
          {res&&<button style={{fontSize:9,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",padding:0,fontFamily:"inherit"}} onClick={()=>setCharSaving(p=>{const n={...(p.saveResults||{})};delete n[sk];return {...p,saveResults:n};})}>↺ Clear</button>}
        </div>
-       {res==="success"&&<div style={{fontSize:10,color:"var(--green)",marginTop:4}}>{potent?"Creature succeeded — takes half damage (Potent Cantrip), but suffers no additional effect.":sd.saveOk?sd.saveOk:sd.dmg?(half?"Creature succeeded — takes half damage.":"Creature succeeded — takes no damage."):"Creature succeeded — resists the spell's effect."}</div>}
-       {res==="fail"&&<div style={{fontSize:10,color:"var(--red)",marginTop:4}}>{sd.saveFail?sd.saveFail:sd.dmg?"Creature failed — takes full damage.":"Creature failed — the spell takes effect."}</div>}
+       {res==="success"&&<div style={{fontSize:10,color:"var(--green)",marginTop:4}}>{potent?"Creature succeeded — takes half damage"+halfN+" (Potent Cantrip), but suffers no additional effect.":sd.saveOk?sd.saveOk:sd.dmg?(half?"Creature succeeded — takes half damage"+halfN+".":"Creature succeeded — takes no damage."):"Creature succeeded — resists the spell's effect."}</div>}
+       {res==="fail"&&<div style={{fontSize:10,color:"var(--red)",marginTop:4}}>{sd.saveFail?sd.saveFail:sd.dmg?"Creature failed — takes full damage"+fullN+".":"Creature failed — the spell takes effect."}</div>}
      </div>
    );
  };
