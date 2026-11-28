@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3122";
+const SHEET_VERSION = "v3123";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23078,7 +23078,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             const rollPortent=()=>setF("wizPortent",Array.from({length:nPort},()=>({v:Math.floor(Math.random()*20)+1,u:false})));
                                             const usePort=(i)=>setF("wizPortent",port.map((d,k)=>k===i?{...d,u:!d.u}:d));
                                             const teOpts=["Darkvision","Ethereal Sight","Greater Comprehension","See Invisibility"];
-                                            const teNote={"Darkvision":"Darkvision out to 60 feet.","Ethereal Sight":"See into the Ethereal Plane within 60 feet.","Greater Comprehension":"You can read any language.","See Invisibility":"See invisible creatures and objects within 10 feet that are in line of sight."};
+                                            const teNote={"Darkvision":"You gain darkvision out to 60 feet.","Ethereal Sight":"You can see into the Ethereal Plane within 60 feet of you.","Greater Comprehension":"You can read any language.","See Invisibility":"You can see invisible creatures and objects within 10 feet of you that are in your line of sight."};
                                             const teOn=char.wizThirdEye||"";const teUsed=!!char.wizThirdEyeUsed;
                                             const pend=char.wizExpertPend||0;
                                             const maxRegen=Math.min(pend-1,5);
@@ -23108,13 +23108,14 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>,
                                               <FC key="te" label="The Third Eye (10th)" minLvl={10}>
                                                 <Body>As an action, pick one benefit. It lasts until you are incapacitated or take a short or long rest, and you can't use this again until you finish a rest.</Body>
-                                                <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
-                                                  {teOn?<>
-                                                    <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{teOn}: {teNote[teOn]}</span>
-                                                    <button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizThirdEye","");}}>↺ End</button>
-                                                  </>:teUsed?<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Used — recharges on a short or long rest</span>
-                                                  :teOpts.map(o=><button key={o} style={neutralBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizThirdEye:o,wizThirdEyeUsed:true}));}}>{o}</button>)}
-                                                  {!teOn&&teUsed&&<button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizThirdEyeUsed",false);}}>↺ Reset</button>}
+                                                <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:6}}>
+                                                  {(teOn?[teOn]:teUsed?[]:teOpts).map(o=><div key={o} style={{display:"flex",alignItems:"flex-start",gap:8}}>
+                                                    <span style={{color:"var(--muted)",lineHeight:"28px"}}>•</span>
+                                                    <button style={{...neutralBtn,flexShrink:0,...(teOn?{borderColor:"var(--accent)",color:"var(--accent)",fontWeight:800}:{})}} disabled={!!teOn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizThirdEye:o,wizThirdEyeUsed:true}));}}>{o}</button>
+                                                    <span style={{fontSize:12,lineHeight:"28px",flex:1}}>{teNote[o]}</span>
+                                                  </div>)}
+                                                  {teOn&&<div style={{display:"flex",justifyContent:"flex-end"}}><button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizThirdEye","");}}>↺ End</button></div>}
+                                                  {!teOn&&teUsed&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8}}><span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Used — recharges on a short or long rest</span><button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizThirdEyeUsed",false);}}>↺ Reset</button></div>}
                                                 </div>
                                               </FC>,
                                               <FC key="gp" label="Greater Portent (14th)" minLvl={14}>
