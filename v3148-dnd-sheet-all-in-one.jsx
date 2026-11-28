@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3147";
+const SHEET_VERSION = "v3148";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23277,9 +23277,14 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             );
                                           }
                                           if(trad==="School of Necromancy (Wizard)"){
-                                            const gLvl=char.wizGrimLvl||0;
-                                            const gNec=!!char.wizGrimNecro;
+                                            const gPrep=(char.preparedSpells||[]).length?(char.preparedSpells||[]):(char.wizSpellbook||[]);
+                                            const gList=[...new Set(gPrep)].filter(n=>(SPELL_DATA[n]?.level||0)>=1).sort((a,b)=>(SPELL_DATA[a].level-SPELL_DATA[b].level)||a.localeCompare(b));
+                                            const gSpell=gList.includes(char.wizGrimSpell)?char.wizGrimSpell:"";
+                                            const gBase=gSpell?SPELL_DATA[gSpell].level:0;
+                                            const gLvl=gSpell?Math.max(gBase,char.wizGrimSlot||0):0;
+                                            const gNec=gSpell?SPELL_DATA[gSpell].school==="Necromancy":false;
                                             const gHeal=gLvl*(gNec?3:2);
+                                            const gOrd=n=>n+(n===1?"st":n===2?"nd":n===3?"rd":"th");
                                             const gBullet=(t)=><div style={{display:"flex",gap:6}}><span style={{color:"var(--accent)"}}>•</span><span>{t}</span></div>;
                                             return wrapCol(
                                               <FC key="ns" label="Necromancy Savant (2nd)" minLvl={2}>
@@ -23288,12 +23293,22 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>,
                                               <FC key="gh" label="Grim Harvest (2nd)" minLvl={2}>
                                                 <Body>Once per turn, when your spell of 1st level or higher kills one or more creatures, you regain hit points equal to twice the spell's level, or three times its level if it's a necromancy spell. Killing constructs or undead gives you nothing.</Body>
-                                                <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",marginTop:6}}>
-                                                  <span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Spell level</span>
-                                                  {[1,2,3,4,5,6,7,8,9].map(n=><button key={n} className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",...(gLvl===n?{background:"rgba(var(--accent-rgb),0.2)",borderColor:"var(--accent)",color:"var(--accent)",fontWeight:700}:{})}} onClick={e=>{e.stopPropagation();setF("wizGrimLvl",gLvl===n?0:n);}}>{n}</button>)}
-                                                  <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",...(gNec?{background:"rgba(var(--accent-rgb),0.2)",borderColor:"var(--accent)",color:"var(--accent)",fontWeight:700}:{})}} onClick={e=>{e.stopPropagation();setF("wizGrimNecro",!gNec);}}>Necromancy spell</button>
+                                                <select value={gSpell} onClick={e=>e.stopPropagation()} onChange={e=>setCharSaving(p=>({...p,wizGrimSpell:e.target.value,wizGrimSlot:0}))}
+                                                  style={{width:"100%",marginTop:6,padding:"4px 6px",borderRadius:6,background:"var(--card)",border:"1px solid "+(gSpell?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:gSpell?"var(--accent)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit"}}>
+                                                  <option value="">-- Spell that made the kill --</option>
+                                                  {gList.map(n=><option key={n} value={n}>{n} ({gOrd(SPELL_DATA[n].level)}, {SPELL_DATA[n].school})</option>)}
+                                                </select>
+                                                {gSpell&&gBase<9&&<div style={{display:"flex",alignItems:"center",gap:6,marginTop:6}}>
+                                                  <span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Cast at level</span>
+                                                  <select value={gLvl} onClick={e=>e.stopPropagation()} onChange={e=>setF("wizGrimSlot",parseInt(e.target.value)||0)}
+                                                    style={{padding:"4px 6px",borderRadius:6,background:"var(--card)",border:"1px solid var(--border)",color:"var(--text)",fontSize:12,cursor:"pointer",fontFamily:"inherit"}}>
+                                                    {Array.from({length:10-gBase},(_,k)=>gBase+k).map(n=><option key={n} value={n}>{gOrd(n)}</option>)}
+                                                  </select>
+                                                </div>}
+                                                <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
+                                                  {gSpell&&<span style={{fontSize:11,color:gNec?"var(--accent)":"var(--muted)",fontWeight:700}}>{gNec?"Necromancy spell: 3× level":"Not necromancy: 2× level"}</span>}
+                                                  <button style={gSpell?neutralBtn:{...neutralBtn,opacity:0.45,cursor:"default"}} disabled={!gSpell} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,hp:{...p.hp,current:Math.min(p.hp?.max||0,(p.hp?.current||0)+gHeal)}}));}}>{gSpell?"Regain "+gHeal+" HP":"Pick the spell"}</button>
                                                 </div>
-                                                {flexEnd(<button style={gLvl?neutralBtn:{...neutralBtn,opacity:0.45,cursor:"default"}} disabled={!gLvl} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,hp:{...p.hp,current:Math.min(p.hp?.max||0,(p.hp?.current||0)+gHeal)}}));}}>{gLvl?"Regain "+gHeal+" HP":"Pick the spell level"}</button>)}
                                               </FC>,
                                               <FC key="ut" label="Undead Thralls (6th)" minLvl={6}>
                                                 <Body>Animate dead is added to your spellbook automatically if it isn't there. When you cast it, you can target one extra corpse or pile of bones. Any undead you create with a necromancy spell also gets:</Body>
