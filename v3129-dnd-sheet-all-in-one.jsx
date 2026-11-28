@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3128";
+const SHEET_VERSION = "v3129";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23134,7 +23134,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 {dcPill("Enchantment copy: 1 hr · 25 gp per spell level")}
                                               </FC>,
                                               <FC key="hg" label="Hypnotic Gaze (2nd)" minLvl={2}>
-                                                <Body>As an action, pick a creature you can see within 5 feet. If it can see or hear you, it makes a Wisdom save or is charmed until the end of your next turn: speed 0, incapacitated, and visibly dazed. On later turns, spend your action to extend it another turn. It ends if you move more than 5 feet away, the creature can neither see nor hear you, or it takes damage. Once it ends, or if the creature passes the first save, you can't use this on that creature again until you finish a long rest.</Body>
+                                                <Body>As an action, pick a creature within 5 feet that can see or hear you; it makes a Wisdom save. On later turns, spend your action to extend the charm. It ends if you move more than 5 feet away, the creature can neither see nor hear you, or it takes damage, and you can't use this on that creature again until you finish a long rest.</Body>
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
                                                   <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>WIS save DC {spellDC}</span>
                                                   {gazeOn?<>
@@ -23145,7 +23145,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 {gazeOn&&saveRow("wizGaze","WIS",spellDC,"The creature resists: it isn't charmed, and you can't use Hypnotic Gaze on it again until you finish a long rest.","The creature is charmed until the end of your next turn: speed 0, incapacitated, and visibly dazed. Spend your action each turn to extend it.")}
                                               </FC>,
                                               <FC key="ic" label="Instinctive Charm (6th)" minLvl={6}>
-                                                <Body>When a creature you can see within 30 feet makes an attack roll against you, use your reaction to divert it, provided another creature is within the attack's range. The attacker makes a Wisdom save. On a failure, it must target the creature closest to it, not counting you or itself (the attacker picks if several are tied). On a success, you can't use this on that attacker again until you finish a long rest. Decide before you know whether the attack hits. Creatures that can't be charmed are immune.</Body>
+                                                <Body>When a creature you can see within 30 feet makes an attack roll against you, use your reaction to divert it, provided another creature is within the attack's range; the attacker makes a Wisdom save. Decide before you know whether the attack hits. Creatures that can't be charmed are immune.</Body>
                                                 {saveRow("wizInstCharm","WIS",spellDC,"The attacker resists: the attack goes ahead as normal, and you can't use Instinctive Charm on it again until you finish a long rest.","The attacker must target the creature closest to it, not counting you or itself. If several are tied, the attacker chooses.")}
                                               </FC>,
                                               <FC key="se" label="Split Enchantment (10th)" minLvl={10}>
@@ -31553,8 +31553,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       "Minor Conjuration":"Conjure an ordinary-looking object (no bigger than 3 feet on a side, 10 pounds) in your hand or within 10 feet. It glows dimly and vanishes after 1 hour, if you use this again, or if it takes damage.",
                                       "Benign Transposition":"Teleport up to 30 feet to an open space you can see, or swap places with a willing Small or Medium creature. Recharges on a long rest or when you cast a conjuration spell of 1st level or higher.",
                                       "The Third Eye":"Pick one: darkvision 60 ft, see into the Ethereal Plane within 60 ft, read any language, or see invisible creatures and objects within 10 ft. Lasts until you are incapacitated or take a rest; usable once per rest.",
-                                      "Hypnotic Gaze":"Choose a creature within 5 feet that can see or hear you. Wisdom save or it is charmed until the end of your next turn (speed 0, incapacitated). Spend your action each turn to extend it. Ends if you move more than 5 feet away, it can't see or hear you, or it takes damage.",
-                                      "Instinctive Charm":"When a creature you can see within 30 feet attacks you, use your reaction to divert it to the creature closest to it (not you or itself) unless it passes a Wisdom save. Decide before the roll. If it saves, you can't use this on it again until a long rest.",
+                                      "Hypnotic Gaze":"Choose a creature within 5 feet that can see or hear you; it makes a Wisdom save. Spend your action each turn to extend it. Ends if you move more than 5 feet away, it can't see or hear you, or it takes damage.",
+                                      "Instinctive Charm":"When a creature you can see within 30 feet attacks you, use your reaction to divert it (another creature must be in range); it makes a Wisdom save. Decide before the roll.",
                                       "Projected Ward":"When a creature you can see within 30 feet takes damage, your Arcane Ward soaks it instead. Anything beyond the ward's remaining hit points goes through to the creature.",
                                       "Sentinel at Death's Door":"When you or a creature you can see within 30 feet suffers a critical hit, you can turn it into a normal hit. Uses equal your WIS modifier (minimum 1) per long rest.",
                                       "Opportunist":"When a creature within 5 feet of you is hit by an attack from someone other than you, use your reaction to make a melee attack against that creature.",
