@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3132";
+const SHEET_VERSION = "v3133";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5664,6 +5664,11 @@ function App() {
    if(char.charClass!=="Wizard"||char.wizTradition!=="School of Conjuration (Wizard)"||!sd||sd.school!=="Conjuration"||!(castLvl>=1)||!char.wizBenignUsed) return;
    setCharSaving(p=>({...p,wizBenignUsed:false}));
  };
+ const wizEmpBonus = (sd) => {
+   if(char.charClass!=="Wizard"||char.wizTradition!=="School of Evocation (Wizard)"||!sd||sd.school!=="Evocation"||sd.atkType==="heal") return 0;
+   if((char.multiClassLevel>0?char.classLevel:char.level||1)<10) return 0;
+   return abilityMod(eff.INT||10);
+ };
  const wizExpertDiv = (sd, castLvl) => {
    if(char.charClass!=="Wizard"||char.wizTradition!=="School of Divination (Wizard)"||!sd||sd.school!=="Divination"||!(castLvl>=2)) return;
    if((char.multiClassLevel>0?char.classLevel:char.level||1)<6) return;
@@ -5923,10 +5928,16 @@ function App() {
      r={total:cnt*sides, breakdown:Array(cnt).fill(sides).join("+")+" (Supreme Healing — maximized)"};
    }
  }
+ const overOn=char.charClass==="Wizard"&&char.wizTradition==="School of Evocation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:lv)>=14&&!!char.wizOverArmed&&sd.atkType!=="heal"&&(sd.cantripDie||!sd.level||sd.level<=5)&&/\d+d\d+/.test(dice);
+ if(overOn){
+   const mx=dice.replace(/\s/g,"").split("+").reduce((a,p)=>{const m=p.match(/^(\d+)d(\d+)$/);return a+(m?Number(m[1])*Number(m[2]):(Number(p)||0));},0);
+   r={total:mx,breakdown:dice+" (Overchannel — maximized)"};
+ }
+ const empB=wizEmpBonus(sd);
  const eaBonus=elementalAffinityBonus(sd);
  const rsBonus=radiantSoulBonus(sd);
  const modBonusBase0=(sd.cantripMod?(spellMod||0):potentCantripBonus(sd))+discipleOfLifeBonus(sd,sl);
- const modBonusBase=modBonusBase0+eaBonus+rsBonus+ebAgBonus;
+ const modBonusBase=modBonusBase0+eaBonus+rsBonus+ebAgBonus+empB;
  const wfSpiritActive = char.charClass==="Druid" && char.druidCircle==="Circle of Wildfire (Druid)" && char.druidWildfireSpiritActive;
  const enhancedBondEligible = wfSpiritActive && (sd.dmgType==="fire" || sd.atkType==="heal");
  const enhancedBondRoll = enhancedBondEligible ? Math.floor(Math.random()*8)+1 : 0;
@@ -5936,14 +5947,22 @@ function App() {
  if(modBonusBase0) bonusLabels.push(modBonusBase0+(sd.cantripMod?" (mod)":discipleOfLifeBonus(sd,sl)?" (Disciple of Life)":" (Potent Spellcasting)"));
  if(eaBonus) bonusLabels.push(eaBonus+" (Elemental Affinity)");
  if(rsBonus) bonusLabels.push(rsBonus+" (Radiant Soul)");
+ if(empB) bonusLabels.push(empB+" (Empowered Evocation)");
  if(ebAgBonus) bonusLabels.push(ebAgBonus+" (Agonizing Blast: CHA "+(abilityMod(eff.CHA||10)>=0?"+":"")+abilityMod(eff.CHA||10)+" x "+ebBeams+(ebBeams>1?" beams":" beam")+")");
  if(enhancedBondRoll) bonusLabels.push("+"+enhancedBondRoll+" (Enhanced Bond)");
  const breakdown=bonusLabels.length?r.breakdown+" + "+bonusLabels.join(" + "):r.breakdown;
  setSpellRoll(p=>({...p,[key]:{total,breakdown,dice,slot:sl}}));
+ if(overOn){
+   const prior=char.wizOverUses||0;
+   const spL=(sd.cantripDie||!sd.level)?0:sl;
+   let back=null;
+   if(prior>=1&&spL>=1){const per=prior+1;const n=per*spL;let t=0;for(let i=0;i<n;i++)t+=Math.floor(Math.random()*12)+1;back={total:t,per,lvl:spL,n};}
+   setCharSaving(p=>({...p,wizOverUses:prior+1,wizOverArmed:false,wizOverBack:back}));
+ }
  // Trigger skillRoll popup for save spells with half damage
  if(sd.atkType==="save"&&(sd.desc||"").toLowerCase().includes("half")){
  const diceMatch=dice.match(/(\d+)d(\d+)/);
- const allRolls=diceMatch?Array.from({length:Number(diceMatch[1])},()=>Math.floor(Math.random()*Number(diceMatch[2]))+1):[];
+ const allRolls=diceMatch?Array.from({length:Number(diceMatch[1])},()=>(overOn?Number(diceMatch[2]):Math.floor(Math.random()*Number(diceMatch[2]))+1)):[];
  const rollTotal=allRolls.reduce((a,b)=>a+b,0)+modBonus;
  setSkillRoll({label:key+" — "+dice+(sd.saveAbl?" ("+sd.saveAbl+" Save)":"")+(enhancedBondRoll?" (+"+enhancedBondRoll+" Enhanced Bond)":""),roll:allRolls[0]||0,bonus:modBonus,total:rollTotal,allDmgRolls:allRolls,dmgRolls:allRolls,dmgTotal:rollTotal,dmgBonus:modBonus,dmgType:sd.dmgType||"",dmgDice:dice,diceSides:Number((dice.match(/d(\d+)/)||[0,6])[1]),baseDiceCount:Number((dice.match(/(\d+)d/)||[0,1])[1]),isCrit:false,isFail:false,sides:6,r1:allRolls[0]||0,r2:null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,saveHalf:Math.floor(rollTotal/2),saveDC:null,saveType:sd.saveAbl||null,spiritShield:false});
  }
@@ -6945,7 +6964,7 @@ function App() {
  setF("deathSaves.successes", 0);
  setF("deathSaves.failures", 0);
  TRINKET_TXT.length=0;
- setCharSaving(p=>({...p, warInvUsed:{}, companions:(p.companions||[]).filter(c=>c.id!=="hexblade-specter"), saveResults:{}, durationCounters:{}, durationTimers:{}, spellSlotsUsed: Array(9).fill(0), sorcSPUsed:0, sorcCreatedSlots:Array(9).fill(0), wizArcRecoveryUsed:false, wizArcRecSel:[0,0,0,0,0], wizSignatureUsed:[false,false], wizWardMade:false, wizWardHP:0, wizWardAmt:"", wizWardLast:"", wizWardAllyLast:"", wizBenignUsed:false, wizMinorConjOn:false, wizPortent:[], wizGazeOn:false, wizThirdEye:"", wizThirdEyeUsed:false, wizExpertPend:0, sorcRestoUsed:false, warInvUsed:{}, warMasterUsed:false, warFeyUsed:false, warMistyUsed:false, warDelirUsed:false, warLuckUsed:false, warEntropicUsed:false, warHurlUsed:false, warHexUsed:false, warHexCurseOn:false, warTombOn:false, warTentOn:false, warTentUsed:0, warGenieFlyOn:false, warGenieFlyUsed:0, warIndestUsed:false, warDeathUsed:false, warBottleUsed:false, warBottleIn:false, warWishLeft:Math.max(0,(p.warWishLeft||0)-1), warGraspUsed:false, warPlungeUsed:false, warTalismanUsed:0, warBondUsed:0, warTalSaveUsed:0, warSpecterUsed:false, warHealUsed:0, warSearUsed:false, psionicFreeCast:"", sorcDracResistOn:false, sorcTidesUsed:false, sorcBalUsed:0, sorcBastionDice:0, sorcTranceUsed:false, sorcTranceOn:false, sorcCavalcadeUsed:false, sorcImplosionUsed:false, sorcTelepathyOn:false, sorcRevOn:false, sorcRevOpts:[], sorcRevPick:[], sorcWindUsed:false, sorcWindActive:false, sorcGraveUsed:false, sorcHoundOn:false, sorcUmbralOn:false, sorcFavoredUsed:false, sorcUnearthlyUsed:false, sorcOtherWingsActive:false, sorcDragonWingsActive:false, sorcPresenceOn:false, mysticArcanum:{}, inspirationActive: false, breathWeaponUsed: false, rageUsed:0, relentlessRageDC:10, relentlessRageResult:null, actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, beastSoul:"", infectiousFuryUsed:0, huntUsed:0, magicAwarenessUsed:0, bolsteringMagicUsed:0, bolsteringSlotUsed:false, bolsteringSlotRoll:0, bolsteringSlotChosen:0, zealousPresenceUsed:0, healerFeatUsed:false, inspiringLeaderUsed:false, luckyPointsUsed:[false,false,false], miSpellUsed:false, maSDUsed:false, aiSpellUsed:false, ftMistyStepUsed:false, ftSpellUsed:false, stInvisUsed:false, stSpellUsed:false, tpDetectUsed:false, dhmLevitateUsed:false, dhmDispelUsed:false, fadeAwayUsed:false, ftpMistyUsed:false, orcishFuryUsed:false, wemLongstriderUsed:false, wemPassUsed:false, mmSPUsed:[false,false], bardInspirationUsed:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, clericCDUsed:0, clericDIUsed:false, clericVisionsUsed:false, clericWardingFlareUsed:0, clericWrathStormUsed:0, clericWarPriestUsed:0, clericEmbodimentUsed:0, clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidCombatWildShapeUsed:false, druidNaturalRecoverySpent:0, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarryFormActive:false, druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFaithfulSummonsBeast1:"", druidFaithfulSummonsBeast2:"", druidFaithfulSummonsBeast3:"", druidFaithfulSummonsBeast4:"", druidFungalInfestationUsed:0, monkKiUsed:0, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkUltimateMercyUsed:false, paladinAvengingAngelActive:false, paladinPeerlessAthleteActive:false, paladinLOHSpent:0, paladinDivineSenseUsed:0, paladinCDUsed:0, paladinVowActive:false, rogueStrokeOfLuckUsed:false, rogueSpellThiefUsed:false,rogueSpellThiefSpell:"",rogueSpellThiefQ:"", rogueVersatileOn:false, rogueAssassinateAdv:false, rogueSupremeSneakOn:false, rogueImpostorOn:false, rogueAssassinateSurprised:false, rogueInsightfulOn:false, rogueUnerringEyeUsed:0, rogueAmbushMarked:false, rogueSwashPanacheOn:false, rogueMasterDuelistUsed:false, roguePhantomWailsUsed:0, roguePhantomGhostWalkUsed:false, roguePhantomGhostOn:false, roguePhantomProf:"", roguePhantomTrinkets:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?1:(p.roguePhantomTrinkets||0)),roguePhantomTrinketNames:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?["Free trinket - long rest"]:(p.roguePhantomTrinketNames||[])), rogueSoulDiceUsed:0, rogueSoulRegainUsed:false, rogueSoulVeilUsed:false, rogueSoulRendUsed:false, rogueSoulWhisperUsed:false, paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinHarnessUsed:0, paladinCleansingTouchUsed:0, rangerHideActive:false, rangerMADefActive:false, rangerFeyReinforcementsUsed:false, rangerMistyWandererUsed:0, rangerWrithingTideUsed:0, rangerSwarmDispersalUsed:0, rangerDreadAmbusherUsed:false, rangerDetectPortalUsed:false, rangerEtherealStepUsed:false, rangerPlanarMarked:false, rangerNemesisUsed:false, rangerSlayersPreyOn:false, rangerHuntersSenseUsed:0, paladinGloriousDefenseUsed:0, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, companions:(p.companions||[]).filter(c=>c.id!=="wildshape-form"&&c.id!==HOUND_ID&&!(c.id||"").toString().startsWith("fungal-zombie-")&&!(c.id||"").toString().startsWith("faithfulsummons-"))}));
+ setCharSaving(p=>({...p, warInvUsed:{}, companions:(p.companions||[]).filter(c=>c.id!=="hexblade-specter"), saveResults:{}, durationCounters:{}, durationTimers:{}, spellSlotsUsed: Array(9).fill(0), sorcSPUsed:0, sorcCreatedSlots:Array(9).fill(0), wizArcRecoveryUsed:false, wizArcRecSel:[0,0,0,0,0], wizSignatureUsed:[false,false], wizWardMade:false, wizWardHP:0, wizWardAmt:"", wizWardLast:"", wizWardAllyLast:"", wizBenignUsed:false, wizMinorConjOn:false, wizPortent:[], wizGazeOn:false, wizOverUses:0, wizOverArmed:false, wizOverBack:null, wizThirdEye:"", wizThirdEyeUsed:false, wizExpertPend:0, sorcRestoUsed:false, warInvUsed:{}, warMasterUsed:false, warFeyUsed:false, warMistyUsed:false, warDelirUsed:false, warLuckUsed:false, warEntropicUsed:false, warHurlUsed:false, warHexUsed:false, warHexCurseOn:false, warTombOn:false, warTentOn:false, warTentUsed:0, warGenieFlyOn:false, warGenieFlyUsed:0, warIndestUsed:false, warDeathUsed:false, warBottleUsed:false, warBottleIn:false, warWishLeft:Math.max(0,(p.warWishLeft||0)-1), warGraspUsed:false, warPlungeUsed:false, warTalismanUsed:0, warBondUsed:0, warTalSaveUsed:0, warSpecterUsed:false, warHealUsed:0, warSearUsed:false, psionicFreeCast:"", sorcDracResistOn:false, sorcTidesUsed:false, sorcBalUsed:0, sorcBastionDice:0, sorcTranceUsed:false, sorcTranceOn:false, sorcCavalcadeUsed:false, sorcImplosionUsed:false, sorcTelepathyOn:false, sorcRevOn:false, sorcRevOpts:[], sorcRevPick:[], sorcWindUsed:false, sorcWindActive:false, sorcGraveUsed:false, sorcHoundOn:false, sorcUmbralOn:false, sorcFavoredUsed:false, sorcUnearthlyUsed:false, sorcOtherWingsActive:false, sorcDragonWingsActive:false, sorcPresenceOn:false, mysticArcanum:{}, inspirationActive: false, breathWeaponUsed: false, rageUsed:0, relentlessRageDC:10, relentlessRageResult:null, actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, beastSoul:"", infectiousFuryUsed:0, huntUsed:0, magicAwarenessUsed:0, bolsteringMagicUsed:0, bolsteringSlotUsed:false, bolsteringSlotRoll:0, bolsteringSlotChosen:0, zealousPresenceUsed:0, healerFeatUsed:false, inspiringLeaderUsed:false, luckyPointsUsed:[false,false,false], miSpellUsed:false, maSDUsed:false, aiSpellUsed:false, ftMistyStepUsed:false, ftSpellUsed:false, stInvisUsed:false, stSpellUsed:false, tpDetectUsed:false, dhmLevitateUsed:false, dhmDispelUsed:false, fadeAwayUsed:false, ftpMistyUsed:false, orcishFuryUsed:false, wemLongstriderUsed:false, wemPassUsed:false, mmSPUsed:[false,false], bardInspirationUsed:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, clericCDUsed:0, clericDIUsed:false, clericVisionsUsed:false, clericWardingFlareUsed:0, clericWrathStormUsed:0, clericWarPriestUsed:0, clericEmbodimentUsed:0, clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidCombatWildShapeUsed:false, druidNaturalRecoverySpent:0, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarryFormActive:false, druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFaithfulSummonsBeast1:"", druidFaithfulSummonsBeast2:"", druidFaithfulSummonsBeast3:"", druidFaithfulSummonsBeast4:"", druidFungalInfestationUsed:0, monkKiUsed:0, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkUltimateMercyUsed:false, paladinAvengingAngelActive:false, paladinPeerlessAthleteActive:false, paladinLOHSpent:0, paladinDivineSenseUsed:0, paladinCDUsed:0, paladinVowActive:false, rogueStrokeOfLuckUsed:false, rogueSpellThiefUsed:false,rogueSpellThiefSpell:"",rogueSpellThiefQ:"", rogueVersatileOn:false, rogueAssassinateAdv:false, rogueSupremeSneakOn:false, rogueImpostorOn:false, rogueAssassinateSurprised:false, rogueInsightfulOn:false, rogueUnerringEyeUsed:0, rogueAmbushMarked:false, rogueSwashPanacheOn:false, rogueMasterDuelistUsed:false, roguePhantomWailsUsed:0, roguePhantomGhostWalkUsed:false, roguePhantomGhostOn:false, roguePhantomProf:"", roguePhantomTrinkets:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?1:(p.roguePhantomTrinkets||0)),roguePhantomTrinketNames:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?["Free trinket - long rest"]:(p.roguePhantomTrinketNames||[])), rogueSoulDiceUsed:0, rogueSoulRegainUsed:false, rogueSoulVeilUsed:false, rogueSoulRendUsed:false, rogueSoulWhisperUsed:false, paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinHarnessUsed:0, paladinCleansingTouchUsed:0, rangerHideActive:false, rangerMADefActive:false, rangerFeyReinforcementsUsed:false, rangerMistyWandererUsed:0, rangerWrithingTideUsed:0, rangerSwarmDispersalUsed:0, rangerDreadAmbusherUsed:false, rangerDetectPortalUsed:false, rangerEtherealStepUsed:false, rangerPlanarMarked:false, rangerNemesisUsed:false, rangerSlayersPreyOn:false, rangerHuntersSenseUsed:0, paladinGloriousDefenseUsed:0, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, companions:(p.companions||[]).filter(c=>c.id!=="wildshape-form"&&c.id!==HOUND_ID&&!(c.id||"").toString().startsWith("fungal-zombie-")&&!(c.id||"").toString().startsWith("faithfulsummons-"))}));
  setF("wisSpellUsed_ConsultTheSpirits", false);
  setF("libItemState", resetLibItemUses(char, libEntries, "long"));
  setF("fighterIndomitableUsed", 0);
@@ -8275,6 +8294,18 @@ function App() {
             </div>
           </>);
         })()}
+        {char.wizOverBack&&char.charClass==="Wizard"&&(<>
+          <div onClick={()=>setF("wizOverBack",null)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:10000}}/>
+          <div style={{position:"fixed",top:"50%",left:"50%",transform:"translate(-50%,-50%)",zIndex:10001,background:"var(--card)",border:"1px solid var(--red)",borderRadius:14,padding:"14px 16px",width:"min(320px,92vw)"}}>
+            <div style={{fontSize:13,fontWeight:800,color:"var(--red)",marginBottom:4}}>Overchannel backlash</div>
+            <div style={{fontSize:12,color:"var(--muted)",marginBottom:8}}>{char.wizOverBack.per}d12 necrotic per spell level × level {char.wizOverBack.lvl} = {char.wizOverBack.n}d12. This ignores resistance and immunity.</div>
+            <div style={{fontSize:28,fontWeight:800,textAlign:"center",marginBottom:10}}>{char.wizOverBack.total} <span style={{fontSize:12,fontWeight:600,color:"var(--muted)"}}>necrotic</span></div>
+            <div style={{display:"flex",gap:8,justifyContent:"flex-end",alignItems:"center"}}>
+              <button style={{background:"none",border:"none",color:"var(--muted)",fontSize:12,cursor:"pointer",textDecoration:"underline"}} onClick={()=>setF("wizOverBack",null)}>Dismiss</button>
+              <button style={{padding:"8px 14px",fontSize:13,fontWeight:700,borderRadius:8,border:"1px solid var(--red)",background:"rgba(239,68,68,0.12)",color:"var(--red)",cursor:"pointer"}} onClick={()=>{const t=char.wizOverBack.total;setF("wizOverBack",null);applyDamage(t);}}>Take {char.wizOverBack.total} damage</button>
+            </div>
+          </div>
+        </>)}
         {tab==="core" && (
           <div className="panel panel-core">
 
@@ -23154,6 +23185,34 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <FC key="am" label="Alter Memories (14th)" minLvl={14}>
                                                 <Body>When you cast an enchantment spell to charm one or more creatures, you can make one of them unaware it was charmed. Also, once before the spell expires, use your action to make that creature forget some of the time it spent charmed; it makes an Intelligence save, and on a success it loses no memories. You can choose a shorter span, but never longer than the spell's duration.</Body>
                                                 {saveRow("wizAlterMem","INT",spellDC,"The creature resists: it loses no memories.","The creature forgets up to "+memHrs+(memHrs===1?" hour":" hours")+" of the time it spent charmed. You can choose less, and no more than the spell's duration.")}
+                                              </FC>
+                                            );
+                                          }
+                                          if(trad==="School of Evocation (Wizard)"){
+                                            const oUses=char.wizOverUses||0;
+                                            const oArmed=!!char.wizOverArmed;
+                                            return wrapCol(
+                                              <FC key="ev" label="Evocation Savant (2nd)" minLvl={2}>
+                                                <Body>Copying an evocation spell into your spellbook costs half the usual gold and time.</Body>
+                                                {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Evocation copy: 1 hr · 25 gp per spell level</span>)}
+                                              </FC>,
+                                              <FC key="ss" label="Sculpt Spells (2nd)" minLvl={2}>
+                                                <Body>When you cast an evocation spell that affects other creatures you can see, choose 1 + the spell's level of them. Those creatures automatically succeed on their saving throws against the spell and take no damage if they would normally take half on a success.</Body>
+                                              </FC>,
+                                              <FC key="pc" label="Potent Cantrip (6th)" minLvl={6}>
+                                                <Body>When a creature succeeds on a saving throw against your damaging cantrip, it still takes half the cantrip's damage (if any) but suffers no additional effect from it.</Body>
+                                              </FC>,
+                                              <FC key="ee" label="Empowered Evocation (10th)" minLvl={10}>
+                                                <Body>Add your Intelligence modifier to the damage roll of any wizard evocation spell you cast.</Body>
+                                                {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Evocation damage: {intMod>=0?"+":""}{intMod}</span>)}
+                                              </FC>,
+                                              <FC key="oc" label="Overchannel (14th)" minLvl={14}>
+                                                <Body>When you cast a wizard spell of 5th level or lower that deals damage, you can deal maximum damage with it. The first use before a long rest has no ill effect. Each use after that costs you 2d12 necrotic damage per spell level, and the dice per level go up by 1d12 with every further use. This damage ignores resistance and immunity.</Body>
+                                                <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
+                                                  <span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Uses: {oUses} · next cast: {oUses===0?"no cost":(oUses+1)+"d12 per spell level"}</span>
+                                                  <button style={oArmed?{...neutralBtn,borderColor:"var(--accent)",color:"var(--accent)",fontWeight:800}:neutralBtn} onClick={e=>{e.stopPropagation();setF("wizOverArmed",!oArmed);}}>{oArmed?"Armed — next damage roll maximized":"Overchannel next spell"}</button>
+                                                  {oUses>0&&<button style={linkBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizOverUses:0,wizOverArmed:false}));}}>↺ Reset</button>}
+                                                </div>
                                               </FC>
                                             );
                                           }
