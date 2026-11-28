@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3126";
+const SHEET_VERSION = "v3127";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23126,6 +23126,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                           if(trad==="School of Enchantment (Wizard)"){
                                             const gazeOn=!!char.wizGazeOn;
                                             const memHrs=Math.max(1,1+chaMod);
+                                            const endGaze=()=>setCharSaving(p=>{const n={...(p.saveResults||{})};delete n.wizGaze;return {...p,wizGazeOn:false,saveResults:n};});
                                             const dcPill=(t)=>flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{t}</span>);
                                             return wrapCol(
                                               <FC key="es" label="Enchantment Savant (2nd)" minLvl={2}>
@@ -23138,9 +23139,10 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>WIS save DC {spellDC}</span>
                                                   {gazeOn?<>
                                                     <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Gaze active</span>
-                                                    <button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizGazeOn",false);}}>↺ End</button>
-                                                  </>:<button style={neutralBtn} onClick={e=>{e.stopPropagation();setF("wizGazeOn",true);}}>Start Gaze</button>}
+                                                    <button style={linkBtn} onClick={e=>{e.stopPropagation();endGaze();}}>↺ End</button>
+                                                  </>:<button style={neutralBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>{const n={...(p.saveResults||{})};delete n.wizGaze;return {...p,wizGazeOn:true,saveResults:n};});}}>Start Gaze</button>}
                                                 </div>
+                                                {gazeOn&&saveRow("wizGaze","WIS",spellDC,"The creature resists: it isn't charmed, and you can't use Hypnotic Gaze on it again until you finish a long rest.","The creature is charmed until the end of your next turn: speed 0, incapacitated, and visibly dazed. Spend your action each turn to extend it.")}
                                               </FC>,
                                               <FC key="ic" label="Instinctive Charm (6th)" minLvl={6}>
                                                 <Body>When a creature you can see within 30 feet makes an attack roll against you, use your reaction to divert it, provided another creature is within the attack's range. The attacker makes a Wisdom save. On a failure, it must target the creature closest to it, not counting you or itself (the attacker picks if several are tied). On a success, you can't use this on that attacker again until you finish a long rest. Decide before you know whether the attack hits. Creatures that can't be charmed are immune.</Body>
@@ -31907,11 +31909,24 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       if(nm==="Hypnotic Gaze"&&char.charClass==="Wizard"){
                                         const gOn=!!char.wizGazeOn;
                                         const gDC=8+profBonus(oLvl)+abilityMod(eff.INT||10);
-                                        return wrapO(endO(<>
+                                        const gRes=char.saveResults?.wizGaze;
+                                        const gEnd=()=>setCharSaving(p=>{const n={...(p.saveResults||{})};delete n.wizGaze;return {...p,wizGazeOn:false,saveResults:n};});
+                                        const gSet=v=>setCharSaving(p=>({...p,saveResults:{...(p.saveResults||{}),wizGaze:v}}));
+                                        return wrapO(<>
+                                          {endO(<>
                                           <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>WIS save DC {gDC}</span>
                                           {gOn&&<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Gaze active</span>}
-                                          {gOn?<button style={oLink} onClick={e=>{e.stopPropagation();setF("wizGazeOn",false);}}>↺ End</button>:<button style={oBtn} onClick={e=>{e.stopPropagation();setF("wizGazeOn",true);}}>Start Gaze</button>}
-                                        </>));
+                                          {gOn?<button style={oLink} onClick={e=>{e.stopPropagation();gEnd();}}>↺ End</button>:<button style={oBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>{const n={...(p.saveResults||{})};delete n.wizGaze;return {...p,wizGazeOn:true,saveResults:n};});}}>Start Gaze</button>}
+                                          </>)}
+                                          {gOn&&<div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",marginTop:6}}>
+                                            <span style={{fontSize:12,color:"var(--red)",fontWeight:700}}>WIS save DC {gDC}</span>
+                                            <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(34,197,94,0.4)",background:gRes==="success"?"rgba(34,197,94,0.18)":"rgba(34,197,94,0.08)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();gSet("success");}}>✓ Succeeded</button>
+                                            <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(239,68,68,0.4)",background:gRes==="fail"?"rgba(239,68,68,0.18)":"rgba(239,68,68,0.08)",color:"var(--red)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();gSet("fail");}}>✗ Failed</button>
+                                            {gRes&&<button style={oLink} onClick={e=>{e.stopPropagation();setCharSaving(p=>{const n={...(p.saveResults||{})};delete n.wizGaze;return {...p,saveResults:n};});}}>↺ Clear</button>}
+                                          </div>}
+                                          {gOn&&gRes==="success"&&<div style={{fontSize:11,color:"var(--green)",marginTop:4}}>The creature resists: it isn't charmed, and you can't use Hypnotic Gaze on it again until a long rest.</div>}
+                                          {gOn&&gRes==="fail"&&<div style={{fontSize:11,color:"var(--red)",marginTop:4}}>Charmed until the end of your next turn: speed 0, incapacitated, dazed. Spend your action each turn to extend it.</div>}
+                                        </>);
                                       }
                                       if(nm==="Instinctive Charm"&&char.charClass==="Wizard"){
                                         const iDC=8+profBonus(oLvl)+abilityMod(eff.INT||10);
