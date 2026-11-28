@@ -1678,7 +1678,7 @@ window.DND_LIBRARY = {
  {id:"sc_enchantment", title:"School of Enchantment (Wizard)",category:"Subclass", phb:true, tags:"wizard,enchantment,PHB",desc:"A wizard who charms and bends minds. You compel with a hypnotic gaze, redirect attacks with instinctive charm, split your enchantment across two foes, and later alter memories. Subtle, social, and a master of influence.", notes:"Parent Class: Wizard. Features: Enchantment Savant, Hypnotic Gaze (incapacitate creature, reuse each turn), Instinctive Charm (redirect attack to nearest creature), Split Enchantment (target two creatures), Alter Memories."},
  {id:"sc_evocation", title:"School of Evocation (Wizard)", category:"Subclass", phb:true, tags:"wizard,evocation,PHB", desc:"A wizard who creates powerful elemental effects like fire, lightning, and cold. You sculpt your spells to spare allies, add Intelligence to cantrips, and later overchannel for maximum damage. For wizards who love big, flashy blasts.", notes:"Parent Class: Wizard. Features: Evocation Savant, Sculpt Spells, Potent Cantrip, Empowered Evocation, Overchannel."},
  {id:"sc_illusion", title:"School of Illusion (Wizard)", category:"Subclass", phb:true, tags:"wizard,illusion,deception,PHB", desc:"A wizard who dazzles the senses and befuddles the mind. You create flexible illusions, make them real in a pinch, and cast a copy of yourself to avoid damage. A trickster whose art makes anything possible.", notes:"Parent Class: Wizard. Features: Illusion Savant (half cost/time to copy Illusion spells), Improved Minor Illusion (bonus cantrip; sound and image in one casting, 2nd), Malleable Illusions (change an ongoing illusion as an action, 6th), Illusory Self (reaction: an attack against you automatically misses, 1/short or long rest, 10th), Illusory Reality (make one inanimate nonmagical part of an illusion real for 1 minute, 14th)."},
- {id:"sc_necromancy", title:"School of Necromancy (Wizard)", category:"Subclass", phb:true, tags:"wizard,necromancy,PHB", desc:"A wizard who explores the cosmic forces of life, death, and undeath. You gain energy from the dead you slay, raise sturdier undead, and command them. Dark, dramatic, and powerful.", notes:"Parent Class: Wizard. Features: Necromancy Savant, Grim Harvest (regain HP when spell kills), Undead Thralls (animate dead + extra undead), Inured to Undeath (necrotic resist, max HP immune), Command Undead."},
+ {id:"sc_necromancy", title:"School of Necromancy (Wizard)", category:"Subclass", phb:true, tags:"wizard,necromancy,PHB", desc:"A wizard who explores the cosmic forces of life, death, and undeath. You gain energy from the dead you slay, raise sturdier undead, and command them. Dark, dramatic, and powerful.", notes:"Parent Class: Wizard. Features: Necromancy Savant (half cost/time to copy Necromancy spells), Grim Harvest (regain 2x spell level HP, 3x for Necromancy, once per turn when a spell kills; not constructs or undead), Undead Thralls (animate dead in spellbook, one extra corpse, undead get extra HP and proficiency to damage), Inured to Undeath (necrotic resistance, HP max can't be reduced, 10th), Command Undead (action, CHA save, 14th)."},
  {id:"sc_transmutation",title:"School of Transmutation (Wizard)",category:"Subclass",phb:true,tags:"wizard,transmutation,PHB",desc:"A student of spells that modify energy and matter. You make minor alchemical changes, carry a stone with a lasting boon, and later become a shapechanger and a true master of change. A wizard who reshapes the world.", notes:"Parent Class: Wizard. Features: Transmutation Savant, Minor Alchemy (transmute materials), Transmuter's Stone (grant benefit: darkvision/speed/prof/resist), Shapechanger (Polymorph self), Master Transmuter."},
  {id:"sc_xge_warmagic", title:"War Magic (Wizard)", category:"Subclass", phb:false, tags:"wizard,combat,abjuration,XGE", desc:"A wizard who combines arcane prowess with fierce combat skill. You deflect attacks with a quick ward, add Intelligence to initiative, and surge with power after you counter magic. A battle-ready caster who holds the front line.", notes:"Parent Class: Wizard. Features: Arcane Deflection (2nd -- rxn to add +2 AC vs attack or +4 to save, but next turn can only cast cantrips), Tactical Wit (2nd -- INT mod to initiative), Power Surge (6th -- store spell energy when you counter or dispel magic, add 1d6 force dmg 1/turn when you spend a power surge), Durable Magic (10th -- +2 AC and all saves while concentrating), Deflecting Shroud (14th -- Arcane Deflection releases energy: 1d6 force dmg x INT mod to 3 nearby creatures)."},
  {id:"sc_berserker", title:"Path of the Berserker (Barbarian)", category:"Subclass", phb:true, tags:"barbarian,rage,PHB", desc:"Pure, unchecked violence. Frenzy gives you a bonus-action attack every turn while you rage, Mindless Rage shrugs off charm and fear, and later your presence intimidates a crowd. The price is exhaustion once the frenzy ends. For players who want to hit things, repeatedly.", notes:"Frenzy (3rd): While raging you can go into a frenzy. For the duration of your rage you can make a single melee weapon attack as a bonus action on each of your turns. When your rage ends you suffer one level of exhaustion | Mindless Rage (6th): You can't be charmed or frightened while raging. If you are charmed or frightened when you enter your rage, the effect is suspended for the duration of the rage | Intimidating Presence (10th): You can use your action to frighten someone with your menacing presence. One creature you can see within 30 ft must succeed on a WIS saving throw (DC = 8 + proficiency bonus + CHA modifier) or be frightened until end of your next turn. On success, the target is immune for 24 hours | Retaliation (14th): When you take damage from a creature within 5 feet of you, you can use your reaction to make a melee weapon attack against that creature"},
@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3146";
+const SHEET_VERSION = "v3147";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5871,6 +5871,7 @@ function App() {
   const [slotsOpen, setSlotsOpen] = useState(true);
   const [bookOpen, setBookOpen] = useState(true);
   const [spellPopup, setSpellPopup] = useState(null);
+  React.useEffect(()=>{ if(char.charClass!=="Wizard"||char.wizTradition!=="School of Necromancy (Wizard)") return; const wl=char.multiClassLevel>0?char.classLevel:char.level||1; if(wl<6) return; if((char.wizSpellbook||[]).includes("Animate Dead")) return; setCharSaving(p=>({...p,wizSpellbook:[...(Array.isArray(p.wizSpellbook)?p.wizSpellbook:[]),"Animate Dead"]})); },[char.charClass,char.wizTradition,char.level,char.classLevel,char.multiClassLevel,char.wizSpellbook]);
   React.useEffect(()=>{ if(spellPopup) return; setSpellRoll({}); setCharSaving(p=>{ const sr=p.saveResults||{}; const ks=Object.keys(sr).filter(k=>k.indexOf("spSave_")===0); if(!ks.length) return p; const n={...sr}; ks.forEach(k=>delete n[k]); return {...p,saveResults:n}; }); },[spellPopup]);
   const [spellRoll, setSpellRoll] = useState({});
   const [spellAtkRoll, setSpellAtkRoll] = useState({});
@@ -9167,6 +9168,7 @@ function App() {
                   ...infernalResists.map(d=>({type:"Resistance",damage:d,racial:false,auto:true,label:"Infernal Constitution"})),
                   ...avatarOfBattleResistances.map(d=>({type:"Resistance",damage:d+" (nonmagical)",racial:false,auto:true,label:"Avatar of Battle"})),
                   ...(hasForgeFireResist?[{type:"Resistance",damage:"Fire",racial:false,auto:true,label:"Soul of the Forge"}]:[]),
+                  ...(char.charClass==="Wizard"&&char.wizTradition==="School of Necromancy (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10&&!(char.resistances||[]).find(x=>x.toLowerCase()==="necrotic")?[{type:"Resistance",damage:"Necrotic",racial:false,auto:true,label:"Inured to Undeath"}]:[]),
                   ...(hasGuardedMind?[{type:"Resistance",damage:"Psychic",racial:false,auto:true,label:"Guarded Mind"}]:[]),
                   ...(hasHillRunePoison?[{type:"Resistance",damage:"Poison",racial:false,auto:true,label:"Hill Rune"}]:[]),
                   ...hillRuneActiveTypes.map(d=>({type:"Resistance",damage:d,racial:false,auto:true,label:"Hill Rune (invoked)"})),
@@ -23274,6 +23276,42 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>
                                             );
                                           }
+                                          if(trad==="School of Necromancy (Wizard)"){
+                                            const gLvl=char.wizGrimLvl||0;
+                                            const gNec=!!char.wizGrimNecro;
+                                            const gHeal=gLvl*(gNec?3:2);
+                                            const gBullet=(t)=><div style={{display:"flex",gap:6}}><span style={{color:"var(--accent)"}}>•</span><span>{t}</span></div>;
+                                            return wrapCol(
+                                              <FC key="ns" label="Necromancy Savant (2nd)" minLvl={2}>
+                                                <Body>Copying a necromancy spell into your spellbook costs half the usual gold and time.</Body>
+                                                {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Necromancy copy: 1 hr · 25 gp per spell level</span>)}
+                                              </FC>,
+                                              <FC key="gh" label="Grim Harvest (2nd)" minLvl={2}>
+                                                <Body>Once per turn, when your spell of 1st level or higher kills one or more creatures, you regain hit points equal to twice the spell's level, or three times its level if it's a necromancy spell. Killing constructs or undead gives you nothing.</Body>
+                                                <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",marginTop:6}}>
+                                                  <span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Spell level</span>
+                                                  {[1,2,3,4,5,6,7,8,9].map(n=><button key={n} className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",...(gLvl===n?{background:"rgba(var(--accent-rgb),0.2)",borderColor:"var(--accent)",color:"var(--accent)",fontWeight:700}:{})}} onClick={e=>{e.stopPropagation();setF("wizGrimLvl",gLvl===n?0:n);}}>{n}</button>)}
+                                                  <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",...(gNec?{background:"rgba(var(--accent-rgb),0.2)",borderColor:"var(--accent)",color:"var(--accent)",fontWeight:700}:{})}} onClick={e=>{e.stopPropagation();setF("wizGrimNecro",!gNec);}}>Necromancy spell</button>
+                                                </div>
+                                                {flexEnd(<button style={gLvl?neutralBtn:{...neutralBtn,opacity:0.45,cursor:"default"}} disabled={!gLvl} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,hp:{...p.hp,current:Math.min(p.hp?.max||0,(p.hp?.current||0)+gHeal)}}));}}>{gLvl?"Regain "+gHeal+" HP":"Pick the spell level"}</button>)}
+                                              </FC>,
+                                              <FC key="ut" label="Undead Thralls (6th)" minLvl={6}>
+                                                <Body>Animate dead is added to your spellbook automatically if it isn't there. When you cast it, you can target one extra corpse or pile of bones. Any undead you create with a necromancy spell also gets:</Body>
+                                                <div style={{paddingLeft:10,display:"flex",flexDirection:"column",gap:3,fontSize:11,color:"var(--text)",marginTop:4}}>
+                                                  {gBullet("Hit point maximum raised by your wizard level.")}
+                                                  {gBullet("Your proficiency bonus added to its weapon damage rolls.")}
+                                                </div>
+                                                {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Undead: +{lvl} max HP · +{pb} weapon damage</span>)}
+                                              </FC>,
+                                              <FC key="iu" label="Inured to Undeath (10th)" minLvl={10}>
+                                                <Body>You have resistance to necrotic damage, and your hit point maximum can't be reduced.</Body>
+                                              </FC>,
+                                              <FC key="cu" label="Command Undead (14th)" minLvl={14}>
+                                                <Body>As an action, pick one undead you can see within 60 feet, even one made by another wizard. It makes a Charisma save against your spell save DC, with advantage if its Intelligence is 8 or higher. On a failure it becomes friendly and obeys you until you use this on another creature.</Body>
+                                                {saveRow("wizCmdUndead","CHA",spellDC,"The undead resists, and you can't use Command Undead on it again.","The undead is friendly and obeys your commands. If its Intelligence is 12 or higher, it repeats the save at the end of every hour until it breaks free.")}
+                                              </FC>
+                                            );
+                                          }
                                           /*WIZ_BRANCHES_END*/
                                           return(
                                             <div style={{fontSize:12,color:"var(--subtle)",fontStyle:"italic",padding:"8px 0"}}>Full interactive feature cards for {trad.replace(/\s*\(Wizard\)\s*$/,"")} haven't been built yet.</div>
@@ -31668,6 +31706,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       "Hidden Paths — Teleport Ally":"Touch a willing creature and teleport it up to 30 feet to an unoccupied space you can see.",
                                       "Hidden Paths — Teleport Self":"Teleport up to 60 feet to an unoccupied space you can see. Uses equal your WIS modifier (minimum 1) and return on a long rest.",
                                       "Shadow Step":"From dim light or darkness, teleport up to 60 feet to an unoccupied space you can see that is also dim or dark. Your next melee attack this turn has advantage.",
+                                      "Command Undead":"Pick an undead within 60 feet (even another wizard's); it makes a Charisma save, with advantage at Intelligence 8+. On a failure it becomes friendly and obeys you until you use this on another creature; at Intelligence 12+ it repeats the save every hour.",
                                       "Malleable Illusions":"While an illusion spell of 1 minute or longer is running and you can see it, reshape it within the spell's normal parameters.",
                                       "Illusory Self":"When a creature attacks you, an illusory double takes the hit: the attack automatically misses and the double vanishes. Recharges on a short or long rest.",
                                       "Illusory Reality":"Make one inanimate, nonmagical object in an illusion you cast (1st level or higher) real for 1 minute. It can't deal damage or directly harm anyone.",
@@ -31999,6 +32038,21 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         </div>);
                                       };
                                       const wisO=Math.max(1,abilityMod(eff.WIS||10));
+                                      if(nm==="Command Undead"&&char.charClass==="Wizard"){
+                                        const cDC=8+profBonus(oLvl)+abilityMod(eff.INT||10);
+                                        const cRes=char.saveResults?.wizCmdUndead;
+                                        const cSet=v=>setCharSaving(p=>({...p,saveResults:{...(p.saveResults||{}),wizCmdUndead:v}}));
+                                        return wrapO(<>
+                                          <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+                                            <span style={{fontSize:12,color:"var(--red)",fontWeight:700}}>CHA save DC {cDC}</span>
+                                            <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(34,197,94,0.4)",background:cRes==="success"?"rgba(34,197,94,0.18)":"rgba(34,197,94,0.08)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();cSet("success");}}>✓ Succeeded</button>
+                                            <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(239,68,68,0.4)",background:cRes==="fail"?"rgba(239,68,68,0.18)":"rgba(239,68,68,0.08)",color:"var(--red)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();cSet("fail");}}>✗ Failed</button>
+                                            {cRes&&<button style={oLink} onClick={e=>{e.stopPropagation();setCharSaving(p=>{const n={...(p.saveResults||{})};delete n.wizCmdUndead;return {...p,saveResults:n};});}}>↺ Clear</button>}
+                                          </div>
+                                          {cRes==="success"&&<div style={{fontSize:11,color:"var(--green)",marginTop:4}}>The undead resists, and you can't use Command Undead on it again.</div>}
+                                          {cRes==="fail"&&<div style={{fontSize:11,color:"var(--red)",marginTop:4}}>The undead is friendly and obeys you. At Intelligence 12 or higher it repeats the save every hour until it breaks free.</div>}
+                                        </>);
+                                      }
                                       if(nm==="Illusory Self"&&char.charClass==="Wizard"){
                                         const isU=!!char.wizIllSelfUsed;
                                         return wrapO(endO(<>
@@ -35147,6 +35201,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
               if(char.charClass==="Monk"&&char.monasticTradition==="Way of the Open Hand (Monk)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) actFeatures.push("Wholeness of Body");
               if(char.charClass==="Druid"&&char.druidCircle==="Circle of Dreams (Druid)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) actFeatures.push("Hidden Paths — Teleport Ally");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Conjuration (Wizard)"){ const wcL=char.multiClassLevel>0?char.classLevel:char.level||1; if(wcL>=2) actFeatures.push("Minor Conjuration"); if(wcL>=6) actFeatures.push("Benign Transposition"); }
+              if(char.charClass==="Wizard"&&char.wizTradition==="School of Necromancy (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14) actFeatures.push("Command Undead");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Illusion (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) actFeatures.push("Malleable Illusions");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Divination (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) actFeatures.push("The Third Eye");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Enchantment (Wizard)") actFeatures.push("Hypnotic Gaze");
