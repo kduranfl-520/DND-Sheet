@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3158";
+const SHEET_VERSION = "v3159";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23481,9 +23481,9 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <FC key="mt" label="Master Transmuter (14th)" minLvl={14}>
                                                 <Body>As an action, spend your transmuter's stone in one burst and choose an effect. The stone is destroyed and can't be remade until you finish a long rest.</Body>
                                                 <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:6}}>
-                                                  {mtOpts.map(([o,t])=><div key={o} style={{display:"flex",alignItems:"center",gap:8}}>
+                                                  {(gone&&char.wizMasterLast?mtOpts.filter(x=>x[0]===char.wizMasterLast):mtOpts).map(([o,t])=><div key={o} style={{display:"flex",alignItems:"center",gap:8}}>
                                                     <span style={{color:"var(--muted)"}}>•</span>
-                                                    <button style={{...neutralBtn,flexShrink:0,opacity:stone?1:0.5}} disabled={!stone} onClick={e=>{e.stopPropagation();mtUse(o);}}>{o}</button>
+                                                    <button style={{...neutralBtn,flexShrink:0,opacity:(stone||gone)?1:0.5,...(gone?{borderColor:"var(--accent)",color:"var(--accent)",fontWeight:800}:{})}} disabled={!stone||gone} onClick={e=>{e.stopPropagation();mtUse(o);}}>{o}</button>
                                                     <span style={{fontSize:12,lineHeight:1.35,flex:1}}>{t}</span>
                                                   </div>)}
                                                   {gone&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8}}><span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>{char.wizMasterLast?char.wizMasterLast+" used — ":""}stone destroyed until a long rest</span><button style={linkBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizStoneGone:false,wizMasterLast:""}));}}>↺ Reset</button></div>}
