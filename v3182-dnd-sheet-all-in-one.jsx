@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3181";
+const SHEET_VERSION = "v3182";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23617,7 +23617,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 </div>
                                               </FC>,
                                               <FC key="as" label="Awakened Spellbook (2nd)" minLvl={2}>
-                                                <Body>While holding your spellbook, you can use it as a spellcasting focus for your wizard spells.</Body>
+                                                <Body>Special inks and old incantations handed down through your order have woken a spark of arcane awareness in your spellbook. While holding it, you can use it as a spellcasting focus for your wizard spells.</Body>
                                                 <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4}}>
                                                   {bullet2("When you cast a wizard spell with a spell slot, you can change its damage type to one shown in another spell in your book of the same level as the slot you spend.")}
                                                   {bullet2("Cast a wizard spell as a ritual using its normal casting time instead of adding 10 minutes (once per long rest).")}
