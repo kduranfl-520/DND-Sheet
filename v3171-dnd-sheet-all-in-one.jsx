@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3170";
+const SHEET_VERSION = "v3171";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8435,7 +8435,6 @@ function App() {
                       }}>
                       {ABILITY_NAMES[k]}
                       {k==="CHA"&&char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🌟 ADV</span>}
-                      {k==="CON"&&wizBSOn()&&<span title={"Bladesong: +"+wizBSAC()+" to Constitution checks to keep concentration on a spell"} style={{fontSize:10,color:"var(--green)",marginLeft:3,fontWeight:800}}>+{wizBSAC()} conc.</span>}
                       {k==="CON"&&char.charClass==="Warlock"&&!!char.concentrating&&warHas("Eldritch Mind")&&<span title="Eldritch Mind: advantage while concentrating" style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🧠 ADV</span>}
                     </div>
 
