@@ -29,7 +29,6 @@
   <div id="root"></div>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone@7.23.2/babel.min.js"></script>
   <script>
     window.useState    = React.useState;
     window.useCallback = React.useCallback;
@@ -106,6 +105,17 @@
     function loadSheet(filename) {
       loadedName = filename;
       document.querySelector('#loading p').textContent = 'Loading ' + filename + '...';
+      // Fast path: a pre-compiled copy (same name, .js) skips downloading and running Babel
+      var compiledName = filename.replace(/\.jsx$/i, '.js');
+      fetch(compiledName, { cache: 'no-cache' })
+        .then(function(r) { if (!r.ok) throw new Error('no compiled copy'); return r.text(); })
+        .then(function(code) {
+          new Function('React','ReactDOM','window', code)(React, ReactDOM, window);
+          document.getElementById('loading').style.display = 'none';
+        })
+        .catch(function() { loadFromSource(filename); });
+    }
+    function loadFromSource(filename) {
       fetch(filename, { cache: 'no-cache' })
         .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
         .then(function(src) { return ensureBabel().then(function() { return src; }); })
