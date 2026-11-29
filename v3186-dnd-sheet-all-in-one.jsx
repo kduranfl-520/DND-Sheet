@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3185";
+const SHEET_VERSION = "v3186";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23600,7 +23600,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             );
                                           }
                                           if(trad==="Order of Scribes (Wizard)"){
-                                            const bullet2=(t)=><div style={{display:"flex",gap:8,fontSize:12,lineHeight:1.35}}><span style={{color:"var(--muted)"}}>•</span><span style={{flex:1}}>{t}</span></div>;
+                                            const bullet2=(k,t)=><div style={{display:"flex",gap:6,fontSize:11,lineHeight:1.4}}><span style={{color:"var(--muted)"}}>•</span><span style={{flex:1}}><b style={{color:"var(--accent)"}}>{k}</b><span style={{color:"var(--muted)"}}> — {t}</span></span></div>;
                                             const mindOn=!!char.wizMindOn;
                                             const mSus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];
                                             const mSlots=Array.isArray(slots)?slots:[];
@@ -23609,28 +23609,28 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             return wrapCol(
                                               <FC key="wq" label="Wizardly Quill (2nd)" minLvl={2}>
                                                 <Body>As a bonus action, create a Tiny magic quill in your free hand. It needs no ink and writes in a color you choose.</Body>
-                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4}}>
-                                                  {bullet2("Copying a spell into your spellbook takes you 2 minutes per spell level.")}
-                                                  {bullet2("As a bonus action, you can wave it over text within 5 feet to erase that text.")}
-                                                  {bullet2("It disappears if you create another quill or if you die.")}
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
+                                                  {bullet2("Copying spells","takes you 2 minutes per spell level when copying into your spellbook.")}
+                                                  {bullet2("Erasing","as a bonus action, wave it over text within 5 feet to erase that text.")}
+                                                  {bullet2("Ending","it disappears if you create another quill or if you die.")}
                                                 </div>
                                               </FC>,
                                               <FC key="as" label="Awakened Spellbook (2nd)" minLvl={2}>
                                                 <Body>Special inks and old incantations handed down through your order have woken a spark of arcane awareness in your spellbook. While holding it, you can use it as a spellcasting focus for your wizard spells and gain the following benefits.</Body>
-                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4}}>
-                                                  {bullet2("When you cast a wizard spell with a spell slot, you can change its damage type to one shown in another spell in your book of the same level as the slot you spend.")}
-                                                  {bullet2("Cast a wizard spell as a ritual using its normal casting time instead of adding 10 minutes (once per long rest).")}
-                                                  {bullet2("During a short rest, you can copy the book's spells into a new book with your quill. The spells leave the old book when the rest ends, and its awareness moves into the new one.")}
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
+                                                  {bullet2("Damage type","when you cast a wizard spell with a slot, change its damage type to one from another spell in your book of the same level as the slot (choose it on the spell's card).")}
+                                                  {bullet2("Ritual casting","cast a wizard spell as a ritual at its normal casting time instead of adding 10 minutes (once per long rest).")}
+                                                  {bullet2("Book transfer","during a short rest, copy the book's spells into a new book with your quill. The spells leave the old book when the rest ends, and its awareness moves into the new one.")}
                                                 </div>
                                                 {onceRow("wizRitualUsed","Ready — 1 ritual at normal casting time","Used — recharges on a Long Rest")}
                                               </FC>,
                                               <FC key="mm" label="Manifest Mind (6th)" minLvl={6}>
                                                 <Body>As a bonus action while your book is on you, manifest its mind as a Tiny, intangible spectral object within 60 feet. It takes up no space and sheds dim light in a 10-foot radius.</Body>
-                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4}}>
-                                                  {bullet2("Darkvision 60 ft. You share what it sees and hears, no action required.")}
-                                                  {bullet2("On your turn, cast a wizard spell as if you were in the mind's space, using its senses. You can do this a number of times equal to your proficiency bonus per long rest.")}
-                                                  {bullet2("As a bonus action, move it up to 30 feet to a space you or it can see. It can pass through creatures but not objects.")}
-                                                  {bullet2("It ends if it gets more than 300 feet from you, if Dispel Magic is cast on it, if the book is destroyed, if you die, or if you dismiss it as a bonus action.")}
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
+                                                  {bullet2("Senses","darkvision 60 ft. You share what it sees and hears, no action required.")}
+                                                  {bullet2("Casting through it","on your turn, cast a wizard spell as if you were in the mind's space, using its senses. Proficiency bonus times per long rest.")}
+                                                  {bullet2("Moving it","as a bonus action, move it up to 30 feet to a space you or it can see. It can pass through creatures but not objects.")}
+                                                  {bullet2("Ending","it ends if it gets more than 300 feet from you, if Dispel Magic is cast on it, if the book is destroyed, if you die, or if you dismiss it as a bonus action.")}
                                                 </div>
                                                 {pipRow("wizMindCastUsed",pb)}
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
@@ -23649,11 +23649,11 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>,
                                               <FC key="ms" label="Master Scrivener (10th)" minLvl={10}>
                                                 <Body>When you finish a long rest, you can use your quill to copy one spell from your book (within 5 feet) onto a blank scroll.</Body>
-                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4}}>
-                                                  {bullet2("The spell must be 1st or 2nd level with a casting time of 1 action. On the scroll it counts as one level higher.")}
-                                                  {bullet2("Read the scroll as an action to cast it. Only you can understand it.")}
-                                                  {bullet2("The spell is gone when you cast it or when you finish your next long rest.")}
-                                                  {bullet2("Your quill halves the gold and time needed to make spell scrolls.")}
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
+                                                  {bullet2("Spell choice","1st or 2nd level with a casting time of 1 action. On the scroll it counts as one level higher.")}
+                                                  {bullet2("Casting","read the scroll as an action. Only you can understand it.")}
+                                                  {bullet2("Duration","the spell is gone when you cast it or when you finish your next long rest.")}
+                                                  {bullet2("Scroll crafting","your quill halves the gold and time needed to make spell scrolls.")}
                                                 </div>
                                                 {toggleRow("wizScrollOn","Scroll prepared (lasts until your next long rest)","No scroll prepared","↺ Clear","Mark scroll prepared")}
                                               </FC>,
