@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3171";
+const SHEET_VERSION = "v3172";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23576,9 +23576,10 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <FC key="sod" label="Song of Defense (10th)" minLvl={10}>
                                                 <Body>While Bladesong is active, when you take damage you can use your reaction to spend a spell slot. The damage is reduced by 5 times the level of the slot.</Body>
                                                 {bsOn&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6,flexWrap:"wrap",marginTop:6}}>
-                                                  <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Spend a slot:</span>
-                                                  {sodOpts.map(l=><button key={l} style={neutralBtn} onClick={e=>{e.stopPropagation();sodSpend(l);}}>{ordB(l)} (−{5*l})</button>)}
-                                                  {sodOpts.length===0&&<span style={{fontSize:11,color:"var(--muted)"}}>no spell slots left</span>}
+                                                  {sodOpts.length>0?<select value="" onClick={e=>e.stopPropagation()} onChange={e=>{const l=parseInt(e.target.value);if(l)sodSpend(l);}} style={{padding:"4px 6px",borderRadius:6,background:"var(--card)",border:"1px solid rgba(var(--accent-rgb),0.4)",color:"var(--accent)",fontSize:12,cursor:"pointer",fontFamily:"inherit"}}>
+                                                    <option value="">-- Spend a slot --</option>
+                                                    {sodOpts.map(l=><option key={l} value={l}>{ordB(l)} level (−{5*l} damage)</option>)}
+                                                  </select>:<span style={{fontSize:11,color:"var(--muted)"}}>no spell slots left</span>}
                                                 </div>}
                                                 {char.wizSongDefLvl>0&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,marginTop:6}}>
                                                   <span style={{fontSize:11,color:"var(--green)",fontWeight:700}}>Damage reduced by {5*char.wizSongDefLvl} ({ordB(char.wizSongDefLvl)}-level slot spent)</span>
@@ -32339,8 +32340,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         const opts2=Array.from({length:9},(_,k)=>k+1).filter(l=>(sl2[l-1]||0)-(sus2[l-1]||0)>0);
                                         return wrapO(endO(<>
                                           {!bsO2&&<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Needs Bladesong active</span>}
-                                          {bsO2&&<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Spend a slot:</span>}
-                                          {bsO2&&opts2.map(l=><button key={l} style={oBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>{const cur=Array.from({length:9},(_,k)=>(Array.isArray(p.spellSlotsUsed)?p.spellSlotsUsed:[])[k]||0);cur[l-1]=cur[l-1]+1;return {...p,spellSlotsUsed:cur,wizSongDefLvl:l};});}}>{l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th"} (−{5*l})</button>)}
+                                          {bsO2&&(opts2.length>0?<select value="" onClick={e=>e.stopPropagation()} onChange={e=>{const l=parseInt(e.target.value);if(!l)return;setCharSaving(p=>{const cur=Array.from({length:9},(_,k)=>(Array.isArray(p.spellSlotsUsed)?p.spellSlotsUsed:[])[k]||0);cur[l-1]=cur[l-1]+1;return {...p,spellSlotsUsed:cur,wizSongDefLvl:l};});}} style={{padding:"4px 6px",borderRadius:6,background:"var(--card)",border:"1px solid rgba(var(--accent-rgb),0.4)",color:"var(--accent)",fontSize:12,cursor:"pointer",fontFamily:"inherit"}}>
+                                            <option value="">-- Spend a slot --</option>
+                                            {opts2.map(l=><option key={l} value={l}>{l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th"} level (−{5*l} damage)</option>)}
+                                          </select>:<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>no spell slots left</span>)}
                                           {char.wizSongDefLvl>0&&<><span style={{fontSize:11,color:"var(--green)",fontWeight:700}}>Reduced by {5*char.wizSongDefLvl}</span><button style={oLink} onClick={e=>{e.stopPropagation();setF("wizSongDefLvl",0);}}>↺ Clear</button></>}
                                         </>));
                                       }
