@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3193";
+const SHEET_VERSION = "v3194";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23682,7 +23682,11 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 <Body>While your book is on you, you have advantage on Intelligence (Arcana) checks.</Body>
                                                 <Body>When you take damage while your Manifest Mind is out, you can use your reaction to dismiss the mind and prevent all of that damage. Then roll 3d6. Your book loses spells of your choice whose combined levels equal or exceed the roll. If it can't cover the roll, you drop to 0 hit points. You can't cast the lost spells for 1d6 long rests, even from scrolls or other books; then they return.</Body>
                                                 {!mindOn&&<div style={{fontSize:11,color:"var(--muted)",textAlign:"right",marginTop:4}}>Needs Manifest Mind active</div>}
-                                                {onceRow("wizWordUsed","Ready — reaction, 1 use per long rest","Used — recharges on a Long Rest")}
+                                                <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
+                                                  <span style={{fontSize:11,color:char.wizWordUsed?"var(--muted)":"var(--accent)",fontWeight:700}}>{char.wizWordUsed?"Used — recharges on a Long Rest":"Ready — reaction, 1 use per long rest"}</span>
+                                                  {char.wizWordUsed?<button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizWordUsed",false);}}>↺ Reset</button>
+                                                  :<button style={{...neutralBtn,opacity:mindOn?1:0.5}} disabled={!mindOn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizWordUsed:true,wizMindOn:false}));{const rolls=[0,0,0].map(()=>Math.floor(Math.random()*6)+1);const total=rolls[0]+rolls[1]+rolls[2];setSkillRoll({label:"One with the Word — spell levels lost (3d6)",roll:rolls[0],bonus:0,total,isCrit:false,isFail:false,sides:6,r1:rolls[0],r2:null,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:0,dmgType:"levels of spells lost",dmgDice:"3d6",diceSides:6,baseDiceCount:3});}}}>Dismiss mind · 🎲 3d6</button>}
+                                                </div>
                                               </FC>
                                             );
                                           }
@@ -32472,7 +32476,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           {!mOnW&&!wUsed&&<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Needs Manifest Mind active</span>}
                                           {wUsed&&<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Used — recharges on a Long Rest</span>}
                                           {wUsed?<button style={oLink} onClick={e=>{e.stopPropagation();setF("wizWordUsed",false);}}>↺ Reset</button>
-                                          :<button style={mOnW?oBtn:oOff} disabled={!mOnW} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizWordUsed:true,wizMindOn:false}));}}>Use</button>}
+                                          :<button style={mOnW?oBtn:oOff} disabled={!mOnW} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizWordUsed:true,wizMindOn:false}));{const rolls=[0,0,0].map(()=>Math.floor(Math.random()*6)+1);const total=rolls[0]+rolls[1]+rolls[2];setSkillRoll({label:"One with the Word — spell levels lost (3d6)",roll:rolls[0],bonus:0,total,isCrit:false,isFail:false,sides:6,r1:rolls[0],r2:null,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:0,dmgType:"levels of spells lost",dmgDice:"3d6",diceSides:6,baseDiceCount:3});}}}>Dismiss mind · 🎲 3d6</button>}
                                         </>));
                                       }
                                       if(nm==="Command Undead"&&char.charClass==="Wizard"){
