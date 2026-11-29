@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3191";
+const SHEET_VERSION = "v3192";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23660,7 +23660,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   {bullet2("Duration","the spell is gone when you cast it or when you finish your next long rest.")}
                                                   {bullet2("Scroll crafting","your quill halves the gold and time needed to make spell scrolls.")}
                                                 </div>
-                                                {(()=>{const book=Array.isArray(char.wizSpellbook)?char.wizSpellbook:[];const opts=book.filter(n=>{const d=SPELL_DATA[n];return d&&(d.level===1||d.level===2)&&String(d.cast||"").toLowerCase()==="1 action";}).sort();const cur=char.wizScrollSpell||"";const lv=cur?(SPELL_DATA[cur]?.level||0)+1:0;return <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
+                                                {(()=>{const book=Array.isArray(char.wizSpellbook)?char.wizSpellbook:[];const opts=book.filter(n=>{const d=SPELL_DATA[n];return d&&(d.level===1||d.level===2)&&String(d.cast||"").toLowerCase()==="1 action";}).sort();const cur=char.wizScrollSpell||"";const lv=cur?(SPELL_DATA[cur]?.level||0)+1:0;return <><div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
                                                   {cur?<>
                                                     <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Scroll: {cur} (cast as {lv===2?"2nd":"3rd"} level)</span>
                                                     <button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizScrollSpell","");}}>↺ Used / Clear</button>
@@ -23668,7 +23668,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                     <option value="">-- Write a spell onto a scroll --</option>
                                                     {opts.map(n=><option key={n} value={n}>{n} ({SPELL_DATA[n].level===1?"1st":"2nd"} level)</option>)}
                                                   </select>:<span style={{fontSize:11,color:"var(--muted)"}}>No 1st or 2nd-level spells with a 1-action casting time in your spellbook</span>)}
-                                                </div>;})()}
+                                                </div>{cur&&SPELL_DATA[cur]&&<div style={{marginTop:6}}><SpellSaveBox name={cur} sd={SPELL_DATA[cur]} dc={spellDC} saveKey={"wizScroll_"+cur} char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/></div>}</>;})()}
                                               </FC>,
                                               <FC key="ow" label="One with the Word (14th)" minLvl={14}>
                                                 <Body>While your book is on you, you have advantage on Intelligence (Arcana) checks.</Body>
