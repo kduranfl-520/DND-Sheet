@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3172";
+const SHEET_VERSION = "v3173";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -28661,6 +28661,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
    && (wAbil==="STR"||(wAbil==="DEX/STR"&&abilityMod(eff.STR||10)>=abilityMod(eff.DEX||10)))
    && !((wEntry?.tags||"").toLowerCase().includes("ranged")))
    ? ((char.level||1)>=16?4:(char.level||1)>=9?3:2) : 0;
+ const bsVicB=(wizBSOn()&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14&&!((wEntry?.tags||"").toLowerCase().includes("ranged")))?wizBSAC():0;
  const hasThrownWeaponStyle=char.classFightingStyle==="Thrown Weapon Fighting"||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting";
  const thrownWeaponBonus=(hasThrownWeaponStyle&&char.thrownWeaponFightingWeapon===name)?2:0;
  const hasChargerFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Charger");
@@ -28705,7 +28706,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         const mxG=warLifedrinker(item,magicExtraRoll(name,c.magicExtraOn,finalHit,isCrit,dmgType));
                                         const hitTotal=finalHit+atkBonus;
                                         const hexCurseB=(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)"&&c.warHexCurseOn)?pb:0;
-                                        const totalDmgBonus=dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+blessedWeaponBonus2+magicB+sporeTotal+hexCurseB;
+                                        const totalDmgBonus=dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+blessedWeaponBonus2+magicB+sporeTotal+hexCurseB+bsVicB;
                                         const dmgTotal=dmgRolls.reduce((a,b)=>a+b,0)+totalDmgBonus;
                                         setSkillRoll({
                                           label:(c.rageActive?"🔥 ":"")+(chargerBonus>0?"⚡ ":"")+(duelingBonus>0?"⚔️ ":"")+(thrownWeaponBonus>0?"🪃 ":"")+(sporeEligible?"🍄 ":"")+name+(recklessAdv?" ⚡":"")+(isCrit?" 💥":"")+(sporeEligible?" (+"+sporeRolls.length+"d6 necrotic)":""),
@@ -28719,7 +28720,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           allDmgRolls:dmgRolls,diceSides:sides,
                                           baseDiceCount:diceCount,brutalDice,isMelee,
                                         });
-                                      }}>{dmgDice}{(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus)!==0?(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus>0?" +":" ")+(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus):""}{rageBonus>0?<span style={{fontSize:9,color:"var(--amber)",marginLeft:2}}>🔥</span>:null}{chargerBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚡+5</span>:null}{duelingBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚔️+2</span>:null}{thrownWeaponBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>🪃+2</span>:null}{sporeEligible?<span style={{fontSize:9,color:"#a78bfa",marginLeft:2}}>🍄+1d6</span>:null}</button>
+                                      }}>{dmgDice}{(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB)!==0?(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB>0?" +":" ")+(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB):""}{rageBonus>0?<span style={{fontSize:9,color:"var(--amber)",marginLeft:2}}>🔥</span>:null}{chargerBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚡+5</span>:null}{duelingBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚔️+2</span>:null}{thrownWeaponBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>🪃+2</span>:null}{sporeEligible?<span style={{fontSize:9,color:"#a78bfa",marginLeft:2}}>🍄+1d6</span>:null}</button>
                                     </div>
                                   ) : (
                                     <span style={{flexShrink:0,fontSize:11,fontWeight:700,color:"var(--text)",background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 5px",fontFamily:"'DM Mono',monospace"}}>{dmgDice||"--"}</span>
@@ -35090,6 +35091,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     const atkBonusNum=(typeof atkBonus==="string"?parseInt(atkBonus)||0:atkBonus||0)+blessedWeaponBonus+archeryBonusR+magicBR;
                                     const rageBonus=(char.rageActive&&!isRanged&&(!isFinesse||strMod>=dexMod))
                                       ?((char.level||1)>=16?4:(char.level||1)>=9?3:2):0;
+                                    const bsVicR=(wizBSOn()&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14&&!isRanged)?wizBSAC():0;
                                     const hasChargerFeatR=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Charger");
                                     const chargerBonusR=(hasChargerFeatR&&char.chargerChoice==="damage"&&!isRanged)?5:0;
                                     const sporeEligibleR=char.druidSymbioticActive&&!isRanged;
@@ -35127,7 +35129,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     // Without TWF, offhand gets no mod; with TWF, it gets full mod (already in totalDmgBonus)
                                     const twfModCorrection=isOffhand&&!hasTWF?-mod:0;
                                     const hexCurseBR=(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn)?pb:0;
-                                    const totalDmgBonus=mod+diceFlatBonus+rageBonus+chargerBonusR+duelingBonus+thrownWeaponBonusR+twfModCorrection+blessedWeaponBonus+magicBR+hexCurseBR;
+                                    const totalDmgBonus=mod+diceFlatBonus+rageBonus+chargerBonusR+duelingBonus+thrownWeaponBonusR+twfModCorrection+blessedWeaponBonus+magicBR+hexCurseBR+bsVicR;
                                     const dispBonus=totalDmgBonus!==0?(totalDmgBonus>0?" +"+totalDmgBonus:" "+totalDmgBonus):"";
                                     const isStrWeapon=!isFinesse||(strMod>=dexMod);
                                     const recklessAdv=char.recklessActive&&!isRanged&&isStrWeapon;
