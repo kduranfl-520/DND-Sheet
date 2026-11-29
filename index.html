@@ -82,17 +82,30 @@
       document.body.appendChild(b);
     }
     var lastCheck = 0;
+    // Newest sheet file name: a tiny version.txt (fast, cache-busted) first, GitHub API as a fallback
+    function getLatestName() {
+      return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { if (!r.ok) throw new Error('no version.txt'); return r.text(); })
+        .then(function(t) { t = t.trim(); if (!/dnd-sheet-all-in-one\.jsx$/i.test(t)) throw new Error('bad version.txt'); return t; })
+        .catch(function() {
+          return fetch('https://api.github.com/repos/kduranfl-520/DND-Sheet/contents/', { cache: 'no-store' })
+            .then(function(r) { return r.json(); })
+            .then(function(files) {
+              var best = files.filter(function(f) { return /dnd-sheet-all-in-one\.jsx$/i.test(f.name); })
+                .sort(function(a, b) { return verOf(b.name) - verOf(a.name); })[0];
+              if (!best) throw new Error('no sheet file');
+              return best.name;
+            });
+        });
+    }
     function checkForUpdate() {
-      if (!loadedName || Date.now() - lastCheck < 20000) return;
+      if (!loadedName || Date.now() - lastCheck < 10000) return;
       lastCheck = Date.now();
-      fetch('https://api.github.com/repos/kduranfl-520/DND-Sheet/contents/', { cache: 'no-store' })
-        .then(function(r) { return r.json(); })
-        .then(function(files) {
-          var best = files.filter(function(f) { return /dnd-sheet-all-in-one\.jsx$/i.test(f.name); })
-            .sort(function(a, b) { return verOf(b.name) - verOf(a.name); })[0];
-          if (best && verOf(best.name) > verOf(loadedName)) {
+      getLatestName()
+        .then(function(name) {
+          if (verOf(name) > verOf(loadedName)) {
             // only offer it once GitHub Pages is actually serving the new file
-            return fetch(best.name, { method: 'HEAD', cache: 'no-store' }).then(function(r) { if (r.ok) showUpdateBanner(best.name); });
+            return fetch(name, { method: 'HEAD', cache: 'no-store' }).then(function(r) { if (r.ok) showUpdateBanner(name); });
           }
         })
         .catch(function() {});
@@ -100,7 +113,7 @@
     document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') checkForUpdate(); });
     window.addEventListener('pageshow', checkForUpdate);
     window.addEventListener('focus', checkForUpdate);
-    setInterval(checkForUpdate, 300000);
+    setInterval(checkForUpdate, 30000);
 
     function loadSheet(filename) {
       loadedName = filename;
@@ -131,30 +144,10 @@
         .catch(function(e) { showError(e.stack || e.message || String(e)); });
     }
 
-    // Try GitHub API to find the versioned file, fall back to fixed name
-    fetch('https://api.github.com/repos/kduranfl-520/DND-Sheet/contents/')
-      .then(function(r) { return r.json(); })
-      .then(function(files) {
-        // Find file matching pattern: (v\d+-)?dnd-sheet-all-in-one.jsx
-        var match = files.filter(function(f) {
-          return /dnd-sheet-all-in-one\.jsx$/i.test(f.name);
-        }).sort(function(a, b) {
-          // Sort by version number descending, pick highest
-          var va = parseInt((a.name.match(/v(\d+)/) || [0,0])[1]);
-          var vb = parseInt((b.name.match(/v(\d+)/) || [0,0])[1]);
-          return vb - va;
-        })[0];
-        if (match) {
-          loadSheet(match.name);
-        } else {
-          // Fallback to unversioned name
-          loadSheet('dnd-sheet-all-in-one.jsx');
-        }
-      })
-      .catch(function() {
-        // API unavailable (offline, rate limit, private repo) — fall back to fixed name
-        loadSheet('dnd-sheet-all-in-one.jsx');
-      });
+    // Find the newest versioned file (version.txt, else GitHub API), fall back to the fixed name
+    getLatestName()
+      .then(function(name) { loadSheet(name); })
+      .catch(function() { loadSheet('dnd-sheet-all-in-one.jsx'); });
   </script>
 </body>
 </html>
