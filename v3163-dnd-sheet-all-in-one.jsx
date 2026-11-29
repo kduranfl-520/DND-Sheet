@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3162";
+const SHEET_VERSION = "v3163";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3593,6 +3593,7 @@ function parseCompanionStatsFromNotes(notes){
 function clsFor(char){
   const c=CLASSES[char.charClass];
   if(c&&char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)") return {...c,armorProf:[...(c.armorProf||[]),"Medium","Shields"],weaponProf:[...(c.weaponProf||[]),"Martial"]};
+  if(c&&char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) return {...c,armorProf:[...(c.armorProf||[]),"Light"],weaponProf:[...(c.weaponProf||[]),"One type of one-handed melee weapon (your choice)"]};
   return c;
 }
 function critThreshold(char){
@@ -7091,7 +7092,7 @@ function App() {
    const clericMartialDomains=["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"];
    const clericDomainHeavyArmor=char.charClass==="Cleric"&&clericHeavyArmorDomains.includes(char.divineDomain);
    const clericDomainMartial=char.charClass==="Cleric"&&clericMartialDomains.includes(char.divineDomain);
-   const armorProfs = [...(char.armorProficiencies||[]),...(CLASSES[cls]?.armorProf||[]),...valorBonusArmor,...valorShields,...(clericDomainHeavyArmor?["heavy"]:[]),...((char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")?["Medium","Shields"]:[])].map(x=>x.toLowerCase());
+   const armorProfs = [...(char.armorProficiencies||[]),...(CLASSES[cls]?.armorProf||[]),...valorBonusArmor,...valorShields,...(clericDomainHeavyArmor?["heavy"]:[]),...((char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")?["Medium","Shields"]:[]),...((char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2)?["Light"]:[])].map(x=>x.toLowerCase());
    const hasSpellcasting = !!(CLASSES[cls]?.spellcastingAbility||(char.spellsKnown||[]).length);
    const valorBonusMartial=char.charClass==="Bard"&&char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3;
    const hasMartialProf = valorBonusMartial||clericDomainMartial||(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")||(CLASSES[cls]?.weaponProf||[]).some(w=>w.toLowerCase().includes("martial"));
