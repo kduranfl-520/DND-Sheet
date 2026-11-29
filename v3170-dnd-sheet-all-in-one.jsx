@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3169";
+const SHEET_VERSION = "v3170";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8431,10 +8431,11 @@ function App() {
                         const hasRemarkableAthlete=char.charClass==="Fighter"&&char.martialArchetype==="Champion (Fighter)"&&raLvl>=7&&["STR","DEX","CON"].includes(k);
                         const raBonus=hasRemarkableAthlete?Math.ceil(pb/2):0;
                         const glBonus=(k==="CHA"&&char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&raLvl>=3)?Math.max(1,abilityMod(eff.WIS)):0;
-                        rollCheck(`${ABILITY_NAMES[k]} Check`, mod+raBonus+glBonus);
+                        rollCheck(`${ABILITY_NAMES[k]} Check`, mod+raBonus+glBonus+((k==="CON"&&wizBSOn()&&char.concentrating)?wizBSAC():0));
                       }}>
                       {ABILITY_NAMES[k]}
                       {k==="CHA"&&char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🌟 ADV</span>}
+                      {k==="CON"&&wizBSOn()&&<span title={"Bladesong: +"+wizBSAC()+" to Constitution checks to keep concentration on a spell"} style={{fontSize:10,color:"var(--green)",marginLeft:3,fontWeight:800}}>+{wizBSAC()} conc.</span>}
                       {k==="CON"&&char.charClass==="Warlock"&&!!char.concentrating&&warHas("Eldritch Mind")&&<span title="Eldritch Mind: advantage while concentrating" style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🧠 ADV</span>}
                     </div>
 
@@ -8557,7 +8558,6 @@ function App() {
                               {wearingInfo===eck&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={(stoneConSave&&k==="CON")?"Transmuter's Stone (Transmutation Wizard, 6th): grants proficiency in Constitution saving throws.":char.charClass==="Rogue"?"Slippery Mind (Rogue, 15th): grants proficiency in Wisdom saving throws.":char.charClass==="Ranger"?"Iron Mind (Gloom Stalker, 7th): grants proficiency in this saving throw.":"Elegant Courtier (Samurai, 7th): grants proficiency in this saving throw."}/></>)}
                             </span>
                           );})()}
-                          {k==="CON"&&wizBSOn()&&<span title={"Bladesong: +"+wizBSAC()+" to Constitution saves to keep concentration on a spell"} style={{fontSize:9,fontWeight:800,color:"var(--green)",marginLeft:3,whiteSpace:"nowrap"}}>+{wizBSAC()} conc.</span>}
                           <span className="sv-bonus">{fmt(svBonus(k))}</span>
                         </div>
                       );
