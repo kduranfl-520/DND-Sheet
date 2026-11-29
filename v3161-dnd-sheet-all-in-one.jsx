@@ -1458,7 +1458,7 @@ window.DND_LIBRARY = {
  {id:"ft_monastic_tradition",title:"Monastic Tradition",category:"Feature",phb:true,tags:"monk,subclass,PHB",desc:"At 3rd level, you commit yourself to a monastic tradition of your choosing.",notes:"Notes: Additional features from your chosen tradition at levels 6, 11, and 17."},
  {id:"ft_arcane_tradition",title:"Arcane Tradition",category:"Feature",phb:true,tags:"wizard,PHB",desc:"At 2nd level you commit to a tradition of wizardry, such as a school of magic or a specialized order, that shapes how you study and cast. It grants features at 2nd, 6th, 10th and 14th level.",notes:""},
  {id:"ft_your_spellbook",title:"Your Spellbook",category:"Feature",phb:true,tags:"wizard,PHB",desc:"Your spellbook holds every wizard spell you have learned apart from your cantrips. You begin with six 1st-level wizard spells in it, and your daily prepared list comes from its pages.",notes:""},
- {id:"ft_cantrip_formulas",title:"Cantrip Formulas",category:"Feature",phb:false,tags:"wizard,TCE",desc:"You have scribed a set of arcane formulas in your spellbook. After you finish a long rest and consult them, you can replace one wizard cantrip you know with a different cantrip from the wizard spell list.",notes:"Source: Tasha's Cauldron of Everything."},
+ {id:"ft_cantrip_formulas",title:"Cantrip Formulas",category:"Feature",phb:false,tags:"wizard,TCE",desc:"You have scribed a set of arcane formulas in your spellbook. After you finish a long rest and consult them, you can replace one wizard cantrip you know with a different cantrip from the wizard spell list.",notes:""},
  {id:"ft_arcane_recovery",title:"Arcane Recovery",category:"Feature",phb:true,tags:"wizard,PHB",desc:"Once per day, when you finish a short rest, you can study your spellbook to win back spent magic. The expended slots you recover can have a combined level of up to half your wizard level (rounded up), and none can be 6th level or higher.",notes:""},
  {id:"ft_spell_mastery",title:"Spell Mastery",category:"Feature",phb:true,tags:"wizard,PHB",desc:"You have studied a pair of low-level spells until they are second nature. Pick one 1st-level and one 2nd-level wizard spell from your spellbook. You can cast either one at its lowest level without spending a slot; casting it at a higher level costs a slot as usual. Eight hours of study lets you swap either choice for an equal-level spell in your book.",notes:""},
  {id:"ft_signature_spells",title:"Signature Spells",category:"Feature",phb:true,tags:"wizard,PHB",desc:"Pick two 3rd-level wizard spells in your spellbook as your signatures. Both are always prepared and do not count against your prepared total. You can cast each one once at 3rd level without a slot, and you regain both uses when you finish a short or long rest. Casting at a higher level costs a slot as usual.",notes:""},
@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3160";
+const SHEET_VERSION = "v3161";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
