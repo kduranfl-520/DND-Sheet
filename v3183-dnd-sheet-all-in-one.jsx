@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3182";
+const SHEET_VERSION = "v3183";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23621,7 +23621,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4}}>
                                                   {bullet2("When you cast a wizard spell with a spell slot, you can change its damage type to one shown in another spell in your book of the same level as the slot you spend.")}
                                                   {bullet2("Cast a wizard spell as a ritual using its normal casting time instead of adding 10 minutes (once per long rest).")}
-                                                  {bullet2("During a short rest, you can copy the book's spells into a new book with your quill. The spells leave the old book when the rest ends.")}
+                                                  {bullet2("During a short rest, you can copy the book's spells into a new book with your quill. The spells leave the old book when the rest ends, and its awareness moves into the new one.")}
                                                 </div>
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:6,flexWrap:"wrap",marginTop:6}}>
                                                   {awLvls.length===0?<span style={{fontSize:11,color:"var(--muted)"}}>No damage types found in your spellbook yet</span>:<>
