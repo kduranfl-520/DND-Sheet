@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3164";
+const SHEET_VERSION = "v3165";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3593,7 +3593,7 @@ function parseCompanionStatsFromNotes(notes){
 function clsFor(char){
   const c=CLASSES[char.charClass];
   if(c&&char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)") return {...c,armorProf:[...(c.armorProf||[]),"Medium","Shields"],weaponProf:[...(c.weaponProf||[]),"Martial"]};
-  if(c&&char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) return {...c,armorProf:[...(c.armorProf||[]),"Light"],weaponProf:[...(c.weaponProf||[]),"One type of one-handed melee weapon (your choice)"]};
+  if(c&&char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) return {...c,armorProf:[...(c.armorProf||[]),"Light"]};
   return c;
 }
 function critThreshold(char){
@@ -28395,6 +28395,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                       {(cls?.weaponProf?.length>0||( char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3))&&(
                         <span style={{fontSize:10,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",fontWeight:600,whiteSpace:"normal",overflow:"visible"}}>
                           Prof: {[...(cls?.weaponProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3&&!(cls?.weaponProf||[]).some(p=>p.toLowerCase().includes("martial"))?["Martial"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3?["Scimitar"]:[]),...(char.charClass==="Cleric"&&["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain)&&!(cls?.weaponProf||[]).some(p=>p.toLowerCase().includes("martial"))?["Martial"]:[])].join(", ")}
+                        </span>
+                      )}
+                      {char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2&&(
+                        <span style={{fontSize:10,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",fontWeight:600,whiteSpace:"normal",overflow:"visible"}}>
+                          Prof: One type of one-handed melee weapon (your choice)
                         </span>
                       )}
                     </div>
