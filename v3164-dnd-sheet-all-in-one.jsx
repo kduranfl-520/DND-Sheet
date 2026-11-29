@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3163";
+const SHEET_VERSION = "v3164";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7141,6 +7141,7 @@ function App() {
   const halfElfSkillProfs = char.species==="Half-Elf"?(char.halfElfSkills||[]):[];
   const tigerSkills = (char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAspect==="Tiger") ? [char.tigerSkill1,char.tigerSkill2].filter(Boolean) : [];
  const arcanaDomainSkill = (char.charClass==="Cleric"&&char.divineDomain==="Arcana Domain (Cleric)")?["Arcana"]:[];
+ const bladesingSkill = (char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2)?["Performance"]:[];
  const pdkLvl = char.charClass==="Fighter"&&char.martialArchetype==="Purple Dragon Knight (Fighter)"?(char.multiClassLevel>0?char.classLevel:char.level||1):0;
  const mercySkills = (char.charClass==="Monk"&&char.monasticTradition==="Way of Mercy (Monk)")?["Insight","Medicine"]:[];
  const drunkenSkills = (char.charClass==="Monk"&&char.monasticTradition==="Way of the Drunken Master (Monk)")?["Performance"]:[];
@@ -7168,7 +7169,7 @@ function App() {
    return {w,a,t};
  })();
  const rogueSubTools = rogueLvlC>=3 ? (char.rogueArchetype==="Assassin (Rogue)" ? ["Disguise kit","Poisoner's kit"] : char.rogueArchetype==="Mastermind (Rogue)" ? ["Disguise kit","Forgery kit",char.rogueMastermindGameSet||"One gaming set"] : (char.rogueArchetype==="Phantom (Rogue)"&&char.roguePhantomProf&&!roguePhantomSkill.length) ? [char.roguePhantomProf] : []) : [];
- const preREEffSkillProfs = [...(char.skillProficiencies||[]), ...warInvSkills, ...bgSkills, ...raceSkills, ...(char.classSkills||[]), ...varHumanSkill, ...halfElfSkillProfs, ...tigerSkills, ...arcanaDomainSkill, ...rogueSubSkills, ...roguePhantomSkill, ...mercySkills, ...drunkenSkills, ...feyGlamourSkills, ...(char.skilledChoices||[]).filter(c=>c&&Object.values(SKILLS_BY_ABILITY||{}).flatMap(a=>a.map(s=>s.name)).includes(c)), ...(char.seSkill?[char.seSkill]:[]),...(char.prodigySkill?[char.prodigySkill]:[]),...(char.squatSkill?[char.squatSkill]:[]),...(char.samuraiBonusProf&&Object.values(SKILLS_BY_ABILITY||{}).flatMap(a=>a.map(s=>s.name)).includes(char.samuraiBonusProf)?[char.samuraiBonusProf]:[]),...(char.arcaneArcherSkill?[char.arcaneArcherSkill]:[]), ...(char.cavalierSkill?[char.cavalierSkill]:[])].filter(Boolean);
+ const preREEffSkillProfs = [...(char.skillProficiencies||[]), ...warInvSkills, ...bgSkills, ...raceSkills, ...(char.classSkills||[]), ...varHumanSkill, ...halfElfSkillProfs, ...tigerSkills, ...arcanaDomainSkill, ...bladesingSkill, ...rogueSubSkills, ...roguePhantomSkill, ...mercySkills, ...drunkenSkills, ...feyGlamourSkills, ...(char.skilledChoices||[]).filter(c=>c&&Object.values(SKILLS_BY_ABILITY||{}).flatMap(a=>a.map(s=>s.name)).includes(c)), ...(char.seSkill?[char.seSkill]:[]),...(char.prodigySkill?[char.prodigySkill]:[]),...(char.squatSkill?[char.squatSkill]:[]),...(char.samuraiBonusProf&&Object.values(SKILLS_BY_ABILITY||{}).flatMap(a=>a.map(s=>s.name)).includes(char.samuraiBonusProf)?[char.samuraiBonusProf]:[]),...(char.arcaneArcherSkill?[char.arcaneArcherSkill]:[]), ...(char.cavalierSkill?[char.cavalierSkill]:[])].filter(Boolean);
  const pdkAlreadyPersuasion = pdkLvl>=7 && preREEffSkillProfs.includes("Persuasion");
  const royalEnvoyGrant = pdkLvl>=7 ? (pdkAlreadyPersuasion ? (char.pdkRoyalEnvoySkill?[char.pdkRoyalEnvoySkill]:[]) : ["Persuasion"]) : [];
  const effSkillProfs = [...new Set([...preREEffSkillProfs, ...royalEnvoyGrant])];
