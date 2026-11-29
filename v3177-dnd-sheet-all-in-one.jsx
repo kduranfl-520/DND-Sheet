@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3176";
+const SHEET_VERSION = "v3177";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -28672,7 +28672,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const hasOffhandWeaponG=(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&i.hand==="LH"&&i.name!==name);
  const duelingBonus=(hasDuelingStyle&&!((wEntry?.tags||"").toLowerCase().includes("ranged"))&&!hasOffhandWeaponG)?2:0;
  const wpInfoKey="wpInfo_"+name;
- const wpInfoLines=(()=>{const lbl2=wAbil==="DEX/STR"?(abilityMod(eff.STR||10)>=abilityMod(eff.DEX||10)?"STR":"DEX"):wAbil;const lines=[dmgDice+(dmgType?" · "+dmgType:"")+" ("+lbl2+" "+(dmgBonus>=0?"+":"")+dmgBonus+")"];if(rageBonus>0) lines.push("🔥 Rage +"+rageBonus);if(chargerBonus>0) lines.push("⚡ Charger +"+chargerBonus);if(duelingBonus>0) lines.push("⚔️ Dueling +"+duelingBonus);if(thrownWeaponBonus>0) lines.push("🪃 Thrown Weapon Fighting +"+thrownWeaponBonus);if(blessedWeaponBonus2>0) lines.push("🔨 Blessing of the Forge +1");if(magicB>0) lines.push("✨ Magic weapon +"+magicB);if(sporeEligible) lines.push("🍄 Symbiotic Entity +1d6 necrotic");if(bsVicB>0) lines.push("Bladesong (Song of Victory) +"+bsVicB+" (INT modifier)");if(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn) lines.push("Hexblade's Curse +"+pb);return lines.join(" | ");})();
+ const wpInfoLines=(()=>{const lbl2=wAbil==="DEX/STR"?(abilityMod(eff.STR||10)>=abilityMod(eff.DEX||10)?"STR":"DEX"):wAbil;const lines=[dmgDice+(dmgType?" · "+dmgType:"")+" ("+lbl2+" "+(dmgBonus>=0?"+":"")+dmgBonus+")"];if(rageBonus>0) lines.push("🔥 Rage +"+rageBonus);if(chargerBonus>0) lines.push("⚡ Charger +"+chargerBonus);if(duelingBonus>0) lines.push("⚔️ Dueling +"+duelingBonus);if(thrownWeaponBonus>0) lines.push("🪃 Thrown Weapon Fighting +"+thrownWeaponBonus);if(blessedWeaponBonus2>0) lines.push("🔨 Blessing of the Forge +1");if(magicB>0) lines.push("✨ Magic weapon +"+magicB);if(sporeEligible) lines.push("🍄 Symbiotic Entity +1d6 necrotic");if(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn) lines.push("Hexblade's Curse +"+pb);return lines.join(" | ");})();
  return (
                                 <>
                                   {diceSides ? (
