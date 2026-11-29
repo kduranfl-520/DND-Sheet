@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3188";
+const SHEET_VERSION = "v3189";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23631,10 +23631,12 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
                                                   {bullet2("Senses","darkvision 60 ft. You share what it sees and hears, no action required.")}
                                                   {bullet2("Casting through it","on your turn, cast a wizard spell as if you were in the mind's space, using its senses. Proficiency bonus times per long rest.")}
+                                                </div>
+                                                {pipRow("wizMindCastUsed",pb)}
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
                                                   {bullet2("Moving it","as a bonus action, move it up to 30 feet to a space you or it can see. It can pass through creatures but not objects.")}
                                                   {bullet2("Ending","it ends if it gets more than 300 feet from you, if Dispel Magic is cast on it, if the book is destroyed, if you die, or if you dismiss it as a bonus action.")}
                                                 </div>
-                                                {pipRow("wizMindCastUsed",pb)}
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
                                                   {mindOn?<>
                                                     <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Mind manifested</span>
