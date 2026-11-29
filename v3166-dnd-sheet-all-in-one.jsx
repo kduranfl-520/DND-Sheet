@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3165";
+const SHEET_VERSION = "v3166";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8496,7 +8496,7 @@ function App() {
  const ie    = (char.skillExpertise||[]).includes(sk.name)||(char.seExpertise===sk.name)||(char.prodigyExpertise===sk.name)||(char.bardExpertise||[]).includes(sk.name)||(char.rogueExpertise||[]).includes(sk.name)||rogueSubSkills.includes(sk.name);
  const isBg    = bgSkills.includes(sk.name) && !(char.skillProficiencies||[]).includes(sk.name);
  const isRace  = (raceSkills.includes(sk.name)||halfElfSkillProfs.includes(sk.name)) && !isBg;
- const isSubclassPick = (rogueSubSkills.includes(sk.name) || roguePhantomSkill.includes(sk.name) || char.arcaneArcherSkill===sk.name || char.cavalierSkill===sk.name || char.samuraiBonusProf===sk.name || royalEnvoyGrant.includes(sk.name) || tigerSkills.includes(sk.name) || [char.bardLoreSkill1,char.bardLoreSkill2,char.bardLoreSkill3].filter(Boolean).includes(sk.name) || (char.charClass==="Monk"&&char.monasticTradition==="Way of Mercy (Monk)"&&(sk.name==="Insight"||sk.name==="Medicine")) || (char.charClass==="Monk"&&char.monasticTradition==="Way of the Drunken Master (Monk)"&&sk.name==="Performance") || feyGlamourSkills.includes(sk.name) || warInvSkills.includes(sk.name)) && !isBg && !isRace;
+ const isSubclassPick = (rogueSubSkills.includes(sk.name) || bladesingSkill.includes(sk.name) || roguePhantomSkill.includes(sk.name) || char.arcaneArcherSkill===sk.name || char.cavalierSkill===sk.name || char.samuraiBonusProf===sk.name || royalEnvoyGrant.includes(sk.name) || tigerSkills.includes(sk.name) || [char.bardLoreSkill1,char.bardLoreSkill2,char.bardLoreSkill3].filter(Boolean).includes(sk.name) || (char.charClass==="Monk"&&char.monasticTradition==="Way of Mercy (Monk)"&&(sk.name==="Insight"||sk.name==="Medicine")) || (char.charClass==="Monk"&&char.monasticTradition==="Way of the Drunken Master (Monk)"&&sk.name==="Performance") || feyGlamourSkills.includes(sk.name) || warInvSkills.includes(sk.name)) && !isBg && !isRace;
  const isClass = ((char.classSkills||[]).includes(sk.name) && !(char.skillProficiencies||[]).includes(sk.name)) && !isBg && !isRace && !isSubclassPick;
  const isKnowledgeSkill = (char.clericKnowledgeSkills||[]).includes(sk.name) && !isBg && !isRace;
  const isDomainSkill = (char.clericAcolyteNatureSkill===sk.name || char.clericOrderSkill===sk.name || char.clericPeaceSkill===sk.name || (char.charClass==="Cleric"&&char.divineDomain==="Arcana Domain (Cleric)"&&sk.name==="Arcana")) && !isBg && !isRace && !isKnowledgeSkill;
