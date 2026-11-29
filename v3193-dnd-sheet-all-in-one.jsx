@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3192";
+const SHEET_VERSION = "v3193";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5182,8 +5182,16 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
     </div>
   );
 };
-const SpellSaveBox = ({name,sd,dc,saveKey,char,setCharSaving,setSkillRoll,tempRoll}) => {
+const SpellSaveBox = ({name,sd,dc,saveKey,char,setCharSaving,setSkillRoll,tempRoll,atLevel}) => {
   if(!sd) return null;
+  if(atLevel&&sd.dmg&&sd.dmgScale){
+    const add=Math.max(0,Math.floor((atLevel-(sd.scaleBase||sd.level||1))/(sd.scaleStep||1)));
+    if(add){
+      const bm=sd.dmg.match(/^(\d+)d(\d+)(.*)$/), sm=sd.dmgScale.match(/^(\d+)d(\d+)$/);
+      const nd=(bm&&sm&&bm[2]===sm[2])?`${parseInt(bm[1])+parseInt(sm[1])*add}d${bm[2]}${bm[3]||""}`:`${sd.dmg}+${parseInt(sm?.[1]||1)*add}d${sm?.[2]||6}`;
+      sd={...sd,dmg:nd};
+    }
+  }
   const isHeal = sd.dmgType==="healing";
   const isSave = sd.atkType==="save" && !!saveKey;
   const res = saveKey ? char.saveResults?.[saveKey] : null;
@@ -23668,7 +23676,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                     <option value="">-- Write a spell onto a scroll --</option>
                                                     {opts.map(n=><option key={n} value={n}>{n} ({SPELL_DATA[n].level===1?"1st":"2nd"} level)</option>)}
                                                   </select>:<span style={{fontSize:11,color:"var(--muted)"}}>No 1st or 2nd-level spells with a 1-action casting time in your spellbook</span>)}
-                                                </div>{cur&&SPELL_DATA[cur]&&<div style={{marginTop:6}}><SpellSaveBox name={cur} sd={SPELL_DATA[cur]} dc={spellDC} saveKey={"wizScroll_"+cur} char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/></div>}</>;})()}
+                                                </div>{cur&&SPELL_DATA[cur]&&<div style={{marginTop:6}}><SpellSaveBox name={cur} sd={SPELL_DATA[cur]} dc={spellDC} saveKey={"wizScroll_"+cur} atLevel={lv} char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/></div>}</>;})()}
                                               </FC>,
                                               <FC key="ow" label="One with the Word (14th)" minLvl={14}>
                                                 <Body>While your book is on you, you have advantage on Intelligence (Arcana) checks.</Body>
