@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3189";
+const SHEET_VERSION = "v3190";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23608,6 +23608,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             const mSlots=Array.isArray(slots)?slots:[];
                                             const mOpts=Array.from({length:9},(_,k)=>k+1).filter(l=>(mSlots[l-1]||0)-(mSus[l-1]||0)>0);
                                             const mOrd=(l)=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+                                            const mSpend=(l)=>setCharSaving(p=>{const cur=Array.from({length:9},(_,k)=>(Array.isArray(p.spellSlotsUsed)?p.spellSlotsUsed:[])[k]||0);cur[l-1]=cur[l-1]+1;return {...p,spellSlotsUsed:cur,wizMindOn:true};});
                                             return wrapCol(
                                               <FC key="wq" label="Wizardly Quill (2nd)" minLvl={2}>
                                                 <Body>As a bonus action, create a Tiny magic quill in your free hand. It needs no ink and writes in a color you choose.</Body>
