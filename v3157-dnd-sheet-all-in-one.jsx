@@ -2624,8 +2624,8 @@ const BLANK = {
 };
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
-const SHEET_UPDATED = "Nov 28, 2026";
-const SHEET_VERSION = "v3156";
+const SHEET_UPDATED = "Nov 29, 2026";
+const SHEET_VERSION = "v3157";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -20920,15 +20920,18 @@ function App() {
                                           };
                                           const pickSel=(k,options,ph)=>{
                                             const val=options[char[k]]?char[k]:"";
+                                            const pillStyle={fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.4)",background:"rgba(var(--accent-rgb),0.12)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit",flexShrink:0};
                                             return(
-                                              <>
-                                                <select value={val} onClick={e=>e.stopPropagation()} onChange={e=>{e.stopPropagation();setF(k,e.target.value);}}
-                                                  style={{width:"100%",padding:"4px 6px",borderRadius:6,background:"var(--card)",border:"1px solid "+(val?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:val?"var(--accent)":"var(--subtle)",fontSize:12,fontFamily:"inherit",cursor:"pointer",marginBottom:val?6:0}}>
-                                                  <option value="">{ph}</option>
-                                                  {Object.keys(options).map(o=><option key={o} value={o}>{o}</option>)}
-                                                </select>
-                                                {val&&<div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,padding:"5px 6px",background:"rgba(var(--accent-rgb),0.05)",borderRadius:5,border:"1px solid rgba(var(--accent-rgb),0.15)"}}><b style={{color:"var(--accent)"}}>{val}:</b> {options[val]}</div>}
-                                              </>
+                                              <div style={{display:"flex",flexDirection:"column",gap:6}}>
+                                                {(val?[val]:Object.keys(options)).map(o=>(
+                                                  <div key={o} style={{display:"flex",alignItems:"flex-start",gap:8}}>
+                                                    <span style={{color:"var(--muted)"}}>•</span>
+                                                    <button style={{...pillStyle,...(val?{fontWeight:800}:{})}} disabled={!!val} onClick={e=>{e.stopPropagation();setF(k,o);}}>{o}</button>
+                                                    <span style={{fontSize:12,lineHeight:1.35,flex:1}}>{options[o]}</span>
+                                                  </div>
+                                                ))}
+                                                {val&&<div style={{display:"flex",justifyContent:"flex-end"}}><button style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",padding:0,fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();setF(k,"");}}>↺ Change</button></div>}
+                                              </div>
                                             );
                                           };
                                           // Equipped-weapon attack roller (same attack/damage math as the Weapons tab); filter: "ranged" | "melee" | undefined
