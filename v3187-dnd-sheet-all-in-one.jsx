@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3186";
+const SHEET_VERSION = "v3187";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23413,7 +23413,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             const gHeal=gLvl*(gNec?3:2);
                                             const gFlash=!!char.wizGrimFlash&&(Date.now()-char.wizGrimFlash)<1200;
                                             const gOrd=n=>n+(n===1?"st":n===2?"nd":n===3?"rd":"th");
-                                            const gBullet=(t)=><div style={{display:"flex",gap:6}}><span style={{color:"var(--accent)"}}>•</span><span>{t}</span></div>;
+                                            const gBullet=(k,t)=><div style={{display:"flex",gap:6,fontSize:11,lineHeight:1.4}}><span style={{color:"var(--muted)"}}>•</span><span style={{flex:1}}><b style={{color:"var(--accent)"}}>{k}</b><span style={{color:"var(--muted)"}}> — {t}</span></span></div>;
                                             return wrapCol(
                                               <FC key="ns" label="Necromancy Savant (2nd)" minLvl={2}>
                                                 <Body>Copying a necromancy spell into your spellbook costs half the usual gold and time.</Body>
@@ -23441,8 +23441,8 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <FC key="ut" label="Undead Thralls (6th)" minLvl={6}>
                                                 <Body>Animate dead is added to your spellbook automatically if it isn't there. When you cast it, you can target one extra corpse or pile of bones. Any undead you create with a necromancy spell also gets:</Body>
                                                 <div style={{paddingLeft:10,display:"flex",flexDirection:"column",gap:3,fontSize:11,color:"var(--text)",marginTop:4}}>
-                                                  {gBullet("Hit point maximum raised by your wizard level.")}
-                                                  {gBullet("Your proficiency bonus added to its weapon damage rolls.")}
+                                                  {gBullet("Hit points","maximum raised by your wizard level.")}
+                                                  {gBullet("Damage","your proficiency bonus is added to its weapon damage rolls.")}
                                                 </div>
                                                 {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Undead: +{lvl} max HP · +{pb} weapon damage</span>)}
                                               </FC>,
@@ -23550,23 +23550,23 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             const sodOpts=Array.from({length:9},(_,k)=>k+1).filter(l=>(sodSlots[l-1]||0)-(sodSus[l-1]||0)>0);
                                             const sodSpend=(l)=>setCharSaving(p=>{const cur=Array.from({length:9},(_,k)=>(Array.isArray(p.spellSlotsUsed)?p.spellSlotsUsed:[])[k]||0);cur[l-1]=cur[l-1]+1;return {...p,spellSlotsUsed:cur,wizSongDefLvl:l};});
                                             const ordB=(l)=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
-                                            const bullet=(t)=><div style={{display:"flex",gap:8,fontSize:12,lineHeight:1.35}}><span style={{color:"var(--muted)"}}>•</span><span style={{flex:1}}>{t}</span></div>;
+                                            const bullet=(k,t)=><div style={{display:"flex",gap:6,fontSize:11,lineHeight:1.4}}><span style={{color:"var(--muted)"}}>•</span><span style={{flex:1}}><b style={{color:"var(--accent)"}}>{k}</b><span style={{color:"var(--muted)"}}> — {t}</span></span></div>;
                                             return wrapCol(
                                               <FC key="tws" label="Training in War and Song (2nd)" minLvl={2}>
                                                 <Body>You gain proficiency with:</Body>
-                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4}}>
-                                                  {bullet("Light armor")}
-                                                  {bullet("One type of one-handed melee weapon of your choice")}
-                                                  {bullet("Performance, if you don't already have it")}
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
+                                                  {bullet("Armor","light armor.")}
+                                                  {bullet("Weapon","one type of one-handed melee weapon of your choice.")}
+                                                  {bullet("Skill","Performance, if you don't already have it.")}
                                                 </div>
                                               </FC>,
                                               <FC key="bs" label="Bladesong (2nd)" minLvl={2} headerBadge={bsOn?<DurationBadge id="wiz-bladesong-duration" short="1 min" full="Duration: 1 minute." total={60} unit="sec" openFeat={openFeat} setOpenFeat={setOpenFeat} char={char} setF={setF}/>:null}>
                                                 <Body>As a bonus action, start the Bladesong for 1 minute. You can't use it in medium or heavy armor or with a shield. It ends early if you are incapacitated, put on medium or heavy armor or a shield, or attack with a weapon using two hands. You can end it at any time with no action. While it lasts you have:</Body>
-                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4}}>
-                                                  {bullet("+"+bsMod+" AC (your Intelligence modifier, minimum +1)")}
-                                                  {bullet("+10 ft walking speed")}
-                                                  {bullet("Advantage on Dexterity (Acrobatics) checks")}
-                                                  {bullet("+"+bsMod+" to Constitution saves to keep concentration on a spell")}
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
+                                                  {bullet("Armor Class","+"+bsMod+" (your Intelligence modifier, minimum +1).")}
+                                                  {bullet("Speed","+10 ft walking speed.")}
+                                                  {bullet("Acrobatics","advantage on Dexterity (Acrobatics) checks.")}
+                                                  {bullet("Concentration","+"+bsMod+" to Constitution saves to keep concentration on a spell.")}
                                                 </div>
                                                 {pipRow("wizBladesongUsed",pb)}
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
