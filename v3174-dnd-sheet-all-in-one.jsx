@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3173";
+const SHEET_VERSION = "v3174";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -28678,7 +28678,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     <div className="ab-mod-hover-wrap" style={{position:"relative",flexShrink:0,display:"flex",alignItems:"center",gap:3}}>
                                     <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===wpInfoKey?null:wpInfoKey);}}>i</span>
                                     {wearingInfo===wpInfoKey&&(<><div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/><SmartPopup desc={wpInfoLines}/></>)}
-                                    <button title={"Click to roll: d20 to hit"+(char.recklessActive?"(ADV) ":"")+dmgDice+" damage"}
+                                    <button title={"Click to roll: d20 to hit"+(char.recklessActive?"(ADV) ":"")+dmgDice+" damage"+(bsVicB>0?" · includes +"+bsVicB+" from Bladesong (Song of Victory: INT modifier)":"")}
                                       style={{flexShrink:0,fontSize:11,fontWeight:700,color:char.recklessActive?"var(--green)":"var(--text)",background:"var(--input)",border:"1px solid "+(char.recklessActive?"rgba(34,197,94,0.4)":"var(--border)"),borderRadius:6,padding:"2px 5px",whiteSpace:"nowrap",fontFamily:"'DM Mono',monospace",cursor:"pointer",transition:"border-color .15s"}}
                                       onMouseEnter={e=>{e.currentTarget.style.borderColor="var(--accent)";e.currentTarget.style.color="var(--accent)";}}
                                       onMouseLeave={e=>{e.currentTarget.style.borderColor="var(--border)";e.currentTarget.style.color="var(--text)";}}
@@ -28709,7 +28709,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         const totalDmgBonus=dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+blessedWeaponBonus2+magicB+sporeTotal+hexCurseB+bsVicB;
                                         const dmgTotal=dmgRolls.reduce((a,b)=>a+b,0)+totalDmgBonus;
                                         setSkillRoll({
-                                          label:(c.rageActive?"🔥 ":"")+(chargerBonus>0?"⚡ ":"")+(duelingBonus>0?"⚔️ ":"")+(thrownWeaponBonus>0?"🪃 ":"")+(sporeEligible?"🍄 ":"")+name+(recklessAdv?" ⚡":"")+(isCrit?" 💥":"")+(sporeEligible?" (+"+sporeRolls.length+"d6 necrotic)":""),
+                                          label:(c.rageActive?"🔥 ":"")+(chargerBonus>0?"⚡ ":"")+(duelingBonus>0?"⚔️ ":"")+(thrownWeaponBonus>0?"🪃 ":"")+(sporeEligible?"🍄 ":"")+name+(bsVicB>0?" (+"+bsVicB+" Song of Victory)":"")+(recklessAdv?" ⚡":"")+(isCrit?" 💥":"")+(sporeEligible?" (+"+sporeRolls.length+"d6 necrotic)":""),
                                           isWeaponRoll:true,
                                           hitRoll:finalHit,atkBonus,hitTotal,
                                           isCrit,isFail:finalHit===1&&!useAdv,
@@ -35151,7 +35151,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           </span>
                                           <span style={{fontSize:12,color:"var(--muted)"}}>
                                             <b style={{color:"var(--text)"}}>DAMAGE</b>{" "}
-                                            <span style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--text)"}}>{dispDice}</span>
+                                            <span title={bsVicR>0?"Includes +"+bsVicR+" from Bladesong (Song of Victory: INT modifier)":undefined} style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--text)"}}>{dispDice}</span>
                                             {" "}<span style={{color:"var(--muted)"}}>{libDmg.type}</span>
                                           </span>
                                           {rageBonus>0&&<span style={{fontSize:10,fontWeight:700,color:"var(--amber)",background:"rgba(245,158,11,0.1)",border:"1px solid rgba(245,158,11,0.3)",borderRadius:4,padding:"1px 5px"}}>🔥 RAGING</span>}
@@ -35230,7 +35230,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                             const bonusLabelCombined=[divStrikeArmed?"Divine Strike":null,sporeEligibleR?"Symbiotic Entity":null,...mx.labels].filter(Boolean).join(" + ");
                                             const dmgKey=item.id+"_"+Date.now();
                                             setCharSaving(p=>({...p,_turnDmgMap:{...(p._turnDmgMap||{}),[dmgKey]:dmgTotal+bonusTotalCombined}}));
-                                            setSkillRoll({label:(recklessAdv?"⚡ ":"")+(rageBonus>0?"🔥 ":"")+(sporeEligibleR?"🍄 ":"")+(item.name||"Attack"),roll:d20,bonus:atkBonusNum,total:hitTotal,hitRoll:d20,atkBonus:atkBonusNum,hitTotal,isCrit,isFail:isMiss,sides:20,r1,r2,isAdv:recklessAdv,isDis:false,isWeaponRoll:true,dmgDice:libDmg.dice,dmgBonus:totalDmgBonus,dmgType:libDmg.type,baseDiceCount:baseCount,diceSides:dieSize,allDmgRolls:dmgRolls,dmgRolls,dmgTotal,brutalDice,bonusDmg:bonusTotalCombined,bonusDmgRolls:bonusRollsCombined,bonusDmgType:bonusTypeCombined,bonusDmgLabel:bonusLabelCombined});
+                                            setSkillRoll({label:(recklessAdv?"⚡ ":"")+(rageBonus>0?"🔥 ":"")+(sporeEligibleR?"🍄 ":"")+(item.name||"Attack")+(bsVicR>0?" (+"+bsVicR+" Song of Victory)":""),roll:d20,bonus:atkBonusNum,total:hitTotal,hitRoll:d20,atkBonus:atkBonusNum,hitTotal,isCrit,isFail:isMiss,sides:20,r1,r2,isAdv:recklessAdv,isDis:false,isWeaponRoll:true,dmgDice:libDmg.dice,dmgBonus:totalDmgBonus,dmgType:libDmg.type,baseDiceCount:baseCount,diceSides:dieSize,allDmgRolls:dmgRolls,dmgRolls,dmgTotal,brutalDice,bonusDmg:bonusTotalCombined,bonusDmgRolls:bonusRollsCombined,bonusDmgType:bonusTypeCombined,bonusDmgLabel:bonusLabelCombined});
                                           }} style={{padding:"4px 14px",borderRadius:6,fontSize:12,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲 Roll</button>
                                         </div>
                                       </div>
