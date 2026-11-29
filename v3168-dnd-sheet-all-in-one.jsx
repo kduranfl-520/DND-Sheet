@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3167";
+const SHEET_VERSION = "v3168";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8558,6 +8558,7 @@ function App() {
                               {wearingInfo===eck&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={(stoneConSave&&k==="CON")?"Transmuter's Stone (Transmutation Wizard, 6th): grants proficiency in Constitution saving throws.":char.charClass==="Rogue"?"Slippery Mind (Rogue, 15th): grants proficiency in Wisdom saving throws.":char.charClass==="Ranger"?"Iron Mind (Gloom Stalker, 7th): grants proficiency in this saving throw.":"Elegant Courtier (Samurai, 7th): grants proficiency in this saving throw."}/></>)}
                             </span>
                           );})()}
+                          {k==="CON"&&wizBSOn()&&<span title={"Bladesong: +"+wizBSAC()+" to Constitution saves to keep concentration on a spell"} style={{fontSize:9,fontWeight:800,color:"var(--green)",marginLeft:3,whiteSpace:"nowrap"}}>+{wizBSAC()} conc.</span>}
                           <span className="sv-bonus">{fmt(svBonus(k))}</span>
                         </div>
                       );
