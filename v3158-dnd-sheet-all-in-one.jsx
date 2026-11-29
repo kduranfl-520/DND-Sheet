@@ -2625,7 +2625,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3157";
+const SHEET_VERSION = "v3158";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23488,6 +23488,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   </div>)}
                                                   {gone&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8}}><span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>{char.wizMasterLast?char.wizMasterLast+" used — ":""}stone destroyed until a long rest</span><button style={linkBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizStoneGone:false,wizMasterLast:""}));}}>↺ Reset</button></div>}
                                                   {!gone&&!stone&&<div style={{display:"flex",justifyContent:"flex-end"}}><span style={{fontSize:11,color:"var(--muted)"}}>Make your stone first (Transmuter's Stone)</span></div>}
+                                                  {gone&&char.wizMasterLast==="Restore Life"&&<SpellSaveBox name="Raise Dead" sd={SPELL_DATA["Raise Dead"]} dc={spellDC} saveKey="wizMasterRaiseBox" char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/>}
                                                 </div>
                                               </FC>
                                             );
