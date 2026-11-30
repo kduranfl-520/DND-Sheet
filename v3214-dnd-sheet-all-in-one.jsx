@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3213";
+const SHEET_VERSION = "v3214";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23761,13 +23761,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{wmInt>=0?"+":""}{wmInt} initiative</span>)}
                                               </FC>,
                                               <FC key="ps" label="Power Surge (6th)" minLvl={6}>
-                                                <Body>You can hold magical energy inside you as power surges and release it to strengthen your damaging spells.</Body>
-                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
-                                                  {wmBullet("Storing","up to your Intelligence modifier (minimum 1) at once.")}
-                                                  {wmBullet("Gaining","one each time you end a spell with dispel magic or counterspell.")}
-                                                  {wmBullet("Resting","a long rest resets you to one; ending a short rest with none gives you one.")}
-                                                  {wmBullet("Spending","once per turn when a wizard spell damages a target, spend one for +"+wmHalf+" force damage.")}
-                                                </div>
+                                                <Body>You can store magical energy inside you as power surges, up to your Intelligence modifier at once (minimum 1), and release it to strengthen your damaging spells. You gain one each time you end a spell with dispel magic or counterspell. A long rest resets you to one, and ending a short rest with none gives you one. Once per turn, when a wizard spell damages a target, you can spend one for +{wmHalf} force damage.</Body>
                                                 <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginTop:6}}>
                                                   <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
                                                     {Array.from({length:sgMax},(_,pi)=>{const have=pi<sgCur;return <button key={pi} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",padding:0,background:have?"rgba(var(--accent-rgb),0.2)":"var(--input)",borderColor:have?"var(--accent)":"var(--border)"}} onClick={e=>{e.stopPropagation();setF("wizSurges",have?pi:pi+1);}}/>;})}
