@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3207";
+const SHEET_VERSION = "v3208";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5665,6 +5665,7 @@ function App() {
  const wizWMOn=()=>char.charClass==="Wizard"&&char.wizTradition==="War Magic (Wizard)";
  const wizWMLvl=()=>char.multiClassLevel>0?char.classLevel:char.level||1;
  const wizTWInit=()=>wizWMOn()&&wizWMLvl()>=2?abilityMod(eff.INT||10):0;
+ const wizADAC=()=>wizWMOn()&&wizWMLvl()>=2&&char.wizDeflectLock&&char.wizDeflect==="ac"?2:0;
  const wizDMB=()=>wizWMOn()&&wizWMLvl()>=10&&!!char.concentrating?2:0;
  const wizSurgeMax=()=>Math.max(1,abilityMod(eff.INT||10));
  const wizSurgeCur=()=>Math.min(wizSurgeMax(),char.wizSurges==null?1:Math.max(0,char.wizSurges));
@@ -8641,7 +8642,7 @@ function App() {
                     const astralACBonusHdr=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                     const agileParryACBonusHdr=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
                     const maDefBonusHdr=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
-                    const hasBreakdown = equippedArmor.length>0 || isBarbUnarmored || isMonkUnarmored || char.shield || dwBonus>0 || plBonusHdr>0 || astralACBonusHdr>0 || agileParryACBonusHdr>0 || maDefBonusHdr>0 || wizBSAC()>0 || wizDMB()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHide&&!equippedArmor.length);
+                    const hasBreakdown = equippedArmor.length>0 || isBarbUnarmored || isMonkUnarmored || char.shield || dwBonus>0 || plBonusHdr>0 || astralACBonusHdr>0 || agileParryACBonusHdr>0 || maDefBonusHdr>0 || wizBSAC()>0 || wizDMB()>0 || wizADAC()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHide&&!equippedArmor.length);
                     return(
                       <>
                         <div className={hasBreakdown?"ab-mod-hover-wrap":""} style={{position:"relative"}}
@@ -8672,6 +8673,7 @@ function App() {
                                 {maDefBonusHdr>0&&<span style={{color:"var(--accent)"}}>+4 Multiattack Defense</span>}
                                 {wizBSAC()>0&&<span style={{color:"var(--green)"}}>+{wizBSAC()} Bladesong</span>}
                                 {wizDMB()>0&&<span style={{color:"var(--green)"}}>+{wizDMB()} Durable Magic</span>}
+                                {wizADAC()>0&&<span style={{color:"var(--green)"}}>+{wizADAC()} Arcane Deflection</span>}
                                 {medArmorMasterBonus>0&&<span style={{color:"#14b8a6"}}>+1 Medium Armor Master</span>}
                                 {(equippedArmor.length>0&&hasDefenseFightingStyle)&&<span style={{color:"var(--accent)"}}>+1 Defense (Fighting Style)</span>}
                                 {soulOfForgeBonus>0&&<span style={{color:"#b45309"}}>+1 Soul of the Forge</span>}
@@ -8687,8 +8689,8 @@ function App() {
                           const shieldBonus=char.shield?2:0;
                           const dhAC=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;
                           const defenseBonus=(arAC!=null&&hasDefenseFightingStyle)?1:0;
-                          const displayAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonus):dhAC!=null?(dhAC+(char.shield?2:0)):char.ac)+dwBonus+plBonus+astralACBonus+agileParryACBonus+maDefBonus+wizBSAC()+wizDMB();
-                          const hasACBonus=dwBonus>0||plBonus>0||astralACBonus>0||agileParryACBonus>0||maDefBonus>0||wizBSAC()>0||wizDMB()>0;
+                          const displayAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonus):dhAC!=null?(dhAC+(char.shield?2:0)):char.ac)+dwBonus+plBonus+astralACBonus+agileParryACBonus+maDefBonus+wizBSAC()+wizDMB()+wizADAC();
+                          const hasACBonus=dwBonus>0||plBonus>0||astralACBonus>0||agileParryACBonus>0||maDefBonus>0||wizBSAC()>0||wizDMB()>0||wizADAC()>0;
                           return <input className="cstat-val cstat-input" type="number" value={displayAC}
                             readOnly={arAC!=null||dhAC!=null||dwBonus>0||plBonus>0}
                             style={(arAC!=null||hasACBonus)?{color:hasACBonus?"var(--green)":"var(--accent)",cursor:(arAC!=null||hasACBonus)?"default":undefined}:{}}
@@ -31378,11 +31380,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                   const astralACBonusR=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                   const agileParryACBonusR=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
                   const maDefBonusR=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
-                  const displayACR=(arACR!=null?(arACR+(char.shield?2:0)+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+((arACR!=null&&hasDefenseFightingStyle)?1:0)):dhACR!=null?(dhACR+(char.shield?2:0)):char.ac)+dwBonusR+plBonusR+astralACBonusR+agileParryACBonusR+maDefBonusR+wizBSAC()+wizDMB();
-                  const hasBreakdownR = equippedArmorR.length>0 || isBarbUnarmoredR || isMonkUnarmoredR || char.shield || dwBonusR>0 || plBonusR>0 || astralACBonusR>0 || agileParryACBonusR>0 || maDefBonusR>0 || wizBSAC()>0 || wizDMB()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHideR&&!equippedArmorR.length);
+                  const displayACR=(arACR!=null?(arACR+(char.shield?2:0)+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+((arACR!=null&&hasDefenseFightingStyle)?1:0)):dhACR!=null?(dhACR+(char.shield?2:0)):char.ac)+dwBonusR+plBonusR+astralACBonusR+agileParryACBonusR+maDefBonusR+wizBSAC()+wizDMB()+wizADAC();
+                  const hasBreakdownR = equippedArmorR.length>0 || isBarbUnarmoredR || isMonkUnarmoredR || char.shield || dwBonusR>0 || plBonusR>0 || astralACBonusR>0 || agileParryACBonusR>0 || maDefBonusR>0 || wizBSAC()>0 || wizDMB()>0 || wizADAC()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHideR&&!equippedArmorR.length);
                   return(
                     <>
-                      <div style={{fontSize:19,fontWeight:900,color:(dwBonusR>0||plBonusR>0||astralACBonusR>0||agileParryACBonusR>0||maDefBonusR>0||wizBSAC()>0||wizDMB()>0)?"var(--green)":"var(--text)",fontFamily:"'DM Mono',monospace",lineHeight:1.1}}>{displayACR}</div>
+                      <div style={{fontSize:19,fontWeight:900,color:(dwBonusR>0||plBonusR>0||astralACBonusR>0||agileParryACBonusR>0||maDefBonusR>0||wizBSAC()>0||wizDMB()>0||wizADAC()>0)?"var(--green)":"var(--text)",fontFamily:"'DM Mono',monospace",lineHeight:1.1}}>{displayACR}</div>
                       <div className={hasBreakdownR?"ab-mod-hover-wrap":""} style={{position:"relative"}}
                         onClick={hasBreakdownR?(ev=>{ev.stopPropagation();setWearingInfo(wearingInfo==="roundsAC"?null:"roundsAC");}):undefined}>
                         <div style={{fontSize:9,fontWeight:700,color:"var(--muted)",letterSpacing:".06em",marginTop:1,cursor:hasBreakdownR?"default":undefined}}>AC</div>
@@ -31409,6 +31411,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                             {maDefBonusR>0&&<span style={{color:"var(--accent)"}}>+4 Multiattack Defense</span>}
                             {wizBSAC()>0&&<span style={{color:"var(--green)"}}>+{wizBSAC()} Bladesong</span>}
                             {wizDMB()>0&&<span style={{color:"var(--green)"}}>+{wizDMB()} Durable Magic</span>}
+                                {wizADAC()>0&&<span style={{color:"var(--green)"}}>+{wizADAC()} Arcane Deflection</span>}
                             {medArmorMasterBonus>0&&<span style={{color:"#14b8a6"}}>+1 Medium Armor Master</span>}
                             {soulOfForgeBonus>0&&<span style={{color:"#b45309"}}>+1 Soul of the Forge</span>}
                                 {blessingForgeACBonus>0&&<span style={{color:"#b45309"}}>+1 Blessing of the Forge</span>}
