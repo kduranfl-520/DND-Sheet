@@ -5054,7 +5054,25 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
       }
     }
   }
-  Object.keys(sec).forEach(k=>{ items.push({k:"pk_"+k,t:"Choose "+(sec[k].slots>1?sec[k].slots+" "+(({inv:"Eldritch Invocations",exp:"Expertise skills",meta:"Metamagic options",man:"Maneuvers"})[k]||sec[k].title):sec[k].title),tab:"features",sec:k}); });
+  if(cls===char.charClass&&cls==="Wizard"){
+    const subW=(subField&&char[subField])||subPick||"";
+    const wizSp=(CLASSES.Wizard&&CLASSES.Wizard.spells)||{};
+    const ordW=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+    const bookNow=new Set([...(char.wizSpellbook||[]),...(pk.wbook||[]).filter(Boolean)]);
+    if(lvlN>=2){
+      const owned=new Set(char.wizSpellbook||[]); const opts=[];
+      for(let l=1;l<=maxSpl;l++){ (wizSp[l]||[]).filter(x=>!owned.has(x)).slice().sort().forEach(x=>opts.push({v:x,l:x+" ("+ordW(l)+")"})); }
+      if(opts.length) sec.wbook={title:"Spellbook spell",slots:2,opts,note:"Each wizard level adds two spells to your spellbook. Prepare them from the Spells tab."};
+    }
+    const bookAt=l=>(wizSp[l]||[]).filter(x=>bookNow.has(x)).slice().sort().map(x=>({v:x,l:x}));
+    if(lvlN===18){
+      if(!char.wizMastery1&&bookAt(1).length) sec.mast1={title:"Spell Mastery (1st level)",slots:1,fields:["wizMastery1"],opts:bookAt(1),note:"You can cast this spell at its lowest level without a slot."};
+      if(!char.wizMastery2&&bookAt(2).length) sec.mast2={title:"Spell Mastery (2nd level)",slots:1,fields:["wizMastery2"],opts:bookAt(2)};
+    }
+    if(lvlN===20&&!char.wizSignature1&&!char.wizSignature2&&bookAt(3).length) sec.sig={title:"Signature Spell",slots:2,fields:["wizSignature1","wizSignature2"],opts:bookAt(3),note:"Two 3rd-level spells from your spellbook; each is cast once per short or long rest without a slot."};
+    if(subW==="School of Illusion (Wizard)"&&lvlN>=2&&!char.wizImprovedCantrip&&knownNow.has("Minor Illusion")) sec.imi={title:"Improved Minor Illusion cantrip",slots:1,fields:["wizImprovedCantrip"],opts:(wizSp.cantrips||[]).filter(x=>!knownNow.has(x)).slice().sort().map(x=>({v:x,l:x})),note:"You already know Minor Illusion, so you learn a different wizard cantrip instead."};
+  }
+  Object.keys(sec).forEach(k=>{ items.push({k:"pk_"+k,t:"Choose "+(sec[k].slots>1?sec[k].slots+" "+(({inv:"Eldritch Invocations",exp:"Expertise skills",meta:"Metamagic options",man:"Maneuvers",wbook:"spellbook spells",sig:"Signature Spells"})[k]||sec[k].title):sec[k].title),tab:"features",sec:k}); });
   items.push({k:"ft",t:"Review the new "+cls+" features",tab:"features"});
   const btn = (on)=>({fontSize:12,fontWeight:700,padding:"6px 12px",borderRadius:8,border:"1px solid "+(on?"var(--accent)":"var(--border)"),background:on?"rgba(var(--accent-rgb),0.15)":"var(--input)",color:on?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"});
   const apply = (after)=>{ if(hpGain==null) return; onApply(cls,newClsLvl,hpGain,after,(subCanPick&&subPick)?{field:subField,value:subPick}:null,(asiCanPick&&asiVal)?{key:asiKey,value:asiVal}:null,[...cPicks,...sPicks,...Object.keys(sec).filter(k=>sec[k].spell).flatMap(k=>pk[k]||[])].filter(Boolean),{...pk,_cls:cls,_fields:Object.fromEntries(Object.keys(sec).filter(k=>sec[k].fields).map(k=>[k,sec[k].fields]))}); };
@@ -6241,6 +6259,7 @@ function App() {
    if(g("exp").length) { const key=pk._cls==="Rogue"?"rogueExpertise":"bardExpertise"; u[key]=[...(p[key]||[]),...g("exp")]; }
    if(g("meta").length){ const a=Array.from({length:4},(_,k)=>(Array.isArray(p.sorcMeta)?p.sorcMeta:[])[k]||""); g("meta").forEach(m=>{const i=a.findIndex(x=>!x); if(i>=0) a[i]=m;}); u.sorcMeta=a; }
    if(g("man").length) u.battleMasterManeuvers=[...(p.battleMasterManeuvers||[]),...g("man")];
+   if(g("wbook").length) u.wizSpellbook=[...new Set([...(Array.isArray(p.wizSpellbook)?p.wizSpellbook:[]),...g("wbook")])];
    if(pk._fields){
      const setPath=(fld,v)=>{ const parts=fld.split("."); if(parts.length===1){ u[fld]=v; return; } const base=parts[0]; const arr=Array.isArray(u[base])?[...u[base]]:Array.isArray(p[base])?[...p[base]]:[]; const idx=+parts[1]; if(parts.length===2) arr[idx]=v; else arr[idx]={...(arr[idx]||{}),[parts[2]]:v}; u[base]=arr; };
      Object.keys(pk._fields).forEach(k=>{ (pk[k]||[]).forEach((v,i)=>{ const fld=pk._fields[k][i]; if(v&&fld) setPath(fld,v); }); });
