@@ -5671,6 +5671,56 @@ function App() {
  const wizSurgeMax=()=>Math.max(1,abilityMod(eff.INT||10));
  const wizSurgeCur=()=>Math.min(wizSurgeMax(),char.wizSurges==null?1:Math.max(0,char.wizSurges));
  const wizInBook=(n)=>Array.isArray(char.wizSpellbook)&&char.wizSpellbook.includes(n);
+ // Gear-tab spell card (spell books + scrolls): shown in the "i" popup, casts without a slot. Scroll spells get a Used step with Undo.
+ const gearSpellCast=(name,key,o={})=>{
+   const base=SPELL_DATA[name]; if(!base) return null;
+   const lvlLbl=l=>l===0?"Cantrip":l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+   let sd=base; const lvl=o.atLevel!=null?o.atLevel:base.level;
+   if(lvl>base.level&&sd.dmg&&sd.dmgScale){
+     const add=Math.max(0,Math.floor((lvl-(sd.scaleBase||sd.level||1))/(sd.scaleStep||1)));
+     if(add){const bm=sd.dmg.match(/^(\d+)d(\d+)(.*)$/),sm=sd.dmgScale.match(/^(\d+)d(\d+)$/);const nd=(bm&&sm&&bm[2]===sm[2])?`${parseInt(bm[1])+parseInt(sm[1])*add}d${bm[2]}${bm[3]||""}`:`${sd.dmg}+${parseInt(sm?.[1]||1)*add}d${sm?.[2]||6}`;sd={...sd,dmg:nd};}
+   }
+   const dm=sd.dmg?sd.dmg.match(/(\d+)d(\d+)/):null;
+   const isSave=sd.atkType==="save";
+   const isAtk=sd.atkType==="melee"||sd.atkType==="ranged";
+   const rollDmg=()=>{
+     const n=dm?parseInt(dm[1]):1, sides=dm?parseInt(dm[2]):6; const rolls=[]; for(let i=0;i<n;i++) rolls.push(Math.floor(Math.random()*sides)+1);
+     const total=rolls.reduce((a,b)=>a+b,0); setWearingInfo(null);
+     setSkillRoll({label:name+" ("+sd.dmg+(sd.dmgType?" "+sd.dmgType:"")+")",roll:rolls[0],bonus:0,total,isCrit:false,isFail:false,sides,r1:rolls[0],r2:null,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:0,dmgType:sd.dmgType,dmgDice:sd.dmg,diceSides:sides,baseDiceCount:n});
+   };
+   const btn={fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,cursor:"pointer",fontFamily:"inherit"};
+   const hiSlot=(()=>{let h=0;(slots||[]).forEach((c,i)=>{if(c>0)h=i+1;});return h;})();
+   const clsSp=(char.charClass==="Fighter"||char.charClass==="Rogue")?(CLASSES.Wizard?.spells||{}):(CLASSES[char.charClass]?.spells||{});
+   const onList=Object.values(clsSp).some(a=>Array.isArray(a)&&a.includes(name));
+   const sc=o.scroll;
+   const col=dmgTypeColor(sd.dmgType||"");
+   const used=sc&&sc.used;
+   return (
+     <div style={{display:"flex",flexDirection:"column",gap:6}}>
+       <div style={{fontSize:10,color:"var(--muted)"}}>{lvlLbl(base.level)} {base.school}{lvl>base.level?" · cast at "+lvlLbl(lvl):""} · No slot used</div>
+       {sc&&lvl>0&&lvl>hiSlot&&<div style={{fontSize:10,color:"var(--amber)",lineHeight:1.4}}>⚠ Above your highest spell slot (level {hiSlot||0}): make a {activeSpellAbility||"spellcasting"} check, DC {10+lvl}. On a failure the spell is lost and the scroll is used up.</div>}
+       {sc&&!onList&&<div style={{fontSize:10,color:"var(--red)",lineHeight:1.4}}>⚠ Not on your class's spell list, so you can't cast it from a scroll.</div>}
+       {isSave?<SpellSaveBox name={name} sd={sd} dc={spellDC} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/>:(
+         <div style={{fontSize:11,color:"var(--text)",lineHeight:1.5}}>{sd.desc}</div>
+       )}
+       {!isSave&&(isAtk||sd.dmg)&&(
+         <div style={{display:"flex",gap:6,flexWrap:"wrap",justifyContent:"flex-end"}}>
+           {isAtk&&spellMod!=null&&<button style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)"}} onClick={()=>{setWearingInfo(null);rollCheck(name+" (Spell Attack)",spellMod);}}>🎲 Attack {spellMod>=0?"+":""}{spellMod}</button>}
+           {sd.dmg&&<button style={{...btn,border:"1px solid "+col.border,background:col.bg,color:col.fg}} onClick={rollDmg}>🎲 {sd.dmg}{sd.dmgType?" "+sd.dmgType:""}</button>}
+         </div>
+       )}
+       {sc&&(
+         <div style={{display:"flex",gap:6,alignItems:"center",justifyContent:"flex-end",flexWrap:"wrap"}}>
+           {used?<>
+             <span style={{fontSize:11,fontWeight:700,color:"var(--muted)"}}>✓ Used</span>
+             <button style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:"var(--subtle)",fontFamily:"inherit",padding:0}} onClick={sc.onUndo}>↺ Undo</button>
+             <button style={{...btn,border:"1px solid rgba(239,68,68,0.3)",background:"rgba(239,68,68,0.1)",color:"var(--red)"}} onClick={sc.onRemove}>Remove from scroll</button>
+           </>:<button style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)"}} onClick={sc.onUse}>📜 Use scroll</button>}
+         </div>
+       )}
+     </div>
+   );
+ };
  const wizBkBadge=(n)=>{ if(char.charClass!=="Wizard"||!n||!SPELL_DATA[n]) return null; const on=wizInBook(n); if(!on) return null; return <span style={{flexShrink:0,fontSize:9,fontWeight:800,borderRadius:3,padding:"1px 4px",color:on?"var(--green)":"#f59e0b",background:on?"rgba(34,197,94,0.1)":"rgba(245,158,11,0.1)",border:"1px solid "+(on?"rgba(34,197,94,0.3)":"rgba(245,158,11,0.3)")}}>{on?"In book":"Not in book"}</span>; };
  const wizLostTick=(p)=>{const L=p.wizLostBook||[];if(!L.length||!(p.wizLostRests>0))return {};const r=p.wizLostRests-1;if(r>0)return {wizLostRests:r};return {wizSpellbook:[...(p.wizSpellbook||[]),...L.map(x=>x.n)],spellsKnown:[...(p.spellsKnown||[]),...L.filter(x=>x.p).map(x=>x.n)],wizLostBook:[],wizLostRests:0,wizWordRoll:0};};
  const wizScribeOn=()=>char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2;
@@ -30412,7 +30462,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     {wearingInfo===infoKey&&(
                                       <>
                                         <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                        <SmartPopup desc={lvlLbl(sd.level)+" "+sd.school+" | "+sd.desc}/>
+                                        <SmartPopup desc={gearSpellCast(sp.name,"sb_"+bi+"_"+si,{atLevel:sd.level})}/>
                                       </>
                                     )}
                                   </div>
@@ -30835,8 +30885,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                             const spOpts=Object.keys(SPELL_DATA).filter(n=>SPELL_DATA[n].level===scLevel).sort();
                             const spEntry2=spName?SPELL_DATA[spName]:null;
                             return (
-                              <div key={si} style={{display:"flex",gap:4,alignItems:"center",marginBottom:3}}>
-                                <select className="gi gi-sm" style={{flex:1,color:spName?"var(--text)":"var(--subtle)",fontSize:12}}
+                              <div key={si} style={{display:"flex",gap:4,alignItems:"center",marginBottom:3,opacity:(item.usedSpells&&item.usedSpells[si])?0.5:1}}>
+                                <select className="gi gi-sm" style={{flex:1,color:spName?"var(--text)":"var(--subtle)",fontSize:12,textDecoration:(item.usedSpells&&item.usedSpells[si])?"line-through":"none"}}
                                   value={spName||""} onChange={e=>{
                                     const newSpells=[...scSpells]; newSpells[si]=e.target.value;
                                     updateSc({spells:newSpells});
@@ -30854,14 +30904,17 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       {wearingInfo===infoKey2&&(
                                         <>
                                           <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                          <SmartPopup desc={spEntry2.school+" | "+spEntry2.desc}/>
+                                          <SmartPopup desc={gearSpellCast(spName,"sc_"+idx+"_"+si,{atLevel:scLevel,scroll:{used:!!(item.usedSpells&&item.usedSpells[si]),
+                                            onUse:()=>updateSc({usedSpells:{...(item.usedSpells||{}),[si]:true}}),
+                                            onUndo:()=>{const u={...(item.usedSpells||{})};delete u[si];updateSc({usedSpells:u});},
+                                            onRemove:()=>{const u={};Object.keys(item.usedSpells||{}).forEach(k=>{const n=Number(k);if(n<si)u[n]=true;else if(n>si)u[n-1]=true;});setWearingInfo(null);updateSc({spells:scSpells.filter((_,j)=>j!==si),usedSpells:u});}}})}/>
                                         </>
                                       )}
                                     </div>
                                   );
                                 })()}
                                 <button style={{background:"none",border:"none",cursor:"pointer",color:"var(--muted)",fontSize:12,padding:0,lineHeight:1}}
-                                  onClick={()=>updateSc({spells:scSpells.filter((_,j)=>j!==si)})}>X</button>
+                                  onClick={()=>{const u={};Object.keys(item.usedSpells||{}).forEach(k=>{const n=Number(k);if(n<si)u[n]=true;else if(n>si)u[n-1]=true;});updateSc({spells:scSpells.filter((_,j)=>j!==si),usedSpells:u});}}>X</button>
                               </div>
                             );
                           })}
