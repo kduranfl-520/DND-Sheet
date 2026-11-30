@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3215";
+const SHEET_VERSION = "v3216";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23769,9 +23769,10 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   <span style={{fontSize:11,color:"var(--muted)",fontWeight:700,textTransform:"uppercase",letterSpacing:".05em"}}>Power surges ({sgCur}/{sgMax})</span>
                                                 </div>
                                                 {flexEnd(
-                                                  <button style={{...neutralBtn,opacity:sgCur<sgMax?1:0.5}} disabled={sgCur>=sgMax} onClick={e=>{e.stopPropagation();gainSurge();}}>+ Surge (dispelled / countered)</button>,
+                                                  <button style={{...neutralBtn,opacity:sgCur<sgMax?1:0.5}} disabled={sgCur>=sgMax} onClick={e=>{e.stopPropagation();gainSurge();}}>Dispel Magic</button>,
+                                                  <button style={{...neutralBtn,opacity:sgCur<sgMax?1:0.5}} disabled={sgCur>=sgMax} onClick={e=>{e.stopPropagation();gainSurge();}}>Counterspell</button>,
                                                   armed?<><span style={{fontSize:11,color:dmgTypeColor("force").fg,fontWeight:700}}>Armed: next damaging spell +{wmHalf} force</span><button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizSurgeArmed",false);}}>↺ Disarm</button></>
-                                                  :<button style={{...neutralBtn,opacity:sgCur>0?1:0.5}} disabled={sgCur<=0} onClick={e=>{e.stopPropagation();setF("wizSurgeArmed",true);}}>Arm surge</button>
+                                                  :<button style={{...neutralBtn,opacity:sgCur>0?1:0.5}} disabled={sgCur<=0} onClick={e=>{e.stopPropagation();setF("wizSurgeArmed",true);}}>Use Damage</button>
                                                 )}
                                               </FC>,
                                               <FC key="dm" label="Durable Magic (10th)" minLvl={10}>
