@@ -2639,7 +2639,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3228";
+const SHEET_VERSION = "v3229";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8206,6 +8206,7 @@ function App() {
 
  const changeClass = nv => {
  collapseAllTraits();
+ const _cp=CLASS_PRESETS.find(x=>x[0]===nv); if(_cp) setTheme(prev=>({...(prev||THEME_DEFAULT),on:true,l1:themeHsv(_cp[1]),l2:themeHsv(_cp[2])}));
  const nc = CLASSES[nv] || null;
  const u = {charClass: nv, classSkills: [], spellsKnown: [], wizSpellbook: [], domainChoice: "", spellSlotsUsed: []};
  const effDex = char.abilities.DEX + (spc?.abilityBonus?.DEX||0) + (subBonus.DEX||0);
