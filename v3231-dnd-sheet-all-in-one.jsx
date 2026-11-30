@@ -2639,7 +2639,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3230";
+const SHEET_VERSION = "v3231";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8206,7 +8206,7 @@ function App() {
 
  const changeClass = nv => {
  collapseAllTraits();
- const _cp=CLASS_PRESETS.find(x=>x[0]===nv); const _plain=!theme||!theme.on||CLASS_PRESETS.some(x=>themeHex(theme.l1)===x[1]&&themeHex(theme.l2)===x[2]); if(_cp&&_plain) setTheme(prev=>({...((prev&&prev.on)?prev:THEME_DEFAULT),on:true,l1:themeHsv(_cp[1]),l2:themeHsv(_cp[2])}));
+ const _cp=CLASS_PRESETS.find(x=>x[0]===nv); const _plain=!theme||!theme.on||(theme.tint===THEME_DEFAULT.tint&&theme.ctint===THEME_DEFAULT.ctint&&CLASS_PRESETS.some(x=>themeHex(theme.l1)===x[1]&&themeHex(theme.l2)===x[2])); if(_cp&&_plain) setTheme(prev=>({...((prev&&prev.on)?prev:THEME_DEFAULT),on:true,l1:themeHsv(_cp[1]),l2:themeHsv(_cp[2])}));
  const nc = CLASSES[nv] || null;
  const u = {charClass: nv, classSkills: [], spellsKnown: [], wizSpellbook: [], domainChoice: "", spellSlotsUsed: []};
  const effDex = char.abilities.DEX + (spc?.abilityBonus?.DEX||0) + (subBonus.DEX||0);
