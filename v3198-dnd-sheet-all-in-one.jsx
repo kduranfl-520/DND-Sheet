@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3196";
+const SHEET_VERSION = "v3198";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5930,6 +5930,9 @@ function App() {
  const collapseAllTraits = () => setOpenTraitSet(new Set());
  const [spellView, setSpellView] = useState("cantrips");
   const [spFilter, setSpFilter] = useState({school:"",cast:"",range:"",dmgType:""});
+  const [spQ, setSpQ] = useState("");
+  const [bkQ, setBkQ] = useState("");
+  const [sbQ, setSbQ] = useState({});
   const [slotsOpen, setSlotsOpen] = useState(true);
   const [bookOpen, setBookOpen] = useState(true);
   const [spellPopup, setSpellPopup] = useState(null);
@@ -27559,7 +27562,8 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     if(bk.length===0&&lostBk.length===0) return null;
                     const wl=char.multiClassLevel>0?char.classLevel:char.level||1;
                     const freeTotal=6+2*(wl-1);
-                    const sorted=bk.slice().sort((a,b)=>{const la=SPELL_DATA[a]?.level??99, lb=SPELL_DATA[b]?.level??99;return la!==lb?la-lb:a.localeCompare(b);});
+                    const bkq=bkQ.trim().toLowerCase();
+                    const sorted=bk.filter(x=>!bkq||x.toLowerCase().includes(bkq)).sort((a,b)=>{const la=SPELL_DATA[a]?.level??99, lb=SPELL_DATA[b]?.level??99;return la!==lb?la-lb:a.localeCompare(b);});
                     const known=new Set(char.spellsKnown||[]);
                     return(
                       <Card style={{padding:bookOpen?"10px 12px":"2px 10px"}}>
@@ -27574,6 +27578,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                           </div>
                         </div>
                         {bookOpen&&<div style={{fontSize:11,color:"var(--muted)",margin:"2px 0 6px"}}>Tap a spell to prepare or unprepare it.</div>}
+                        {bookOpen&&bk.length>6&&<input type="search" value={bkQ} onChange={e=>setBkQ(e.target.value)} placeholder="Search spellbook" style={{width:"100%",boxSizing:"border-box",marginBottom:6,padding:"6px 8px",borderRadius:6,fontSize:12,background:"var(--input)",border:"1px solid "+(bkQ?"var(--accent)":"var(--border)"),color:"var(--text)"}}/>}
                         {bookOpen&&lostBk.length>0&&<div className="sp-grid" style={{marginBottom:6,...(fontScale>=1.4?{gridTemplateColumns:"repeat(2,minmax(0,1fr))"}:{})}}>
                           {lostBk.map(l=>(
                             <div key={"lost-"+l.n} className="sp-item" style={{opacity:0.5,cursor:"default"}}>
@@ -27755,7 +27760,8 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     const dmgTypes=["","acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder","healing"];
                     const selStyle=(v)=>({flex:1,minWidth:0,padding:"3px 4px",borderRadius:6,fontSize:11,background:"var(--input)",border:"1px solid "+(v?"var(--accent)":"var(--border)"),color:v?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit",appearance:"none",WebkitAppearance:"none"});
                     const hasFilter=spFilter.school||spFilter.cast||spFilter.range||spFilter.dmgType;
-                    return(
+                    return(<>
+                      <input type="search" value={spQ} onChange={e=>setSpQ(e.target.value)} placeholder="Search spells by name" style={{width:"100%",boxSizing:"border-box",marginBottom:6,padding:"6px 8px",borderRadius:6,fontSize:12,background:"var(--input)",border:"1px solid "+(spQ?"var(--accent)":"var(--border)"),color:"var(--text)"}}/>
                       <div style={{display:"flex",gap:4,alignItems:"center",marginBottom:8}}>
                         <select value={spFilter.school} onChange={e=>setSpFilter(p=>({...p,school:e.target.value}))} style={selStyle(spFilter.school)}>
                           <option value="">School</option>
@@ -27776,7 +27782,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                         {hasFilter&&<button onClick={()=>setSpFilter({school:"",cast:"",range:"",dmgType:""})}
                           style={{flexShrink:0,fontSize:11,fontWeight:700,color:"var(--red)",background:"rgba(239,68,68,0.07)",border:"1px solid rgba(239,68,68,0.2)",borderRadius:6,padding:"3px 6px",cursor:"pointer"}}>x</button>}
                       </div>
-                    );
+                    </>);
                   })()}
                   <div style={{display:"flex",flexWrap:"nowrap",justifyContent:"space-between",gap:6,marginBottom:8,fontSize:10,color:"var(--muted)",whiteSpace:"nowrap",overflow:"hidden"}}>
                     {[["Abjuration","#2563eb"],["Conjuration","#eab308"],["Divination","#06b6d4"],["Enchantment","#d946ef"],["Evocation","#dc2626"],["Illusion","#6d28d9"],["Necromancy","#22c55e"],["Transmutation","#64748b"]].map(([n,c])=>(
@@ -27968,6 +27974,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const sd3=SPELL_DATA[s];
  const isMysticArcanum = (CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock") && sd3?.level>=6;
  const maUsed = isMysticArcanum && (char.mysticArcanum||{})["lvl"+(sd3?.level||0)];
+ if(spQ&&!s.toLowerCase().includes(spQ.trim().toLowerCase())) return null;
  if(spFilter.school&&sd3?.school!==spFilter.school) return null;
  if(spFilter.cast&&sd3?.cast!==spFilter.cast) return null;
  if(spFilter.range){if(spFilter.range==="ranged"){if(!sd3?.range||!/\d+\s*ft/i.test(sd3.range))return null;}else if(sd3?.range!==spFilter.range)return null;}
@@ -30248,7 +30255,24 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                   updated[bi]={...book,spells:newSpells};
                                   updateBooks(updated);
                                 }}/>
-                              <select className="gi gi-sm" style={{flex:1,color:sp.name?"var(--text)":"var(--subtle)",fontSize:sp.name&&sp.name.length>18?9:11}}
+                              {!sp.name?(()=>{
+                                const qk=bi+"_"+si;const q=(sbQ[qk]||"").trim().toLowerCase();
+                                const hits=q?spellOpts.filter(n=>n.toLowerCase().includes(q)).slice(0,8):[];
+                                const pickSp=(chosen)=>{const updated=[...sbBooks];const newSpells=[...book.spells];newSpells[si]={name:chosen,level:SPELL_DATA[chosen]?SPELL_DATA[chosen].level:sp.level};updated[bi]={...book,spells:newSpells};updateBooks(updated);setSbQ(p=>({...p,[qk]:""}));};
+                                return (
+                                  <div style={{flex:1,minWidth:0,position:"relative"}}>
+                                    <input type="search" className="gi gi-sm" placeholder="Search for a spell" value={sbQ[qk]||""} onChange={e=>setSbQ(p=>({...p,[qk]:e.target.value}))} style={{width:"100%",boxSizing:"border-box",fontSize:11}}/>
+                                    {hits.length>0&&<div style={{position:"absolute",left:0,right:0,top:"100%",zIndex:50,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,marginTop:2,maxHeight:220,overflowY:"auto",boxShadow:"0 4px 16px rgba(0,0,0,0.3)"}}>
+                                      {hits.map(n=>(
+                                        <div key={n} onClick={()=>pickSp(n)} style={{display:"flex",justifyContent:"space-between",gap:8,padding:"7px 10px",fontSize:12,cursor:"pointer",borderBottom:"1px solid var(--divider)"}}>
+                                          <span style={{color:"var(--text)"}}>{n}</span>
+                                          <span style={{color:"var(--muted)",fontSize:10}}>{lvlLbl(SPELL_DATA[n].level)}</span>
+                                        </div>
+                                      ))}
+                                    </div>}
+                                  </div>
+                                );
+                              })():<select className="gi gi-sm" style={{flex:1,color:sp.name?"var(--text)":"var(--subtle)",fontSize:sp.name&&sp.name.length>18?9:11}}
                                 value={sp.name||""} onChange={e=>{
                                   const chosen=e.target.value;
                                   const updated=[...sbBooks];
@@ -30259,7 +30283,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                 }}>
                                 <option value="">-- Pick spell --</option>
                                 {spellOpts.map(name=><option key={name} value={name}>{name}</option>)}
-                              </select>
+                              </select>}
                               {sp.name&&sd&&(()=>{
                                 const infoKey="sb_"+bi+"_"+si;
                                 return (
