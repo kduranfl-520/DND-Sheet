@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3216";
+const SHEET_VERSION = "v3217";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6012,7 +6012,7 @@ function App() {
    r={total:mx,breakdown:dice+" (Overchannel — maximized)"};
  }
  const empB=wizEmpBonus(sd);
- const psOn=wizWMOn()&&wizWMLvl()>=6&&!!char.wizSurgeArmed&&wizSurgeCur()>0&&sd.atkType!=="heal"&&/\d+d\d+/.test(dice);
+ const psOn=wizWMOn()&&wizWMLvl()>=6&&!!char.wizSurgeArmed&&sd.atkType!=="heal"&&/\d+d\d+/.test(dice);
  const psB=psOn?Math.floor(wizWMLvl()/2):0;
  const eaBonus=elementalAffinityBonus(sd);
  const rsBonus=radiantSoulBonus(sd);
@@ -6035,7 +6035,7 @@ function App() {
  const awT=(wizScribeOn()&&sd.atkType!=="heal"&&sd.level>=1&&(char.wizAwakTypes||{})[key]&&awTypesFor(key,sl).includes(char.wizAwakTypes[key]))?char.wizAwakTypes[key]:"";
  setSpellRoll(p=>({...p,[key]:{total,breakdown,dice,slot:sl,awType:awT}}));
  if(awT) setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[key]:""}}));
- if(psOn) setCharSaving(p=>({...p,wizSurges:Math.max(0,(p.wizSurges==null?1:p.wizSurges)-1),wizSurgeArmed:false}));
+ if(psOn) setCharSaving(p=>({...p,wizSurgeArmed:false}));
  if(overOn){
    const prior=char.wizOverUses||0;
    const spL=(sd.cantripDie||!sd.level)?0:sl;
@@ -23735,7 +23735,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             const wmHalf=Math.floor(lvl/2);
                                             const sgMax=Math.max(1,wmInt);
                                             const sgCur=Math.min(sgMax,char.wizSurges==null?1:Math.max(0,char.wizSurges));
-                                            const armed=!!char.wizSurgeArmed&&sgCur>0;
+                                            const armed=!!char.wizSurgeArmed;
                                             const wmBullet=(k,t)=><div style={{display:"flex",gap:6,fontSize:11,lineHeight:1.4}}><span style={{color:"var(--muted)"}}>•</span><span style={{flex:1}}><b style={{color:"var(--accent)"}}>{k}</b><span style={{color:"var(--muted)"}}> — {t}</span></span></div>;
                                             const deflect=(mode)=>setCharSaving(p=>({...p,wizDeflect:mode,wizDeflectLock:true}));
                                             const endDeflect=()=>setCharSaving(p=>({...p,wizDeflect:"",wizDeflectLock:false}));
@@ -23771,8 +23771,8 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 {flexEnd(
                                                   <button style={{...neutralBtn,opacity:sgCur<sgMax?1:0.5}} disabled={sgCur>=sgMax} onClick={e=>{e.stopPropagation();gainSurge();}}>Dispel Magic</button>,
                                                   <button style={{...neutralBtn,opacity:sgCur<sgMax?1:0.5}} disabled={sgCur>=sgMax} onClick={e=>{e.stopPropagation();gainSurge();}}>Counterspell</button>,
-                                                  armed?<><span style={{fontSize:11,color:dmgTypeColor("force").fg,fontWeight:700}}>Armed: next damaging spell +{wmHalf} force</span><button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizSurgeArmed",false);}}>↺ Disarm</button></>
-                                                  :<button style={{...neutralBtn,opacity:sgCur>0?1:0.5}} disabled={sgCur<=0} onClick={e=>{e.stopPropagation();setF("wizSurgeArmed",true);}}>Use Damage</button>
+                                                  armed?<><span style={{fontSize:11,color:dmgTypeColor("force").fg,fontWeight:700}}>Surge spent: next damaging spell +{wmHalf} force</span><button style={linkBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizSurgeArmed:false,wizSurges:Math.min(sgMax,(p.wizSurges==null?1:p.wizSurges)+1)}));}}>↺ Undo</button></>
+                                                  :<button style={{...neutralBtn,opacity:sgCur>0?1:0.5}} disabled={sgCur<=0} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizSurgeArmed:true,wizSurges:Math.max(0,(p.wizSurges==null?1:p.wizSurges)-1)}));}}>Use Damage</button>
                                                 )}
                                               </FC>,
                                               <FC key="dm" label="Durable Magic (10th)" minLvl={10}>
