@@ -1681,7 +1681,7 @@ window.DND_LIBRARY = {
  {id:"sc_illusion", title:"School of Illusion (Wizard)", category:"Subclass", phb:true, tags:"wizard,illusion,deception,PHB", desc:"A wizard who dazzles the senses and befuddles the mind. You create flexible illusions, make them real in a pinch, and cast a copy of yourself to avoid damage. A trickster whose art makes anything possible.", notes:"Parent Class: Wizard. Features: Illusion Savant (half cost/time to copy Illusion spells), Improved Minor Illusion (bonus cantrip; sound and image in one casting, 2nd), Malleable Illusions (change an ongoing illusion as an action, 6th), Illusory Self (reaction: an attack against you automatically misses, 1/short or long rest, 10th), Illusory Reality (make one inanimate nonmagical part of an illusion real for 1 minute, 14th)."},
  {id:"sc_necromancy", title:"School of Necromancy (Wizard)", category:"Subclass", phb:true, tags:"wizard,necromancy,PHB", desc:"A wizard who explores the cosmic forces of life, death, and undeath. You gain energy from the dead you slay, raise sturdier undead, and command them. Dark, dramatic, and powerful.", notes:"Parent Class: Wizard. Features: Necromancy Savant (half cost/time to copy Necromancy spells), Grim Harvest (regain 2x spell level HP, 3x for Necromancy, once per turn when a spell kills; not constructs or undead), Undead Thralls (animate dead in spellbook, one extra corpse, undead get extra HP and proficiency to damage), Inured to Undeath (necrotic resistance, HP max can't be reduced, 10th), Command Undead (action, CHA save, 14th)."},
  {id:"sc_transmutation",title:"School of Transmutation (Wizard)",category:"Subclass",phb:true,tags:"wizard,transmutation,PHB",desc:"A student of spells that modify energy and matter. You make minor alchemical changes, carry a stone with a lasting boon, and later become a shapechanger and a true master of change. A wizard who reshapes the world.", notes:"Parent Class: Wizard. Features: Transmutation Savant, Minor Alchemy (transmute materials), Transmuter's Stone (grant benefit: darkvision/speed/prof/resist), Shapechanger (Polymorph self), Master Transmuter."},
- {id:"sc_xge_warmagic", title:"War Magic (Wizard)", category:"Subclass", phb:false, tags:"wizard,combat,abjuration,XGE", desc:"A wizard who combines arcane prowess with fierce combat skill. You deflect attacks with a quick ward, add Intelligence to initiative, and surge with power after you counter magic. A battle-ready caster who holds the front line.", notes:"Parent Class: Wizard. Features: Arcane Deflection (2nd -- rxn to add +2 AC vs attack or +4 to save, but next turn can only cast cantrips), Tactical Wit (2nd -- INT mod to initiative), Power Surge (6th -- store spell energy when you counter or dispel magic, add 1d6 force dmg 1/turn when you spend a power surge), Durable Magic (10th -- +2 AC and all saves while concentrating), Deflecting Shroud (14th -- Arcane Deflection releases energy: 1d6 force dmg x INT mod to 3 nearby creatures)."},
+ {id:"sc_xge_warmagic", title:"War Magic (Wizard)", category:"Subclass", phb:false, tags:"wizard,combat,abjuration,XGE", desc:"A wizard who combines arcane prowess with fierce combat skill. You deflect attacks with a quick ward, add Intelligence to initiative, and surge with power after you counter magic. A battle-ready caster who holds the front line.", notes:"Parent Class: Wizard. Features: Arcane Deflection (2nd -- reaction: +2 AC against the attack that hit you or +4 to a save you just failed, then only cantrips until the end of your next turn), Tactical Wit (2nd -- INT mod to initiative), Power Surge (6th -- store surges up to INT mod, gained by ending a spell with dispel magic or counterspell; spend one for extra force damage equal to half your wizard level on a wizard spell, once per turn), Durable Magic (10th -- +2 AC and all saves while concentrating), Deflecting Shroud (14th -- Arcane Deflection also zaps up to 3 creatures within 60 ft for force damage equal to half your wizard level)."},
  {id:"sc_berserker", title:"Path of the Berserker (Barbarian)", category:"Subclass", phb:true, tags:"barbarian,rage,PHB", desc:"Pure, unchecked violence. Frenzy gives you a bonus-action attack every turn while you rage, Mindless Rage shrugs off charm and fear, and later your presence intimidates a crowd. The price is exhaustion once the frenzy ends. For players who want to hit things, repeatedly.", notes:"Frenzy (3rd): While raging you can go into a frenzy. For the duration of your rage you can make a single melee weapon attack as a bonus action on each of your turns. When your rage ends you suffer one level of exhaustion | Mindless Rage (6th): You can't be charmed or frightened while raging. If you are charmed or frightened when you enter your rage, the effect is suspended for the duration of the rage | Intimidating Presence (10th): You can use your action to frighten someone with your menacing presence. One creature you can see within 30 ft must succeed on a WIS saving throw (DC = 8 + proficiency bonus + CHA modifier) or be frightened until end of your next turn. On success, the target is immune for 24 hours | Retaliation (14th): When you take damage from a creature within 5 feet of you, you can use your reaction to make a melee weapon attack against that creature"},
  {id:"sc_spores", title:"Circle of Spores (Druid)", category:"Subclass", phb:false, tags:"druid,undead,TCE", desc:"A druid who finds beauty in decay. You wrap yourself in a cloud of spores that harms those nearby, grow a symbiotic fungus for extra hit points and necrotic power, and raise the recently dead as zombies. A creepy, effective caster at home among rot and mushrooms.", notes:"Halo of Spores (2nd): reaction when a creature moves within 10 ft of you or starts its turn there \u2014 it takes necrotic damage (die size scales with level) unless it succeeds on a CON save | Symbiotic Entity (2nd): expend a Wild Shape use as an action to awaken your spores instead of transforming \u2014 gain temporary HP equal to 5\u00d7 your druid level, your Halo of Spores die doubles, and your melee weapon attacks deal an extra 1d6 necrotic damage; lasts 10 minutes or until the temp HP is gone or you use Wild Shape again | Fungal Infestation (6th): reaction when a Small or Medium beast or humanoid dies within 10 ft of you \u2014 animate it as a 1 HP zombie under your control (friendly, acts on its own initiative right after yours, following your verbal orders); control a limited number at a time | Spreading Spores (10th): while Symbiotic Entity is active, bonus action to hurl spores into a 10 ft cube within 30 ft for 1 minute \u2014 a creature entering or starting its turn there takes your Halo of Spores damage (CON save negates), once per turn max; disables your Halo of Spores reaction while active | Fungal Body (14th): can\u2019t be blinded, deafened, frightened, or poisoned; critical hits against you count as normal hits."},
  {id:"sc_order", title:"Order Domain (Cleric)", category:"Subclass", phb:false, tags:"cleric,law,TCE", desc:"A voice of law, discipline, and command. When you cast a spell on an ally, they can use their reaction to strike. You gain heavy armor, charm enemies with a command, and punish them with divine wrath. A cleric who leads, orders, and demands obedience.", notes:"Bonus Proficiencies (1st): heavy armor, plus Intimidation or Persuasion (choice) | Voice of Authority (1st): when a spell of 1st level+ targets an ally, that ally can immediately use its reaction to make one weapon attack against a creature you choose | Order’s Demand (2nd) — Channel Divinity: action — each creature of your choice within 30 ft that can see or hear you makes a WIS save or is charmed until it takes damage or your next turn ends, dropping what it is holding on a failure | Embodiment of the Law (6th): change an enchantment spell’s (1st level+, using a slot) casting time to 1 bonus action; usable WIS mod times per long rest | Divine Strike (8th): once per turn on a weapon hit, deal an extra 1d8 psychic damage (2d8 at 14th) | Order’s Wrath (17th): when you deal Divine Strike damage, the target is cursed until the start of your next turn — the next attacker to hit it deals an extra 2d8 psychic damage. Domain Spells: Command, Heroism (1st). Hold Person, Zone of Truth (3rd). Mass Healing Word, Slow (5th). Compulsion, Locate Creature (7th). Commune, Dominate Person (9th)."},
@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3205";
+const SHEET_VERSION = "v3206";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5662,6 +5662,12 @@ function App() {
  const wizIsNecro=()=>char.charClass==="Wizard"&&char.wizTradition==="School of Necromancy (Wizard)";
  const wizBSOn=()=>char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2&&!!char.wizBladesongOn;
  const wizBSAC=()=>wizBSOn()?Math.max(1,abilityMod(eff.INT||10)):0;
+ const wizWMOn=()=>char.charClass==="Wizard"&&char.wizTradition==="War Magic (Wizard)";
+ const wizWMLvl=()=>char.multiClassLevel>0?char.classLevel:char.level||1;
+ const wizTWInit=()=>wizWMOn()&&wizWMLvl()>=2?abilityMod(eff.INT||10):0;
+ const wizDMB=()=>wizWMOn()&&wizWMLvl()>=10&&!!char.concentrating?2:0;
+ const wizSurgeMax=()=>Math.max(1,abilityMod(eff.INT||10));
+ const wizSurgeCur=()=>Math.min(wizSurgeMax(),char.wizSurges==null?1:Math.max(0,char.wizSurges));
  const wizInBook=(n)=>Array.isArray(char.wizSpellbook)&&char.wizSpellbook.includes(n);
  const wizBkBadge=(n)=>{ if(char.charClass!=="Wizard"||!n||!SPELL_DATA[n]) return null; const on=wizInBook(n); if(!on) return null; return <span style={{flexShrink:0,fontSize:9,fontWeight:800,borderRadius:3,padding:"1px 4px",color:on?"var(--green)":"#f59e0b",background:on?"rgba(34,197,94,0.1)":"rgba(245,158,11,0.1)",border:"1px solid "+(on?"rgba(34,197,94,0.3)":"rgba(245,158,11,0.3)")}}>{on?"In book":"Not in book"}</span>; };
  const wizLostTick=(p)=>{const L=p.wizLostBook||[];if(!L.length||!(p.wizLostRests>0))return {};const r=p.wizLostRests-1;if(r>0)return {wizLostRests:r};return {wizSpellbook:[...(p.wizSpellbook||[]),...L.map(x=>x.n)],spellsKnown:[...(p.spellsKnown||[]),...L.filter(x=>x.p).map(x=>x.n)],wizLostBook:[],wizLostRests:0,wizWordRoll:0};};
@@ -6004,10 +6010,12 @@ function App() {
    r={total:mx,breakdown:dice+" (Overchannel — maximized)"};
  }
  const empB=wizEmpBonus(sd);
+ const psOn=wizWMOn()&&wizWMLvl()>=6&&!!char.wizSurgeArmed&&wizSurgeCur()>0&&sd.atkType!=="heal"&&/\d+d\d+/.test(dice);
+ const psB=psOn?Math.floor(wizWMLvl()/2):0;
  const eaBonus=elementalAffinityBonus(sd);
  const rsBonus=radiantSoulBonus(sd);
  const modBonusBase0=(sd.cantripMod?(spellMod||0):potentCantripBonus(sd))+discipleOfLifeBonus(sd,sl);
- const modBonusBase=modBonusBase0+eaBonus+rsBonus+ebAgBonus+empB;
+ const modBonusBase=modBonusBase0+eaBonus+rsBonus+ebAgBonus+empB+psB;
  const wfSpiritActive = char.charClass==="Druid" && char.druidCircle==="Circle of Wildfire (Druid)" && char.druidWildfireSpiritActive;
  const enhancedBondEligible = wfSpiritActive && (sd.dmgType==="fire" || sd.atkType==="heal");
  const enhancedBondRoll = enhancedBondEligible ? Math.floor(Math.random()*8)+1 : 0;
@@ -6018,12 +6026,14 @@ function App() {
  if(eaBonus) bonusLabels.push(eaBonus+" (Elemental Affinity)");
  if(rsBonus) bonusLabels.push(rsBonus+" (Radiant Soul)");
  if(empB) bonusLabels.push(empB+" (Empowered Evocation)");
+ if(psB) bonusLabels.push(psB+" force (Power Surge)");
  if(ebAgBonus) bonusLabels.push(ebAgBonus+" (Agonizing Blast: CHA "+(abilityMod(eff.CHA||10)>=0?"+":"")+abilityMod(eff.CHA||10)+" x "+ebBeams+(ebBeams>1?" beams":" beam")+")");
  if(enhancedBondRoll) bonusLabels.push("+"+enhancedBondRoll+" (Enhanced Bond)");
  const breakdown=bonusLabels.length?r.breakdown+" + "+bonusLabels.join(" + "):r.breakdown;
  const awT=(wizScribeOn()&&sd.atkType!=="heal"&&sd.level>=1&&(char.wizAwakTypes||{})[key]&&awTypesFor(key,sl).includes(char.wizAwakTypes[key]))?char.wizAwakTypes[key]:"";
  setSpellRoll(p=>({...p,[key]:{total,breakdown,dice,slot:sl,awType:awT}}));
  if(awT) setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[key]:""}}));
+ if(psOn) setCharSaving(p=>({...p,wizSurges:Math.max(0,(p.wizSurges==null?1:p.wizSurges)-1),wizSurgeArmed:false}));
  if(overOn){
    const prior=char.wizOverUses||0;
    const spL=(sd.cantripDie||!sd.level)?0:sl;
@@ -7036,7 +7046,7 @@ function App() {
  setF("deathSaves.successes", 0);
  setF("deathSaves.failures", 0);
  TRINKET_TXT.length=0;
- setCharSaving(p=>({...p, warInvUsed:{}, companions:(p.companions||[]).filter(c=>c.id!=="hexblade-specter"), saveResults:{}, durationCounters:{}, durationTimers:{}, spellSlotsUsed: Array(9).fill(0), sorcSPUsed:0, sorcCreatedSlots:Array(9).fill(0), wizArcRecoveryUsed:false, wizArcRecSel:[0,0,0,0,0], wizSignatureUsed:[false,false], wizWardMade:false, wizWardHP:0, wizWardAmt:"", wizWardLast:"", wizWardAllyLast:"", wizBenignUsed:false, wizMinorConjOn:false, wizPortent:[], wizGazeOn:false, wizOverUses:0, wizOverArmed:false, wizOverBack:null, wizThirdEye:"", wizThirdEyeUsed:false, wizExpertPend:0, wizIllSelfUsed:false, wizShapeUsed:false,wizMindOn:false,wizAwakTypes:{},wizWordRoll:(p.wizLostBook||[]).length?p.wizWordRoll:0,...wizLostTick(p),wizMindFreeUsed:false,wizMindCastUsed:0,wizWordUsed:false,wizRitualUsed:false,wizScrollOn:false,wizScrollSpell:"", wizBladesongUsed:0, wizBladesongOn:false, wizSongDefLvl:0, wizCantripSwapUsed:false, wizStoneGone:false, wizMasterLast:"", wizRealityOn:false, sorcRestoUsed:false, warInvUsed:{}, warMasterUsed:false, warFeyUsed:false, warMistyUsed:false, warDelirUsed:false, warLuckUsed:false, warEntropicUsed:false, warHurlUsed:false, warHexUsed:false, warHexCurseOn:false, warTombOn:false, warTentOn:false, warTentUsed:0, warGenieFlyOn:false, warGenieFlyUsed:0, warIndestUsed:false, warDeathUsed:false, warBottleUsed:false, warBottleIn:false, warWishLeft:Math.max(0,(p.warWishLeft||0)-1), warGraspUsed:false, warPlungeUsed:false, warTalismanUsed:0, warBondUsed:0, warTalSaveUsed:0, warSpecterUsed:false, warHealUsed:0, warSearUsed:false, psionicFreeCast:"", sorcDracResistOn:false, sorcTidesUsed:false, sorcBalUsed:0, sorcBastionDice:0, sorcTranceUsed:false, sorcTranceOn:false, sorcCavalcadeUsed:false, sorcImplosionUsed:false, sorcTelepathyOn:false, sorcRevOn:false, sorcRevOpts:[], sorcRevPick:[], sorcWindUsed:false, sorcWindActive:false, sorcGraveUsed:false, sorcHoundOn:false, sorcUmbralOn:false, sorcFavoredUsed:false, sorcUnearthlyUsed:false, sorcOtherWingsActive:false, sorcDragonWingsActive:false, sorcPresenceOn:false, mysticArcanum:{}, inspirationActive: false, breathWeaponUsed: false, rageUsed:0, relentlessRageDC:10, relentlessRageResult:null, actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, beastSoul:"", infectiousFuryUsed:0, huntUsed:0, magicAwarenessUsed:0, bolsteringMagicUsed:0, bolsteringSlotUsed:false, bolsteringSlotRoll:0, bolsteringSlotChosen:0, zealousPresenceUsed:0, healerFeatUsed:false, inspiringLeaderUsed:false, luckyPointsUsed:[false,false,false], miSpellUsed:false, maSDUsed:false, aiSpellUsed:false, ftMistyStepUsed:false, ftSpellUsed:false, stInvisUsed:false, stSpellUsed:false, tpDetectUsed:false, dhmLevitateUsed:false, dhmDispelUsed:false, fadeAwayUsed:false, ftpMistyUsed:false, orcishFuryUsed:false, wemLongstriderUsed:false, wemPassUsed:false, mmSPUsed:[false,false], bardInspirationUsed:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, clericCDUsed:0, clericDIUsed:false, clericVisionsUsed:false, clericWardingFlareUsed:0, clericWrathStormUsed:0, clericWarPriestUsed:0, clericEmbodimentUsed:0, clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidCombatWildShapeUsed:false, druidNaturalRecoverySpent:0, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarryFormActive:false, druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFaithfulSummonsBeast1:"", druidFaithfulSummonsBeast2:"", druidFaithfulSummonsBeast3:"", druidFaithfulSummonsBeast4:"", druidFungalInfestationUsed:0, monkKiUsed:0, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkUltimateMercyUsed:false, paladinAvengingAngelActive:false, paladinPeerlessAthleteActive:false, paladinLOHSpent:0, paladinDivineSenseUsed:0, paladinCDUsed:0, paladinVowActive:false, rogueStrokeOfLuckUsed:false, rogueSpellThiefUsed:false,rogueSpellThiefSpell:"",rogueSpellThiefQ:"", rogueVersatileOn:false, rogueAssassinateAdv:false, rogueSupremeSneakOn:false, rogueImpostorOn:false, rogueAssassinateSurprised:false, rogueInsightfulOn:false, rogueUnerringEyeUsed:0, rogueAmbushMarked:false, rogueSwashPanacheOn:false, rogueMasterDuelistUsed:false, roguePhantomWailsUsed:0, roguePhantomGhostWalkUsed:false, roguePhantomGhostOn:false, roguePhantomProf:"", roguePhantomTrinkets:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?1:(p.roguePhantomTrinkets||0)),roguePhantomTrinketNames:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?["Free trinket - long rest"]:(p.roguePhantomTrinketNames||[])), rogueSoulDiceUsed:0, rogueSoulRegainUsed:false, rogueSoulVeilUsed:false, rogueSoulRendUsed:false, rogueSoulWhisperUsed:false, paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinHarnessUsed:0, paladinCleansingTouchUsed:0, rangerHideActive:false, rangerMADefActive:false, rangerFeyReinforcementsUsed:false, rangerMistyWandererUsed:0, rangerWrithingTideUsed:0, rangerSwarmDispersalUsed:0, rangerDreadAmbusherUsed:false, rangerDetectPortalUsed:false, rangerEtherealStepUsed:false, rangerPlanarMarked:false, rangerNemesisUsed:false, rangerSlayersPreyOn:false, rangerHuntersSenseUsed:0, paladinGloriousDefenseUsed:0, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, companions:(p.companions||[]).filter(c=>c.id!=="wildshape-form"&&c.id!==HOUND_ID&&!(c.id||"").toString().startsWith("fungal-zombie-")&&!(c.id||"").toString().startsWith("faithfulsummons-"))}));
+ setCharSaving(p=>({...p, warInvUsed:{}, companions:(p.companions||[]).filter(c=>c.id!=="hexblade-specter"), saveResults:{}, durationCounters:{}, durationTimers:{}, spellSlotsUsed: Array(9).fill(0), sorcSPUsed:0, sorcCreatedSlots:Array(9).fill(0), wizArcRecoveryUsed:false, wizArcRecSel:[0,0,0,0,0], wizSignatureUsed:[false,false], wizWardMade:false, wizWardHP:0, wizWardAmt:"", wizWardLast:"", wizWardAllyLast:"", wizBenignUsed:false, wizMinorConjOn:false, wizPortent:[], wizGazeOn:false, wizOverUses:0, wizOverArmed:false, wizOverBack:null, wizThirdEye:"", wizThirdEyeUsed:false, wizExpertPend:0, wizIllSelfUsed:false, wizShapeUsed:false,wizMindOn:false,wizSurges:1,wizSurgeArmed:false,wizDeflect:"",wizDeflectLock:false,wizAwakTypes:{},wizWordRoll:(p.wizLostBook||[]).length?p.wizWordRoll:0,...wizLostTick(p),wizMindFreeUsed:false,wizMindCastUsed:0,wizWordUsed:false,wizRitualUsed:false,wizScrollOn:false,wizScrollSpell:"", wizBladesongUsed:0, wizBladesongOn:false, wizSongDefLvl:0, wizCantripSwapUsed:false, wizStoneGone:false, wizMasterLast:"", wizRealityOn:false, sorcRestoUsed:false, warInvUsed:{}, warMasterUsed:false, warFeyUsed:false, warMistyUsed:false, warDelirUsed:false, warLuckUsed:false, warEntropicUsed:false, warHurlUsed:false, warHexUsed:false, warHexCurseOn:false, warTombOn:false, warTentOn:false, warTentUsed:0, warGenieFlyOn:false, warGenieFlyUsed:0, warIndestUsed:false, warDeathUsed:false, warBottleUsed:false, warBottleIn:false, warWishLeft:Math.max(0,(p.warWishLeft||0)-1), warGraspUsed:false, warPlungeUsed:false, warTalismanUsed:0, warBondUsed:0, warTalSaveUsed:0, warSpecterUsed:false, warHealUsed:0, warSearUsed:false, psionicFreeCast:"", sorcDracResistOn:false, sorcTidesUsed:false, sorcBalUsed:0, sorcBastionDice:0, sorcTranceUsed:false, sorcTranceOn:false, sorcCavalcadeUsed:false, sorcImplosionUsed:false, sorcTelepathyOn:false, sorcRevOn:false, sorcRevOpts:[], sorcRevPick:[], sorcWindUsed:false, sorcWindActive:false, sorcGraveUsed:false, sorcHoundOn:false, sorcUmbralOn:false, sorcFavoredUsed:false, sorcUnearthlyUsed:false, sorcOtherWingsActive:false, sorcDragonWingsActive:false, sorcPresenceOn:false, mysticArcanum:{}, inspirationActive: false, breathWeaponUsed: false, rageUsed:0, relentlessRageDC:10, relentlessRageResult:null, actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, beastSoul:"", infectiousFuryUsed:0, huntUsed:0, magicAwarenessUsed:0, bolsteringMagicUsed:0, bolsteringSlotUsed:false, bolsteringSlotRoll:0, bolsteringSlotChosen:0, zealousPresenceUsed:0, healerFeatUsed:false, inspiringLeaderUsed:false, luckyPointsUsed:[false,false,false], miSpellUsed:false, maSDUsed:false, aiSpellUsed:false, ftMistyStepUsed:false, ftSpellUsed:false, stInvisUsed:false, stSpellUsed:false, tpDetectUsed:false, dhmLevitateUsed:false, dhmDispelUsed:false, fadeAwayUsed:false, ftpMistyUsed:false, orcishFuryUsed:false, wemLongstriderUsed:false, wemPassUsed:false, mmSPUsed:[false,false], bardInspirationUsed:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, clericCDUsed:0, clericDIUsed:false, clericVisionsUsed:false, clericWardingFlareUsed:0, clericWrathStormUsed:0, clericWarPriestUsed:0, clericEmbodimentUsed:0, clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidCombatWildShapeUsed:false, druidNaturalRecoverySpent:0, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarryFormActive:false, druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFaithfulSummonsBeast1:"", druidFaithfulSummonsBeast2:"", druidFaithfulSummonsBeast3:"", druidFaithfulSummonsBeast4:"", druidFungalInfestationUsed:0, monkKiUsed:0, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkUltimateMercyUsed:false, paladinAvengingAngelActive:false, paladinPeerlessAthleteActive:false, paladinLOHSpent:0, paladinDivineSenseUsed:0, paladinCDUsed:0, paladinVowActive:false, rogueStrokeOfLuckUsed:false, rogueSpellThiefUsed:false,rogueSpellThiefSpell:"",rogueSpellThiefQ:"", rogueVersatileOn:false, rogueAssassinateAdv:false, rogueSupremeSneakOn:false, rogueImpostorOn:false, rogueAssassinateSurprised:false, rogueInsightfulOn:false, rogueUnerringEyeUsed:0, rogueAmbushMarked:false, rogueSwashPanacheOn:false, rogueMasterDuelistUsed:false, roguePhantomWailsUsed:0, roguePhantomGhostWalkUsed:false, roguePhantomGhostOn:false, roguePhantomProf:"", roguePhantomTrinkets:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?1:(p.roguePhantomTrinkets||0)),roguePhantomTrinketNames:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?["Free trinket - long rest"]:(p.roguePhantomTrinketNames||[])), rogueSoulDiceUsed:0, rogueSoulRegainUsed:false, rogueSoulVeilUsed:false, rogueSoulRendUsed:false, rogueSoulWhisperUsed:false, paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinHarnessUsed:0, paladinCleansingTouchUsed:0, rangerHideActive:false, rangerMADefActive:false, rangerFeyReinforcementsUsed:false, rangerMistyWandererUsed:0, rangerWrithingTideUsed:0, rangerSwarmDispersalUsed:0, rangerDreadAmbusherUsed:false, rangerDetectPortalUsed:false, rangerEtherealStepUsed:false, rangerPlanarMarked:false, rangerNemesisUsed:false, rangerSlayersPreyOn:false, rangerHuntersSenseUsed:0, paladinGloriousDefenseUsed:0, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, companions:(p.companions||[]).filter(c=>c.id!=="wildshape-form"&&c.id!==HOUND_ID&&!(c.id||"").toString().startsWith("fungal-zombie-")&&!(c.id||"").toString().startsWith("faithfulsummons-"))}));
  setF("wisSpellUsed_ConsultTheSpirits", false);
  setF("libItemState", resetLibItemUses(char, libEntries, "long"));
  setF("fighterIndomitableUsed", 0);
@@ -7228,7 +7238,7 @@ function App() {
  })();
  const stoneConSave = char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.wizStone==="Constitution Saves"&&!char.wizStoneGone;
  const elegantCourtierAbilities = (stoneConSave&&!_ecBase.has("CON"))?new Set([..._ecBase,"CON"]):_ecBase;
- const svBonus = k => abilityMod(eff[k]) + ((cls?.savingThrows?.includes(k)||(resilientAbilities.has(k)&&!cls?.savingThrows?.includes(k))||(elegantCourtierAbilities.has(k)&&!cls?.savingThrows?.includes(k)&&!resilientAbilities.has(k))) ? pb : 0);
+ const svBonus = k => wizDMB() + abilityMod(eff[k]) + ((cls?.savingThrows?.includes(k)||(resilientAbilities.has(k)&&!cls?.savingThrows?.includes(k))||(elegantCourtierAbilities.has(k)&&!cls?.savingThrows?.includes(k)&&!resilientAbilities.has(k))) ? pb : 0);
 
  const racialSpellAbility = RACIAL_SPELL_ABILITY[char.species] || RACIAL_SPELL_ABILITY[char.subrace] || null;
  const isEK = (char.charClass==="Fighter" && char.martialArchetype==="Eldritch Knight (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3);
@@ -8566,7 +8576,7 @@ function App() {
  const hasGiantsMightSave=char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&k==="STR"&&char.runeKnightGiantActive;
  return (
                         <div className={`ab-save-row ${(isClassSave||(resilientAbilities.has(k)&&!isClassSave)||isECSave)?"ab-save-prof":""}`}
- onClick={()=>rollCheck(`${ABILITY_NAMES[k]} Save`, svBonus(k))}
+ onClick={()=>rollCheck(`${ABILITY_NAMES[k]} Save${wizDMB()?" (+"+wizDMB()+" Durable Magic)":""}`, svBonus(k))}
  title={((isClassSave||(resilientAbilities.has(k)&&!isClassSave)||isECSave)?"Proficient - click to roll":"No proficiency")+(hasGiantsMightSave?" — Giant's Might: advantage":"")}>
                           <div className={`ab-sk-dot ${(isClassSave||(resilientAbilities.has(k)&&!isClassSave)||isECSave)?"ab-sk-dot-p":"ab-sk-dot-empty"}`}/>
                           <span className="ab-save-label">Saving Throw</span>
@@ -8631,7 +8641,7 @@ function App() {
                     const astralACBonusHdr=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                     const agileParryACBonusHdr=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
                     const maDefBonusHdr=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
-                    const hasBreakdown = equippedArmor.length>0 || isBarbUnarmored || isMonkUnarmored || char.shield || dwBonus>0 || plBonusHdr>0 || astralACBonusHdr>0 || agileParryACBonusHdr>0 || maDefBonusHdr>0 || wizBSAC()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHide&&!equippedArmor.length);
+                    const hasBreakdown = equippedArmor.length>0 || isBarbUnarmored || isMonkUnarmored || char.shield || dwBonus>0 || plBonusHdr>0 || astralACBonusHdr>0 || agileParryACBonusHdr>0 || maDefBonusHdr>0 || wizBSAC()>0 || wizDMB()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHide&&!equippedArmor.length);
                     return(
                       <>
                         <div className={hasBreakdown?"ab-mod-hover-wrap":""} style={{position:"relative"}}
@@ -8661,6 +8671,7 @@ function App() {
                                 {agileParryACBonusHdr>0&&<span style={{color:"var(--accent)"}}>+2 Agile Parry</span>}
                                 {maDefBonusHdr>0&&<span style={{color:"var(--accent)"}}>+4 Multiattack Defense</span>}
                                 {wizBSAC()>0&&<span style={{color:"var(--green)"}}>+{wizBSAC()} Bladesong</span>}
+                                {wizDMB()>0&&<span style={{color:"var(--green)"}}>+{wizDMB()} Durable Magic</span>}
                                 {medArmorMasterBonus>0&&<span style={{color:"#14b8a6"}}>+1 Medium Armor Master</span>}
                                 {(equippedArmor.length>0&&hasDefenseFightingStyle)&&<span style={{color:"var(--accent)"}}>+1 Defense (Fighting Style)</span>}
                                 {soulOfForgeBonus>0&&<span style={{color:"#b45309"}}>+1 Soul of the Forge</span>}
@@ -8676,8 +8687,8 @@ function App() {
                           const shieldBonus=char.shield?2:0;
                           const dhAC=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;
                           const defenseBonus=(arAC!=null&&hasDefenseFightingStyle)?1:0;
-                          const displayAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonus):dhAC!=null?(dhAC+(char.shield?2:0)):char.ac)+dwBonus+plBonus+astralACBonus+agileParryACBonus+maDefBonus+wizBSAC();
-                          const hasACBonus=dwBonus>0||plBonus>0||astralACBonus>0||agileParryACBonus>0||maDefBonus>0||wizBSAC()>0;
+                          const displayAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonus):dhAC!=null?(dhAC+(char.shield?2:0)):char.ac)+dwBonus+plBonus+astralACBonus+agileParryACBonus+maDefBonus+wizBSAC()+wizDMB();
+                          const hasACBonus=dwBonus>0||plBonus>0||astralACBonus>0||agileParryACBonus>0||maDefBonus>0||wizBSAC()>0||wizDMB()>0;
                           return <input className="cstat-val cstat-input" type="number" value={displayAC}
                             readOnly={arAC!=null||dhAC!=null||dwBonus>0||plBonus>0}
                             style={(arAC!=null||hasACBonus)?{color:hasACBonus?"var(--green)":"var(--accent)",cursor:(arAC!=null||hasACBonus)?"default":undefined}:{}}
@@ -8695,7 +8706,8 @@ function App() {
                   const rakishInit = (rogueLvlC>=3&&char.rogueArchetype==="Swashbuckler (Rogue)") ? abilityMod(eff.CHA) : 0;
                   const hasAlertFeat = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Alert");
                   const initBonus = hasAlertFeat?5:0;                  const dreadAmbusherInit = (char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3)?abilityMod(eff.WIS):0;
-                  const initMod = abilityMod(eff.DEX)+initBonus+dreadAmbusherInit+rakishInit;
+                  const twInit = wizTWInit();
+                  const initMod = abilityMod(eff.DEX)+initBonus+dreadAmbusherInit+rakishInit+twInit;
                   const initColor = hasFeral?"var(--green)":initBonus>0?"var(--amber)":"var(--accent)";
                   return (
                     <div className="cstat-card cstat-card-btn" onClick={()=>{
@@ -8728,18 +8740,19 @@ function App() {
  });
  setTab("rounds");
                     }}>
-                      <div className={(hasFeral||initBonus>0||dreadAmbusherInit!==0)?"ab-mod-hover-wrap":""} style={{position:"relative"}}
-                        onClick={(hasFeral||initBonus>0||dreadAmbusherInit!==0)?(ev=>{ev.stopPropagation();setWearingInfo(wearingInfo==="coreInit"?null:"coreInit");}):undefined}>
-                        <div className="cstat-label" style={(hasFeral||initBonus>0||dreadAmbusherInit!==0)?{cursor:"default",display:"inline-block"}:{}}>
+                      <div className={(hasFeral||initBonus>0||dreadAmbusherInit!==0||twInit!==0)?"ab-mod-hover-wrap":""} style={{position:"relative"}}
+                        onClick={(hasFeral||initBonus>0||dreadAmbusherInit!==0||twInit!==0)?(ev=>{ev.stopPropagation();setWearingInfo(wearingInfo==="coreInit"?null:"coreInit");}):undefined}>
+                        <div className="cstat-label" style={(hasFeral||initBonus>0||dreadAmbusherInit!==0||twInit!==0)?{cursor:"default",display:"inline-block"}:{}}>
                           INITIATIVE
                         </div>
-                        {(hasFeral||initBonus>0||dreadAmbusherInit!==0)&&(
+                        {(hasFeral||initBonus>0||dreadAmbusherInit!==0||twInit!==0)&&(
                           <>
                           {wearingInfo==="coreInit"&&<div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/>}
                           <div className={"ab-mod-hover-tip"+(wearingInfo==="coreInit"?" ab-mod-hover-tip-open":"")} style={{position:"absolute",top:"100%",left:"50%",transform:"translateX(-50%)",marginTop:4,background:"var(--card)",border:"1px solid var(--border)",borderRadius:8,padding:"6px 10px",fontSize:11,fontWeight:600,whiteSpace:"nowrap",zIndex:999,boxShadow:"0 4px 12px rgba(0,0,0,0.25)",display:"flex",flexDirection:"column",gap:2}}>
                             {hasFeral&&<span style={{color:"var(--green)"}}>Advantage (Feral Instinct)</span>}
                             {initBonus>0&&<span style={{color:"var(--amber)"}}>+{initBonus} Alert</span>}
                             {dreadAmbusherInit!==0&&<span style={{color:"var(--green)"}}>{fmt(dreadAmbusherInit)} Dread Ambusher (WIS)</span>}
+                            {twInit!==0&&<span style={{color:"var(--green)"}}>{fmt(twInit)} Tactical Wit</span>}
                           </div>
                           </>
                         )}
@@ -9487,7 +9500,7 @@ function App() {
  setF("samuraiFightingSpiritUsed", Math.max(0,(char.samuraiFightingSpiritUsed||0)-1));
  setF("arcaneArcherShotUsed", 0);
  setF("runeKnightInvokeUsed", {}); setF("frostRuneBuffActive", false); setF("hillRuneBuffActive", false);
- setF("relentlessRageDC", 10); setF("sorcRestoUsed", false); setF("wizSignatureUsed", [false,false]); setF("wizThirdEye", ""); setF("wizThirdEyeUsed", false); setF("wizExpertPend", 0); setF("wizIllSelfUsed", false); setF("wizShapeUsed", false); setF("sorcFavoredUsed", false); setF("sorcWindUsed", false);
+ setF("relentlessRageDC", 10); setF("sorcRestoUsed", false); if(char.charClass==="Wizard"&&char.wizTradition==="War Magic (Wizard)"&&(char.wizSurges==null?1:char.wizSurges)<=0) setF("wizSurges",1); setF("wizSignatureUsed", [false,false]); setF("wizThirdEye", ""); setF("wizThirdEyeUsed", false); setF("wizExpertPend", 0); setF("wizIllSelfUsed", false); setF("wizShapeUsed", false); setF("sorcFavoredUsed", false); setF("sorcWindUsed", false);
  if(char.charClass==="Warlock"){ setF("warInvUsed", Object.fromEntries(Object.entries(char.warInvUsed||{}).filter(([k])=>{const iv=WAR_INV.find(x=>x.n===k);return !(iv&&iv.use==="sr");}))); setF("spellSlotsUsed", Array(9).fill(0)); setF("warFeyUsed",false); setF("warMistyUsed",false); setF("warDelirUsed",false); setF("warLuckUsed",false); setF("warEntropicUsed",false); setF("warHexUsed",false); setF("warHexCurseOn",false); setF("warTombOn",false); setF("warTentOn",false); setF("warPlungeUsed",false); setF("warGenieFlyOn",false); setF("warIndestUsed",false); setF("warInvUsed", Object.fromEntries(Object.entries(char.warInvUsed||{}).filter(([k])=>{const wi=WAR_INV.find(x=>x.n===k);return !(wi&&wi.use==="sr");}))); }
  setF("paladinVowActive", false); setF("rangerNemesisUsed", false); setF("rangerSlayersPreyOn", false); setF("rangerDetectPortalUsed", false); setF("rangerEtherealStepUsed", false);
  setF("monkKiUsed", 0); setF("monkWholenessOfBodyUsed", false); setF("monkTranquilityUsed", false); setF("monkTranquilityActive", false); setF("monkShadowStepUsed", false); setF("monkTouchOfDeathUsed", false); setF("monkHourOfReapingUsed", false); setF("monkDrunkardsLuckUsed", false); setF("monkEmptyBodyInvisUsed", false);
@@ -23714,6 +23727,65 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>
                                             );
                                           }
+                                          if(trad==="War Magic (Wizard)"){
+                                            const wmInt=abilityMod(eff.INT||10);
+                                            const wmHalf=Math.floor(lvl/2);
+                                            const sgMax=Math.max(1,wmInt);
+                                            const sgCur=Math.min(sgMax,char.wizSurges==null?1:Math.max(0,char.wizSurges));
+                                            const armed=!!char.wizSurgeArmed&&sgCur>0;
+                                            const wmBullet=(k,t)=><div style={{display:"flex",gap:6,fontSize:11,lineHeight:1.4}}><span style={{color:"var(--muted)"}}>•</span><span style={{flex:1}}><b style={{color:"var(--accent)"}}>{k}</b><span style={{color:"var(--muted)"}}> — {t}</span></span></div>;
+                                            const deflect=(mode)=>setCharSaving(p=>({...p,wizDeflect:mode,wizDeflectLock:true}));
+                                            const endDeflect=()=>setCharSaving(p=>({...p,wizDeflect:"",wizDeflectLock:false}));
+                                            const gainSurge=()=>setCharSaving(p=>({...p,wizSurges:Math.min(sgMax,(p.wizSurges==null?1:p.wizSurges)+1)}));
+                                            return wrapCol(
+                                              <FC key="ad" label="Arcane Deflection (2nd)" minLvl={2}>
+                                                <Body>You weave your magic into a shield. When an attack hits you or you fail a saving throw, you can use your reaction for one of these:</Body>
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
+                                                  {wmBullet("Attack","+2 AC against that attack.")}
+                                                  {wmBullet("Saving throw","+4 to that saving throw.")}
+                                                </div>
+                                                <Body>Afterward you can't cast spells other than cantrips until the end of your next turn.</Body>
+                                                {char.wizDeflectLock?flexEnd(
+                                                  <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{char.wizDeflect==="save"?"+4 to that save":char.wizDeflect==="ac"?"+2 AC against that attack":"Deflected"} · cantrips only</span>,
+                                                  <button style={linkBtn} onClick={e=>{e.stopPropagation();endDeflect();}}>↺ End</button>
+                                                ):flexEnd(
+                                                  <button style={neutralBtn} onClick={e=>{e.stopPropagation();deflect("ac");}}>+2 AC (attack)</button>,
+                                                  <button style={neutralBtn} onClick={e=>{e.stopPropagation();deflect("save");}}>+4 (save)</button>
+                                                )}
+                                                {char.wizDeflectLock&&lvl>=14&&flexEnd(<span style={{fontSize:11,color:dmgTypeColor("force").fg,fontWeight:700}}>Deflecting Shroud: up to 3 creatures within 60 ft take {wmHalf} force damage</span>)}
+                                              </FC>,
+                                              <FC key="tw" label="Tactical Wit (2nd)" minLvl={2}>
+                                                <Body>Your read on a battlefield lets you act fast: add your Intelligence modifier to your initiative rolls.</Body>
+                                                {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{wmInt>=0?"+":""}{wmInt} initiative (Tactical Wit)</span>)}
+                                              </FC>,
+                                              <FC key="ps" label="Power Surge (6th)" minLvl={6}>
+                                                <Body>You can hold magical energy inside you as power surges and release it to strengthen your damaging spells.</Body>
+                                                <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
+                                                  {wmBullet("Storing","up to your Intelligence modifier (minimum 1) at once.")}
+                                                  {wmBullet("Gaining","one each time you end a spell with dispel magic or counterspell.")}
+                                                  {wmBullet("Resting","a long rest resets you to one; ending a short rest with none gives you one.")}
+                                                  {wmBullet("Spending","once per turn when a wizard spell damages a target, spend one for +"+wmHalf+" force damage.")}
+                                                </div>
+                                                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginTop:6}}>
+                                                  <PipRow label={"Power surges ("+sgCur+"/"+sgMax+")"} count={sgMax} used={sgMax-sgCur} color="fail" onSet={v=>setF("wizSurges",sgMax-v)}/>
+                                                </div>
+                                                {flexEnd(
+                                                  <button style={{...neutralBtn,opacity:sgCur<sgMax?1:0.5}} disabled={sgCur>=sgMax} onClick={e=>{e.stopPropagation();gainSurge();}}>+ Surge (dispelled / countered)</button>,
+                                                  armed?<><span style={{fontSize:11,color:dmgTypeColor("force").fg,fontWeight:700}}>Armed: next damaging spell +{wmHalf} force</span><button style={linkBtn} onClick={e=>{e.stopPropagation();setF("wizSurgeArmed",false);}}>↺ Disarm</button></>
+                                                  :<button style={{...neutralBtn,opacity:sgCur>0?1:0.5}} disabled={sgCur<=0} onClick={e=>{e.stopPropagation();setF("wizSurgeArmed",true);}}>Arm surge</button>
+                                                )}
+                                                {note("An armed surge is spent on your next damaging spell roll from the Spells tab.")}
+                                              </FC>,
+                                              <FC key="dm" label="Durable Magic (10th)" minLvl={10}>
+                                                <Body>While you are concentrating on a spell, you gain +2 to your AC and to all saving throws.</Body>
+                                                {flexEnd(<span style={{fontSize:11,color:char.concentrating?"var(--accent)":"var(--muted)",fontWeight:700}}>{char.concentrating?"+2 AC and saves (concentrating)":"Applies while concentrating"}</span>)}
+                                              </FC>,
+                                              <FC key="ds" label="Deflecting Shroud (14th)" minLvl={14}>
+                                                <Body>When you use Arcane Deflection, magical energy can arc out from you. Up to three creatures you can see within 60 feet each take force damage equal to half your wizard level.</Body>
+                                                {flexEnd(<span style={{fontSize:11,color:dmgTypeColor("force").fg,fontWeight:700}}>{wmHalf} force damage each</span>)}
+                                              </FC>
+                                            );
+                                          }
                                           /*WIZ_BRANCHES_END*/
                                           return(
                                             <div style={{fontSize:12,color:"var(--subtle)",fontStyle:"italic",padding:"8px 0"}}>Full interactive feature cards for {trad.replace(/\s*\(Wizard\)\s*$/,"")} haven't been built yet.</div>
@@ -27740,6 +27812,10 @@ const FC=({label,minLvl,headerBadge,children})=>{
 
                   {/* Spell level tabs and available list — hide for non-casters */}
                   {(cls?.spellcastingAbility||isEK)&&(<>
+                  {char.wizDeflectLock&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"6px 10px",marginBottom:8,borderRadius:8,border:"1px solid rgba(245,158,11,0.4)",background:"rgba(245,158,11,0.08)",fontSize:12,fontWeight:700,color:"var(--amber)"}}>
+                    <span>Arcane Deflection — cantrips only until the end of your next turn</span>
+                    <button onClick={()=>setCharSaving(p=>({...p,wizDeflect:"",wizDeflectLock:false}))} style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",padding:0,fontFamily:"inherit"}}>↺ End</button>
+                  </div>}
                   {/* Spell level tabs — shortened labels */}
                   <div className="spell-tabs">
                     {[...( availSpells.cantrips?.length ? ["cantrips"] : []),...spellLvls.filter(l=>l<=maxSlot).map(l=>`level${l}`)].map(sv=>{
@@ -31302,11 +31378,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                   const astralACBonusR=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                   const agileParryACBonusR=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
                   const maDefBonusR=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
-                  const displayACR=(arACR!=null?(arACR+(char.shield?2:0)+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+((arACR!=null&&hasDefenseFightingStyle)?1:0)):dhACR!=null?(dhACR+(char.shield?2:0)):char.ac)+dwBonusR+plBonusR+astralACBonusR+agileParryACBonusR+maDefBonusR+wizBSAC();
-                  const hasBreakdownR = equippedArmorR.length>0 || isBarbUnarmoredR || isMonkUnarmoredR || char.shield || dwBonusR>0 || plBonusR>0 || astralACBonusR>0 || agileParryACBonusR>0 || maDefBonusR>0 || wizBSAC()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHideR&&!equippedArmorR.length);
+                  const displayACR=(arACR!=null?(arACR+(char.shield?2:0)+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+((arACR!=null&&hasDefenseFightingStyle)?1:0)):dhACR!=null?(dhACR+(char.shield?2:0)):char.ac)+dwBonusR+plBonusR+astralACBonusR+agileParryACBonusR+maDefBonusR+wizBSAC()+wizDMB();
+                  const hasBreakdownR = equippedArmorR.length>0 || isBarbUnarmoredR || isMonkUnarmoredR || char.shield || dwBonusR>0 || plBonusR>0 || astralACBonusR>0 || agileParryACBonusR>0 || maDefBonusR>0 || wizBSAC()>0 || wizDMB()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHideR&&!equippedArmorR.length);
                   return(
                     <>
-                      <div style={{fontSize:19,fontWeight:900,color:(dwBonusR>0||plBonusR>0||astralACBonusR>0||agileParryACBonusR>0||maDefBonusR>0||wizBSAC()>0)?"var(--green)":"var(--text)",fontFamily:"'DM Mono',monospace",lineHeight:1.1}}>{displayACR}</div>
+                      <div style={{fontSize:19,fontWeight:900,color:(dwBonusR>0||plBonusR>0||astralACBonusR>0||agileParryACBonusR>0||maDefBonusR>0||wizBSAC()>0||wizDMB()>0)?"var(--green)":"var(--text)",fontFamily:"'DM Mono',monospace",lineHeight:1.1}}>{displayACR}</div>
                       <div className={hasBreakdownR?"ab-mod-hover-wrap":""} style={{position:"relative"}}
                         onClick={hasBreakdownR?(ev=>{ev.stopPropagation();setWearingInfo(wearingInfo==="roundsAC"?null:"roundsAC");}):undefined}>
                         <div style={{fontSize:9,fontWeight:700,color:"var(--muted)",letterSpacing:".06em",marginTop:1,cursor:hasBreakdownR?"default":undefined}}>AC</div>
@@ -31331,6 +31407,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                             {astralACBonusR>0&&<span style={{color:"#0891b2"}}>+2 Awakened Astral Self</span>}
                             {agileParryACBonusR>0&&<span style={{color:"var(--accent)"}}>+2 Agile Parry</span>}
                             {maDefBonusR>0&&<span style={{color:"var(--accent)"}}>+4 Multiattack Defense</span>}
+                            {wizBSAC()>0&&<span style={{color:"var(--green)"}}>+{wizBSAC()} Bladesong</span>}
+                            {wizDMB()>0&&<span style={{color:"var(--green)"}}>+{wizDMB()} Durable Magic</span>}
                             {medArmorMasterBonus>0&&<span style={{color:"#14b8a6"}}>+1 Medium Armor Master</span>}
                             {soulOfForgeBonus>0&&<span style={{color:"#b45309"}}>+1 Soul of the Forge</span>}
                                 {blessingForgeACBonus>0&&<span style={{color:"#b45309"}}>+1 Blessing of the Forge</span>}
@@ -32513,6 +32591,19 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           </select>:<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>no spell slots left</span>)}
                                           {char.wizSongDefLvl>0&&<><span style={{fontSize:11,color:"var(--green)",fontWeight:700}}>Reduced by {5*char.wizSongDefLvl}</span><button style={oLink} onClick={e=>{e.stopPropagation();setF("wizSongDefLvl",0);}}>↺ Clear</button></>}
                                         </>));
+                                      }
+                                      if(nm==="Arcane Deflection"&&char.charClass==="Wizard"){
+                                        const wmHalfO=Math.floor(oLvl/2);
+                                        return wrapO(<>
+                                          {char.wizDeflectLock?endO(<>
+                                            <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{char.wizDeflect==="save"?"+4 to that save":"+2 AC against that attack"} · cantrips only</span>
+                                            <button style={oLink} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizDeflect:"",wizDeflectLock:false}));}}>↺ End</button>
+                                          </>):endO(<>
+                                            <button style={oBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizDeflect:"ac",wizDeflectLock:true}));}}>+2 AC (attack)</button>
+                                            <button style={oBtn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizDeflect:"save",wizDeflectLock:true}));}}>+4 (save)</button>
+                                          </>)}
+                                          {char.wizDeflectLock&&oLvl>=14&&<span style={{fontSize:11,color:dmgTypeColor("force").fg,fontWeight:700,textAlign:"right"}}>Deflecting Shroud: up to 3 creatures within 60 ft take {wmHalfO} force damage</span>}
+                                        </>);
                                       }
                                       if(nm==="Manifest Mind"&&char.charClass==="Wizard"){
                                         const mOnO=!!char.wizMindOn;
@@ -36634,6 +36725,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Abjuration (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) rxnFeatures.push("Projected Ward");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Enchantment (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) rxnFeatures.push("Instinctive Charm");
               if(char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14) rxnFeatures.push("One with the Word");
+              if(char.charClass==="Wizard"&&char.wizTradition==="War Magic (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) rxnFeatures.push("Arcane Deflection");
               if(char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) rxnFeatures.push("Song of Defense");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Illusion (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) rxnFeatures.push("Illusory Self");
               if(char.charClass==="Monk"&&char.monasticTradition==="Way of the Shadow (Monk)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=17) rxnFeatures.push("Opportunist");
