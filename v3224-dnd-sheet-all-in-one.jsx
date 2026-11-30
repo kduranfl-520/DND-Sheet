@@ -31935,6 +31935,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                   if(char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=18&&(char.hp?.current||0)<=0&&!char.samuraiSBDUsed&&!alreadyInRxn("Strength Before Death")){
                     autoInjectRxn.push("Strength Before Death");
                   }
+                  // Wizard — Song of Defense pops up while Bladesong is active; One with the Word while Manifest Mind is out
+                  if(char.charClass==="Wizard"){
+                    const wzL=char.multiClassLevel>0?char.classLevel:char.level||1;
+                    if(char.wizTradition==="Bladesinging (Wizard)"&&wzL>=10&&char.wizBladesongOn&&!alreadyInRxn("Song of Defense")) autoInjectRxn.push("Song of Defense");
+                    if(char.wizTradition==="Order of Scribes (Wizard)"&&wzL>=14&&char.wizMindOn&&!char.wizWordUsed&&!alreadyInRxn("One with the Word")) autoInjectRxn.push("One with the Word");
+                  }
                   // Custom Library items — reaction activation, owned by the character
                   const ownedInteractiveNamesRxn=new Set([
                     ...(char.weaponItems||[]).map(i=>typeof i==="object"?i.name:i),
@@ -32337,7 +32343,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       "Hidden Paths — Teleport Self":"Teleport up to 60 feet to an unoccupied space you can see. Uses equal your WIS modifier (minimum 1) and return on a long rest.",
                                       "Shadow Step":"From dim light or darkness, teleport up to 60 feet to an unoccupied space you can see that is also dim or dark. Your next melee attack this turn has advantage.",
                                       "Command Undead":"Pick an undead within 60 feet (even another wizard's); it makes a Charisma save, with advantage at Intelligence 8+. On a failure it becomes friendly and obeys you until you use this on another creature; at Intelligence 12+ it repeats the save every hour.",
-                                      "Shapechanger":"Cast polymorph on yourself with no spell slot, turning into a beast of challenge rating 1 or lower. Once per short or long rest.","Master Transmuter":"Spend your transmuter's stone for Major Transformation, Panacea, Restore Life, or Restore Youth. The stone is destroyed until you finish a long rest.","Bladesong":"Bonus action: for 1 minute gain +INT AC (min +1), +10 ft speed, advantage on Acrobatics, and +INT to concentration saves. Uses equal to your proficiency bonus per long rest.","Song of Defense":"While Bladesong is active, spend a spell slot when you take damage to reduce it by 5 times the slot's level.","Manifest Mind":"Manifest your spellbook's mind as a Tiny spectral object within 60 feet (darkvision 60 ft, shares its senses). Cast wizard spells from its space a number of times equal to your proficiency bonus per long rest. Move it 30 ft as a bonus action. Free once per long rest, or spend a spell slot.","One with the Word":"When you take damage while Manifest Mind is out, dismiss it to prevent all that damage, then roll 3d6; your book loses spells with combined levels equal to or above the roll (or you drop to 0 HP if it cannot). Once per long rest.","Malleable Illusions":"While an illusion spell of 1 minute or longer is running and you can see it, reshape it within the spell's normal parameters.",
+                                      "Shapechanger":"Cast polymorph on yourself with no spell slot, turning into a beast of challenge rating 1 or lower. Once per short or long rest.","Master Transmuter":"Spend your transmuter's stone for Major Transformation, Panacea, Restore Life, or Restore Youth. The stone is destroyed until you finish a long rest.","Bladesong":"Start a song that lasts 1 minute: gain +INT AC (min +1), +10 ft speed, advantage on Acrobatics, and +INT to concentration saves. Uses equal to your proficiency bonus per long rest.","Arcane Deflection":"You fortify yourself against harm: when an attack hits you or you fail a saving throw, use your reaction for +2 AC against that attack or +4 to that save. Afterward, you can't cast spells other than cantrips until the end of your next turn.","Wizardly Quill":"Create a Tiny magic quill in your free hand; it needs no ink and writes in a color you choose. Wave it over text within 5 feet to erase that text. Copying a spell into your spellbook with it takes 2 minutes per spell level. It disappears if you create another quill or if you die.","Song of Defense":"While Bladesong is active, spend a spell slot when you take damage to reduce it by 5 times the slot's level.","Manifest Mind":"Manifest your spellbook's mind as a Tiny spectral object within 60 feet (darkvision 60 ft, shares its senses). Cast wizard spells from its space a number of times equal to your proficiency bonus per long rest. Move it 30 ft as a bonus action. Free once per long rest, or spend a spell slot.","One with the Word":"When you take damage while Manifest Mind is out, dismiss it to prevent all that damage, then roll 3d6; your book loses spells with combined levels equal to or above the roll (or you drop to 0 HP if it cannot). Once per long rest.","Malleable Illusions":"While an illusion spell of 1 minute or longer is running and you can see it, reshape it within the spell's normal parameters.",
                                       "Illusory Self":"When a creature attacks you, an illusory double takes the hit: the attack automatically misses and the double vanishes. Recharges on a short or long rest.",
                                       "Illusory Reality":"Make one inanimate, nonmagical object in an illusion you cast (1st level or higher) real for 1 minute. It can't deal damage or directly harm anyone.",
                                       "Minor Conjuration":"Conjure an ordinary-looking object (no bigger than 3 feet on a side, 10 pounds) in your hand or within 10 feet. It glows dimly and vanishes after 1 hour, if you use this again, or if it takes damage.",
@@ -32672,11 +32678,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         const bsO=!!char.wizBladesongOn;
                                         const pbB=profBonus(oLvl);
                                         const bsLeftO=pbB-Math.min(pbB,char.wizBladesongUsed||0);
-                                        return wrapO(endO(<>
-                                          <span style={{fontSize:11,color:bsO?"var(--accent)":"var(--muted)",fontWeight:700}}>{bsO?"Bladesong active":"Uses ("+bsLeftO+"/"+pbB+")"}</span>
-                                          {bsO?<button style={oLink} onClick={e=>{e.stopPropagation();setCharSaving(p=>{const dc={...(p.durationCounters||{})};const dtm={...(p.durationTimers||{})};delete dc["wiz-bladesong-duration"];delete dtm["wiz-bladesong-duration"];return {...p,wizBladesongOn:false,durationCounters:dc,durationTimers:dtm};});}}>↺ End</button>
-                                          :<button style={bsLeftO>0?oBtn:oOff} disabled={bsLeftO<=0} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizBladesongOn:true,wizBladesongUsed:Math.min(pbB,(p.wizBladesongUsed||0)+1)}));}}>Start</button>}
-                                        </>));
+                                        return wrapO(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                                          {bsO?<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Bladesong active</span>
+                                          :<PipRow label={"Uses ("+bsLeftO+"/"+pbB+")"} count={pbB} used={pbB-bsLeftO} color="fail" onSet={v=>setF("wizBladesongUsed",v)}/>}
+                                          <span style={{display:"inline-flex",alignItems:"center",gap:8}}>
+                                            {!bsO&&bsLeftO<pbB&&<button style={oLink} onClick={e=>{e.stopPropagation();setF("wizBladesongUsed",0);}}>↺ Reset</button>}
+                                            {bsO?<button style={oLink} onClick={e=>{e.stopPropagation();setCharSaving(p=>{const dc={...(p.durationCounters||{})};const dtm={...(p.durationTimers||{})};delete dc["wiz-bladesong-duration"];delete dtm["wiz-bladesong-duration"];return {...p,wizBladesongOn:false,durationCounters:dc,durationTimers:dtm};});}}>↺ End</button>
+                                            :<button style={bsLeftO>0?oBtn:oOff} disabled={bsLeftO<=0} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizBladesongOn:true,wizBladesongUsed:Math.min(pbB,(p.wizBladesongUsed||0)+1)}));}}>Start</button>}
+                                          </span>
+                                        </div>);
                                       }
                                       if(nm==="Song of Defense"&&char.charClass==="Wizard"){
                                         const bsO2=!!char.wizBladesongOn;
@@ -32704,6 +32714,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           </>)}
                                           {char.wizDeflectLock&&oLvl>=14&&<span style={{fontSize:11,color:dmgTypeColor("force").fg,fontWeight:700,textAlign:"right"}}>Deflecting Shroud: up to 3 creatures within 60 ft take {wmHalfO} force damage</span>}
                                         </>);
+                                      }
+                                      if(nm==="Wizardly Quill"&&char.charClass==="Wizard"){
+                                        const qOn=!!char.wizQuillOn;
+                                        return wrapO(endO(qOn?<><span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Quill in hand</span><button style={oLink} onClick={e=>{e.stopPropagation();setF("wizQuillOn",false);}}>↺ Dismiss</button></>
+                                          :<button style={oBtn} onClick={e=>{e.stopPropagation();setF("wizQuillOn",true);}}>Create quill</button>));
                                       }
                                       if(nm==="Manifest Mind"&&char.charClass==="Wizard"){
                                         const mOnO=!!char.wizMindOn;
@@ -32799,7 +32814,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           {(tOn?[tOn]:tUsed?[]:["Darkvision","Ethereal Sight","Greater Comprehension","See Invisibility"]).map(o=><div key={o} style={{display:"flex",alignItems:"center",gap:8}}>
                                             <span style={{color:"var(--muted)"}}>•</span>
                                             <button style={{...oBtn,flexShrink:0,...(tOn?{fontWeight:800}:{})}} disabled={!!tOn} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,wizThirdEye:o,wizThirdEyeUsed:true}));}}>{o}</button>
-                                            <span style={{fontSize:12,lineHeight:1.35,flex:1}}>{tNote[o]}</span>
+                                            <span style={{fontSize:11,lineHeight:1.35,flex:1,color:"var(--muted)"}}>{tNote[o]}</span>
                                           </div>)}
                                           {tOn&&<div style={{display:"flex",justifyContent:"flex-end"}}><button style={oLink} onClick={e=>{e.stopPropagation();setF("wizThirdEye","");}}>↺ End</button></div>}
                                           {!tOn&&tUsed&&<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>Used — short or long rest</span>}
@@ -36311,6 +36326,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
               const baSpells=[...new Set([...(char.spellsKnown||[]),...baAlwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=baAlwaysKnownNames.includes(s);const isGraveSTD=s==="Spare the Dying"&&char.charClass==="Cleric"&&char.divineDomain==="Grave Domain (Cleric)";return c==="1 bonus action"||(isAlways&&c.startsWith("1 bonus"))||isGraveSTD;}).sort();
               const baFeatures=[];
               if(char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) baFeatures.push("Bladesong");
+              if(char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) baFeatures.push("Wizardly Quill");
               if(char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) baFeatures.push("Manifest Mind");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Illusion (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14) baFeatures.push("Illusory Reality");
               const cls=clsFor(char);
