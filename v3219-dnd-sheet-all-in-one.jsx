@@ -7226,6 +7226,14 @@ function App() {
  if (hasJoAT) return b + Math.floor(pb/2) + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
  return b + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
   };
+ const skBonusNotes = (name) => {
+ const n=[]; const cl=(char.multiClassLevel>0?char.classLevel:char.level||1);
+ if(char.charClass==="Druid"&&char.druidCircle==="Circle of Dreams (Druid)"&&char.druidHearthActive&&(name==="Stealth"||name==="Perception")) n.push("+5 Hearth of Moonlight");
+ if(char.charClass==="Ranger"&&cl>=10&&char.rangerHideActive&&name==="Stealth") n.push("+10 Hide in Plain Sight");
+ if(char.charClass==="Paladin"&&char.sacredOath==="Oath of Redemption (Paladin)"&&char.paladinEmissaryOfPeaceActive&&name==="Persuasion") n.push("+5 Emissary of Peace");
+ if(char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&cl>=7&&name==="Persuasion") n.push("+"+abilityMod(eff.WIS)+" Elegant Courtier");
+ return n;
+ };
  const resilientAbilities = new Set(Object.values(char.asiChoices||{}).filter(v=>v.choice==="feat"&&v.feat==="Resilient"&&v.featAb).map(v=>v.featAb));
  const _ecBase = (()=>{
    const ecLvl2=char.multiClassLevel>0?char.classLevel:char.level||1;
@@ -7902,7 +7910,7 @@ function App() {
  const total = roll + bonus + frostRuneBonus;
  const isCrit = roll0===sides;
  const isFail = roll===1;
- setSkillRoll({label:(rtApplied?"🎯 ":"")+(supremeSneakAdv?"🥷 ":"")+(steadyEyeAdv?"👁 ":"")+(forceAdv?"🤸 ":"")+((fliesAdv||fliesDis)?"🪰 ":"")+(eldMindAdv?"🧠 ":"")+(impostorAdv?"🎭 ":"")+(rageAdv?"🔥 ":actorAdv?"🎭 ":giantsMightAdv?"🗿 ":visageAdv?"👻 ":(cloudRuneAdv||frostRuneBonus>0||stoneRuneAdv||stormRuneAdv)?"🔯 ":"")+label+(bladesongAdv?" (Bladesong)":"")+(scribeArcAdv?" (One with the Word)":"")+((label==="Constitution Check"&&wizBSOn()&&char.concentrating)?" (+"+wizBSAC()+" Bladesong)":""), roll, bonus:bonus+frostRuneBonus, total, isCrit, isFail, sides, r1, r2, isAdv, isDis});
+ setSkillRoll({label:(rtApplied?"🎯 ":"")+(supremeSneakAdv?"🥷 ":"")+(steadyEyeAdv?"👁 ":"")+(forceAdv?"🤸 ":"")+((fliesAdv||fliesDis)?"🪰 ":"")+(eldMindAdv?"🧠 ":"")+(impostorAdv?"🎭 ":"")+(rageAdv?"🔥 ":actorAdv?"🎭 ":giantsMightAdv?"🗿 ":visageAdv?"👻 ":(cloudRuneAdv||frostRuneBonus>0||stoneRuneAdv||stormRuneAdv)?"🔯 ":"")+label+(bladesongAdv?" (Bladesong)":"")+(scribeArcAdv?" (One with the Word)":"")+((label==="Constitution Check"&&wizBSOn()&&char.concentrating)?" (+"+wizBSAC()+" Bladesong)":"")+(()=>{const nn=skBonusNotes(String(label).split(" (")[0]);return nn.length?" ("+nn.join(", ")+")":"";})(), roll, bonus:bonus+frostRuneBonus, total, isCrit, isFail, sides, r1, r2, isAdv, isDis});
   };
 
  const changeClass = nv => {
@@ -8857,7 +8865,7 @@ function App() {
                         <div style={{flex:"1 1 0",minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",gap:1,padding:`4px ${padH}px`}}>
                           <div className={hasSpeedBonus?"ab-mod-hover-wrap":""} style={{position:"relative",display:"inline-flex",justifyContent:"center",width:"100%"}}
                             onClick={hasSpeedBonus?(ev=>{ev.stopPropagation();setWearingInfo(wearingInfo==="coreSpeed"?null:"coreSpeed");}):undefined}>
-                            <div className="cstat-label" style={{fontSize:labelSize,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",justifyContent:"center",...(hasSpeedBonus?{cursor:"default"}:{})}}>
+                            <div className="cstat-label" style={{fontSize:labelSize,whiteSpace:"nowrap",overflow:"hidden",justifyContent:"center",...(hasSpeedBonus?{cursor:"default"}:{})}}>
                               SPEED
                             </div>
                             {hasSpeedBonus&&(
@@ -8896,7 +8904,7 @@ function App() {
                             <div style={{flex:"1 1 0",minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",gap:1,padding:`4px ${padH}px`}}>
                               <div className={hasDetails?"ab-mod-hover-wrap":""} style={{position:"relative",display:"inline-flex",justifyContent:"center",width:"100%"}}
                                 onClick={hasDetails?(ev=>{ev.stopPropagation();const k="coreFly_"+cell.label;setWearingInfo(wearingInfo===k?null:k);}):undefined}>
-                                <div className="cstat-label" style={{fontSize:labelSize,whiteSpace:"nowrap",color:cell.color,overflow:"hidden",textOverflow:"ellipsis",justifyContent:"center",...(hasDetails?{cursor:"default"}:{})}}>{cell.label}{cell.auto&&<span className="cstat-auto" style={{fontSize:Math.max(labelSize-1,6),padding:labelSize<=6?"0px 3px":undefined,flexShrink:0}}>AUTO</span>}</div>
+                                <div className="cstat-label" style={{fontSize:labelSize,whiteSpace:"nowrap",color:cell.color,overflow:"hidden",justifyContent:"center",...(hasDetails?{cursor:"default"}:{})}}>{cell.label}{cell.auto&&<span className="cstat-auto" style={{fontSize:Math.max(labelSize-1,6),padding:labelSize<=6?"0px 3px":undefined,flexShrink:0}}>AUTO</span>}</div>
                                 {hasDetails&&(()=>{const k="coreFly_"+cell.label;return(
                                   <>
                                   {wearingInfo===k&&<div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/>}
@@ -27836,7 +27844,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     const selStyle=(v)=>({flex:1,minWidth:0,padding:"3px 4px",borderRadius:6,fontSize:11,background:"var(--input)",border:"1px solid "+(v?"var(--accent)":"var(--border)"),color:v?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit",appearance:"none",WebkitAppearance:"none"});
                     const hasFilter=spFilter.school||spFilter.cast||spFilter.range||spFilter.dmgType;
                     return(<>
-                      <input type="search" value={spQ} onChange={e=>setSpQ(e.target.value)} placeholder="Search spells by name" style={{width:"100%",boxSizing:"border-box",marginBottom:6,padding:"6px 8px",borderRadius:6,fontSize:12,background:"var(--input)",border:"1px solid "+(spQ?"var(--accent)":"var(--border)"),color:"var(--text)"}}/>
+                      <input type="search" value={spQ} onChange={e=>setSpQ(e.target.value)} placeholder="Search spells by name" style={{width:"100%",boxSizing:"border-box",marginBottom:6,padding:"6px 8px",borderRadius:6,fontSize:11,background:"var(--input)",border:"1px solid "+(spQ?"var(--accent)":"var(--border)"),color:"var(--text)"}}/>
                       <div style={{display:"flex",gap:4,alignItems:"center",marginBottom:8}}>
                         <select value={spFilter.school} onChange={e=>setSpFilter(p=>({...p,school:e.target.value}))} style={selStyle(spFilter.school)}>
                           <option value="">School</option>
@@ -31311,7 +31319,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                   return(
                     <>
                       {type==="pdf"
-                        ? <><div style={{fontSize:29}}>📄</div><div style={{fontSize:10,color:"var(--muted)",textAlign:"center",padding:"0 4px",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",width:"100%"}}>{name}</div></>
+                        ? <><div style={{fontSize:29}}>📄</div><div style={{fontSize:10,color:"var(--muted)",textAlign:"center",padding:"0 4px",overflow:"hidden",whiteSpace:"nowrap",width:"100%"}}>{name}</div></>
                         : <img src={src} alt={name} style={{width:"100%",height:"100%",objectFit:"cover"}}/>
                       }
                       <button onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,documents:p.documents.filter((_,j)=>j!==i)}));}}
@@ -31875,7 +31883,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                       <div style={{flex:1,background:"var(--card)",border:"1px solid var(--border)",borderRadius:12,overflow:"hidden",minHeight:66}}>
                         {/* Header with + Add and dmg filter */}
                         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"8px 12px",borderBottom:"1px solid var(--divider)"}}>
-                          <span style={{fontSize:12,fontWeight:600,color:"var(--muted)",flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                          <span style={{fontSize:12,fontWeight:600,color:"var(--muted)",flex:1,minWidth:0,overflow:"hidden",whiteSpace:"nowrap"}}>
                             {items.length>0?items.map(i=>(i.name.replace(/^⚡\s*/,"").split(" — ")[0].split(" (")[0].trim())||i.name).join(", "):"--"}
                           </span>
                           <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
@@ -35434,6 +35442,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           <span style={{fontSize:12,color:"var(--muted)"}}>
                                             <b style={{color:"var(--text)",fontFamily:"'DM Mono',monospace"}}>TO HIT</b>{" "}
                                             <span style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--accent)"}}>{atkBonusNum>=0?"+":""}{atkBonusNum}</span>
+                                            {archeryBonusR>0&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:4}}>Archery</span>}
+                                            {blessedWeaponBonus>0&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:4}}>Blessing of the Forge</span>}
+                                            {magicBR>0&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:4}}>Magic weapon</span>}
                                             {recklessAdv&&<span style={{fontSize:10,fontWeight:700,color:"var(--green)",background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",borderRadius:4,padding:"1px 5px",marginLeft:4}}>⚡ ADV</span>}
                                           </span>
                                           <span style={{fontSize:12,color:"var(--muted)"}}>
@@ -37190,7 +37201,7 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
                     <div style={{flex:"1 1 0",minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",gap:2,padding:`0 ${rPadH}px`}}>
                       <div className={hasSpdBonus?"ab-mod-hover-wrap":""} style={{position:"relative",width:"100%",display:"flex",justifyContent:"center"}}
                         onClick={hasSpdBonus?(ev=>{ev.stopPropagation();setWearingInfo(wearingInfo==="roundsSpeed"?null:"roundsSpeed");}):undefined}>
-                        <div style={{fontSize:rLabelSize,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",cursor:hasSpdBonus?"default":"auto",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>SPEED</div>
+                        <div style={{fontSize:rLabelSize,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",cursor:hasSpdBonus?"default":"auto",whiteSpace:"nowrap",overflow:"hidden"}}>SPEED</div>
                         {hasSpdBonus&&(
                           <>
                           {wearingInfo==="roundsSpeed"&&<div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/>}
@@ -37220,7 +37231,7 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
                         <div style={{flex:"1 1 0",minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",gap:2,padding:`0 ${rPadH}px`}}>
                           <div className={hasDetailsR?"ab-mod-hover-wrap":""} style={{position:"relative",width:"100%",display:"flex",justifyContent:"center"}}
                             onClick={hasDetailsR?(ev=>{ev.stopPropagation();const k="roundsFly_"+cell.label;setWearingInfo(wearingInfo===k?null:k);}):undefined}>
-                            <div style={{fontSize:rLabelSize,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:cell.color,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",display:"flex",justifyContent:"center",gap:3,cursor:hasDetailsR?"default":"auto"}}>{cell.label}{cell.auto&&<span className="cstat-auto" style={{fontSize:Math.max(rLabelSize-1,6),flexShrink:0}}>AUTO</span>}</div>
+                            <div style={{fontSize:rLabelSize,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:cell.color,whiteSpace:"nowrap",overflow:"hidden",display:"flex",justifyContent:"center",gap:3,cursor:hasDetailsR?"default":"auto"}}>{cell.label}{cell.auto&&<span className="cstat-auto" style={{fontSize:Math.max(rLabelSize-1,6),flexShrink:0}}>AUTO</span>}</div>
                             {hasDetailsR&&(()=>{const k="roundsFly_"+cell.label;return(
                               <>
                               {wearingInfo===k&&<div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/>}
@@ -37416,7 +37427,7 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
                 <div style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",background:"var(--surface)",borderBottom:expanded?"1px solid var(--divider)":"none",cursor:"pointer"}}
                   onClick={()=>setExpandedComps(prev=>({...prev,[id]:!expanded}))}>
                   <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize:16,fontWeight:800,color:"var(--text)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{comp.name||<span style={{color:"var(--subtle)",fontStyle:"italic",fontWeight:400}}>Unnamed Companion</span>}</div>
+                    <div style={{fontSize:16,fontWeight:800,color:"var(--text)",whiteSpace:"nowrap",overflow:"hidden"}}>{comp.name||<span style={{color:"var(--subtle)",fontStyle:"italic",fontWeight:400}}>Unnamed Companion</span>}</div>
                     {comp.type&&<div style={{fontSize:11,color:"var(--accent)",fontWeight:600,marginTop:1}}>{comp.type}{COMPANION_DATA[comp.type]?" · "+COMPANION_DATA[comp.type].type+" · "+COMPANION_DATA[comp.type].size:""}</div>}
                   </div>
                   <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
@@ -37626,7 +37637,7 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
                                         <span style={{fontSize:10,fontWeight:700,letterSpacing:".06em",textTransform:"uppercase",whiteSpace:"nowrap"}}>To Hit</span>
                                         <div style={{width:56}}/><div style={{width:30}}/>
                                       </div>
-                                      <span style={{flexShrink:0,width:100,fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".04em",textAlign:"right",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{a.atk2||""}</span>
+                                      <span style={{flexShrink:0,width:100,fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".04em",textAlign:"right",whiteSpace:"nowrap",overflow:"hidden"}}>{a.atk2||""}</span>
                                       <input className="gi gi-sm" style={{flex:1}} value={a.dmg2||""} onChange={e=>updateCompAtk(id,ai,"dmg2",e.target.value)} placeholder="3d6 poison"/>
                                       {dmg2Sides>0&&<button onClick={rollDmg2} style={{flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",width:30,height:30,borderRadius:8,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",cursor:"pointer",padding:3}}><DieSVG sides={dmg2Sides} roll={null} size={22} color="var(--accent)"/></button>}
                                     </div>
