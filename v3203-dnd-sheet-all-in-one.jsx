@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3202";
+const SHEET_VERSION = "v3203";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -27966,8 +27966,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                       <>
                       {_sm&&<div style={{textAlign:"center",padding:"4px 0 6px",fontSize:13,fontWeight:600,color:_sk>=_sm?"#f87171":"#a78bfa"}}>Spells {_label||"Known"}: {_sk}/{_sm}</div>}
                       {!_sm&&_sk>0&&<div style={{textAlign:"center",padding:"4px 0 6px",fontSize:13,fontWeight:600,color:"#a78bfa"}}>Spells Selected: {_sk}</div>}
+                      {(()=>{
+ const _q=spQ.trim().toLowerCase();
+ const _pass=(n)=>{const d=SPELL_DATA[n]; if(_q&&!n.toLowerCase().includes(_q)) return false; if(spFilter.school&&d?.school!==spFilter.school) return false; if(spFilter.cast&&d?.cast!==spFilter.cast) return false; if(spFilter.range){if(spFilter.range==="ranged"){if(!d?.range||!/\d+\s*ft/i.test(d.range))return false;}else if(d?.range!==spFilter.range)return false;} if(spFilter.dmgType&&d?.dmgType!==spFilter.dmgType) return false; return true;};
+ const _groups=_q?spellLvls.map(l=>[l,(availSpells[l]||[]).filter(_pass)]).filter(g=>g[1].length>0):[[null,spells]];
+ return _groups.map(([gl,gs])=>(<React.Fragment key={String(gl)}>
+                      {gl!=null&&<div style={{fontSize:11,fontWeight:700,letterSpacing:".06em",textTransform:"uppercase",color:"var(--muted)",margin:"8px 0 4px"}}>{gl===1?"1st":gl===2?"2nd":gl===3?"3rd":gl+"th"} Level</div>}
                       <div className="sp-grid" style={fontScale>=1.4?{gridTemplateColumns:"repeat(2,minmax(0,1fr))"}:undefined}>
-                        {spells.map(s=>{
+                        {gs.map(s=>{
  const isDomain = domainSpellSet.has(s);
  const isKnown = (char.spellsKnown||[]).includes(s);
  const _wizB=char.charClass==="Wizard"&&!(CLASSES.Wizard?.spells?.cantrips||[]).includes(s); const _wBook=Array.isArray(char.wizSpellbook)?char.wizSpellbook:[]; const _wBM=_wizB; const _wIn=_wBook.includes(s); const _wBlocked=char.charClass==="Wizard"&&(Array.isArray(char.wizLostBook)?char.wizLostBook:[]).some(l=>l.n===s);
@@ -28113,6 +28119,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                           );
                         })}
                       </div>
+                      </React.Fragment>));
+ })()}
                       </>
                     );
                   })()}
