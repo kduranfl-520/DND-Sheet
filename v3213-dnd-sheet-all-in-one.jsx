@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3212";
+const SHEET_VERSION = "v3213";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4568,9 +4568,10 @@ const SecHead = ({icon,title,style={}}) => (
 const PipRow = ({label,count,used,color,onSet}) => (
   <div className="pip-row">
     <span className="pip-lbl">{label}</span>
-    <div className="pips">{Array.from({length:count},(_,i)=>(
-      <div key={i} className={`pip ${i<used?`pip-${color}`:""}`} onClick={()=>onSet(i<used?i:i+1)}/>
-    ))}</div>
+    <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{Array.from({length:count},(_,i)=>{
+      const spent=i<used;
+      return <button key={i} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",padding:0,background:spent?"var(--input)":"rgba(var(--accent-rgb),0.2)",borderColor:spent?"var(--border)":"var(--accent)"}} onClick={e=>{e.stopPropagation();onSet(i<used?i:i+1);}}/>;
+    }).reverse()}</div>
   </div>
 );
 const Empty = ({icon,msg}) => <div className="empty-state"><div style={{fontSize:33,marginBottom:8}}>{icon}</div>{msg}</div>;
@@ -9749,8 +9750,8 @@ function App() {
                                         <button key={pi}
                                           title={used?"Used — click to restore":"Available — click to use"}
                                           style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",
-                                            background:used?"rgba(34,197,94,0.2)":"var(--input)",
-                                            borderColor:used?"var(--green)":"var(--border)",
+                                            background:used?"var(--input)":"rgba(var(--accent-rgb),0.2)",
+                                            borderColor:used?"var(--border)":"var(--accent)",
                                             padding:0,transition:"all .15s"}}
                                           onClick={()=>setF("rageUsed", used ? pi : pi+1)}/>
                                       );
@@ -10102,7 +10103,7 @@ function App() {
  return (
                                     <div style={{marginTop:10,display:"flex",flexDirection:"column",gap:8}}>
                                       <div style={{fontSize:15,fontWeight:700,color:"var(--text)",display:"flex",alignItems:"center",gap:8}}>
-                                        <button title={char.breathWeaponUsed?"Used -- rest to recover":"Available"} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",background:char.breathWeaponUsed?"var(--input)":"rgba(34,197,94,0.2)",borderColor:char.breathWeaponUsed?"var(--border)":"var(--green)",padding:0}} onClick={()=>setF("breathWeaponUsed",!char.breathWeaponUsed)}/>
+                                        <button title={char.breathWeaponUsed?"Used -- rest to recover":"Available"} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",background:char.breathWeaponUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",borderColor:char.breathWeaponUsed?"var(--border)":"var(--accent)",padding:0}} onClick={()=>setF("breathWeaponUsed",!char.breathWeaponUsed)}/>
                                         Breath Weapon
                                         <div style={{position:"relative",flexShrink:0}}>
                                           <span className="ft-info-icon" style={{cursor:"pointer"}}
@@ -14053,8 +14054,8 @@ function App() {
                                                           {Array.from({length:ifMax},(_,i)=>(
                                                             <button key={i} title={i<ifUsed?"Used":"Available"}
                                                               style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",
-                                                                background:i<ifUsed?"var(--input)":"rgba(34,197,94,0.2)",
-                                                                borderColor:i<ifUsed?"var(--border)":"var(--green)",padding:0}}
+                                                                background:i<ifUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",
+                                                                borderColor:i<ifUsed?"var(--border)":"var(--accent)",padding:0}}
                                                               onClick={()=>setF("infectiousFuryUsed",i<ifUsed?i:i+1)}/>
                                                           )).reverse()}
                                                         </div>
@@ -14105,8 +14106,8 @@ function App() {
                                                           {Array.from({length:huntMax},(_,i)=>(
                                                             <button key={i} title={i<huntUsed?"Used":"Available"}
                                                               style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",
-                                                                background:i<huntUsed?"var(--input)":"rgba(34,197,94,0.2)",
-                                                                borderColor:i<huntUsed?"var(--border)":"var(--green)",padding:0}}
+                                                                background:i<huntUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",
+                                                                borderColor:i<huntUsed?"var(--border)":"var(--accent)",padding:0}}
                                                               onClick={()=>setF("huntUsed",i<huntUsed?i:i+1)}/>
                                                           )).reverse()}
                                                         </div>
@@ -14384,8 +14385,8 @@ function App() {
                                                     <div style={{display:"flex",gap:5}}>
                                                       {Array.from({length:pb},(_,i)=>(
                                                         <button key={i} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",
-                                                          background:i<maUsed?"var(--input)":"rgba(34,197,94,0.2)",
-                                                          borderColor:i<maUsed?"var(--border)":"var(--green)",padding:0}}
+                                                          background:i<maUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",
+                                                          borderColor:i<maUsed?"var(--border)":"var(--accent)",padding:0}}
                                                           onClick={()=>setF("magicAwarenessUsed",i<maUsed?i:i+1)}/>
                                                       )).reverse()}
                                                     </div>
@@ -14431,8 +14432,8 @@ function App() {
                                                         <div style={{display:"flex",gap:5}}>
                                                           {Array.from({length:pb},(_,i)=>(
                                                             <button key={i} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",
-                                                              background:i<bmUsed?"var(--input)":"rgba(34,197,94,0.2)",
-                                                              borderColor:i<bmUsed?"var(--border)":"var(--green)",padding:0}}
+                                                              background:i<bmUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",
+                                                              borderColor:i<bmUsed?"var(--border)":"var(--accent)",padding:0}}
                                                               onClick={()=>setF("bolsteringMagicUsed",i<bmUsed?i:i+1)}/>
                                                           )).reverse()}
                                                         </div>
@@ -14468,8 +14469,8 @@ function App() {
                                                               <div style={{display:"flex",gap:5}}>
                                                                 {Array.from({length:pb},(_,i)=>(
                                                                   <button key={i} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",
-                                                                    background:i<bmUsed?"var(--input)":"rgba(34,197,94,0.2)",
-                                                                    borderColor:i<bmUsed?"var(--border)":"var(--green)",padding:0}}
+                                                                    background:i<bmUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",
+                                                                    borderColor:i<bmUsed?"var(--border)":"var(--accent)",padding:0}}
                                                                     onClick={()=>setF("bolsteringMagicUsed",i<bmUsed?i:i+1)}/>
                                                                 )).reverse()}
                                                               </div>
@@ -14491,8 +14492,8 @@ function App() {
                                                             <div style={{display:"flex",gap:5}}>
                                                               {Array.from({length:pb},(_,i)=>(
                                                                 <button key={i} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",
-                                                                  background:i<bmUsed?"var(--input)":"rgba(34,197,94,0.2)",
-                                                                  borderColor:i<bmUsed?"var(--border)":"var(--green)",padding:0}}
+                                                                  background:i<bmUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",
+                                                                  borderColor:i<bmUsed?"var(--border)":"var(--accent)",padding:0}}
                                                                   onClick={()=>setF("bolsteringMagicUsed",i<bmUsed?i:i+1)}/>
                                                               )).reverse()}
                                                             </div>
@@ -20326,8 +20327,8 @@ function App() {
                                                             return(
                                                               <button key={pi} title={spent?"Zombie animated — click to dismiss":"Available — click to animate"}
                                                                 style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",padding:0,
-                                                                  background:spent?"rgba(34,197,94,0.2)":"var(--input)",
-                                                                  borderColor:spent?"var(--green)":"var(--border)"}}
+                                                                  background:spent?"var(--input)":"rgba(var(--accent-rgb),0.2)",
+                                                                  borderColor:spent?"var(--border)":"var(--accent)"}}
                                                                 onClick={e=>{
                                                                   e.stopPropagation();
                                                                   const zid="fungal-zombie-"+pi;
@@ -26192,7 +26193,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} style={{display:"flex",alignItems:"center",gap:8,width:"100%"}}>
                                                 <span className="ft-note-tag" style={{flex:1}}>{b}</span>
                                                 <button title={isUsed?"Used — long rest to recover":"Free cast available"}
-                                                  style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",background:isUsed?"var(--input)":"rgba(34,197,94,0.2)",borderColor:isUsed?"var(--border)":"var(--green)",padding:0}}
+                                                  style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",background:isUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",borderColor:isUsed?"var(--border)":"var(--accent)",padding:0}}
                                                   onClick={e=>{e.stopPropagation();setF("miSpellUsed",!isUsed);}}/>
                                               </div>
                                             );
@@ -26524,7 +26525,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} style={{display:"flex",alignItems:"center",gap:8,width:"100%"}}>
                                                 <span className="ft-note-tag" style={{flex:1}}>{b}</span>
                                                 <button title={isUsed?"Used — rest to recover":"Available"}
-                                                  style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",background:isUsed?"var(--input)":"rgba(34,197,94,0.2)",borderColor:isUsed?"var(--border)":"var(--green)",padding:0}}
+                                                  style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",background:isUsed?"var(--input)":"rgba(var(--accent-rgb),0.2)",borderColor:isUsed?"var(--border)":"var(--accent)",padding:0}}
                                                   onClick={e=>{e.stopPropagation();setF("inspiringLeaderUsed",!isUsed);}}/>
                                               </div>
                                             );
@@ -26595,7 +26596,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                     {[0,1,2].map(idx=>(
                                                       <button key={idx}
                                                         title={pts[idx]?"Spent — long rest to recover":"Available"}
-                                                        style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",background:pts[idx]?"var(--input)":"rgba(34,197,94,0.2)",borderColor:pts[idx]?"var(--border)":"var(--green)",padding:0}}
+                                                        style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",background:pts[idx]?"var(--input)":"rgba(var(--accent-rgb),0.2)",borderColor:pts[idx]?"var(--border)":"var(--accent)",padding:0}}
                                                         onClick={e=>{e.stopPropagation();setCharSaving(p=>{const a=[...((p.luckyPointsUsed)||[false,false,false])];a[idx]=!a[idx];return{...p,luckyPointsUsed:a};});}}
                                                       />
                                                     ))}
