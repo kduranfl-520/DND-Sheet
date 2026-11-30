@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3195";
+const SHEET_VERSION = "v3196";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -27964,7 +27964,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         {spells.map(s=>{
  const isDomain = domainSpellSet.has(s);
  const isKnown = (char.spellsKnown||[]).includes(s);
- const _wizB=char.charClass==="Wizard"&&!(CLASSES.Wizard?.spells?.cantrips||[]).includes(s); const _wBook=Array.isArray(char.wizSpellbook)?char.wizSpellbook:[]; const _wBM=_wizB; const _wIn=_wBook.includes(s); const _wBlocked=false;
+ const _wizB=char.charClass==="Wizard"&&!(CLASSES.Wizard?.spells?.cantrips||[]).includes(s); const _wBook=Array.isArray(char.wizSpellbook)?char.wizSpellbook:[]; const _wBM=_wizB; const _wIn=_wBook.includes(s); const _wBlocked=char.charClass==="Wizard"&&(Array.isArray(char.wizLostBook)?char.wizLostBook:[]).some(l=>l.n===s);
  const sd3=SPELL_DATA[s];
  const isMysticArcanum = (CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock") && sd3?.level>=6;
  const maUsed = isMysticArcanum && (char.mysticArcanum||{})["lvl"+(sd3?.level||0)];
@@ -27976,12 +27976,13 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                             <div key={s} style={{position:"relative",opacity:maUsed?0.4:(_wBlocked?0.35:1)}}
  data-school={sd3?.school||""} className={`sp-item ${(_wBM?_wIn:isKnown)?"sp-on":""} ${isDomain?"sp-item-domain":""} ${isMysticArcanum?"sp-item-arcanum":""}`}
  onClick={()=>{
+   if(_wBlocked)return;
    if(_wBM){setCharSaving(p=>{const bk=Array.isArray(p.wizSpellbook)?p.wizSpellbook:[];const has=bk.includes(s);return {...p,wizSpellbook:has?bk.filter(x=>x!==s):[...bk,s],...(has?{spellsKnown:(p.spellsKnown||[]).filter(x=>x!==s)}:{})};});return;}
    if(_wBlocked)return;
    tog("spellsKnown",s);
  }}>
                               <div className={`sp-dot ${isDomain?"sp-dot-domain":""}`}/>
-                              <FitText>{s}</FitText>
+                              <FitText style={_wBlocked?{textDecoration:"line-through"}:undefined}>{s}</FitText>
                               {isMysticArcanum&&<span style={{fontSize:9,fontWeight:800,color:"#7c3aed",flexShrink:0,marginLeft:2}}>{maUsed?"✓":"🔮"}</span>}
                               {isDomain&&<span className="sp-domain-tag">subclass</span>}
                               {!isDomain&&RITUAL_SPELLS.has(s)&&<span style={{fontSize:9,fontWeight:800,color:"var(--green)",background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",borderRadius:3,padding:"1px 4px",flexShrink:0}}>R</span>}
