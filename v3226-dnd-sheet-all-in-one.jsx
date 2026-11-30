@@ -4904,16 +4904,21 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
   const subOpts = subCanPick ? luSubOptions(cls,libEntries,char) : [];
   if(subHere) items.push({k:"sub",t:(subHere&&subField&&cls===char.charClass&&char[subField])?"Subclass: "+char[subField]:"Choose your subclass",tab:"features"});
   const scls = CLASSES[cls]||{};
-  const spCan = cls===char.charClass && !!availSpells;
+  const subValEK = (subField&&char[subField])||subPick||"";
+  const isThird = cls===char.charClass && ((cls==="Fighter"&&subValEK==="Eldritch Knight (Fighter)")||(cls==="Rogue"&&subValEK==="Arcane Trickster (Rogue)")) && newClsLvl>=3;
+  const EKC=[0,0,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3], EKS=[0,0,3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,11,12,13];
+  const thirdSp = isThird ? ((CLASSES.Wizard&&CLASSES.Wizard.spells)||{}) : null;
+  const spCan = isThird || (cls===char.charClass && !!availSpells);
   const tblDelta = (tbl)=>tbl?Math.max(0,(tbl[Math.min(newClsLvl,20)-1]||0)-(tbl[Math.min(newClsLvl-1,20)-1]||0)):0;
-  const cDelta = spCan ? tblDelta(scls.cantripKnown) : 0;
-  const sDelta = spCan ? tblDelta(scls.spellsKnownTable) : 0;
-  const maxSpl = (()=>{ let m=0; (Array.isArray(slots)?slots:[]).forEach((x,i)=>{ if(x>0) m=i+1; }); return m; })();
+  const cDelta = isThird ? tblDelta(EKC) : spCan ? tblDelta(scls.cantripKnown) : 0;
+  const sDelta = isThird ? tblDelta(EKS) : spCan ? tblDelta(scls.spellsKnownTable) : 0;
+  const maxSpl = isThird ? (SPELL_SLOTS_THIRD[Math.min(20,newClsLvl)]||[]).length : (()=>{ let m=0; (Array.isArray(slots)?slots:[]).forEach((x,i)=>{ if(x>0) m=i+1; }); return m; })();
   const knownNow = new Set([...(char.spellsKnown||[]),...cPicks,...sPicks]);
-  const cantOpts = (spCan&&availSpells.cantrips) ? availSpells.cantrips.filter(x=>!knownNow.has(x)) : [];
-  const spellOpts = spCan ? [1,2,3,4,5,6,7,8,9].filter(l=>l<=maxSpl&&Array.isArray(availSpells[l])).map(l=>[l,availSpells[l].filter(x=>!knownNow.has(x))]).filter(g=>g[1].length) : [];
+  const srcSp = isThird ? thirdSp : availSpells;
+  const cantOpts = (spCan&&srcSp&&srcSp.cantrips) ? srcSp.cantrips.filter(x=>!knownNow.has(x)).slice().sort() : [];
+  const spellOpts = spCan&&srcSp ? [1,2,3,4,5,6,7,8,9].filter(l=>l<=maxSpl&&Array.isArray(srcSp[l])).map(l=>[l,srcSp[l].filter(x=>!knownNow.has(x)).slice().sort()]).filter(g=>g[1].length) : [];
   const spellsPick = cDelta>0||sDelta>0;
-  if(LU_CASTERS.includes(cls)) items.push({k:"spl",t:spellsPick?"Learn "+[cDelta>0?cDelta+" new cantrip"+(cDelta>1?"s":""):"",sDelta>0?sDelta+" new spell"+(sDelta>1?"s":""):""].filter(Boolean).join(" and "):"Review spells known or prepared and your spell slots",tab:"spells"});
+  if(LU_CASTERS.includes(cls)||isThird) items.push({k:"spl",t:spellsPick?"Learn "+[cDelta>0?cDelta+" new cantrip"+(cDelta>1?"s":""):"",sDelta>0?sDelta+" new spell"+(sDelta>1?"s":""):""].filter(Boolean).join(" and "):"Review spells known or prepared and your spell slots",tab:"spells"});
   // ---- class-specific picks ----
   const lvlN = newClsLvl;
   const filledN = a=>(Array.isArray(a)?a:[]).filter(Boolean).length;
@@ -4956,7 +4961,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
       if(sl>0) sec.meta={title:"Metamagic",slots:sl,opts:(sorcMetaNames||[]).filter(x=>!have.has(x)).map(x=>({v:x,l:x}))};
     }
     if(cls==="Fighter"&&(char.martialArchetype==="Battle Master (Fighter)"||subPick==="Battle Master (Fighter)")){
-      const mx=lvlN>=15?7:lvlN>=7?5:3;
+      const mx=lvlN>=15?9:lvlN>=10?7:lvlN>=7?5:3;
       const sl=Math.max(0,mx-filledN(char.battleMasterManeuvers));
       const have=new Set(char.battleMasterManeuvers||[]);
       if(sl>0) sec.man={title:"Maneuver",slots:sl,opts:BATTLE_MASTER_MANEUVERS.filter(x=>!have.has(x.n)).map(x=>({v:x.n,l:x.n}))};
@@ -4982,6 +4987,30 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
       simple("terr","Land terrain","druidLandTerrain",["Arctic","Coast","Desert","Forest","Grassland","Mountain","Swamp","Underdark"]);
       simple("lcan","Bonus druid cantrip","druidLandCantrip",((CLASSES.Druid&&CLASSES.Druid.spells&&CLASSES.Druid.spells.cantrips)||[]).slice().sort());
     }
+    if(subVal==="Arcane Archer (Fighter)"){
+      if(lvlN>=3){
+        simple("aaSk","Arcane Archer Lore skill","arcaneArcherSkill",["Arcana","Nature"]);
+        simple("aaCn","Arcane Archer Lore cantrip","arcaneArcherCantrip",["Prestidigitation","Druidcraft"]);
+      }
+      const kmax=lvlN>=18?6:lvlN>=15?5:lvlN>=10?4:lvlN>=7?3:lvlN>=3?2:0;
+      const kn=Array.isArray(char.arcaneArcherShots)?char.arcaneArcherShots:[];
+      const emptyI=[...Array(kmax).keys()].filter(i=>!kn[i]);
+      if(emptyI.length){
+        const taken=new Set(kn.filter(Boolean));
+        sec.aaShot={title:"Arcane Shot",slots:emptyI.length,fields:emptyI.map(i=>"arcaneArcherShots."+i),opts:ARCANE_SHOTS.filter(x=>!taken.has(x.n)).map(x=>({v:x.n,l:x.n}))};
+      }
+    }
+    if(subVal==="Cavalier (Fighter)"&&lvlN>=3&&!char.cavalierSkill) sec.cavS={title:"Cavalier bonus proficiency",slots:1,fields:["cavalierSkill"],opts:[...["Animal Handling","History","Insight","Performance","Persuasion"].map(x=>({v:x,l:x})),{v:"__language__",l:"A language of your choice"}],note:"If you pick a language, choose which one on the Cavalier card on the Features tab."};
+    if(subVal==="Samurai (Fighter)"&&lvlN>=3&&!char.samuraiBonusProf) sec.samS={title:"Samurai bonus proficiency",slots:1,fields:["samuraiBonusProf"],opts:["History","Insight","Performance","Persuasion","A language of your choice"].map(x=>({v:x,l:x})),note:"If you pick a language, choose which one on the Samurai card on the Features tab."};
+    if(subVal==="Mastermind (Rogue)"&&lvlN>=3){
+      if(!char.rogueMastermindGameSet) sec.mmGame={title:"Mastermind gaming set",slots:1,fields:["rogueMastermindGameSet"],opts:["Dice set","Dragonchess set","Playing card set","Three-Dragon Ante set"].map(x=>({v:x,l:x}))};
+      const ml=char.rogueMastermindLangs||[];
+      if(!ml[0]||!ml[1]){
+        const knownL=new Set([...(char.languages||[]),...(RACE_LANGUAGES[char.species]||[]),...(char.bgLangChoices||[]),...(char.linguistLangs||[]),...(char.clericKnowledgeLangs||[]),"Common","Thieves' Cant",...ml].filter(Boolean));
+        sec.mmLang={title:"Mastermind languages",slots:2,fields:["rogueMastermindLangs.0","rogueMastermindLangs.1"],opts:ALL_LANGUAGES.filter(l=>!knownL.has(l)).map(l=>({v:l,l}))};
+      }
+    }
+    if(subVal==="College of Swords (Bard)"&&lvlN>=3&&!char.bardFightingStyle) sec.swS={title:"Swords fighting style",slots:1,fields:["bardFightingStyle"],opts:[{v:"dueling",l:"Dueling"},{v:"two-weapon",l:"Two-Weapon Fighting"}]};
     if(subVal==="College of Lore (Bard)"&&lvlN>=3&&!char.bardLoreSkill1){
       const all=Object.values(SKILLS_BY_ABILITY).flat().map(x=>x.name);
       sec.lore={title:"Lore skill",slots:3,opts:all.filter(x=>!(skillProfs||[]).includes(x)).map(x=>({v:x,l:x})),fields:["bardLoreSkill1","bardLoreSkill2","bardLoreSkill3"]};
@@ -5072,7 +5101,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
     if(lvlN===20&&!char.wizSignature1&&!char.wizSignature2&&bookAt(3).length) sec.sig={title:"Signature Spell",slots:2,fields:["wizSignature1","wizSignature2"],opts:bookAt(3),note:"Two 3rd-level spells from your spellbook; each is cast once per short or long rest without a slot."};
     if(subW==="School of Illusion (Wizard)"&&lvlN>=2&&!char.wizImprovedCantrip&&knownNow.has("Minor Illusion")) sec.imi={title:"Improved Minor Illusion cantrip",slots:1,fields:["wizImprovedCantrip"],opts:(wizSp.cantrips||[]).filter(x=>!knownNow.has(x)).slice().sort().map(x=>({v:x,l:x})),note:"You already know Minor Illusion, so you learn a different wizard cantrip instead."};
   }
-  Object.keys(sec).forEach(k=>{ items.push({k:"pk_"+k,t:"Choose "+(sec[k].slots>1?sec[k].slots+" "+(({inv:"Eldritch Invocations",exp:"Expertise skills",meta:"Metamagic options",man:"Maneuvers",wbook:"spellbook spells",sig:"Signature Spells"})[k]||sec[k].title):sec[k].title),tab:"features",sec:k}); });
+  Object.keys(sec).forEach(k=>{ items.push({k:"pk_"+k,t:"Choose "+(sec[k].slots>1?sec[k].slots+" "+(({inv:"Eldritch Invocations",exp:"Expertise skills",meta:"Metamagic options",man:"Maneuvers",aaShot:"Arcane Shots",wbook:"spellbook spells",sig:"Signature Spells"})[k]||sec[k].title):sec[k].title),tab:"features",sec:k}); });
   items.push({k:"ft",t:"Review the new "+cls+" features",tab:"features"});
   const btn = (on)=>({fontSize:12,fontWeight:700,padding:"6px 12px",borderRadius:8,border:"1px solid "+(on?"var(--accent)":"var(--border)"),background:on?"rgba(var(--accent-rgb),0.15)":"var(--input)",color:on?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"});
   const apply = (after)=>{ if(hpGain==null) return; onApply(cls,newClsLvl,hpGain,after,(subCanPick&&subPick)?{field:subField,value:subPick}:null,(asiCanPick&&asiVal)?{key:asiKey,value:asiVal}:null,[...cPicks,...sPicks,...Object.keys(sec).filter(k=>sec[k].spell).flatMap(k=>pk[k]||[])].filter(Boolean),{...pk,_cls:cls,_fields:Object.fromEntries(Object.keys(sec).filter(k=>sec[k].fields).map(k=>[k,sec[k].fields]))}); };
@@ -15252,7 +15281,7 @@ function App() {
                                           const max=2;
                                           const used=char.arcaneArcherShotUsed||0;
                                           const left=Math.max(0,max-used);
-                                          const knownMax=lvl>=15?6:lvl>=7?4:2;
+                                          const knownMax=lvl>=18?6:lvl>=15?5:lvl>=10?4:lvl>=7?3:2;
                                           const known=char.arcaneArcherShots||[];
                                           const SHOTS=ARCANE_SHOTS;
                                           const AA_SKILLS=["Arcana","Nature"];
