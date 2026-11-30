@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3198";
+const SHEET_VERSION = "v3199";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -30262,7 +30262,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                 return (
                                   <div style={{flex:1,minWidth:0,position:"relative"}}>
                                     <input type="search" className="gi gi-sm" placeholder="Search for a spell" value={sbQ[qk]||""} onChange={e=>setSbQ(p=>({...p,[qk]:e.target.value}))} style={{width:"100%",boxSizing:"border-box",fontSize:11}}/>
-                                    {hits.length>0&&<div style={{position:"absolute",left:0,right:0,top:"100%",zIndex:50,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,marginTop:2,maxHeight:220,overflowY:"auto",boxShadow:"0 4px 16px rgba(0,0,0,0.3)"}}>
+                                    {hits.length>0&&<div style={{position:"absolute",left:0,right:0,bottom:"100%",zIndex:50,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,marginBottom:2,maxHeight:200,display:"flex",flexDirection:"column-reverse",overflowY:"auto",boxShadow:"0 4px 16px rgba(0,0,0,0.3)"}}>
                                       {hits.map(n=>(
                                         <div key={n} onClick={()=>pickSp(n)} style={{display:"flex",justifyContent:"space-between",gap:8,padding:"7px 10px",fontSize:12,cursor:"pointer",borderBottom:"1px solid var(--divider)"}}>
                                           <span style={{color:"var(--text)"}}>{n}</span>
