@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3200";
+const SHEET_VERSION = "v3201";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -27787,7 +27787,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     ))}
                   </div>
 
-                  {spellView==="cantrips"&&availSpells.cantrips&&(<>
+                  {(spellView==="cantrips"||spQ.trim())&&availSpells.cantrips&&(<>
 {(()=>{
   const _cp=CLASSES[char.charClass]?.cantripKnown;
   const _m=_cp?(_cp[Math.min(char.level,20)-1]||_cp[0]):null;
@@ -27816,6 +27816,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
  const mhLocked = s==="Mage Hand"&&alwaysKnownSpells.some(a=>a.spell==="Mage Hand");
  const isKnown  = mhLocked||(char.spellsKnown||[]).includes(s);
  const sd2=SPELL_DATA[s];
+ if(spQ.trim()&&!s.toLowerCase().includes(spQ.trim().toLowerCase())) return null;
  if(spFilter.school&&sd2?.school!==spFilter.school) return null;
  if(spFilter.cast&&sd2?.cast!==spFilter.cast) return null;
  if(spFilter.range){if(spFilter.range==="ranged"){if(!sd2?.range||!/\d+\s*ft/i.test(sd2.range))return null;}else if(sd2?.range!==spFilter.range)return null;}
@@ -27947,9 +27948,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                     </div></>
                   )}
 
-                  {spellView!=="cantrips"&&(()=>{
+                  {(spellView!=="cantrips"||spQ.trim())&&(()=>{
  const lvl = Number(spellView.replace("level",""));
- const spells = availSpells[lvl]||[];
+ const spells = spQ.trim()?spellLvls.flatMap(l=>availSpells[l]||[]):(availSpells[lvl]||[]);
  const _skt=CLASSES[char.charClass]?.spellsKnownTable;
  const _prepFormula=CLASSES[char.charClass]?.preparedFormula;
  const _sm=(()=>{
