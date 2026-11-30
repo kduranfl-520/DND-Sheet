@@ -5125,8 +5125,8 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
                       </select>
                     );
                   })}
-                  {it.sec==="inv"&&<div style={{fontSize:10,color:"var(--accent)",fontStyle:"italic"}}>✨ Invocations marked ! have prerequisites you don't meet yet.</div>}
-                  {sec[it.sec].note&&<div style={{fontSize:10,color:"var(--accent)",fontStyle:"italic"}}>✨ {sec[it.sec].note}</div>}
+                  {it.sec==="inv"&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>Invocations marked ! have prerequisites you don't meet yet.</span></div>}
+                  {sec[it.sec].note&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>{sec[it.sec].note}</span></div>}
                 </div>
               )}
               {it.k==="spl"&&spellsPick&&(
@@ -5145,7 +5145,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
                       {spellOpts.map(([l,list])=><optgroup key={l} label={l+(l===1?"st":l===2?"nd":l===3?"rd":"th")+" level"}>{list.map(x=><option key={x} value={x}>{x}</option>)}</optgroup>)}
                     </select>
                   ))}
-                  <div style={{fontSize:10,color:"var(--accent)",fontStyle:"italic"}}>✨ To swap a spell you already know, use the Spells tab.</div>
+                  <div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>To swap a spell you already know, use the Spells tab.</span></div>
                 </div>
               )}
               {it.k==="asi"&&asiCanPick&&(
@@ -5165,7 +5165,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
                   })()}
                   {asiMode==="feat"&&(<>
                     <select className="ri-sel" value={asiFeat} onChange={e=>setAsiFeat(e.target.value)} style={{fontSize:12,maxWidth:"100%"}}><option value="">-- choose a feat --</option>{(featNames||[]).map(f=><option key={f} value={f}>{f}</option>)}</select>
-                    {asiFeat&&<div style={{fontSize:10,color:"var(--accent)",fontStyle:"italic"}}>✨ Finish any choices this feat needs (skills, spells, ability) on the Features tab after you update.</div>}
+                    {asiFeat&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>Finish any choices this feat needs (skills, spells, ability) on the Features tab after you update.</span></div>}
                   </>)}
                   {asiMode&&!asiComplete&&<div style={{fontSize:10,color:"var(--muted)"}}>Finish the choice above, or update without it and pick later on the Features tab.</div>}
                 </div>
@@ -5887,6 +5887,32 @@ function App() {
    sched();
    return ()=>{ mo.disconnect(); window.removeEventListener("resize",sched); if(raf) cancelAnimationFrame(raf); };
  },[fontScale]);
+ // Tap-to-show tooltips: native title= text never appears on iPad, so tapping any plain (non-button, non-clickable) element that has a title shows it in a small note.
+ React.useEffect(()=>{
+   let tip=null,timer=0;
+   const hide=()=>{ if(timer){clearTimeout(timer);timer=0;} if(tip){tip.remove();tip=null;} };
+   const onClick=ev=>{
+     const t=ev.target; if(!t||!t.closest) return;
+     if(tip&&tip.contains(t)){ hide(); return; }
+     hide();
+     const el=t.closest("[title]"); if(!el||!el.closest(".tab-body")) return;
+     if(/^(BUTTON|INPUT|SELECT|TEXTAREA|A|OPTION|LABEL)$/.test(el.tagName)||el.closest("button,select,input,textarea,a")) return;
+     if(window.getComputedStyle(el).cursor==="pointer") return;
+     const txt=el.getAttribute("title"); if(!txt) return;
+     const r=el.getBoundingClientRect();
+     tip=document.createElement("div");
+     tip.textContent=txt;
+     tip.style.cssText="position:fixed;z-index:99999;max-width:260px;padding:6px 9px;border-radius:8px;font-size:11px;line-height:1.35;font-weight:600;background:var(--card);color:var(--text);border:1px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:pre-line;pointer-events:auto;";
+     document.body.appendChild(tip);
+     const w=tip.offsetWidth,h=tip.offsetHeight;
+     let x=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8);
+     let y=r.top-h-6; if(y<8) y=r.bottom+6;
+     tip.style.left=x+"px"; tip.style.top=y+"px";
+     timer=setTimeout(hide,4000);
+   };
+   document.addEventListener("click",onClick,true);
+   return ()=>{ document.removeEventListener("click",onClick,true); hide(); };
+ },[]);
  const [darkMode, setDarkMode] = useState(()=>{try{return localStorage.getItem("dndDarkMode")==="true";}catch(e){return false;}});
  const [theme, setTheme] = useState(()=>{try{const t=JSON.parse(localStorage.getItem("dnd5e_theme")||"null");return t&&typeof t==="object"&&t.l1&&t.l2?t:null;}catch(e){return null;}});
  const [themeOpen, setThemeOpen] = useState(false);
@@ -6534,7 +6560,7 @@ function App() {
               </div>
               <div style={{fontSize:11,color:"var(--text)",lineHeight:1.5}}>{m.d()}</div>
               <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,marginTop:6,flexWrap:"wrap"}}>
-                {twin&&<select value={tl} onChange={e=>setF("sorcTwinLvl",Number(e.target.value))} style={{fontSize:12,padding:"2px 6px",borderRadius:6,background:"var(--input)",border:"1px solid var(--border)",color:"var(--text)",fontFamily:"inherit"}}>
+                {twin&&<select value={tl} onChange={e=>setF("sorcTwinLvl",Number(e.target.value))} style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:"var(--input)",border:"1px solid var(--border)",color:"var(--text)",fontFamily:"inherit"}}>
                   {[0,1,2,3,4,5,6,7,8,9].map(l=><option key={l} value={l}>{l===0?"Cantrip":"Level "+l+" spell"}</option>)}
                 </select>}
                 <button style={can?sorcBtn:sorcOffBtn} disabled={!can} onClick={e=>{e.stopPropagation();if(can)sorcSpend(cost);}}>Spend {cost} SP</button>
@@ -13282,7 +13308,7 @@ function App() {
                                                 onClick={()=>setCharSaving(p=>({...p,asiChoices:{...(p.asiChoices||{}),[asiKey]:{...(p.asiChoices||{})[asiKey],choice:"one"}}}))}>
                                                 <span style={{fontSize:11,fontWeight:700,color:choice==="one"?"var(--accent)":"var(--text)"}}>+2 one ability</span>
                                                 {choice==="one"&&(
-                                                  <select className="ri-sel" value={stored.ab1||""} style={{fontSize:12,padding:"2px 4px"}} onClick={e=>e.stopPropagation()}
+                                                  <select className="ri-sel" value={stored.ab1||""} style={{fontSize:12,padding:"4px 6px"}} onClick={e=>e.stopPropagation()}
                                                     onChange={e=>setCharSaving(p=>({...p,asiChoices:{...(p.asiChoices||{}),[asiKey]:{...(p.asiChoices||{})[asiKey],ab1:e.target.value}}}))}>
                                                     <option value="">-- ability --</option>
                                                     {ABILITIES.map(a=><option key={a} value={a}>{a} {fmt(abilityMod(preASI(a)))} → {fmt(abilityMod(postASI2(a)))}</option>)}
@@ -13295,12 +13321,12 @@ function App() {
                                                 <span style={{fontSize:12,fontWeight:700,color:choice==="two"?"var(--accent)":"var(--text)"}}>+1 two abilities</span>
                                                 {choice==="two"&&(
                                                   <div style={{display:"flex",flexDirection:"column",gap:3}} onClick={e=>e.stopPropagation()}>
-                                                    <select className="ri-sel" value={stored.ab1||""} style={{fontSize:12,padding:"2px 4px"}}
+                                                    <select className="ri-sel" value={stored.ab1||""} style={{fontSize:12,padding:"4px 6px"}}
                                                       onChange={e=>setCharSaving(p=>({...p,asiChoices:{...(p.asiChoices||{}),[asiKey]:{...(p.asiChoices||{})[asiKey],ab1:e.target.value}}}))}>
                                                       <option value="">-- 1st --</option>
                                                       {ABILITIES.map(a=><option key={a} value={a}>{a} {fmt(abilityMod(preASI(a)))} → {fmt(abilityMod(postASI1(a)))}</option>)}
                                                     </select>
-                                                    <select className="ri-sel" value={stored.ab2||""} style={{fontSize:12,padding:"2px 4px"}}
+                                                    <select className="ri-sel" value={stored.ab2||""} style={{fontSize:12,padding:"4px 6px"}}
                                                       onChange={e=>setCharSaving(p=>({...p,asiChoices:{...(p.asiChoices||{}),[asiKey]:{...(p.asiChoices||{})[asiKey],ab2:e.target.value}}}))}>
                                                       <option value="">-- 2nd --</option>
                                                       {ABILITIES.filter(a=>a!==stored.ab1).map(a=><option key={a} value={a}>{a} {fmt(abilityMod(preASI(a)))} → {fmt(abilityMod(postASI1(a)))}</option>)}
@@ -13313,7 +13339,7 @@ function App() {
                                                 onClick={()=>setCharSaving(p=>({...p,asiChoices:{...(p.asiChoices||{}),[asiKey]:{...(p.asiChoices||{})[asiKey],choice:"feat"}}}))}>
                                                 <span style={{fontSize:12,fontWeight:700,color:choice==="feat"?"var(--accent)":"var(--text)"}}>Feat</span>
                                                 {choice==="feat"&&(
-                                                  <select className="ri-sel" value={stored.feat||""} style={{fontSize:12,padding:"2px 4px",color:stored.feat?"var(--accent)":"var(--muted)"}} onClick={e=>e.stopPropagation()}
+                                                  <select className="ri-sel" value={stored.feat||""} style={{fontSize:12,padding:"4px 6px",color:stored.feat?"var(--accent)":"var(--muted)"}} onClick={e=>e.stopPropagation()}
                                                     onChange={e=>{const val=e.target.value;setCharSaving(p=>({...p,asiChoices:{...(p.asiChoices||{}),[asiKey]:{...(p.asiChoices||{})[asiKey],feat:val,featAb:val==="Actor"?"CHA":val==="Athlete"?"":val==="Heavily Armored"?"STR":val==="Heavy Armor Master"?"STR":val==="Keen Mind"?"INT":val==="Linguist"?"INT":val==="Durable"?"CON":val==="Resilient"?"":val==="Weapon Master"?"":val==="Chef"?"":val==="Crusher"?"":val==="Dragon Hide"?"":val==="Dragon Fear"?"":val==="Elven Accuracy"?"":val==="Fey Teleportation"?"":val==="Fade Away"?"":val==="Squat Nimbleness"?"":val==="Orcish Fury"?"":val==="Second Chance"?"":val==="Flames of Phlegethos"?"":val==="Shadow Touched"?"":val==="Fey Touched"?"":((p.asiChoices||{})[asiKey]?.featAb||"")}}}));}}>
                                                     <option value="">-- feat --</option>
                                                     {featNames.map(f=><option key={f} value={f}>{f}</option>)}
@@ -25209,7 +25235,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 </div>
                                                 {/* Chosen Illusion/Necromancy spell */}
                                                 <select value={char.stSpell||""} onChange={e=>setCharSaving(p=>({...p,stSpell:e.target.value,stSpellUsed:false}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.stSpell?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.stSpell?"var(--accent)":"var(--border)"),color:char.stSpell?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.stSpell?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.stSpell?"var(--accent)":"var(--border)"),color:char.stSpell?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select 1st-level Illusion or Necromancy spell --</option>
                                                   {stSpells.map(n=><option key={n} value={n}>{n}</option>)}
                                                 </select>
@@ -25267,7 +25293,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 </div>
                                                 {/* Chosen spell */}
                                                 <select value={char.ftSpell||""} onChange={e=>setCharSaving(p=>({...p,ftSpell:e.target.value,ftSpellUsed:false}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.ftSpell?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.ftSpell?"var(--accent)":"var(--border)"),color:char.ftSpell?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.ftSpell?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.ftSpell?"var(--accent)":"var(--border)"),color:char.ftSpell?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select 1st-level Divination or Enchantment spell --</option>
                                                   {ftSpells.map(n=><option key={n} value={n}>{n}</option>)}
                                                 </select>
@@ -25493,7 +25519,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.wemCantrip||""} onChange={e=>setCharSaving(p=>({...p,wemCantrip:e.target.value}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.wemCantrip?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.wemCantrip?"var(--accent)":"var(--border)"),color:char.wemCantrip?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.wemCantrip?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.wemCantrip?"var(--accent)":"var(--border)"),color:char.wemCantrip?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select druid cantrip --</option>
                                                   {DRUID_CANTRIPS.map(n=><option key={n} value={n}>{n}</option>)}
                                                 </select>
@@ -25589,7 +25615,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.prodigySkill||""} onChange={e=>setCharSaving(p=>({...p,prodigySkill:e.target.value,prodigyExpertise:p.prodigyExpertise===e.target.value?"":p.prodigyExpertise}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.prodigySkill?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.prodigySkill?"var(--accent)":"var(--border)"),color:char.prodigySkill?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.prodigySkill?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.prodigySkill?"var(--accent)":"var(--border)"),color:char.prodigySkill?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select skill --</option>
                                                   {available.map(n=><option key={n} value={n}>{n}</option>)}
                                                 </select>
@@ -25604,7 +25630,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.prodigyTool||""} onChange={e=>setCharSaving(p=>({...p,prodigyTool:e.target.value}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.prodigyTool?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.prodigyTool?"var(--accent)":"var(--border)"),color:char.prodigyTool?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.prodigyTool?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.prodigyTool?"var(--accent)":"var(--border)"),color:char.prodigyTool?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select tool --</option>
                                                   {availableTools.map(n=><option key={n} value={n}>{n}</option>)}
                                                 </select>
@@ -25619,7 +25645,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.prodigyLang||""} onChange={e=>setCharSaving(p=>({...p,prodigyLang:e.target.value}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.prodigyLang?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.prodigyLang?"var(--accent)":"var(--border)"),color:char.prodigyLang?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.prodigyLang?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.prodigyLang?"var(--accent)":"var(--border)"),color:char.prodigyLang?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select language --</option>
                                                   {availLangs.map(l=><option key={l} value={l}>{l}</option>)}
                                                 </select>
@@ -25635,7 +25661,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.prodigyExpertise||""} onChange={e=>setCharSaving(p=>({...p,prodigyExpertise:e.target.value}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.prodigyExpertise?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.prodigyExpertise?"var(--accent)":"var(--border)"),color:char.prodigyExpertise?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.prodigyExpertise?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.prodigyExpertise?"var(--accent)":"var(--border)"),color:char.prodigyExpertise?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select a proficient skill --</option>
                                                   {expertiseOptions.map(n=><option key={n} value={n}>{n}</option>)}
                                                 </select>
@@ -25651,7 +25677,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.seAbil||""} onChange={e=>setCharSaving(p=>({...p,seAbil:e.target.value}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.seAbil?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.seAbil?"var(--accent)":"var(--border)"),color:char.seAbil?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.seAbil?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.seAbil?"var(--accent)":"var(--border)"),color:char.seAbil?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select ability --</option>
                                                   {ALL_ABS.map(ab=><option key={ab} value={ab}>{ab}</option>)}
                                                 </select>
@@ -25667,7 +25693,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.seSkill||""} onChange={e=>setCharSaving(p=>({...p,seSkill:e.target.value,seExpertise:p.seExpertise===e.target.value?"":p.seExpertise}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.seSkill?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.seSkill?"var(--accent)":"var(--border)"),color:char.seSkill?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.seSkill?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.seSkill?"var(--accent)":"var(--border)"),color:char.seSkill?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select skill --</option>
                                                   {available.map(n=><option key={n} value={n}>{n}</option>)}
                                                 </select>
@@ -25683,7 +25709,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.seExpertise||""} onChange={e=>setCharSaving(p=>({...p,seExpertise:e.target.value}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.seExpertise?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.seExpertise?"var(--accent)":"var(--border)"),color:char.seExpertise?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.seExpertise?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.seExpertise?"var(--accent)":"var(--border)"),color:char.seExpertise?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select a proficient skill --</option>
                                                   {expertiseOptions.map(n=><option key={n} value={n}>{n}</option>)}
                                                 </select>
@@ -25741,7 +25767,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:8,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={chosen} onChange={e=>setCharSaving(p=>({...p,fiStyle:e.target.value,fiStyleLevel:p.level||1}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:chosen?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(chosen?"var(--accent)":"var(--border)"),color:chosen?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:chosen?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(chosen?"var(--accent)":"var(--border)"),color:chosen?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select fighting style --</option>
                                                   {FIGHTING_STYLES.map(s=><option key={s.n} value={s.n}>{s.n}</option>)}
                                                 </select>
@@ -25829,7 +25855,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div style={{display:"flex",flexDirection:"column",gap:4}}>
                                                 <span style={{fontSize:10,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".06em"}}>{label}</span>
                                                 <select value={chosen} onChange={e=>setCharSaving(p=>({...p,[stateKey]:e.target.value,[levelKey]:p.level||1}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:chosen?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(chosen?"var(--accent)":"var(--border)"),color:chosen?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:chosen?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(chosen?"var(--accent)":"var(--border)"),color:chosen?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select Metamagic --</option>
                                                   {METAMAGIC.filter(m=>m.n!==otherChosen).map(m=><option key={m.n} value={m.n}>{m.n} ({m.cost} SP)</option>)}
                                                 </select>
@@ -25942,7 +25968,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 <span>{b}</span>
                                                 {levelChanged&&<div style={{fontSize:11,fontWeight:600,color:"var(--amber)",background:"rgba(245,158,11,0.08)",border:"1px solid rgba(245,158,11,0.3)",borderRadius:6,padding:"4px 8px"}}>⚠ You gained a level — you may replace this invocation with another you meet the prerequisites for.</div>}
                                                 <select value={chosen} onChange={e=>setCharSaving(p=>({...p,eaInvocation:e.target.value,eaInvocationLevel:p.level||1}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:chosen?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(chosen?"var(--accent)":"var(--border)"),color:chosen?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:chosen?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(chosen?"var(--accent)":"var(--border)"),color:chosen?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select invocation --</option>
                                                   {available.map(inv=><option key={inv.n} value={inv.n}>{inv.n}{inv.pre?" ("+inv.pre+")":""}</option>)}
                                                 </select>
@@ -25968,7 +25994,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   <span style={{fontSize:11,color:"var(--accent)",fontWeight:600}}>Spellcasting ability: INT</span>
                                                   {list.length===0&&<span style={{fontSize:11,color:"var(--muted)",fontStyle:"italic"}}>No artificer cantrips found in spell list.</span>}
                                                   <select value={char.aiCantrip||""} onChange={e=>setCharSaving(p=>({...p,aiCantrip:e.target.value}))}
-                                                    style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.aiCantrip?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.aiCantrip?"var(--accent)":"var(--border)"),color:char.aiCantrip?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                    style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.aiCantrip?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.aiCantrip?"var(--accent)":"var(--border)"),color:char.aiCantrip?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                     <option value="">-- Select cantrip --</option>
                                                     {list.map(n=><option key={n} value={n}>{n}</option>)}
                                                   </select>
@@ -25985,7 +26011,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   <span style={{fontSize:11,color:"var(--accent)",fontWeight:600}}>Spellcasting ability: INT</span>
                                                   {list.length===0&&<span style={{fontSize:11,color:"var(--muted)",fontStyle:"italic"}}>No artificer 1st-level spells found.</span>}
                                                   <select value={char.aiSpell||""} onChange={e=>setCharSaving(p=>({...p,aiSpell:e.target.value,aiSpellUsed:false}))}
-                                                    style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.aiSpell?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.aiSpell?"var(--accent)":"var(--border)"),color:char.aiSpell?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                    style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.aiSpell?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.aiSpell?"var(--accent)":"var(--border)"),color:char.aiSpell?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                     <option value="">-- Select 1st-level spell --</option>
                                                     {list.map(n=><option key={n} value={n}>{n}</option>)}
                                                   </select>
@@ -26004,7 +26030,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.aiTool||""} onChange={e=>setCharSaving(p=>({...p,aiTool:e.target.value}))}
-                                                  style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.aiTool?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.aiTool?"var(--accent)":"var(--border)"),color:char.aiTool?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.aiTool?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.aiTool?"var(--accent)":"var(--border)"),color:char.aiTool?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Select artisan tool --</option>
                                                   {ARTISAN_TOOLS.map(t=><option key={t} value={t}>{t}</option>)}
                                                 </select>
@@ -26033,7 +26059,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                     <div key={idx} style={{display:"flex",gap:6,alignItems:"center"}}>
                                                       <span style={{fontSize:10,fontWeight:700,color:"var(--muted)",minWidth:44,textTransform:"uppercase",letterSpacing:".06em",flexShrink:0}}>Pick {idx+1}</span>
                                                       <select value={val} onChange={e=>updChoice(idx,e.target.value)}
-                                                        style={{flex:1,fontSize:12,padding:"3px 6px",borderRadius:6,background:val?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(val?"var(--accent)":"var(--border)"),color:val?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                        style={{flex:1,fontSize:12,padding:"4px 6px",borderRadius:6,background:val?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(val?"var(--accent)":"var(--border)"),color:val?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                         <option value="">-- Skill or tool --</option>
                                                         <optgroup label="Skills">
                                                           {SKILL_NAMES.filter(n=>!others.includes(n)&&!alreadyProficient.has(n)).map(n=><option key={n} value={n}>{n}</option>)}
@@ -26068,7 +26094,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:8,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={ssCls} onChange={e=>setCharSaving(p=>({...p,ssCls:e.target.value,ssCantrip:""}))}
-                                                  style={{fontSize:12,padding:"3px 8px",borderRadius:6,background:ssCls?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(ssCls?"var(--accent)":"var(--border)"),color:ssCls?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:ssCls?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(ssCls?"var(--accent)":"var(--border)"),color:ssCls?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Choose a class --</option>
                                                   {ssClasses.map(c=><option key={c} value={c}>{c} — uses {ssAbil[c]}</option>)}
                                                 </select>
@@ -26076,7 +26102,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 {ssCls&&(
                                                   <div style={{display:"flex",flexDirection:"column",gap:4}}>
                                                     <select value={char.ssCantrip||""} onChange={e=>setCharSaving(p=>({...p,ssCantrip:e.target.value}))}
-                                                      style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.ssCantrip?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.ssCantrip?"var(--accent)":"var(--border)"),color:char.ssCantrip?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                      style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.ssCantrip?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.ssCantrip?"var(--accent)":"var(--border)"),color:char.ssCantrip?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                       <option value="">-- Select attack-roll cantrip --</option>
                                                       {ssCantrips.map(n=><option key={n} value={n}>{n}</option>)}
                                                     </select>
@@ -26104,7 +26130,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:8,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={rcCls} onChange={e=>setCharSaving(p=>({...p,rcClass:e.target.value,rcSpell1:"",rcSpell2:""}))}
-                                                  style={{fontSize:12,padding:"3px 8px",borderRadius:6,background:rcCls?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(rcCls?"var(--accent)":"var(--border)"),color:rcCls?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:rcCls?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(rcCls?"var(--accent)":"var(--border)"),color:rcCls?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Choose a class --</option>
                                                   {rcClasses.map(c=><option key={c} value={c}>{c} — uses {rcAbil[c]}</option>)}
                                                 </select>
@@ -26114,7 +26140,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                     <div style={{display:"flex",gap:6,alignItems:"center"}}>
                                                       <span style={{fontSize:10,fontWeight:700,color:"var(--muted)",minWidth:52,textTransform:"uppercase",letterSpacing:".06em",flexShrink:0}}>Ritual {si+1}</span>
                                                       <select value={char[key]||""} onChange={e=>setCharSaving(p=>({...p,[key]:e.target.value}))}
-                                                        style={{flex:1,fontSize:12,padding:"3px 6px",borderRadius:6,background:char[key]?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char[key]?"var(--accent)":"var(--border)"),color:char[key]?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                        style={{flex:1,fontSize:12,padding:"4px 6px",borderRadius:6,background:char[key]?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char[key]?"var(--accent)":"var(--border)"),color:char[key]?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                         <option value="">-- Select ritual spell --</option>
                                                         {rcRituals.filter(n=>n!==char[other]).map(n=><option key={n} value={n}>{n}</option>)}
                                                       </select>
@@ -26135,7 +26161,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={char.miClass||""} onChange={e=>setCharSaving(p=>({...p,miClass:e.target.value,miCantrip1:"",miCantrip2:"",miSpell:""}))}
-                                                  style={{fontSize:12,padding:"3px 8px",borderRadius:6,background:char.miClass?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.miClass?"var(--accent)":"var(--border)"),color:char.miClass?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.miClass?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.miClass?"var(--accent)":"var(--border)"),color:char.miClass?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Choose a class --</option>
                                                   {miClasses.map(c=><option key={c} value={c}>{c}</option>)}
                                                 </select>
@@ -26157,7 +26183,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                     <div style={{display:"flex",gap:6,alignItems:"center"}}>
                                                       <span style={{fontSize:10,fontWeight:700,color:"var(--muted)",minWidth:60,textTransform:"uppercase",letterSpacing:".06em"}}>Cantrip {ci+1}</span>
                                                       <select value={char[key]||""} onChange={e=>setCharSaving(p=>({...p,[key]:e.target.value}))}
-                                                        style={{flex:1,fontSize:12,padding:"3px 6px",borderRadius:6,background:char[key]?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char[key]?"var(--accent)":"var(--border)"),color:char[key]?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                        style={{flex:1,fontSize:12,padding:"4px 6px",borderRadius:6,background:char[key]?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char[key]?"var(--accent)":"var(--border)"),color:char[key]?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                         <option value="">-- Select cantrip --</option>
                                                         {cantrips.filter(n=>n!==char[other]).map(n=><option key={n} value={n}>{n}</option>)}
                                                       </select>
@@ -26180,7 +26206,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 {miCls&&(
                                                   <>
                                                     <select value={char.miSpell||""} onChange={e=>setCharSaving(p=>({...p,miSpell:e.target.value,miSpellUsed:false}))}
-                                                      style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:char.miSpell?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.miSpell?"var(--accent)":"var(--border)"),color:char.miSpell?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                      style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:char.miSpell?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(char.miSpell?"var(--accent)":"var(--border)"),color:char.miSpell?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                       <option value="">-- Select 1st-level spell --</option>
                                                       {spells.map(n=><option key={n} value={n}>{n}</option>)}
                                                     </select>
@@ -26393,7 +26419,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
                                                 <select value={v.featAb||""} onChange={e=>{e.stopPropagation();pick(e.target.value);}}
-                                                  style={{fontSize:12,padding:"3px 8px",borderRadius:6,background:v.featAb?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(v.featAb?"var(--accent)":"var(--border)"),color:v.featAb?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:v.featAb?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(v.featAb?"var(--accent)":"var(--border)"),color:v.featAb?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- Choose an ability --</option>
                                                   {ABILITY_KEYS.map(ab=><option key={ab} value={ab}>{ab} — {["Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"][ABILITY_KEYS.indexOf(ab)]}</option>)}
                                                 </select>
@@ -26425,7 +26451,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                     <div key={idx} style={{display:"flex",gap:6,alignItems:"center"}}>
                                                       <span style={{fontSize:10,fontWeight:700,color:"var(--muted)",minWidth:60,textTransform:"uppercase",letterSpacing:".06em",flexShrink:0}}>Weapon {idx+1}</span>
                                                       <select value={wmWeps[idx]||""} onChange={e=>updWep(idx,e.target.value)}
-                                                        style={{flex:1,fontSize:12,padding:"3px 6px",borderRadius:6,background:wmWeps[idx]?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(wmWeps[idx]?"var(--accent)":"var(--border)"),color:wmWeps[idx]?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                        style={{flex:1,fontSize:12,padding:"4px 6px",borderRadius:6,background:wmWeps[idx]?"rgba(var(--accent-rgb),0.08)":"var(--input)",border:"1px solid "+(wmWeps[idx]?"var(--accent)":"var(--border)"),color:wmWeps[idx]?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                         <option value="">-- Choose weapon --</option>
                                                         {allWeapons.filter(n=>!others.includes(n)).map(n=><option key={n} value={n}>{n}</option>)}
                                                       </select>
@@ -26453,7 +26479,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                 <span className="ft-note-tag">{b}</span>
                                                 <select value={storedEA.elementType||""} onClick={e=>e.stopPropagation()}
                                                   onChange={e=>setCharSaving(p=>({...p,asiChoices:{...(p.asiChoices||{}),[asiKeyEA]:{...(p.asiChoices||{})[asiKeyEA],elementType:e.target.value}}}))}
-                                                  style={{fontSize:12,padding:"3px 8px",borderRadius:6,background:storedEA.elementType?"rgba(34,197,94,0.08)":"var(--input)",border:"1px solid "+(storedEA.elementType?"var(--green)":"var(--border)"),color:storedEA.elementType?"var(--green)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                                  style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:storedEA.elementType?"rgba(34,197,94,0.08)":"var(--input)",border:"1px solid "+(storedEA.elementType?"var(--green)":"var(--border)"),color:storedEA.elementType?"var(--green)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                                   <option value="">-- choose element --</option>
                                                   <option value="Acid">Acid</option>
                                                   <option value="Cold">Cold</option>
@@ -26659,7 +26685,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                       <span style={{fontSize:12,color:"var(--text)"}}>Charger:</span>
                                       <select value={char.chargerChoice||""} onClick={e=>e.stopPropagation()}
                                         onChange={e=>setCharSaving(p=>({...p,chargerChoice:e.target.value}))}
-                                        style={{fontSize:12,padding:"3px 6px",borderRadius:6,background:"var(--card)",border:"1px solid "+(char.chargerChoice?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:char.chargerChoice?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
+                                        style={{fontSize:12,padding:"4px 6px",borderRadius:6,background:"var(--card)",border:"1px solid "+(char.chargerChoice?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:char.chargerChoice?"var(--accent)":"var(--muted)",fontFamily:"inherit",cursor:"pointer"}}>
                                         <option value="">-- choose --</option>
                                         <option value="damage">+5 damage to melee attack</option>
                                         <option value="shove">Shove (push 10 feet)</option>
@@ -26883,7 +26909,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                     <select
                                       value={(char.bgLangChoices||[])[0]||""}
                                       onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[0]=e.target.value;setF("bgLangChoices",cur);}}
-                                      style={{width:"100%",marginTop:6,padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[0]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[0]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                      style={{width:"100%",marginTop:6,padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[0]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[0]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                       <option value="">— Choose a language —</option>
                                       {availBgVar.map(l=><option key={l} value={l}>{l}</option>)}
                                     </select>
@@ -26985,7 +27011,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                 <select
                                   value={char.bgScheme||""}
                                   onChange={e=>setF("bgScheme",e.target.value)}
-                                  style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgScheme?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgScheme?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgScheme?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgScheme?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   <option value="I cheat at games of chance">1 — I cheat at games of chance</option>
                                   <option value="I shave coins or forge documents">2 — I shave coins or forge documents</option>
@@ -27010,7 +27036,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                 <select
                                   value={char.bgCrimSpec||""}
                                   onChange={e=>setF("bgCrimSpec",e.target.value)}
-                                  style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgCrimSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgCrimSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgCrimSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgCrimSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   <option value="Blackmailer">1 — Blackmailer</option>
                                   <option value="Burglar">2 — Burglar</option>
@@ -27030,7 +27056,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>{const r=["Actor","Dancer","Fire-eater","Jester","Juggler","Instrumentalist","Poet","Singer","Storyteller","Tumbler"];setF("bgRoutine",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
                                 </div>
-                                <select value={char.bgRoutine||""} onChange={e=>setF("bgRoutine",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgRoutine?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgRoutine?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgRoutine||""} onChange={e=>setF("bgRoutine",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgRoutine?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgRoutine?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   <option value="Actor">1 — Actor</option>
                                   <option value="Dancer">2 — Dancer</option>
@@ -27052,7 +27078,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>{const r=["I stood up to a tyrant's agents","I saved people during a natural disaster","I stood alone against a terrible monster","I stole from a corrupt merchant to help the poor","I led a militia to fight off an invading army","I broke into a tyrant's castle and stole weapons to arm the people","I trained the peasantry to use farm implements as weapons","A lord rescinded an unpopular decree after I led a protest","A celestial, fey, or similar creature gave me a blessing or revealed my secret origin","Recruited into a lord's army, I rose to leadership and was commended for my heroism"];setF("bgDefEvent",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
                                 </div>
-                                <select value={char.bgDefEvent||""} onChange={e=>setF("bgDefEvent",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgDefEvent?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgDefEvent?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgDefEvent||""} onChange={e=>setF("bgDefEvent",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgDefEvent?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgDefEvent?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   <option value="I stood up to a tyrant's agents">1 — I stood up to a tyrant's agents</option>
                                   <option value="I saved people during a natural disaster">2 — I saved people during a natural disaster</option>
@@ -27074,7 +27100,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>{const r=["Alchemists and apothecaries","Armorers, locksmiths, and finesmiths","Brewers, distillers, and vintners","Calligraphers, scribes, and scriveners","Carpenters, roofers, and plasterers","Cartographers, surveyors, and chart-makers","Cobblers and shoemakers","Cooks and bakers","Diplomats and envoys","Engineers, architects, and drafters","Jewelers and gemcutters","Leatherworkers, skinners, and tanners","Masons and stonecutters","Painters, limners, and sign-makers","Physicians and surgeons","Potters and tile-makers","Sailors, rivermen, and ferriers","Smiths and metal-workers","Tinkers, pewterers, and casters","Wagon-makers and wheelwrights"];setF("bgGuildBiz",r[Math.floor(Math.random()*20)]);}}>🎲 d20</button>
                                 </div>
-                                <select value={char.bgGuildBiz||""} onChange={e=>setF("bgGuildBiz",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgGuildBiz?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgGuildBiz?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgGuildBiz||""} onChange={e=>setF("bgGuildBiz",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgGuildBiz?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgGuildBiz?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   {["Alchemists and apothecaries","Armorers, locksmiths, and finesmiths","Brewers, distillers, and vintners","Calligraphers, scribes, and scriveners","Carpenters, roofers, and plasterers","Cartographers, surveyors, and chart-makers","Cobblers and shoemakers","Cooks and bakers","Diplomats and envoys","Engineers, architects, and drafters","Jewelers and gemcutters","Leatherworkers, skinners, and tanners","Masons and stonecutters","Painters, limners, and sign-makers","Physicians and surgeons","Potters and tile-makers","Sailors, rivermen, and ferriers","Smiths and metal-workers","Tinkers, pewterers, and casters","Wagon-makers and wheelwrights"].map((o,i)=>(
                                     <option key={i} value={o}>{i+1} — {o}</option>
@@ -27089,7 +27115,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>{const r=["I was searching for spiritual enlightenment","I was partaking of communal living in accordance with the dictates of a religious order","I was exiled for a crime I didn't commit","I retreated from society after a life-altering event","I needed a quiet place to work on my art, music, writing, or manifesto","I needed to commune with nature, far from civilization","I was the caretaker of an ancient ruin or relic","I was a pilgrim in search of a person, place, or relic of spiritual significance"];setF("bgSeclusion",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
                                 </div>
-                                <select value={char.bgSeclusion||""} onChange={e=>setF("bgSeclusion",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSeclusion?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSeclusion?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgSeclusion||""} onChange={e=>setF("bgSeclusion",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSeclusion?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSeclusion?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   <option value="I was searching for spiritual enlightenment">1 — I was searching for spiritual enlightenment</option>
                                   <option value="I was partaking of communal living in accordance with the dictates of a religious order">2 — I was partaking of communal living in accordance with the dictates of a religious order</option>
@@ -27109,7 +27135,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>{const r=["Forester","Trapper","Homesteader","Guide","Exile or outcast","Bounty hunter","Pilgrim","Tribal nomad","Hunter-gatherer","Tribal marauder"];setF("bgOutlanderOrigin",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
                                 </div>
-                                <select value={char.bgOutlanderOrigin||""} onChange={e=>setF("bgOutlanderOrigin",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgOutlanderOrigin?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgOutlanderOrigin?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgOutlanderOrigin||""} onChange={e=>setF("bgOutlanderOrigin",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgOutlanderOrigin?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgOutlanderOrigin?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   <option value="Forester">1 — Forester</option>
                                   <option value="Trapper">2 — Trapper</option>
@@ -27131,7 +27157,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>{const r=["Alchemist","Astronomer","Discredited academic","Librarian","Professor","Researcher","Wizard's apprentice","Scribe"];setF("bgSageSpec",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
                                 </div>
-                                <select value={char.bgSageSpec||""} onChange={e=>setF("bgSageSpec",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSageSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSageSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgSageSpec||""} onChange={e=>setF("bgSageSpec",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSageSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSageSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   <option value="Alchemist">1 — Alchemist</option>
                                   <option value="Astronomer">2 — Astronomer</option>
@@ -27151,7 +27177,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>{const r=["Officer","Scout","Infantry","Cavalry","Healer","Quartermaster","Standard bearer","Support staff (cook, blacksmith, etc.)"];setF("bgSoldierSpec",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
                                 </div>
-                                <select value={char.bgSoldierSpec||""} onChange={e=>setF("bgSoldierSpec",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSoldierSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSoldierSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgSoldierSpec||""} onChange={e=>setF("bgSoldierSpec",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSoldierSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSoldierSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   <option value="Officer">1 — Officer</option>
                                   <option value="Scout">2 — Scout</option>
@@ -27186,7 +27212,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   const autoSkill=fd&&!effSkillSet.has(fd.defaultSkill)?fd.defaultSkill:"";
                                   const factionLibTitle={"Harpers":"The Harpers","Order of the Gauntlet":"The Order of the Gauntlet","Emerald Enclave":"The Emerald Enclave","Lords' Alliance":"The Lord's Alliance","Zhentarim":"The Zhentarim"}[faction]||faction;
                                   setCharSaving(p=>({...p,bgFactionSpec:faction,bgFactionSkill:autoSkill,charFaction:{...(p.charFaction||{}),choice:faction?factionLibTitle:(p.charFaction?.choice||"")}}));
-                                }} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFactionSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFactionSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                }} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFactionSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFactionSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose a faction —</option>
                                   <option value="Harpers">Harpers</option>
                                   <option value="Order of the Gauntlet">Order of the Gauntlet</option>
@@ -27228,7 +27254,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>setF("bgInheritItem",INHERITOR_ITEMS[Math.floor(Math.random()*8)].value)}>🎲 d8</button>
                                 </div>
-                                <select value={char.bgInheritItem||""} onChange={e=>setF("bgInheritItem",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgInheritItem?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgInheritItem?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgInheritItem||""} onChange={e=>setF("bgInheritItem",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgInheritItem?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgInheritItem?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   {INHERITOR_ITEMS.map(it=><option key={it.value} value={it.value}>{it.label}</option>)}
                                 </select>
@@ -27241,7 +27267,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   const ord=e.target.value;
                                   const sk=KNIGHT_ORDERS_DATA[ord]?.skill||"";
                                   setCharSaving(p=>({...p,bgKnightOrder:ord,bgKnightSkill:sk}));
-                                }} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgKnightOrder?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgKnightOrder?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                }} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgKnightOrder?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgKnightOrder?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose an order —</option>
                                   {Object.keys(KNIGHT_ORDERS_DATA).map(o=><option key={o} value={o}>{o}</option>)}
                                 </select>
@@ -27277,7 +27303,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>setF("bgUthgardtTribe",Object.keys(UTHGARDT_TRIBES)[Math.floor(Math.random()*Object.keys(UTHGARDT_TRIBES).length)])}>🎲 d13</button>
                                 </div>
-                                <select value={char.bgUthgardtTribe||""} onChange={e=>setF("bgUthgardtTribe",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgUthgardtTribe?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgUthgardtTribe?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgUthgardtTribe||""} onChange={e=>setF("bgUthgardtTribe",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgUthgardtTribe?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgUthgardtTribe?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose a tribe —</option>
                                   {Object.keys(UTHGARDT_TRIBES).map(t=><option key={t} value={t}>{t}</option>)}
                                 </select>
@@ -27293,7 +27319,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
                                     onClick={()=>setF("bgFarWhy",FAR_TRAVELER_WHY[Math.floor(Math.random()*6)].value)}>🎲 d6</button>
                                 </div>
-                                <select value={char.bgFarWhy||""} onChange={e=>setF("bgFarWhy",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFarWhy?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFarWhy?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgFarWhy||""} onChange={e=>setF("bgFarWhy",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFarWhy?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFarWhy?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   {FAR_TRAVELER_WHY.map(w=><option key={w.value} value={w.value}>{w.label}</option>)}
                                 </select>
@@ -27306,7 +27332,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                             {char.background==="Far Traveler"&&(
                               <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
                                 <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Where Are You From?</div>
-                                <select value={char.bgFarFrom||""} onChange={e=>setF("bgFarFrom",e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFarFrom?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFarFrom?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                <select value={char.bgFarFrom||""} onChange={e=>setF("bgFarFrom",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFarFrom?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFarFrom?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                   <option value="">— Choose one —</option>
                                   {Object.keys(FAR_TRAVELER_FROM).map(place=><option key={place} value={place}>{place}</option>)}
                                 </select>
@@ -27336,7 +27362,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                       <select
                                         value={(char.bgLangChoices||[])[0]||""}
                                         onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[0]=e.target.value;setF("bgLangChoices",cur);}}
-                                        style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[0]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[0]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                        style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[0]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[0]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                         <option value="">— Choose a language —</option>
                                         {ALL_LANGUAGES.filter(l=>l!=="Dwarvish").map(l=><option key={l} value={l}>{l}</option>)}
                                       </select>
@@ -27351,7 +27377,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                         <select key={i}
                                           value={(char.bgLangChoices||[])[i]||""}
                                           onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[i]=e.target.value;setF("bgLangChoices",cur);}}
-                                          style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[i]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[i]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                          style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[i]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[i]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
                                           <option value="">— Choose a language —</option>
                                           {ALL_LANGUAGES.filter(l=>l!==(i===0?(char.bgLangChoices||[])[1]:(char.bgLangChoices||[])[0])).map(l=><option key={l} value={l}>{l}</option>)}
                                         </select>
@@ -27562,7 +27588,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                   </div>
                                   <select value={enhanceAbilityOpt} onChange={e=>setEnhanceAbilityOpt(e.target.value)}
                                     onClick={e=>e.stopPropagation()}
-                                    style={{width:"100%",padding:"6px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(enhanceAbilityOpt?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:enhanceAbilityOpt?"var(--accent)":"var(--subtle)",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}>
+                                    style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(enhanceAbilityOpt?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:enhanceAbilityOpt?"var(--accent)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}>
                                     <option value="">-- Select --</option>
                                     {sd.variants.map((v,vi)=><option key={vi} value={v.name}>{v.name}</option>)}
                                   </select>
@@ -27777,7 +27803,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                       {sd3.dmg&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>{sd3.atkType==="heal"?"Heal":"Roll"}</span><span style={{fontFamily:"'DM Mono',monospace",fontSize:13,fontWeight:700,color:"var(--text)"}}>{sd3.cantripDie?(((char.level||1)>=17?4:(char.level||1)>=11?3:(char.level||1)>=5?2:1)+sd3.cantripDie):(sd3.dmgScale&&!sd3.cantripDie?getScaledDice(sd3.dmg,sd3.dmgScale,sd3.scaleBase,spellSlotSel[s]||(sd3.scaleBase||sd3.level||1),sd3.scaleStep):sd3.dmg)}{sd3.atkType==="heal"?"+"+((spellMod||0)+discipleOfLifeBonus(sd3,spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))):(cantripDisplayBonus(sd3)?"+"+cantripDisplayBonus(sd3):"")}</span><span style={{fontSize:11,color:"var(--muted)"}}>· {(char.wizAwakTypes||{})[s]&&wizScribeOn()?(char.wizAwakTypes[s]+" (Awakened Spellbook)"):sd3.dmgType}</span>{(()=>{if(!sd3.dmg||sd3.atkType==="heal"||!(sd3.level>=1)||!wizScribeOn())return null;const slA=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const opts=awTypesFor(s,slA);if(!opts.length)return null;return <select value={(char.wizAwakTypes||{})[s]||""} onClick={e=>e.stopPropagation()} onChange={e=>{const v=e.target.value;setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[s]:v}}));}} style={{padding:"1px 4px",borderRadius:6,background:"var(--card)",border:"1px solid rgba(var(--accent-rgb),0.4)",color:"var(--accent)",fontSize:11,cursor:"pointer",fontFamily:"inherit",maxWidth:130}}><option value="">Awakened Spellbook</option>{opts.map(t=><option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}</select>;})()}{sd3.atkType&&<span style={{fontSize:10,fontWeight:700,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.2)"),borderRadius:3,padding:"1px 4px"}}>{sd3.atkType==="ranged"?"Ranged Atk":sd3.atkType==="melee"?"Melee Atk":sd3.atkType==="save"?(sd3.saveAbl||"")+" Save":sd3.atkType==="heal"?"Healing":"Auto"}</span>}{(sd3.dmgScale&&!sd3.cantripDie)&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginBottom:4,marginTop:4,paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||1)&&lv<=(maxSlot||9)).map(lv=><button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>)}</div>)}<button onClick={e=>{e.stopPropagation();const _sli=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const _isMA=(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6;if(!_isMA&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[_sli-1]||0)>=(slots[_sli-1]||0))return;doSpellRoll(s,sd3);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:(!(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:(!(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.25)"),color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontFamily:"inherit"}}>🎲 Roll</button></div>{sd3.dmgScale&&!sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>+{sd3.dmgScale} per {sd3.scaleStep&&sd3.scaleStep>1?sd3.scaleStep+" slot levels":"level"} above {sd3.scaleBase||1}</div>}{sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>Scales with character level (5/11/17)</div>}{sd3.upcastNote&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>📦 {sd3.upcastNote}</div>}{sd3.upcastSlots&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginTop:6,marginBottom:2,alignItems:"center",paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||sd3.level||1)&&lv<=(maxSlot||9)).map(lv=>(<button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>))}<button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const si=sl-1;const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=sus[si]||0;if(us<(slots[si]||0)){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(slots[si]||0,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));wizWardRegen(sd3,sl);wizBenignRegen(sd3,sl);wizExpertDiv(sd3,sl);wizRaiseOffer(s,sd3,sl);setSpellPopup(null);}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",fontFamily:"inherit"}}>Cast</button></div>)}{spellRoll[s]&&<div style={{marginTop:6,display:"flex",flexDirection:"column",gap:4}}><div style={{display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:23,fontWeight:900,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)"}}>{sd3.atkType==="heal"?(spellRoll[s].total+(spellMod||0)):spellRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>{spellRoll[s].breakdown}{spellRoll[s].awType?" · "+spellRoll[s].awType+" (Awakened Spellbook)":""}{sd3.atkType==="heal"?" + "+(spellMod||0)+" (spell mod)":""}</span>{blessedHealerBonus(sd3,spellRoll[s]?.slot)>0&&<span style={{fontSize:11,color:"var(--green)",fontWeight:700,marginLeft:6}}>❤ +{blessedHealerBonus(sd3,spellRoll[s].slot)} to you (Blessed Healer)</span>}{spellRoll[s].dice&&spellRoll[s].dice!==sd3.dmg&&<span style={{fontSize:10,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontWeight:700,marginLeft:4}}>({spellRoll[s].dice} @ slot {spellRoll[s].slot})</span>}</div>{sd3.atkType==="save"&&!(sd3.saveAbl&&typeof spellDC!=="undefined"&&spellDC!=null)&&(sd3.desc||"").toLowerCase().includes("half")&&<div style={{display:"flex",gap:8,fontSize:11}}><span style={{color:"var(--muted)"}}>Fail: <b style={{color:"var(--accent)"}}>{spellRoll[s].total}</b></span><span style={{color:"var(--subtle)"}}>·</span><span style={{color:"var(--muted)"}}>Success (half): <b>{Math.floor(spellRoll[s].total/2)}</b></span></div>}</div>}{sd3.dmg2&&<div style={{display:"flex",alignItems:"center",gap:6,marginTop:6,paddingTop:6,borderTop:"1px solid var(--divider)",flexWrap:"wrap"}}><span style={{fontSize:10,fontWeight:700,color:"var(--muted)",flexShrink:0}}>{sd3.dmg2Label||"+"}</span><span style={{fontFamily:"'DM Mono',monospace",fontSize:12,fontWeight:700,color:"var(--accent)",flexShrink:0}}>{sd3.dmg2}</span><span style={{fontSize:10,color:"var(--muted)",flexShrink:0}}>· {sd3.dmg2Type}</span><button onClick={e=>{e.stopPropagation();const m=sd3.dmg2.match(/(\d+)d(\d+)/);if(!m)return;const rolls=Array.from({length:Number(m[1])},()=>Math.floor(Math.random()*Number(m[2]))+1);const total=rolls.reduce((a,r)=>a+r,0);setSpellRoll(p=>({...p,[s+"_dmg2"]:{total,breakdown:rolls.join("+")}}));}} style={{marginLeft:"auto",padding:"2px 8px",borderRadius:5,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲</button>{spellRoll[s+"_dmg2"]&&<span style={{fontFamily:"'DM Mono',monospace",fontSize:15,fontWeight:900,color:"var(--accent)"}}>={spellRoll[s+"_dmg2"].total}</span>}</div>}</div>)}
                                       {spSaveRow(sd3,s)}
                                       {(!sd3.dmg&&(sd3.dmgScale||sd3.upcastSlots))&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>Upcast</span>{sd3.atkType&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:3,padding:"1px 4px"}}>{sd3.atkType==="save"?(sd3.saveAbl||"")+" Save":"Auto"}</span>}</div><div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginTop:6,marginBottom:4,paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||1)&&lv<=(maxSlot||9)).map(lv=>(<button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>))}<button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const si=sl-1;const tot=(slots[si]||0);const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=(sus[si]||0);if(us<tot){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(tot,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));wizWardRegen(sd3,sl);wizBenignRegen(sd3,sl);wizExpertDiv(sd3,sl);wizRaiseOffer(s,sd3,sl);setSpellPopup(null);}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",fontFamily:"inherit"}}>Cast</button></div>{sd3.upcastNote?<div style={{fontSize:11,color:"var(--subtle)",marginTop:2}}>📦 {sd3.upcastNote}</div>:<div style={{fontSize:11,color:"var(--subtle)",marginTop:2}}>+{sd3.dmgScale} per {sd3.scaleStep&&sd3.scaleStep>1?sd3.scaleStep+" slot levels":"level"} above {sd3.scaleBase||1}{(spellSlotSel[s]&&spellSlotSel[s]>(sd3.scaleBase||1))&&<span style={{marginLeft:8,fontWeight:700,color:"var(--accent)"}}>{" → +"+(spellSlotSel[s]-(sd3.scaleBase||1))+" "+sd3.dmgScale+" (slot "+spellSlotSel[s]+")"}</span>}</div>}</div>)}
-                                      {sd3.variants&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{fontSize:11,fontWeight:700,color:"var(--muted)",marginBottom:6,letterSpacing:".05em",textTransform:"uppercase"}}>Choose Effect</div><select value={enhanceAbilityOpt} onChange={e=>setEnhanceAbilityOpt(e.target.value)} style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid var(--accent)",color:"var(--text)",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}><option value="">-- Select --</option>{sd3.variants.map((v,vi)=><option key={vi} value={v.name}>{v.name}</option>)}</select>{enhanceAbilityOpt&&(()=>{const v=sd3.variants.find(x=>x.name===enhanceAbilityOpt);if(!v)return null;return(<div style={{padding:"8px 10px",background:"rgba(var(--accent-rgb),0.06)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:8,display:"flex",flexDirection:"column",gap:6}}><div style={{fontSize:12,color:"var(--muted)"}}>{v.bonus}</div>{v.dmg&&<div style={{display:"flex",alignItems:"center",gap:6}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:13,fontWeight:700,color:"var(--green)"}}>{v.dmg}</span><span style={{fontSize:12,color:"var(--muted)"}}>· {v.dmgType}</span><button onClick={e=>{e.stopPropagation();const m=v.dmg.match(/(\d+)d(\d+)/);if(!m)return;const rolls=Array.from({length:Number(m[1])},()=>Math.floor(Math.random()*Number(m[2]))+1);const total=rolls.reduce((a,r)=>a+r,0);setSpellRoll(p=>({...p,[s]:{total,breakdown:rolls.join("+"),dice:v.dmg}}));if(sd3.level>0){const _si=(sd3.level)-1;const _sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const _us=_sus[_si]||0;if(_us<(slots[_si]||0)){const _nu=[..._sus];while(_nu.length<=_si)_nu.push(0);_nu[_si]=Math.min(slots[_si]||0,_us+1);setCharSaving(p=>({...p,spellSlotsUsed:_nu}));}}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}}>🎲 Roll</button></div>}{spellRoll[s]&&v.dmg&&<div style={{display:"flex",alignItems:"baseline",gap:6,padding:"5px 8px",background:"rgba(34,197,94,0.08)",borderRadius:6}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:21,fontWeight:900,color:"var(--green)"}}>{spellRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>{spellRoll[s].breakdown}{spellRoll[s].awType?" · "+spellRoll[s].awType+" (Awakened Spellbook)":""}</span><span style={{fontSize:11,color:"var(--green)",fontWeight:700}}>{v.dmgType}</span></div>}</div>);})()}</div>)}
+                                      {sd3.variants&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{fontSize:11,fontWeight:700,color:"var(--muted)",marginBottom:6,letterSpacing:".05em",textTransform:"uppercase"}}>Choose Effect</div><select value={enhanceAbilityOpt} onChange={e=>setEnhanceAbilityOpt(e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid var(--accent)",color:"var(--text)",fontSize:12,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}><option value="">-- Select --</option>{sd3.variants.map((v,vi)=><option key={vi} value={v.name}>{v.name}</option>)}</select>{enhanceAbilityOpt&&(()=>{const v=sd3.variants.find(x=>x.name===enhanceAbilityOpt);if(!v)return null;return(<div style={{padding:"8px 10px",background:"rgba(var(--accent-rgb),0.06)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:8,display:"flex",flexDirection:"column",gap:6}}><div style={{fontSize:12,color:"var(--muted)"}}>{v.bonus}</div>{v.dmg&&<div style={{display:"flex",alignItems:"center",gap:6}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:13,fontWeight:700,color:"var(--green)"}}>{v.dmg}</span><span style={{fontSize:12,color:"var(--muted)"}}>· {v.dmgType}</span><button onClick={e=>{e.stopPropagation();const m=v.dmg.match(/(\d+)d(\d+)/);if(!m)return;const rolls=Array.from({length:Number(m[1])},()=>Math.floor(Math.random()*Number(m[2]))+1);const total=rolls.reduce((a,r)=>a+r,0);setSpellRoll(p=>({...p,[s]:{total,breakdown:rolls.join("+"),dice:v.dmg}}));if(sd3.level>0){const _si=(sd3.level)-1;const _sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const _us=_sus[_si]||0;if(_us<(slots[_si]||0)){const _nu=[..._sus];while(_nu.length<=_si)_nu.push(0);_nu[_si]=Math.min(slots[_si]||0,_us+1);setCharSaving(p=>({...p,spellSlotsUsed:_nu}));}}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}}>🎲 Roll</button></div>}{spellRoll[s]&&v.dmg&&<div style={{display:"flex",alignItems:"baseline",gap:6,padding:"5px 8px",background:"rgba(34,197,94,0.08)",borderRadius:6}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:21,fontWeight:900,color:"var(--green)"}}>{spellRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>{spellRoll[s].breakdown}{spellRoll[s].awType?" · "+spellRoll[s].awType+" (Awakened Spellbook)":""}</span><span style={{fontSize:11,color:"var(--green)",fontWeight:700}}>{v.dmgType}</span></div>}</div>);})()}</div>)}
                                     </div>
                                   </div>
                                 </>
@@ -27989,7 +28015,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                   </div>
                                   <select value={enhanceAbilityOpt} onChange={e=>setEnhanceAbilityOpt(e.target.value)}
                                     onClick={e=>e.stopPropagation()}
-                                    style={{width:"100%",padding:"6px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(enhanceAbilityOpt?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:enhanceAbilityOpt?"var(--accent)":"var(--subtle)",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}>
+                                    style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(enhanceAbilityOpt?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:enhanceAbilityOpt?"var(--accent)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}>
                                     <option value="">-- Select --</option>
                                     {sd2.variants.map((v,vi)=><option key={vi} value={v.name}>{v.name}</option>)}
                                   </select>
@@ -28160,7 +28186,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                   </div>
                                   <select value={enhanceAbilityOpt} onChange={e=>setEnhanceAbilityOpt(e.target.value)}
                                     onClick={e=>e.stopPropagation()}
-                                    style={{width:"100%",padding:"6px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(enhanceAbilityOpt?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:enhanceAbilityOpt?"var(--accent)":"var(--subtle)",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}>
+                                    style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(enhanceAbilityOpt?"rgba(var(--accent-rgb),0.4)":"var(--border)"),color:enhanceAbilityOpt?"var(--accent)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}>
                                     <option value="">-- Select --</option>
                                     {sd3.variants.map((v,vi)=><option key={vi} value={v.name}>{v.name}</option>)}
                                   </select>
@@ -31002,7 +31028,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         <select
                           value={chosen}
                           onChange={e=>setCharSaving(p=>({...p,charFaction:{...(p.charFaction||{}),choice:e.target.value}}))}
-                          style={{width:"100%",padding:"6px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(chosen?"rgba(59,130,246,0.4)":"var(--border)"),color:chosen?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none",marginBottom:chosen?8:0}}>
+                          style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(chosen?"rgba(59,130,246,0.4)":"var(--border)"),color:chosen?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none",marginBottom:chosen?8:0}}>
                           <option value="">— Choose a faction —</option>
                           {factions.map(f=><option key={f.id} value={f.title}>{f.title}</option>)}
                         </select>
@@ -31034,7 +31060,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         <select
                           value={chosen}
                           onChange={e=>setCharSaving(p=>({...p,charDeity:{...(p.charDeity||{}),choice:e.target.value}}))}
-                          style={{width:"100%",padding:"6px 8px",borderRadius:7,background:"var(--input)",border:"1px solid "+(chosen?"rgba(245,158,11,0.4)":"var(--border)"),color:chosen?"var(--amber)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none",marginBottom:chosen?8:0}}>
+                          style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(chosen?"rgba(245,158,11,0.4)":"var(--border)"),color:chosen?"var(--amber)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none",marginBottom:chosen?8:0}}>
                           <option value="">— Choose a deity —</option>
                           {deities.map(d=><option key={d.id} value={d.title}>{d.title}</option>)}
                         </select>
@@ -31192,7 +31218,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         {hasVal&&<span onClick={()=>setF(f,"")} style={{fontSize:11,color:"var(--muted)",cursor:"pointer",textDecoration:"underline"}}>clear</span>}
                       </div>
                       {bgOpts.length>0&&(
-                        <select style={{width:"100%",marginBottom:6,padding:"6px 8px",borderRadius:7,background:"var(--input)",border:"1px solid var(--accent)",color:"var(--text)",fontSize:12,cursor:"pointer"}}
+                        <select style={{width:"100%",marginBottom:6,padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid var(--accent)",color:"var(--text)",fontSize:12,cursor:"pointer"}}
                           value=""
                           onChange={e=>{if(e.target.value){setF(f,(char[f]&&char[f].trim()?char[f].trim()+"\n":"")+e.target.value);}e.target.value="";}}
                         >
@@ -35637,7 +35663,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     {sd.variants&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}>
                                       <div style={{fontSize:11,fontWeight:700,color:"var(--muted)",marginBottom:6,letterSpacing:".05em",textTransform:"uppercase"}}>Choose Effect</div>
                                       <select value={enhanceAbilityOpt} onChange={e=>setEnhanceAbilityOpt(e.target.value)}
-                                        style={{width:"100%",padding:"5px 8px",borderRadius:7,background:"var(--input)",border:"1px solid var(--accent)",color:"var(--text)",fontSize:13,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}>
+                                        style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid var(--accent)",color:"var(--text)",fontSize:12,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}>
                                         <option value="">-- Select --</option>
                                         {sd.variants.map((v,vi)=><option key={vi} value={v.name}>{v.name}</option>)}
                                       </select>
