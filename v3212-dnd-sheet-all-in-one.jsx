@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3211";
+const SHEET_VERSION = "v3212";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23767,8 +23767,11 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   {wmBullet("Resting","a long rest resets you to one; ending a short rest with none gives you one.")}
                                                   {wmBullet("Spending","once per turn when a wizard spell damages a target, spend one for +"+wmHalf+" force damage.")}
                                                 </div>
-                                                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginTop:6}}>
-                                                  <PipRow label={"Power surges ("+sgCur+"/"+sgMax+")"} count={sgMax} used={sgCur} color="succ" onSet={v=>setF("wizSurges",v)}/>
+                                                <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",marginTop:6}}>
+                                                  <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
+                                                    {Array.from({length:sgMax},(_,pi)=>{const have=pi<sgCur;return <button key={pi} style={{width:18,height:18,borderRadius:"50%",border:"2px solid",flexShrink:0,cursor:"pointer",padding:0,background:have?"rgba(var(--accent-rgb),0.2)":"var(--input)",borderColor:have?"var(--accent)":"var(--border)"}} onClick={e=>{e.stopPropagation();setF("wizSurges",have?pi:pi+1);}}/>;})}
+                                                  </div>
+                                                  <span style={{fontSize:11,color:"var(--muted)",fontWeight:700,textTransform:"uppercase",letterSpacing:".05em"}}>Power surges ({sgCur}/{sgMax})</span>
                                                 </div>
                                                 {flexEnd(
                                                   <button style={{...neutralBtn,opacity:sgCur<sgMax?1:0.5}} disabled={sgCur>=sgMax} onClick={e=>{e.stopPropagation();gainSurge();}}>+ Surge (dispelled / countered)</button>,
