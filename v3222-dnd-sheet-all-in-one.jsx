@@ -5700,7 +5700,7 @@ function App() {
        <div style={{fontSize:10,color:"var(--muted)"}}>{lvlLbl(base.level)} {base.school}{lvl>base.level?" · cast at "+lvlLbl(lvl):""} · No slot used</div>
        {sc&&lvl>0&&lvl>hiSlot&&<div style={{fontSize:10,color:"var(--amber)",lineHeight:1.4}}>⚠ Above your highest spell slot (level {hiSlot||0}): make a {activeSpellAbility||"spellcasting"} check, DC {10+lvl}. On a failure the spell is lost and the scroll is used up.</div>}
        {sc&&!onList&&<div style={{fontSize:10,color:"var(--red)",lineHeight:1.4}}>⚠ Not on your class's spell list, so you can't cast it from a scroll.</div>}
-       {isSave?<SpellSaveBox name={name} sd={sd} dc={spellDC} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/>:(
+       {isSave?<SpellSaveBox name={name} sd={sd} dc={spellDC} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={v=>{setWearingInfo(null);setSkillRoll(v);}}/>:(
          <div style={{fontSize:11,color:"var(--text)",lineHeight:1.5}}>{sd.desc}</div>
        )}
        {!isSave&&(isAtk||sd.dmg)&&(
