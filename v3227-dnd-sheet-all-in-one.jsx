@@ -6541,6 +6541,7 @@ function App() {
   const sorcMetaMax = sorcLvl>=17?4:sorcLvl>=10?3:sorcLvl>=3?2:0;
   const sorcChosenMeta = (Array.isArray(char.sorcMeta)?char.sorcMeta:[]).slice(0,sorcMetaMax).filter(Boolean);
   const SORC_SLOT_COST = {1:2,2:3,3:5,4:6,5:7};
+  const [arcRecOpen,setArcRecOpen] = useState(false);
   const sorcBtn = {fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.4)",background:"rgba(var(--accent-rgb),0.12)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"};
   const sorcOffBtn = {...sorcBtn,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"not-allowed",opacity:0.6};
   const sorcLink = {fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",padding:0,fontFamily:"inherit"};
@@ -8405,6 +8406,45 @@ function App() {
           <div className="levelup-toast" onClick={()=>setLevelUpMsg("")}>{levelUpMsg}</div>
         )}
         {(char.lvlUpPending>0) && <LevelUpChecklist onGoTab={setTab} key={(char.level||1)-(char.lvlUpPending||0)} char={char} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
+        {arcRecOpen&&char.charClass==="Wizard"&&(()=>{
+          const wl=char.multiClassLevel>0?char.classLevel:char.level||1;
+          const budget=Math.ceil(wl/2);
+          const sel=Array.isArray(char.wizArcRecSel)?char.wizArcRecSel:[0,0,0,0,0];
+          const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];
+          const spent=sel.reduce((a,c,i)=>a+(c||0)*(i+1),0);
+          const expended=i=>Math.min(slots[i]||0,sus[i]||0);
+          const setSel=(i,d)=>{const n=[0,0,0,0,0].map((_,k)=>sel[k]||0);n[i]=Math.max(0,n[i]+d);setF("wizArcRecSel",n);};
+          const doRecover=()=>{setCharSaving(p=>{const cur=Array.isArray(p.spellSlotsUsed)?[...p.spellSlotsUsed]:Array(9).fill(0);const sl=Array.isArray(p.wizArcRecSel)?p.wizArcRecSel:[0,0,0,0,0];for(let i=0;i<5;i++)cur[i]=Math.max(0,(cur[i]||0)-(sl[i]||0));return {...p,spellSlotsUsed:cur,wizArcRecoveryUsed:true,wizArcRecSel:[0,0,0,0,0]};});setArcRecOpen(false);};
+          const ords=["1st","2nd","3rd","4th","5th"];
+          return (
+            <div className="levelup-modal-backdrop">
+              <div className="levelup-modal" style={{width:"min(380px,94vw)",alignItems:"stretch"}}>
+                <div className="levelup-modal-title">Arcane Recovery</div>
+                <div className="levelup-modal-sub">Recover expended slots after this short rest: up to {budget} slot level{budget>1?"s":""} combined, none 6th level or higher. Once per day.</div>
+                <div style={{display:"flex",flexDirection:"column",gap:8,margin:"10px 0"}}>
+                  {[0,1,2,3,4].filter(i=>(slots[i]||0)>0).map(i=>{
+                    const ex=expended(i);const c=sel[i]||0;
+                    const canAdd=c<ex&&spent+(i+1)<=budget;
+                    return (
+                      <div key={i} style={{display:"flex",alignItems:"center",gap:6,fontSize:12,color:"var(--text)"}}>
+                        <span style={{color:"var(--muted)",minWidth:30}}>{ords[i]}</span>
+                        <button disabled={c<=0} onClick={()=>setSel(i,-1)} style={{...sorcBtn,padding:"1px 8px",opacity:c<=0?0.4:1}}>−</button>
+                        <span style={{minWidth:16,textAlign:"center",fontWeight:700}}>{c}</span>
+                        <button disabled={!canAdd} onClick={()=>setSel(i,1)} style={{...sorcBtn,padding:"1px 8px",opacity:canAdd?1:0.4}}>+</button>
+                        <span style={{fontSize:11,color:"var(--subtle)"}}>{ex} expended</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{fontSize:11,color:"var(--muted)",marginBottom:8}}>Levels {spent}/{budget}</div>
+                <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+                  <button style={sorcBtn} onClick={()=>setArcRecOpen(false)}>Skip</button>
+                  <button disabled={spent<=0} style={{...sorcBtn,opacity:spent<=0?0.4:1}} onClick={doRecover}>Recover slots</button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
         {levelUpPending && (
           <div className="levelup-modal-backdrop">
             <div className="levelup-modal">
@@ -9634,6 +9674,7 @@ function App() {
  setF("rogueStrokeOfLuckUsed", false); setF("fighterSecondWindUsed", false); setF("fighterActionSurgeUsed", 0); setF("battleMasterDiceUsed", 0); setF("superiorTechniqueDiceUsed", false); setF("psiPoweredLeapUsedFree", false); setF("psiTelekineticMoveUsedFree", false);
  setF("samuraiFightingSpiritUsed", Math.max(0,(char.samuraiFightingSpiritUsed||0)-1));
  setF("arcaneArcherShotUsed", 0);
+ if(char.charClass==="Wizard"&&!char.wizArcRecoveryUsed&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=1&&(Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[]).slice(0,5).some((u,i)=>(u||0)>0&&(slots[i]||0)>0)){ setF("wizArcRecSel",[0,0,0,0,0]); setArcRecOpen(true); }
  setF("runeKnightInvokeUsed", {}); setF("frostRuneBuffActive", false); setF("hillRuneBuffActive", false);
  setF("relentlessRageDC", 10); setF("sorcRestoUsed", false); if(char.charClass==="Wizard"&&char.wizTradition==="War Magic (Wizard)"&&(char.wizSurges==null?1:char.wizSurges)<=0) setF("wizSurges",1); setF("wizSignatureUsed", [false,false]); setF("wizThirdEye", ""); setF("wizThirdEyeUsed", false); setF("wizExpertPend", 0); setF("wizIllSelfUsed", false); setF("wizShapeUsed", false); setF("sorcFavoredUsed", false); setF("sorcWindUsed", false);
  if(char.charClass==="Warlock"){ setF("warInvUsed", Object.fromEntries(Object.entries(char.warInvUsed||{}).filter(([k])=>{const iv=WAR_INV.find(x=>x.n===k);return !(iv&&iv.use==="sr");}))); setF("spellSlotsUsed", Array(9).fill(0)); setF("warFeyUsed",false); setF("warMistyUsed",false); setF("warDelirUsed",false); setF("warLuckUsed",false); setF("warEntropicUsed",false); setF("warHexUsed",false); setF("warHexCurseOn",false); setF("warTombOn",false); setF("warTentOn",false); setF("warPlungeUsed",false); setF("warGenieFlyOn",false); setF("warIndestUsed",false); setF("warInvUsed", Object.fromEntries(Object.entries(char.warInvUsed||{}).filter(([k])=>{const wi=WAR_INV.find(x=>x.n===k);return !(wi&&wi.use==="sr");}))); }
