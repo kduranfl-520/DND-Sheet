@@ -2639,7 +2639,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3229";
+const SHEET_VERSION = "v3230";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4680,7 +4680,7 @@ function ThemePicker({theme,setTheme,darkMode,setDarkMode,onClose,saved,setSaved
   const isSel=p=>th.on&&themeHex(th.l1)===p.c1&&themeHex(th.l2)===p.c2&&th.grad===p.grad&&th.tint===p.tint&&th.ctint===p.ctint;
   const selIdx=saved.findIndex(isSel);
   const selBuilt=ALL_BUILT_PRESETS.find(p=>!hidden.includes(p[0])&&themeHex(th.l1)===p[1]&&themeHex(th.l2)===p[2]);
-  const [closed,setClosed]=useState(()=>{try{const a=JSON.parse(localStorage.getItem("dnd5e_theme_closed")||"null");return Array.isArray(a)?a:["class"];}catch(e){return ["class"];}});
+  const [closed,setClosed]=useState(["pre","class","mine"]);
   const [tip,setTip]=useState(null);
   const togg=k=>setClosed(a=>{const n=a.includes(k)?a.filter(x=>x!==k):[...a,k];try{localStorage.setItem("dnd5e_theme_closed",JSON.stringify(n));}catch(e){}return n;});
   const secHdr=(k,label,n,extra)=>(<button onClick={()=>togg(k)} aria-expanded={!closed.includes(k)} style={{display:"flex",alignItems:"center",gap:6,width:"100%",minHeight:32,padding:0,border:0,background:"transparent",cursor:"pointer",textAlign:"left",...lbl}}><span style={{fontSize:10,width:10}}>{closed.includes(k)?"▸":"▾"}</span><span>{label}</span><span style={{fontWeight:500,opacity:0.7}}>({n})</span>{extra&&<span style={{marginLeft:"auto",fontWeight:700,color:"var(--accent)",letterSpacing:0,fontSize:11}}>{extra}</span>}</button>);
@@ -8206,7 +8206,7 @@ function App() {
 
  const changeClass = nv => {
  collapseAllTraits();
- const _cp=CLASS_PRESETS.find(x=>x[0]===nv); if(_cp) setTheme(prev=>({...(prev||THEME_DEFAULT),on:true,l1:themeHsv(_cp[1]),l2:themeHsv(_cp[2])}));
+ const _cp=CLASS_PRESETS.find(x=>x[0]===nv); const _plain=!theme||!theme.on||CLASS_PRESETS.some(x=>themeHex(theme.l1)===x[1]&&themeHex(theme.l2)===x[2]); if(_cp&&_plain) setTheme(prev=>({...((prev&&prev.on)?prev:THEME_DEFAULT),on:true,l1:themeHsv(_cp[1]),l2:themeHsv(_cp[2])}));
  const nc = CLASSES[nv] || null;
  const u = {charClass: nv, classSkills: [], spellsKnown: [], wizSpellbook: [], domainChoice: "", spellSlotsUsed: []};
  const effDex = char.abilities.DEX + (spc?.abilityBonus?.DEX||0) + (subBonus.DEX||0);
