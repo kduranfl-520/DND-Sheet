@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3209";
+const SHEET_VERSION = "v3210";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23757,7 +23757,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               </FC>,
                                               <FC key="tw" label="Tactical Wit (2nd)" minLvl={2}>
                                                 <Body>Your read on a battlefield lets you act fast: add your Intelligence modifier to your initiative rolls.</Body>
-                                                {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{wmInt>=0?"+":""}{wmInt} initiative (Tactical Wit)</span>)}
+                                                {flexEnd(<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>{wmInt>=0?"+":""}{wmInt} initiative</span>)}
                                               </FC>,
                                               <FC key="ps" label="Power Surge (6th)" minLvl={6}>
                                                 <Body>You can hold magical energy inside you as power surges and release it to strengthen your damaging spells.</Body>
