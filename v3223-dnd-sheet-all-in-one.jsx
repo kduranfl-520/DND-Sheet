@@ -390,14 +390,14 @@ window.DND_LIBRARY = {
  {id:"sc_scroll_7th",title:"Spell Scroll (7th)",category:"Scroll",phb:false,tags:"scroll,7th,DMG",desc:"A spell scroll bearing a 7th-level spell.",notes:"Rarity: Very Rare. DC 18. Atk +10."},
  {id:"sc_scroll_8th",title:"Spell Scroll (8th)",category:"Scroll",phb:false,tags:"scroll,8th,DMG",desc:"A spell scroll bearing an 8th-level spell.",notes:"Rarity: Very Rare. DC 18. Atk +10."},
  {id:"sc_scroll_9th",title:"Spell Scroll (9th)",category:"Scroll",phb:false,tags:"scroll,9th,DMG",desc:"A spell scroll bearing a 9th-level spell.",notes:"Rarity: Legendary. DC 19. Atk +11. Arcana DC 19 to use if not on spell list."},
- {id:"sc_prot_plants",title:"Scroll of Protection (Plants)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"As an action, read the scroll to create a 5ft invisible barrier around you for 5 minutes. Creatures of the specified type cannot enter or affect you unless you allow it or attack them.",notes:"Rarity: Uncommon. DMG p.199."},
- {id:"sc_prot_undead",title:"Scroll of Protection (Undead)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading this scroll names Undead as the protected type.",notes:"Rarity: Rare. Duration: 5 min. Effect: Undead can't attack protected creatures (CHA DC 15). Crumbles after use."},
- {id:"sc_prot_fiend",title:"Scroll of Protection (Fiends)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading this scroll names Fiends as the protected type.",notes:"Rarity: Rare. Duration: 5 min. Effect: Fiends can't attack protected creatures (CHA DC 15)."},
- {id:"sc_prot_fey",title:"Scroll of Protection (Fey)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Protects against Fey.",notes:"Rarity: Rare. Duration: 5 min. CHA DC 15."},
- {id:"sc_prot_elem",title:"Scroll of Protection (Elementals)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Protects against Elementals.",notes:"Rarity: Rare. Duration: 5 min. CHA DC 15."},
- {id:"sc_prot_celest",title:"Scroll of Protection (Celestials)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Protects against Celestials.",notes:"Rarity: Rare. Duration: 5 min. CHA DC 15."},
- {id:"sc_prot_beast",title:"Scroll of Protection (Beasts)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Protects against Beasts.",notes:"Rarity: Rare. Duration: 5 min. CHA DC 15."},
- {id:"sc_prot_aberr",title:"Scroll of Protection (Aberrations)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Protects against Aberrations.",notes:"Rarity: Rare. Duration: 5 min. CHA DC 15."},
+ {id:"sc_prot_plants",title:"Scroll of Protection (Plants)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading it takes an action. It wraps you in an invisible barrier, a 5-foot-radius, 10-foot-high cylinder centered on you, for 5 minutes. Plants can't enter the cylinder or affect anything inside it.",notes:"Rarity: Rare. Duration: 5 min. The cylinder moves with you, but the effect ends if you move so that a creature of this type would be inside it. A creature can use an action to make a DC 15 Charisma check to overcome the barrier. DMG p.199."},
+ {id:"sc_prot_undead",title:"Scroll of Protection (Undead)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading it takes an action. It wraps you in an invisible barrier, a 5-foot-radius, 10-foot-high cylinder centered on you, for 5 minutes. Undead can't enter the cylinder or affect anything inside it.",notes:"Rarity: Rare. Duration: 5 min. The cylinder moves with you, but the effect ends if you move so that a creature of this type would be inside it. A creature can use an action to make a DC 15 Charisma check to overcome the barrier. DMG p.199."},
+ {id:"sc_prot_fiend",title:"Scroll of Protection (Fiends)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading it takes an action. It wraps you in an invisible barrier, a 5-foot-radius, 10-foot-high cylinder centered on you, for 5 minutes. Fiends can't enter the cylinder or affect anything inside it.",notes:"Rarity: Rare. Duration: 5 min. The cylinder moves with you, but the effect ends if you move so that a creature of this type would be inside it. A creature can use an action to make a DC 15 Charisma check to overcome the barrier. DMG p.199."},
+ {id:"sc_prot_fey",title:"Scroll of Protection (Fey)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading it takes an action. It wraps you in an invisible barrier, a 5-foot-radius, 10-foot-high cylinder centered on you, for 5 minutes. Fey can't enter the cylinder or affect anything inside it.",notes:"Rarity: Rare. Duration: 5 min. The cylinder moves with you, but the effect ends if you move so that a creature of this type would be inside it. A creature can use an action to make a DC 15 Charisma check to overcome the barrier. DMG p.199."},
+ {id:"sc_prot_elem",title:"Scroll of Protection (Elementals)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading it takes an action. It wraps you in an invisible barrier, a 5-foot-radius, 10-foot-high cylinder centered on you, for 5 minutes. Elementals can't enter the cylinder or affect anything inside it.",notes:"Rarity: Rare. Duration: 5 min. The cylinder moves with you, but the effect ends if you move so that a creature of this type would be inside it. A creature can use an action to make a DC 15 Charisma check to overcome the barrier. DMG p.199."},
+ {id:"sc_prot_celest",title:"Scroll of Protection (Celestials)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading it takes an action. It wraps you in an invisible barrier, a 5-foot-radius, 10-foot-high cylinder centered on you, for 5 minutes. Celestials can't enter the cylinder or affect anything inside it.",notes:"Rarity: Rare. Duration: 5 min. The cylinder moves with you, but the effect ends if you move so that a creature of this type would be inside it. A creature can use an action to make a DC 15 Charisma check to overcome the barrier. DMG p.199."},
+ {id:"sc_prot_beast",title:"Scroll of Protection (Beasts)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading it takes an action. It wraps you in an invisible barrier, a 5-foot-radius, 10-foot-high cylinder centered on you, for 5 minutes. Beasts can't enter the cylinder or affect anything inside it.",notes:"Rarity: Rare. Duration: 5 min. The cylinder moves with you, but the effect ends if you move so that a creature of this type would be inside it. A creature can use an action to make a DC 15 Charisma check to overcome the barrier. DMG p.199."},
+ {id:"sc_prot_aberr",title:"Scroll of Protection (Aberrations)",category:"Scroll",phb:false,tags:"scroll,protection,DMG",desc:"Reading it takes an action. It wraps you in an invisible barrier, a 5-foot-radius, 10-foot-high cylinder centered on you, for 5 minutes. Aberrations can't enter the cylinder or affect anything inside it.",notes:"Rarity: Rare. Duration: 5 min. The cylinder moves with you, but the effect ends if you move so that a creature of this type would be inside it. A creature can use an action to make a DC 15 Charisma check to overcome the barrier. DMG p.199."},
  {id:"sc_tce_illusscript",title:"Illusory Script",category:"Scroll",phb:false,tags:"scroll,illusion,TCE",desc:"Write a message only designated creatures can read.",notes:"Rarity: Common (TCE). Duration: 10 days. Others see unintelligible text or a different message."},
  {id:"pt_healing",title:"Potion of Healing",category:"Potion",phb:true,tags:"potion,healing,PHB",desc:"Regain 2d4+2 HP.",notes:"Rarity: Common. 50 gp."},
  {id:"pt_healing_greater",title:"Potion of Greater Healing",category:"Potion",phb:true,tags:"potion,healing,PHB",desc:"Regain 4d4+4 HP.",notes:"Rarity: Uncommon. 100 gp."},
@@ -5685,7 +5685,7 @@ function App() {
    const isAtk=sd.atkType==="melee"||sd.atkType==="ranged";
    const rollDmg=()=>{
      const n=dm?parseInt(dm[1]):1, sides=dm?parseInt(dm[2]):6; const rolls=[]; for(let i=0;i<n;i++) rolls.push(Math.floor(Math.random()*sides)+1);
-     const total=rolls.reduce((a,b)=>a+b,0); setWearingInfo(null);
+     const total=rolls.reduce((a,b)=>a+b,0); setWearingInfo(null); if(sc&&!sc.used) sc.onUse();
      setSkillRoll({label:name+" ("+sd.dmg+(sd.dmgType?" "+sd.dmgType:"")+")",roll:rolls[0],bonus:0,total,isCrit:false,isFail:false,sides,r1:rolls[0],r2:null,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:0,dmgType:sd.dmgType,dmgDice:sd.dmg,diceSides:sides,baseDiceCount:n});
    };
    const btn={fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,cursor:"pointer",fontFamily:"inherit"};
@@ -5700,12 +5700,12 @@ function App() {
        <div style={{fontSize:10,color:"var(--muted)"}}>{lvlLbl(base.level)} {base.school}{lvl>base.level?" · cast at "+lvlLbl(lvl):""} · No slot used</div>
        {sc&&lvl>0&&lvl>hiSlot&&<div style={{fontSize:10,color:"var(--amber)",lineHeight:1.4}}>⚠ Above your highest spell slot (level {hiSlot||0}): make a {activeSpellAbility||"spellcasting"} check, DC {10+lvl}. On a failure the spell is lost and the scroll is used up.</div>}
        {sc&&!onList&&<div style={{fontSize:10,color:"var(--red)",lineHeight:1.4}}>⚠ Not on your class's spell list, so you can't cast it from a scroll.</div>}
-       {isSave?<SpellSaveBox name={name} sd={sd} dc={spellDC} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={v=>{setWearingInfo(null);setSkillRoll(v);}}/>:(
+       {isSave?<SpellSaveBox name={name} sd={sd} dc={spellDC} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={v=>{setWearingInfo(null);if(sc&&!sc.used) sc.onUse();setSkillRoll(v);}}/>:(
          <div style={{fontSize:11,color:"var(--text)",lineHeight:1.5}}>{sd.desc}</div>
        )}
        {!isSave&&(isAtk||sd.dmg)&&(
          <div style={{display:"flex",gap:6,flexWrap:"wrap",justifyContent:"flex-end"}}>
-           {isAtk&&spellMod!=null&&<button style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)"}} onClick={()=>{setWearingInfo(null);rollCheck(name+" (Spell Attack)",spellMod);}}>🎲 Attack {spellMod>=0?"+":""}{spellMod}</button>}
+           {isAtk&&spellMod!=null&&<button style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)"}} onClick={()=>{setWearingInfo(null);if(sc&&!sc.used) sc.onUse();rollCheck(name+" (Spell Attack)",spellMod);}}>🎲 Attack {spellMod>=0?"+":""}{spellMod}</button>}
            {sd.dmg&&<button style={{...btn,border:"1px solid "+col.border,background:col.bg,color:col.fg}} onClick={rollDmg}>🎲 {sd.dmg}{sd.dmgType?" "+sd.dmgType:""}</button>}
          </div>
        )}
@@ -30851,7 +30851,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateSc({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <select className="gi gi-sm" style={{flex:1,color:scName?"var(--text)":"var(--subtle)",fontSize:scName&&scName.length>18?9:scName&&scName.length>14?10:12}}
+                        <select className="gi gi-sm" style={{flex:1,color:scName?"var(--text)":"var(--subtle)",fontSize:scName&&scName.length>18?9:scName&&scName.length>14?10:12,textDecoration:(item&&item.used)?"line-through":"none",opacity:(item&&item.used)?0.5:1}}
  value={scName||""}
  onChange={e=>updateSc({name:e.target.value})}>
                           <option value="">-- Pick scroll --</option>
@@ -30868,7 +30868,19 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[scEntry?.desc,scEntry?.notes].filter(Boolean).join(" | ")}/>
+                                  <SmartPopup desc={(isSpellScroll||/^sc_(manual|tome)_/.test(scEntry.id))?[scEntry?.desc,scEntry?.notes].filter(Boolean).join(" | "):(
+                                    <div style={{display:"flex",flexDirection:"column",gap:6}}>
+                                      <div style={{fontSize:11,fontWeight:700,color:"var(--accent)"}}>{scEntry.title}</div>
+                                      {scEntry.desc&&<div style={{fontSize:11,color:"var(--text)",lineHeight:1.5}}>{scEntry.desc}</div>}
+                                      {scEntry.notes&&<div style={{fontSize:10,color:"var(--muted)",lineHeight:1.5}}>{scEntry.notes}</div>}
+                                      <div style={{display:"flex",gap:6,alignItems:"center",justifyContent:"flex-end",flexWrap:"wrap"}}>
+                                        {item&&item.used?<>
+                                          <span style={{fontSize:11,fontWeight:700,color:"var(--muted)"}}>✓ Used</span>
+                                          <button style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:"var(--subtle)",fontFamily:"inherit",padding:0}} onClick={()=>updateSc({used:false})}>↺ Undo</button>
+                                          <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,cursor:"pointer",fontFamily:"inherit",border:"1px solid rgba(239,68,68,0.3)",background:"rgba(239,68,68,0.1)",color:"var(--red)"}} onClick={()=>{setWearingInfo(null);if(qty>1) updateSc({qty:qty-1,used:false}); else setCharSaving(p=>{const a=[...(p.scrollItems||[])];a.splice(idx,1);return {...p,scrollItems:a};});}}>Remove scroll</button>
+                                        </>:<button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,cursor:"pointer",fontFamily:"inherit",border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)"}} onClick={()=>updateSc({used:true})}>📜 Use scroll</button>}
+                                      </div>
+                                    </div>)}/>
                                 </>
                               )}
                             </div>
