@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3199";
+const SHEET_VERSION = "v3200";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5931,7 +5931,6 @@ function App() {
  const [spellView, setSpellView] = useState("cantrips");
   const [spFilter, setSpFilter] = useState({school:"",cast:"",range:"",dmgType:""});
   const [spQ, setSpQ] = useState("");
-  const [bkQ, setBkQ] = useState("");
   const [sbQ, setSbQ] = useState({});
   const [slotsOpen, setSlotsOpen] = useState(true);
   const [bookOpen, setBookOpen] = useState(true);
@@ -27562,8 +27561,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     if(bk.length===0&&lostBk.length===0) return null;
                     const wl=char.multiClassLevel>0?char.classLevel:char.level||1;
                     const freeTotal=6+2*(wl-1);
-                    const bkq=bkQ.trim().toLowerCase();
-                    const sorted=bk.filter(x=>!bkq||x.toLowerCase().includes(bkq)).sort((a,b)=>{const la=SPELL_DATA[a]?.level??99, lb=SPELL_DATA[b]?.level??99;return la!==lb?la-lb:a.localeCompare(b);});
+                    const sorted=bk.slice().sort((a,b)=>{const la=SPELL_DATA[a]?.level??99, lb=SPELL_DATA[b]?.level??99;return la!==lb?la-lb:a.localeCompare(b);});
                     const known=new Set(char.spellsKnown||[]);
                     return(
                       <Card style={{padding:bookOpen?"10px 12px":"2px 10px"}}>
@@ -27578,7 +27576,6 @@ const FC=({label,minLvl,headerBadge,children})=>{
                           </div>
                         </div>
                         {bookOpen&&<div style={{fontSize:11,color:"var(--muted)",margin:"2px 0 6px"}}>Tap a spell to prepare or unprepare it.</div>}
-                        {bookOpen&&bk.length>6&&<input type="search" value={bkQ} onChange={e=>setBkQ(e.target.value)} placeholder="Search spellbook" style={{width:"100%",boxSizing:"border-box",marginBottom:6,padding:"6px 8px",borderRadius:6,fontSize:12,background:"var(--input)",border:"1px solid "+(bkQ?"var(--accent)":"var(--border)"),color:"var(--text)"}}/>}
                         {bookOpen&&lostBk.length>0&&<div className="sp-grid" style={{marginBottom:6,...(fontScale>=1.4?{gridTemplateColumns:"repeat(2,minmax(0,1fr))"}:{})}}>
                           {lostBk.map(l=>(
                             <div key={"lost-"+l.n} className="sp-item" style={{opacity:0.5,cursor:"default"}}>
