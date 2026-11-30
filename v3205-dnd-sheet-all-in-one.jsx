@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3204";
+const SHEET_VERSION = "v3205";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -30273,7 +30273,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     {hits.length>0&&<div style={{position:"absolute",left:0,right:0,bottom:"100%",zIndex:50,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,marginBottom:2,maxHeight:200,display:"flex",flexDirection:"column-reverse",overflowY:"auto",boxShadow:"0 4px 16px rgba(0,0,0,0.3)"}}>
                                       {hits.map(n=>(
                                         <div key={n} onClick={()=>pickSp(n)} style={{display:"flex",justifyContent:"space-between",gap:8,padding:"7px 10px",fontSize:12,cursor:"pointer",borderBottom:"1px solid var(--divider)"}}>
-                                          <span style={{color:"var(--text)"}}>{char.charClass==="Wizard"&&wizInBook(n)?"✓ ":""}{n}</span>
+                                          <span style={{color:"var(--text)"}}>{n}</span>
                                           <span style={{color:"var(--muted)",fontSize:10}}>{lvlLbl(SPELL_DATA[n].level)}</span>
                                         </div>
                                       ))}
@@ -30732,7 +30732,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     updateSc({spells:newSpells});
                                   }}>
                                   <option value="">-- Pick {scLvlMatch[1]} spell --</option>
-                                  {spOpts.map(n=><option key={n} value={n}>{char.charClass==="Wizard"&&wizInBook(n)?"✓ ":""}{n}</option>)}
+                                  {spOpts.map(n=><option key={n} value={n}>{n}</option>)}
                                 </select>
                                 {spName&&wizBkBadge(spName)}
                                 {spName&&spEntry2&&(()=>{
