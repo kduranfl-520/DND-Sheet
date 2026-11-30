@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3210";
+const SHEET_VERSION = "v3211";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23768,7 +23768,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   {wmBullet("Spending","once per turn when a wizard spell damages a target, spend one for +"+wmHalf+" force damage.")}
                                                 </div>
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginTop:6}}>
-                                                  <PipRow label={"Power surges ("+sgCur+"/"+sgMax+")"} count={sgMax} used={sgMax-sgCur} color="fail" onSet={v=>setF("wizSurges",sgMax-v)}/>
+                                                  <PipRow label={"Power surges ("+sgCur+"/"+sgMax+")"} count={sgMax} used={sgCur} color="succ" onSet={v=>setF("wizSurges",v)}/>
                                                 </div>
                                                 {flexEnd(
                                                   <button style={{...neutralBtn,opacity:sgCur<sgMax?1:0.5}} disabled={sgCur>=sgMax} onClick={e=>{e.stopPropagation();gainSurge();}}>+ Surge (dispelled / countered)</button>,
