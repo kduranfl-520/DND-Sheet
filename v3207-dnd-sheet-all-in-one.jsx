@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3206";
+const SHEET_VERSION = "v3207";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -23739,7 +23739,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             const gainSurge=()=>setCharSaving(p=>({...p,wizSurges:Math.min(sgMax,(p.wizSurges==null?1:p.wizSurges)+1)}));
                                             return wrapCol(
                                               <FC key="ad" label="Arcane Deflection (2nd)" minLvl={2}>
-                                                <Body>You weave your magic into a shield. When an attack hits you or you fail a saving throw, you can use your reaction for one of these:</Body>
+                                                <Body>You have learned to fortify yourself against harm. When an attack hits you or you fail a saving throw, you can use your reaction for one of these:</Body>
                                                 <div style={{display:"flex",flexDirection:"column",gap:4,marginTop:4,paddingLeft:10}}>
                                                   {wmBullet("Attack","+2 AC against that attack.")}
                                                   {wmBullet("Saving throw","+4 to that saving throw.")}
