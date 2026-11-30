@@ -2626,7 +2626,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3203";
+const SHEET_VERSION = "v3204";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5663,7 +5663,7 @@ function App() {
  const wizBSOn=()=>char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2&&!!char.wizBladesongOn;
  const wizBSAC=()=>wizBSOn()?Math.max(1,abilityMod(eff.INT||10)):0;
  const wizInBook=(n)=>Array.isArray(char.wizSpellbook)&&char.wizSpellbook.includes(n);
- const wizBkBadge=(n)=>{ if(char.charClass!=="Wizard"||!n||!SPELL_DATA[n]) return null; const on=wizInBook(n); return <span style={{flexShrink:0,fontSize:9,fontWeight:800,borderRadius:3,padding:"1px 4px",color:on?"var(--green)":"#f59e0b",background:on?"rgba(34,197,94,0.1)":"rgba(245,158,11,0.1)",border:"1px solid "+(on?"rgba(34,197,94,0.3)":"rgba(245,158,11,0.3)")}}>{on?"In book":"Not in book"}</span>; };
+ const wizBkBadge=(n)=>{ if(char.charClass!=="Wizard"||!n||!SPELL_DATA[n]) return null; const on=wizInBook(n); if(!on) return null; return <span style={{flexShrink:0,fontSize:9,fontWeight:800,borderRadius:3,padding:"1px 4px",color:on?"var(--green)":"#f59e0b",background:on?"rgba(34,197,94,0.1)":"rgba(245,158,11,0.1)",border:"1px solid "+(on?"rgba(34,197,94,0.3)":"rgba(245,158,11,0.3)")}}>{on?"In book":"Not in book"}</span>; };
  const wizLostTick=(p)=>{const L=p.wizLostBook||[];if(!L.length||!(p.wizLostRests>0))return {};const r=p.wizLostRests-1;if(r>0)return {wizLostRests:r};return {wizSpellbook:[...(p.wizSpellbook||[]),...L.map(x=>x.n)],spellsKnown:[...(p.spellsKnown||[]),...L.filter(x=>x.p).map(x=>x.n)],wizLostBook:[],wizLostRests:0,wizWordRoll:0};};
  const wizScribeOn=()=>char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2;
  const AW_DMG=["acid","cold","fire","force","lightning","necrotic","poison","psychic","radiant","thunder"];
