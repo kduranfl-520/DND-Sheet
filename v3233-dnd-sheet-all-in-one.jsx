@@ -1000,7 +1000,16 @@ window.DND_LIBRARY = {
  {id:"fc_cult_dragon",title:"Cult of the Dragon",category:"Faction",phb:true,tags:"faction,neutral evil,PHB",desc:"A cult venerating dragons, historically seeking to create dracoliches.",notes:"Alignment: Neutral Evil. Goals: Create dragon paradise, summon Tiamat. Ranks: Dragonclaw, Dragonfang, Wearer of Purple, Wyrmspeaker."},
  {id:"fc_flaming_fist",title:"The Flaming Fist",category:"Faction",phb:true,tags:"faction,lawful neutral,PHB",desc:"The mercenary militia serving as army and police of Baldur's Gate.",notes:"Alignment: Lawful Neutral. Base: Baldur's Gate. Leader: Grand Duke Ulder Ravengard. Ranks: Foot, Private, Corporal, Sergeant, Marshal, Blaze, Flame."},
 
- {id:"cl_mystic",title:"Mystic",category:"Class",phb:false,tags:"psionics,mystic,UA", desc:"A master of psionic power who turns their mind inward, mastering the full potential of their psyche.", notes:"Source: UA (Playtest). Hit Die: d8. Primary: INT. Saves: INT, WIS. Armor: Light. Weapons: Simple. Skills: 2 from Arcana/History/Insight/Medicine/Nature/Perception/Religion. Psi Points: 4 at 1st to 71 at 18th. Psi Limit: 2 at 1st, 7 at 7th+. Features: Psionics, Mystic Order, Mystical Recovery, Telepathy, STR of Mind, Potent Psionics (1d8/2d8), Consumptive Power, Psionic Mastery, Psionic Body (20th)."},
+ {id:"cl_mystic",title:"Mystic",category:"Class",phb:false,tags:"psionics,mystic,UA", desc:"A master of psionic power who turns their mind inward, mastering the full potential of their psyche.", notes:"Source: UA (The Mystic Class, 2017). Hit Die: d8. Primary: INT. Saves: INT, WIS. Armor: Light. Weapons: Simple. Tools: None. Skills: 2 from Arcana/History/Insight/Medicine/Nature/Perception/Religion. Psi Points: 4 at 1st to 71 at 18th. Psi Limit: 2 at 1st, 3 at 3rd, 5 at 5th, 6 at 7th, 7 at 9th+. Features: Psionics, Mystic Order, Mystical Recovery, Telepathy, Strength of Mind, Potent Psionics (1d8/2d8), Consumptive Power, Psionic Mastery, Psionic Body (20th)."},
+ {id:"ft_mys_psionics",title:"Psionics",category:"Feature",phb:false,tags:"mystic,UA",desc:"You use psionic talents and disciplines, a form of magic separate from spellcasting. Intelligence is your psionic ability: discipline save DC is 8 + proficiency + INT mod, and discipline attack modifier is proficiency + INT mod. You know the talents and disciplines shown in the Mystic table, and whenever you gain a mystic level you can swap one discipline you know for another. Talents cost no psi points and can never take your psychic focus. Disciplines cost psi points: your pool is the Psi Points column and refills on a long rest, and the Psi Limit column caps how many you can spend on one discipline use. Where an option shows a range you pick a number within it, and you must choose any extra points before you see the effect. As a bonus action you can pick one discipline you know and gain its psychic focus benefit; it lasts until you are incapacitated or swap with another bonus action, and you can only have one focus at a time. Disciplines need no spoken words, gestures or materials. Concentrating on a discipline works like a spell, so you can't concentrate on a spell and a discipline together, or two disciplines at once.",notes:""},
+ {id:"ft_mys_order",title:"Mystic Order",category:"Feature",phb:false,tags:"mystic,UA",desc:"At 1st level you choose a Mystic Order: Avatar, Awakened, Immortal, Nomad, Soul Knife or Wu Jen. Your order gives you features at 1st, 3rd, 6th and 14th level.",notes:""},
+ {id:"ft_mys_recovery",title:"Mystical Recovery",category:"Feature",phb:false,tags:"mystic,UA",desc:"Right after you spend psi points on a discipline, you can use a bonus action to regain hit points equal to the number of psi points you spent.",notes:""},
+ {id:"ft_mys_telepathy",title:"Telepathy",category:"Feature",phb:false,tags:"mystic,UA",desc:"You can speak telepathically to any creature you can see within 120 feet. It doesn't need to share a language with you, but it must understand at least one language or be telepathic itself.",notes:""},
+ {id:"ft_mys_strength",title:"Strength of Mind",category:"Feature",phb:false,tags:"mystic,UA",desc:"Whenever you finish a short or long rest, you can replace your Wisdom saving throw proficiency with proficiency in Strength, Dexterity, Constitution or Charisma saves. The change lasts until you finish your next short or long rest.",notes:""},
+ {id:"ft_mys_potent",title:"Potent Psionics",category:"Feature",phb:false,tags:"mystic,UA",desc:"Once on each of your turns when you hit a creature with a weapon, you can deal an extra 1d8 psychic damage to it (2d8 at 14th level). You also add your Intelligence modifier to any damage roll you make for a psionic talent.",notes:""},
+ {id:"ft_mys_consume",title:"Consumptive Power",category:"Feature",phb:false,tags:"mystic,UA",desc:"When you activate a discipline, you can pay its psi point cost with hit points instead of psi points. Your current hit points and your hit point maximum both drop by the hit points you spend. Nothing can lessen that, and the drop in your maximum lasts until you finish a long rest. After you use this, you can't use it again until you finish a long rest.",notes:""},
+ {id:"ft_mys_mastery",title:"Psionic Mastery",category:"Feature",phb:false,tags:"mystic,UA",desc:"As an action, you gain 9 special psi points (11 from 15th level) that you can spend only on disciplines that take an action or bonus action. You can put them all into one discipline or spread them across several, but you can't also spend your normal psi points on those disciplines. If more than one of those disciplines needs concentration, you can concentrate on all of them. Activating one ends any concentration you already had, and beginning concentration on something that doesn't use these points ends those disciplines. Unspent special points are lost when you finish a long rest. You have 1 use, regained on a long rest, and gain an extra use at 13th, 15th and 17th level.",notes:""},
+ {id:"ft_mys_body",title:"Psionic Body",category:"Feature",phb:false,tags:"mystic,UA",desc:"Your body is infused with psionic energy. You gain resistance to bludgeoning, piercing and slashing damage, you no longer age, and you are immune to disease, poison damage and the poisoned condition. If you die, roll a d20: on a 10 or higher you discorporate with 0 hit points instead of dying and fall unconscious. You and your gear vanish, and you reappear at a spot of your choice 1d3 days later on the plane where you died, having gained the benefits of one long rest.",notes:""},
  {id:"pd_crown_despair",title:"Crown of Despair",category:"Spells",phb:false,tags:"psionic,avatar,mystic,UA", desc:"Harvest seeds of despair in a creature's psyche.", notes:"Avatar. Focus: Adv Intimidation. Options: Crowned in Sorrow (1-7p: 1d8/p psychic+no rxns), Call to Inact (2p conc10m: incapacitate after 1..."},
  {id:"pd_crown_disgust",title:"Crown of Disgust",category:"Spells",phb:false,tags:"psionic,avatar,mystic,UA", desc:"Flood a creature with emotions of disgust.", notes:"Avatar. Focus: 5ft difficult terrain for enemies. Options: Eye of Horror (1-7p: 1d6/p+can't approach), Wall of Repulsion (3p conc10m: WIS ..."},
  {id:"pd_crown_rage",title:"Crown of Rage",category:"Spells",phb:false,tags:"psionic,avatar,mystic,UA", desc:"Place pure fury in a creature's mind.", notes:"Avatar. Focus: Enemies within 5ft disadv atk vs others. Options: Primal Fury (1-7p: 1d6/p+charge enemy CHA save), Fighting Words (2p conc1..."},
@@ -2370,8 +2379,252 @@ const SUBRACE_TRAITS = {
   ],
 };
 
+// ===== MYSTIC (Unearthed Arcana: The Mystic Class) — data tables =====
+const MYS_TALENTS_KNOWN=[1,1,2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4];
+const MYS_DISC_KNOWN=[1,1,2,2,3,3,4,4,5,5,5,6,6,6,7,7,7,8,8,8];
+const MYS_PSI=[4,6,14,17,27,32,38,44,57,64,64,64,64,64,64,64,64,71,71,71];
+const MYS_LIMIT=[2,2,3,3,5,5,6,6,7,7,7,7,7,7,7,7,7,7,7,7];
+const MYS_ORDERS=["Avatar","Awakened","Immortal","Nomad","Soul Knife","Wu Jen"];
+const mysOrderKey=t=>{const m=/^Order of the (.+?) \(Mystic\)$/.exec(t||"");return m?m[1]:"";};
+const MYS_ABIL={STR:"Strength",DEX:"Dexterity",CON:"Constitution",INT:"Intelligence",WIS:"Wisdom",CHA:"Charisma"};
+// dice helper: "2d8" -> {n:2,s:8}; "5" -> {n:0,s:0,f:5}
+const mysDice=s=>{if(!s)return null;const m=/^(\d+)d(\d+)$/.exec(s);return m?{n:+m[1],s:+m[2]}:{n:0,s:0,f:+s};};
+// Option tuple: [name, cost "min-max" or "n", conc "" or "1 min", act A/B/R/M/-, text, dmg "type|base|extraPerPsi|perPsi", save "DEX" + "/h" for half on success, extra]
+// extra: {atk:1} attack roll, {th:n} flat temp HP, {thp:n} temp HP per psi, {heal:"1d8"} healing per psi, {note:"..."}
+const MYS_TAL={
+"Beacon":{a:"B",t:"Bright light spreads from your body in a 20-foot radius, plus dim light for another 20 feet. You choose the color. It lasts 1 hour, and you can end it early as a bonus action."},
+"Blade Meld":{a:"B",t:"A one-handed melee weapon you hold becomes one with your hand for 1 minute. You can't let go of it and it can't be forced from your grasp."},
+"Blind Spot":{a:"A",t:"Erase your image from the mind of one creature you can see within 120 feet. It must succeed on a Wisdom save or you are invisible to it until the end of your next turn.",sv:"WIS"},
+"Delusion":{a:"A",t:"Plant a false sound or image in the mind of one creature you can see within 60 feet. Only the target perceives it. A sound lasts 1 minute and can range from a whisper to a scream. An image fits in a 5-foot cube, can't move or reflect, can't affect any sense but sight, lasts 1 minute, and vanishes if the creature touches it."},
+"Energy Beam":{a:"A",t:"One creature you can see within 90 feet must succeed on a Dexterity save or take 1d8 acid, cold, fire, lightning or thunder damage (your choice). Damage rises to 2d8 at 5th level, 3d8 at 11th and 4d8 at 17th.",sv:"DEX",d:8,ty:"choice"},
+"Light Step":{a:"B",t:"Alter your weight and density. For the rest of your turn your walking speed is +10 feet, and the first time you stand up this turn it costs no movement if your speed is above 0."},
+"Mind Meld":{a:"B",t:"Communicate telepathically with one willing creature you can see within 120 feet (it needs Intelligence 2 or higher, or the talent fails and the action is wasted) until the end of the turn. It understands you even without a shared language, and you gain perfect recall of one memory it chooses."},
+"Mind Slam":{a:"A",t:"One creature you can see within 60 feet must succeed on a Constitution save or take 1d6 force damage, and be knocked prone if it is Large or smaller. Damage rises to 2d6 at 5th level, 3d6 at 11th and 4d6 at 17th.",sv:"CON",d:6,ty:"force"},
+"Mind Thrust":{a:"A",t:"One creature you can see within 120 feet must succeed on an Intelligence save or take 1d10 psychic damage. Damage rises to 2d10 at 5th level, 3d10 at 11th and 4d10 at 17th.",sv:"INT",d:10,ty:"psychic"},
+"Mystic Charm":{a:"A",t:"One humanoid you can see within 120 feet must succeed on a Charisma save or be charmed by you until the end of your next turn.",sv:"CHA"},
+"Mystic Hand":{a:"A",t:"Move or manipulate one object within 30 feet that weighs 10 pounds or less and isn't worn or carried by another creature. A loose object moves up to 30 feet in any direction. You can open an unlocked door, pour out a drink and so on. A suspended object falls at the end of your turn."},
+"Psychic Hammer":{a:"A",t:"Grasp one creature you can see within 120 feet with a hand of telekinetic energy. It must succeed on a Strength save or take 1d6 force damage, and if it takes damage and is Large or smaller you can move it up to 10 feet in a straight line. You can't lift it off the ground unless it is already airborne or underwater. Damage rises to 2d6 at 5th level, 3d6 at 11th and 4d6 at 17th.",sv:"STR",d:6,ty:"force"}
+};
+const MYS_D={
+"Adaptive Body":{o:"Immortal",f:"You don't need to eat, breathe or sleep. You can get the benefits of a long rest with 8 hours of light activity instead of sleep.",x:[
+["Environmental Adaptation","2","","A","You or a creature you touch ignores extreme heat and cold (not cold or fire damage) for 1 hour."],
+["Adaptive Shield","3","","R","When you take acid, cold, fire, lightning or thunder damage, gain resistance to that type, including the triggering damage, until the end of your next turn."],
+["Energy Adaptation","5","1 hr","A","Touch a creature to give it resistance to acid, cold, fire, lightning or thunder (your choice) until your concentration ends."],
+["Energy Immunity","7","1 hr","A","As Energy Adaptation, but the creature gains immunity instead."]]},
+"Aura Sight":{o:"Awakened",f:"Advantage on Wisdom (Insight) checks.",x:[
+["Assess Foe","2","","B","Analyze the aura of one creature you see. You learn its current hit points and all its immunities, resistances and vulnerabilities."],
+["Read Moods","2","","B","Learn a one-word summary of the emotional state of up to six creatures you can see."],
+["View Aura","3","1 hr","A","Study one creature's aura. While you can see it you learn whether it is under any magical or psionic effect, its current hit points and its basic emotional state, and you have advantage on Wisdom (Insight) and Charisma checks against it."],
+["Perceive the Unseen","5","1 min","B","See the auras of invisible and hidden creatures. Until your concentration ends you can see all creatures, including hidden and invisible ones, regardless of lighting."]]},
+"Bestial Form":{o:"Immortal",f:"Advantage on Wisdom (Animal Handling) checks.",x:[
+["Bestial Claws","1-7","","-","Manifest long claws for an instant and make a melee weapon attack against one creature within 5 feet. On a hit it takes 1d10 slashing damage per psi spent.","slashing|||1d10","",{atk:1}],
+["Bestial Transformation","","","B","Alter your form for 1 hour (until you die or end it as a bonus action). Pick any of the effects below; each has its own psi cost and the costs add together.","","",{multi:[["Amphibious",2,"You gain gills and can breathe air and water."],["Climbing",2,"You gain a climbing speed equal to your walking speed."],["Flight",5,"You gain a flying speed equal to your walking speed."],["Keen Senses",2,"Advantage on Wisdom (Perception) checks."],["Perfect Senses",3,"Keen sense of smell. You can see invisible creatures and objects within 10 feet, even if blinded."],["Swimming",2,"You gain a swimming speed equal to your walking speed."],["Tough Hide",2,"+2 bonus to AC."]]}]]},
+"Brute Force":{o:"Immortal",f:"Advantage on Strength (Athletics) checks.",x:[
+["Brute Strike","1-7","","B","Gain a bonus to your next damage roll against a target you hit with a melee attack this turn: +1d6 per psi spent, of the same type as the attack (you choose if it has more than one).","|||1d6"],
+["Knock Back","1-7","","R","When you hit a target with a melee attack, it must succeed on a Strength save or be knocked 10 feet per psi spent in a straight line away from you. If it hits an object the movement ends and it takes 1d6 bludgeoning damage per psi spent.","bludgeoning|||1d6","STR"],
+["Mighty Leap","1-7","","M","As part of your movement, jump up to 20 feet per psi spent in any direction."],
+["Feat of Strength","2","","B","+5 bonus to Strength checks until the end of your next turn."]]},
+"Celerity":{o:"Immortal",f:"Your walking speed increases by 10 feet.",x:[
+["Rapid Step","1-7","","B","Walking speed +10 feet per psi spent until the end of the turn. This also applies to a climbing or swimming speed you have."],
+["Agile Defense","2","","B","Take the Dodge action."],
+["Blur of Motion","2","","A","You are invisible during any of your movement this turn."],
+["Surge of Speed","2","","B","Until the end of the turn you don't provoke opportunity attacks and have a climbing speed equal to your walking speed."],
+["Surge of Action","5","","B","Take the Dash action or make one weapon attack."]]},
+"Corrosive Metabolism":{o:"Immortal",f:"Resistance to acid and poison damage.",x:[
+["Corrosive Touch","1-7","","A","Deliver a touch of acid to one creature within reach. It must make a Dexterity save, taking 1d10 acid damage per psi spent on a failure, or half on a success.","acid|||1d10","DEX/h"],
+["Venom Strike","1-7","","A","Spray poison at one creature you can see within 30 feet. It must make a Constitution save. On a failure it takes 1d6 poison damage per psi spent and is poisoned until the end of your next turn. On a success it takes half damage and isn't poisoned.","poison|||1d6","CON/h"],
+["Acid Spray","2","","R","When you take piercing or slashing damage, acid sprays from the wound. Each creature within 5 feet of you takes 2d6 acid damage.","acid|2d6||"],
+["Breath of the Black Dragon","5","","A","Exhale acid in a 60-foot line that is 5 feet wide. Each creature in it makes a Constitution save, taking 6d6 acid damage on a failure or half on a success. +1d6 damage per additional psi spent.","acid|6d6|1d6|","CON/h"],
+["Breath of the Green Dragon","7","","A","Exhale poison in a 90-foot cone. Each creature in it makes a Constitution save, taking 10d6 poison damage on a failure or half on a success.","poison|10d6||","CON/h"]]},
+"Crown of Despair":{o:"Avatar",f:"Advantage on Charisma (Intimidation) checks.",x:[
+["Crowned in Sorrow","1-7","","A","One creature you can see within 60 feet makes a Charisma save. On a failure it takes 1d8 psychic damage per psi spent and can't take reactions until the start of its next turn. On a success it takes half damage.","psychic|||1d8","CHA/h"],
+["Call to Inaction","2","10 min","A","After 1 minute of conversation, use an action to force the creature to make a Wisdom save (automatic success if immune to being charmed). On a failure it sits down, incapacitated, until your concentration ends. The effect ends if the target or an ally it can see is attacked or takes damage. On a success it has no idea you tried.","","WIS"],
+["Visions of Despair","3","","A","One creature you can see within 60 feet makes a Charisma save. On a failure it takes 3d6 psychic damage and its speed is 0 until the end of its next turn. On a success it takes half damage. +1d6 damage per additional psi spent.","psychic|3d6|1d6|","CHA/h"],
+["Dolorous Mind","5","1 min","A","One creature you can see within 60 feet must succeed on a Charisma save or be incapacitated with a speed of 0 until your concentration ends. It repeats the save at the end of each of its turns, ending the effect on a success.","","CHA"]]},
+"Crown of Disgust":{o:"Avatar",f:"The area in a 5-foot radius around you is difficult terrain for any enemy that isn't immune to being frightened.",x:[
+["Eye of Horror","1-7","","A","Choose one creature you can see within 60 feet. It makes a Charisma save. On a failure it takes 1d6 psychic damage per psi spent and can't move closer to you until the end of its next turn. On a success it takes half damage.","psychic|||1d6","CHA/h"],
+["Wall of Repulsion","3","10 min","A","Create an invisible, insubstantial wall of energy within 60 feet, up to 30 feet long, 10 feet high and 1 foot thick, lasting until your concentration ends. A creature trying to move through it makes a Wisdom save. On a failure it can't move through until the start of its next turn; on a success it passes. The save is made each time it tries to pass, willing or not.","","WIS"],
+["Visions of Disgust","5","1 min","A","One creature you can see within 60 feet makes a Wisdom save. On a failure it takes 5d6 psychic damage, and until your concentration ends it takes 1d6 psychic damage per creature within 5 feet of it at the end of each of its turns. On a success it takes half the initial damage and none of the other effects.","psychic|5d6||","WIS/h"],
+["World of Horror","7","1 min","A","Choose up to six creatures within 60 feet. Each makes a Charisma save. On a failure it takes 8d6 psychic damage and is frightened until your concentration ends; on a success it takes half damage. While frightened this way its speed is 0 and it can use its action and any bonus action only to make melee attacks. It repeats the save at the end of each of its turns, ending the effect on a success.","psychic|8d6||","CHA/h"]]},
+"Crown of Rage":{o:"Avatar",f:"Any enemy within 5 feet of you that makes a melee attack roll against a creature other than you does so with disadvantage.",x:[
+["Primal Fury","1-7","","A","Choose one creature you can see within 60 feet. It must succeed on a Charisma save (automatic if it's immune to being charmed) or take 1d6 psychic damage per psi spent and immediately use its reaction to move its speed in a straight line toward its nearest enemy.","psychic|||1d6","CHA"],
+["Fighting Words","2","10 min","A","After 1 minute of conversation, use an action to force a creature to make a Wisdom save (automatic success if immune to being charmed). On a failure, if it sees a creature you described or named before your concentration ends, it attacks it, using weapons or spells against a creature it was already hostile to, or unarmed strikes against an ally or neutral creature. Once the fight starts it keeps attacking for 5 rounds. The effect ends if the target or an ally it can see is attacked or takes damage from any creature other than the one it was set against. On a success it has no idea you tried.","","WIS"],
+["Mindless Courage","2","","B","Choose one creature you can see within 60 feet. It must succeed on a Wisdom save (automatic if immune to being charmed) or, until the end of your next turn, it can't willingly move unless that brings it closer to the nearest enemy it can see.","","WIS"],
+["Punishing Fury","5","1 min","B","Choose one creature you can see within 60 feet. It must succeed on a Wisdom save (automatic if immune to being charmed) or, until your concentration ends, any creature within 5 feet of it can use a reaction to make a melee attack against it whenever it makes a melee attack.","","WIS"]]},
+"Diminution":{o:"Immortal",f:"Advantage on Dexterity (Stealth) checks.",x:[
+["Miniature Form","2","10 min","B","You become Tiny until your concentration ends. You gain +5 to Dexterity (Stealth) checks and can move through gaps up to 6 inches across without squeezing."],
+["Toppling Shift","2","","B","Shift to a tiny size and back, sending an opponent flying. One creature you can see within 5 feet must succeed on a Strength save or be knocked prone.","","STR"],
+["Sudden Shift","5","","R","When an attack hits you, you shrink to a minute size and the attack misses. You move up to 5 feet without provoking opportunity attacks, then return to normal size."],
+["Microscopic Form","7","10 min","B","You become smaller than Tiny until your concentration ends. You gain +10 to Dexterity (Stealth) checks and +5 AC, can move through gaps up to 1 inch across without squeezing, and can't make weapon attacks."]]},
+"Giant Growth":{o:"Immortal",f:"Your reach increases by 5 feet.",x:[
+["Ogre Form","2","1 min","B","Gain 10 temporary hit points. Until your concentration ends, your melee weapon attacks deal an extra 1d4 bludgeoning damage on a hit and your reach increases by 5 feet. If you're smaller than Large, you become Large.","bludgeoning|1d4||","",{th:10}],
+["Giant Form","7","1 min","B","Gain 30 temporary hit points. Until your concentration ends, your melee weapon attacks deal an extra 2d6 bludgeoning damage on a hit and your reach increases by 10 feet. If you're smaller than Huge, you become Huge.","bludgeoning|2d6||","",{th:30}]]},
+"Intellect Fortress":{o:"Awakened",f:"Resistance to psychic damage.",x:[
+["Psychic Backlash","2","","R","Impose disadvantage on an attack roll against you if you can see the attacker. If the attack still hits you, the attacker takes 2d10 psychic damage.","psychic|2d10||"],
+["Psychic Parry","1-7","","R","When you make an Intelligence, Wisdom or Charisma saving throw, gain +1 to it per psi spent. You can use this after rolling but before suffering the results."],
+["Psychic Redoubt","5","10 min","A","Create a field of protective psychic energy. Choose any number of creatures within 30 feet. Until your concentration ends each has resistance to psychic damage and advantage on Intelligence, Wisdom and Charisma saves."]]},
+"Iron Durability":{o:"Immortal",f:"+1 bonus to AC.",x:[
+["Iron Hide","1-7","","R","When an attack hits you, gain +1 AC per psi spent until the end of your next turn. The bonus applies against the triggering attack."],
+["Steel Hide","2","","B","Gain resistance to bludgeoning, piercing and slashing damage until the end of your next turn."],
+["Iron Resistance","7","1 hr","A","Gain resistance to bludgeoning, piercing or slashing damage (your choice) until your concentration ends."]]},
+"Mantle of Awe":{o:"Awakened",f:"A bonus to Charisma checks equal to half your Intelligence modifier (minimum +1).",x:[
+["Charming Presence","1-7","","A","Roll 2d8 per psi spent. The total is how many hit points' worth of creatures this can affect. Creatures within 30 feet are affected in ascending order of hit point maximum, ignoring incapacitated creatures, creatures immune to being charmed and creatures in combat. Each affected creature is charmed for 10 minutes and sees you as a friendly acquaintance. Subtract each creature's hit point maximum from the total before the next; a creature is affected only if its maximum is equal to or less than what remains.","","",{rl:"2d8"}],
+["Center of Attention","2","1 min","A","Choose one creature you can see within 60 feet. It makes a Charisma save. On a failure it is so distracted by you that all other creatures are invisible to it until your concentration ends. The effect ends if it can no longer see or hear you or if it takes damage.","","CHA"],
+["Invoke Awe","7","10 min","A","Choose up to 5 creatures you can see within 60 feet. Each must succeed on an Intelligence save or be charmed by you until your concentration ends. A charmed target obeys your verbal commands as well as it can without doing anything obviously self-destructive, and attacks only creatures it has seen attack you since being charmed or was already hostile toward. At the end of each of its turns it repeats the save, ending the effect on a success.","","INT"]]},
+"Mantle of Command":{o:"Avatar",f:"When you end your turn without having moved during it, you can use your reaction to let one ally you can see within 30 feet (not incapacitated) move up to half its speed along a path you choose.",x:[
+["Coordinated Movement","2","","B","Choose up to five allies you can see within 60 feet. Each can use its reaction to move up to half its speed along a path you choose."],
+["Commander's Sight","2","1 rnd","A","Choose one creature you can see within 60 feet. Until the start of your next turn your allies have advantage on attack rolls against it."],
+["Command to Strike","3","","A","Choose one ally you can see within 60 feet. It can use its reaction to immediately take the Attack action. You choose the targets."],
+["Strategic Mind","5","1 min","A","You unite your allies into a cohesive unit. Until your concentration ends, any ally within 60 feet can, on its turn as a bonus action, take the Dash or Disengage action or roll a d4 and add it to each attack roll it makes that turn."],
+["Overwhelming Attack","7","","A","Choose up to five allies you can see within 60 feet. Each can use its reaction to take the Attack action. You choose the targets."]]},
+"Mantle of Courage":{o:"Avatar",f:"You and allies within 10 feet of you who can see you have advantage on saving throws against being frightened.",x:[
+["Incite Courage","2","","B","Choose up to six creatures you can see within 60 feet. The frightened condition ends on each that has it."],
+["Aura of Victory","1-7","10 min","B","Project psionic energy until your concentration ends. Whenever an enemy you can see is reduced to 0 hit points, you and each ally within 30 feet gain temporary hit points equal to double the psi points spent on this effect.","","",{thp:2}],
+["Pillar of Confidence","6","1 rnd","A","You and up to five creatures you can see within 60 feet each gain one extra action to use on your own turns. It is lost if unused before the end of your next turn, and can be used only to make one weapon attack or to take the Dash or Disengage action."]]},
+"Mantle of Fear":{o:"Avatar",f:"Advantage on Charisma (Intimidation) checks.",x:[
+["Incite Fear","2","1 min","A","Choose one creature you can see within 60 feet. It must succeed on a Wisdom save or be frightened of you until your concentration ends. Whenever it ends its turn where it can't see you, it can repeat the save, ending the effect on a success.","","WIS"],
+["Unsettling Aura","3","1 hr","B","Until your concentration ends, any enemy within 60 feet that can see you spends 1 extra foot of movement for every foot it moves toward you. A creature immune to being frightened ignores this."],
+["Incite Panic","5","1 min","A","Choose up to eight creatures you can see within 90 feet that can see you. At the start of each of a target's turns before your concentration ends it makes a Wisdom save. On a failure it is frightened until the start of its next turn and you roll a die. Odd: it moves half its speed in a random direction and takes no action but screaming. Even: it makes one melee attack against a random target within reach (if none, it moves half its speed in a random direction and takes no action). The effect ends on a target after it succeeds on three saves.","","WIS"]]},
+"Mantle of Fury":{o:"Avatar",f:"While focused on this in combat, you and any ally who starts its turn within 10 feet of you gains +5 feet of walking speed during that turn.",x:[
+["Incite Fury","2","1 min","B","Choose up to three allies you can see within 60 feet (you can pick yourself in place of one). Until your concentration ends each target can roll a d4 when rolling damage for a melee weapon attack and add it to the damage."],
+["Mindless Charge","2","","B","Choose up to three creatures you can see within 60 feet. Each can immediately use its reaction to move up to its speed in a straight line toward its nearest enemy."],
+["Aura of Bloodletting","3","1 min","B","Until your concentration ends, you and any creature within 60 feet of you have advantage on melee attack rolls."],
+["Overwhelming Fury","5","1 min","A","One creature you can see within 60 feet must succeed on a Charisma save or be able to use its actions only to make melee attacks until your concentration ends. It repeats the save at the end of each of its turns, ending the effect on a success.","","CHA"]]},
+"Mantle of Joy":{o:"Avatar",f:"Advantage on Charisma (Persuasion) checks.",x:[
+["Soothing Presence","1-7","","B","Choose up to three creatures you can see within 60 feet. Each gains 3 temporary hit points per psi spent.","","",{thp:3}],
+["Comforting Aura","2","1 min","B","Choose up to three allies you can see (you can pick yourself in place of one). Until your concentration ends each can roll a d4 when making a saving throw and add it to the total."],
+["Aura of Jubilation","3","1 min","B","Until your concentration ends, each creature within 60 feet that can see you has disadvantage on checks using the Perception and Investigation skills."],
+["Beacon of Recovery","5","","B","You and up to five allies you can see within 60 feet can immediately make saving throws against every effect they're suffering that allows a save at the start or end of their turns."]]},
+"Mastery of Air":{o:"Wu Jen",f:"You take no falling damage and ignore difficult terrain when walking.",x:[
+["Wind Step","1-7","","M","As part of your move, fly up to 20 feet per psi spent. If you end the flight in the air, you fall unless something else holds you aloft."],
+["Wind Stream","1-7","","A","Create a 30-foot line of focused air, 5 feet wide. Each creature in it makes a Strength save, taking 1d8 bludgeoning damage per psi spent and being knocked prone on a failure, or half damage on a success.","bludgeoning|||1d8","STR/h"],
+["Cloak of Air","3","10 min","B","Seize the air around you to form a protective veil. Until your concentration ends, attack rolls against you have disadvantage, and when a creature you can see misses you with a melee attack, you can use your reaction to make it repeat the attack roll against itself."],
+["Wind Form","5","10 min","B","Gain a flying speed of 60 feet until your concentration ends."],
+["Misty Form","6","1 min","A","Your body becomes like a misty cloud until your concentration ends. You gain resistance to bludgeoning, piercing and slashing damage, can take no action but Dash, and can pass through openings no more than 1 inch wide."],
+["Animate Air","7","1 hr","A","An air elemental appears in an unoccupied space you can see within 120 feet and obeys your verbal commands until your concentration ends. In combat roll its initiative and choose its behavior on its turns. It disappears when the effect ends (see the Monster Manual for its stat block)."]]},
+"Mastery of Fire":{o:"Wu Jen",f:"Resistance to fire damage and a +2 bonus to rolls for fire damage.",x:[
+["Combustion","1-7","1 min","A","Choose one creature or object you can see within 120 feet. The target makes a Constitution save. On a failure it takes 1d10 fire damage per psi spent and catches fire, taking 1d6 fire damage at the end of each of its turns until your concentration ends or it or an adjacent creature puts out the flames with an action. On a success it takes half damage and doesn't catch fire.","fire|||1d10","CON/h"],
+["Rolling Flame","3","1 min","A","Create fire in a 20-foot cube within 5 feet of you, lasting until your concentration ends. Any creature in the area when you use this, and any creature that ends its turn there, takes 5 fire damage.","fire|5||"],
+["Detonation","5","","A","Create a fiery explosion at a point you can see within 120 feet. Each creature in a 20-foot-radius sphere there makes a Constitution save, taking 7d6 fire damage and being knocked prone on a failure, or half damage on a success.","fire|7d6||","CON/h"],
+["Fire Form","5","1 min","B","You become wreathed in flames until your concentration ends. Any creature that ends its turn within 5 feet of you takes 3d6 fire damage.","fire|3d6||"],
+["Animate Fire","7","1 hr","A","A fire elemental appears in an unoccupied space you can see within 120 feet and obeys your verbal commands until your concentration ends. In combat roll its initiative and choose its behavior on its turns. It disappears when the effect ends (see the Monster Manual for its stat block)."]]},
+"Mastery of Force":{o:"Wu Jen",f:"Advantage on Strength checks.",x:[
+["Push","1-7","","A","Choose one creature you can see within 60 feet. It makes a Strength save. On a failure it takes 1d8 force damage per psi spent and is pushed up to 5 feet per psi spent in a straight line away from you. On a success it takes half damage.","force|||1d8","STR/h"],
+["Move","2-7","","A","Choose one object you can see within 60 feet that isn't worn, carried or secured and is no larger than 20 feet on a side. Its maximum weight depends on the psi spent: 2 = 25 lb (2d6), 3 = 50 lb (4d6), 5 = 250 lb (6d6), 6 = 500 lb (7d6), 7 = 1,000 lb (8d6). You move it up to 60 feet, keeping it in sight, and it falls if it ends in the air. A creature it would fall on makes a DC 10 Dexterity save or takes the bludgeoning damage listed.","","DC10",{lut:{2:"2d6",3:"4d6",5:"6d6",6:"7d6",7:"8d6"},lutTy:"bludgeoning"}],
+["Inertial Armor","2","","A","Sheathe yourself in an intangible field of force. For 8 hours your base AC is 14 + your Dexterity modifier and you have resistance to force damage. It ends if you wear or don armor."],
+["Telekinetic Barrier","3","10 min","A","Create a transparent wall of telekinetic energy, at least part of it within 60 feet. It is 40 feet long, 10 feet high and 1 inch thick, lasting until your concentration ends. Each 10-foot section has AC 10 and 10 hit points."],
+["Grasp","3","1 min","A","One creature you can see within 60 feet must succeed on a Strength save or be grappled by you until your concentration ends or it leaves your reach, which is 60 feet for this grapple. The target can escape with a Strength (Athletics) or Dexterity (Acrobatics) check contested by your psionic ability modifier plus proficiency bonus; you can spend psi (within your psi limit) for +1 per point to your check. While it's grappled you can use an action to Crush or Move it (below).","","STR"],
+["Grasp: Crush","1-7","","A","While a target is grappled by Grasp, it takes 1d6 bludgeoning damage per psi spent.","bludgeoning|||1d6"],
+["Grasp: Move","1-7","","A","While a target is grappled by Grasp, move it up to 5 feet per psi spent, including in the air, where you can hold it. It falls if the grapple ends."]]},
+"Mastery of Ice":{o:"Wu Jen",f:"Resistance to cold damage.",x:[
+["Ice Spike","1-7","","A","Hurl a mote of ice at one creature you can see within 120 feet. It makes a Dexterity save. On a failure it takes 1d8 cold damage per psi spent and its speed is halved until the start of your next turn. On a success it takes half damage.","cold|||1d8","DEX/h"],
+["Ice Sheet","2","","A","Choose a point on the ground you can see within 60 feet. The ground in a 20-foot radius there becomes covered in ice for 10 minutes. It is difficult terrain, and a creature that moves more than 10 feet on it must succeed on a Dexterity save or fall prone. On a slope, a creature that falls prone slides to the bottom.","","DEX"],
+["Frozen Sanctuary","3","","B","Sheathe yourself in icy resilience and gain 20 temporary hit points.","","",{th:20}],
+["Frozen Rain","5","1 min","A","Choose a point you can see within 120 feet. Air in a 20-foot-radius sphere there becomes deathly cold. Each creature in it makes a Constitution save. On a failure it takes 6d6 cold damage and its speed is 0 until your concentration ends; on a success it takes half damage. As an action, a target with reduced speed can end the effect early with a Strength (Athletics) check against this effect's save DC. +1d6 damage per additional psi spent.","cold|6d6|1d6|","CON/h"],
+["Ice Barrier","6","10 min","A","Create a wall of ice, at least part of it within 60 feet. It is 60 feet long, 15 feet high and 1 foot thick, lasting until your concentration ends. Each 10-foot section has AC 12 and 30 hit points. A creature that damages the wall with a melee attack takes cold damage equal to the damage it dealt to the wall."]]},
+"Mastery of Light and Darkness":{o:"Wu Jen",f:"Natural and magical darkness within 30 feet of you has no effect on your vision.",x:[
+["Darkness","1-7","","A","Choose a spot you can see within 60 feet. Magical darkness (which foils darkvision) radiates from it in a sphere with a 10-foot radius per psi spent. Light from spells of 2nd level or lower is suppressed in the area."],
+["Light","2","1 min","A","An object you touch sheds bright light in a 20-foot radius and dim light for another 20 feet until your concentration ends. Alternatively, a creature you touch sheds light the same way if it fails a Dexterity save; while lit it can't hide and attack rolls against it have advantage.","","DEX"],
+["Shadow Beasts","3","1 min","A","Two shadows appear in unoccupied spaces you can see within 60 feet and obey your verbal commands until your concentration ends. In combat roll their initiative and choose their behavior. They disappear when the effect ends (see the Monster Manual for their stat block)."],
+["Radiant Beam","5","1 min","A","Project a beam of light at one creature you can see within 60 feet. It makes a Dexterity save. On a failure it takes 6d6 radiant damage and is blinded until your concentration ends; on a success it takes half damage. A blinded target repeats the save at the end of each of its turns, ending the effect on a success. +1d6 damage per additional psi spent.","radiant|6d6|1d6|","DEX/h"]]},
+"Mastery of Water":{o:"Wu Jen",f:"You gain a swimming speed equal to your walking speed and can breathe underwater.",x:[
+["Desiccate","1-7","","A","Choose one creature you can see within 60 feet. It makes a Constitution save, taking 1d10 necrotic damage per psi spent on a failure, or half damage on a success.","necrotic|||1d10","CON/h"],
+["Watery Grasp","2","","A","Create a wave in a 20-foot-by-20-foot square, with part of its border within 5 feet of you. Each creature in it makes a Strength save. On a failure it takes 2d6 bludgeoning damage, is knocked prone and is pulled up to 10 feet closer to you; on a success it takes half damage. +1d6 damage per additional psi spent.","bludgeoning|2d6|1d6|","STR/h"],
+["Water Whip","3","","A","Unleash a jet of water in a 60-foot line, 5 feet wide. Each creature in it makes a Strength save, taking 3d6 bludgeoning damage on a failure or half on a success. You can move each target that fails to any unoccupied space touching the line. +1d6 damage per additional psi spent.","bludgeoning|3d6|1d6|","STR/h"],
+["Water Breathing","5","","A","You and up to ten willing creatures you can see within 60 feet can breathe underwater for the next 24 hours."],
+["Water Sphere","6","1 min","A","Choose one creature you can see within 60 feet. It makes a Dexterity save. On a failure it is trapped in a sphere of water until your concentration ends: its speed is halved, it has disadvantage on attack rolls, and it can't see more than 10 feet away, but attack rolls against it also have disadvantage. It repeats the save at the end of each of its turns, ending the effect on a success.","","DEX"],
+["Animate Water","7","1 hr","A","A water elemental appears in an unoccupied space you can see within 120 feet and obeys your verbal commands until your concentration ends. In combat roll its initiative and choose its behavior on its turns. It disappears when the effect ends (see the Monster Manual for its stat block)."]]},
+"Mastery of Weather":{o:"Wu Jen",f:"Resistance to lightning and thunder damage.",x:[
+["Cloud Steps","1-7","10 min","A","Conjure a solid, translucent staircase of cloud that spirals through a 10-foot-by-10-foot area and reaches up 20 feet per psi spent. It lasts until your concentration ends."],
+["Hungry Lightning","1-7","","A","Lash one creature you can see within 60 feet with lightning. It makes a Dexterity save, with disadvantage if it wears heavy armor. It takes 1d8 lightning damage per psi spent on a failure, or half on a success.","lightning|||1d8","DEX/h"],
+["Wall of Clouds","2","10 min","A","Create a wall of clouds, at least part of it within 60 feet. It is 60 feet long, 15 feet high and 1 foot thick. Creatures can pass through it freely, but it blocks vision."],
+["Whirlwind","2","","A","Choose a point you can see within 60 feet. Winds howl in a 20-foot-radius sphere there. Each creature in it must succeed on a Strength save or take 1d6 bludgeoning damage and be moved to an unoccupied space of your choice in the sphere. A loose object of 100 pounds or less is moved the same way.","bludgeoning|1d6||","STR"],
+["Lightning Leap","5","","A","Let loose a line of lightning 60 feet long and 5 feet wide. Each creature in it makes a Dexterity save, taking 6d6 lightning damage on a failure or half on a success. You can then teleport to an unoccupied space touched by the line. +1d6 damage per additional psi spent.","lightning|6d6|1d6|","DEX/h"],
+["Wall of Thunder","6","10 min","A","Create a wall of thunder, at least part of it within 60 feet. It is 60 feet long, 15 feet high and 1 foot thick, lasting until your concentration ends. Each foot moved through it costs 1 extra foot of movement. When a creature moves into its space for the first time on a turn or starts its turn there, it must succeed on a Strength save or take 6d6 thunder damage, be pushed up to 30 feet away from the wall in a straight line and be knocked prone.","thunder|6d6||","STR"],
+["Thunder Clap","7","","A","Choose a point you can see within 60 feet. Thunder erupts in a 20-foot-radius sphere there. Each creature in it makes a Constitution save. On a failure it takes 8d6 thunder damage and is stunned until the end of your next turn; on a success it takes half damage.","thunder|8d6||","CON/h"]]},
+"Mastery of Wood and Earth":{o:"Wu Jen",f:"+1 bonus to AC.",x:[
+["Animate Weapon","1-7","","A","Your mind seizes a one-handed melee weapon you're holding. It flies at one creature you can see within 30 feet and makes a one-handed melee weapon attack against it, using your discipline attack modifier for the attack and damage rolls. On a hit it deals its normal damage plus an extra 1d10 force damage per psi spent. The weapon then returns to your grasp.","force|||1d10","",{atk:1}],
+["Warp Weapon","2","","A","Choose one nonmagical weapon held by a creature you can see within 60 feet. It must succeed on a Strength save or the weapon can't be used to attack until the end of your next turn.","","STR"],
+["Warp Armor","3","","A","Choose a nonmagical suit of armor worn by a creature you can see within 60 feet. It must succeed on a Constitution save or its AC becomes 10 + its Dexterity modifier until the end of your next turn.","","CON"],
+["Wall of Wood","3","1 hr","A","Create a wall of wood, at least part of it within 60 feet. It is 60 feet long, 15 feet high and 1 foot thick, lasting until your concentration ends. Each 5-foot-wide section has AC 12 and 100 hit points. Breaking a section makes a 5-by-5-foot hole, but the rest stands."],
+["Armored Form","6","1 min","B","Gain resistance to bludgeoning, piercing and slashing damage until your concentration ends."],
+["Animate Earth","7","1 hr","A","An earth elemental appears in an unoccupied space you can see within 120 feet and obeys your verbal commands until your concentration ends. In combat roll its initiative and choose its behavior on its turns. It disappears when the effect ends (see the Monster Manual for its stat block)."]]},
+"Nomadic Arrow":{o:"Nomad",f:"Any attack roll you make with a ranged weapon ignores disadvantage. If disadvantage would normally apply to the roll, it also can't benefit from advantage.",x:[
+["Speed Dart","1-7","","B","Imbue one ranged weapon you hold with psionic power. The next attack you make with it that hits before the end of the current turn deals an extra 1d10 psychic damage per psi spent.","psychic|||1d10"],
+["Seeking Missile","2","","R","When you miss with a ranged weapon attack, you can repeat the attack roll against the same target."],
+["Faithful Archer","5","1 min","B","Imbue a ranged weapon with limited sentience. Until your concentration ends, you can make an extra attack with it at the start of each of your turns (no action required). A thrown weapon returns to your grasp each time you attack with it."]]},
+"Nomadic Chameleon":{o:"Nomad",f:"Advantage on Dexterity (Stealth) checks.",x:[
+["Chameleon","2","","A","Attempt to hide even if you don't meet the requirements. At the end of the turn you stay hidden only if you then meet the normal requirements for hiding."],
+["Step from Sight","3","1 min","B","Cloak yourself from sight. You can target one additional creature for each additional psi spent (it must be visible to you and within 60 feet). Each target turns invisible until your concentration ends or until immediately after it targets, damages or otherwise affects a creature with an attack, a spell or another ability."],
+["Enduring Invisibility","7","1 min","B","You turn invisible and stay so until your concentration ends."]]},
+"Nomadic Mind":{o:"Nomad",f:"Whenever you focus on this discipline, choose one skill or tool and have proficiency with it until your focus ends. Alternatively, you can read and write one language of your choice until your focus ends.",x:[
+["Wandering Mind","2-6","10 min","-","You enter a deep contemplation. If you concentrate for the full duration, you gain proficiency with up to three of these skills (one per 2 psi spent): Animal Handling, Arcana, History, Medicine, Nature, Performance, Religion, Survival. The benefit lasts 1 hour, no concentration required."],
+["Find Creature","2","1 hr","-","Cast your mind about for information on a specific creature. If you concentrate for the full duration you gain a general sense of its location: the region, city, town, village or district, pinpointing an area 1 to 3 miles on a side (DM's choice). If it's on another plane, you learn which plane."],
+["Item Lore","3","1 hr","-","Study an item. If you concentrate for the full duration while within 5 feet of it, you gain the benefits of an identify spell cast on that item."],
+["Psychic Speech","5","","A","Attune your mind to the psychic imprint of all language. For 1 hour you can understand any language you hear or try to read, and when you speak, every creature that understands a language understands you, whatever language you use."],
+["Wandering Eye","6","1 hr","A","Create an invisible, hovering psychic sensor within 60 feet that lasts until your concentration ends. You receive its sight, which has normal vision and darkvision to 60 feet, and it can look in all directions. As an action you can move it up to 30 feet in any direction, with no limit on distance from you, but it can't enter another plane. A solid barrier blocks it, but it can pass through an opening as small as 1 inch across."],
+["Phasing Eye","7","1 hr","A","As Wandering Eye, but the sensor can move through solid objects, though it can't end its movement in one. If it does, the effect ends at once."]]},
+"Nomadic Step":{o:"Nomad",f:"After you teleport on your turn, your walking speed increases by 10 feet until the end of the turn. You can gain this increase only once per turn.",x:[
+["Step of a Dozen Paces","1-7","","B","If you haven't moved yet on your turn, teleport up to 20 feet per psi spent to an unoccupied space you can see. Your speed is 0 until the end of the turn."],
+["Nomadic Anchor","1","","A","Create an invisible, intangible teleportation anchor in a 5-foot cube you can see within 120 feet. For the next 8 hours, whenever you teleport with this discipline you can instead teleport to the anchor even if you can't see it, provided it is within range of the teleportation."],
+["Defensive Step","2","","R","When an attack hits you, gain +4 AC against it, possibly turning it into a miss. You then teleport up to 10 feet to an unoccupied space you can see."],
+["There and Back Again","2","","B","Teleport up to 20 feet to an unoccupied space you can see, then move up to half your speed. At the end of your turn you can teleport back to the spot you occupied before, unless it's now occupied or on a different plane."],
+["Transposition","3","","B","If you haven't moved yet on your turn, choose an ally you can see within 60 feet. You and it teleport, swapping places, and your speed is 0 until the end of the turn. This fails and is wasted if either of you can't fit in the destination space."],
+["Baleful Transposition","5","","A","Choose one creature you can see within 120 feet. It must make a Wisdom save. On a failure you and it teleport, swapping places. This fails and is wasted if either of you can't fit in the destination space.","","WIS"],
+["Phantom Caravan","6","","A","You and up to six willing creatures you can see within 60 feet teleport up to 1 mile to a spot you can see. If there isn't room for everyone at the arrival point, this fails and is wasted."],
+["Nomad's Gate","7","1 hr","A","Create a 5-foot cube of dim gray light within 5 feet of you, and an identical cube at any point within 1 mile that you have viewed in the past 24 hours. Until your concentration ends, anyone entering one cube instantly teleports to the other, appearing in an unoccupied space next to it. The teleportation fails if there is no space."]]},
+"Precognition":{o:"Awakened",f:"Advantage on initiative rolls.",x:[
+["Precognitive Hunch","2","1 min","B","Open yourself to momentary insights. Until your concentration ends, whenever you make an attack roll, a saving throw or an ability check, roll a d4 and add it to the total."],
+["All-Around Sight","3","","R","When an attack hits you, impose disadvantage on that attack roll, possibly causing it to miss."],
+["Danger Sense","5","8 hr","A","Create a psychic model of reality that shows you a few seconds into the future. Until your concentration ends you can't be surprised, attack rolls against you can't have advantage, and you gain +10 to initiative."],
+["Victory Before Battle","7","","-","When you roll initiative, grant yourself and up to five creatures of your choice within 60 feet a +10 bonus to initiative."]]},
+"Psionic Restoration":{o:"Immortal",f:"You can use a bonus action to touch a creature that has 0 hit points and stabilize it.",x:[
+["Mend Wounds","1-7","","A","Touch one creature. It regains 1d8 hit points per psi spent.","","",{heal:"1d8"}],
+["Restore Health","3","","A","Touch one creature and remove one of these conditions: blinded, deafened, paralyzed or poisoned. Alternatively, remove one disease from it."],
+["Restore Life","5","","A","Touch one creature that died within the last minute. It returns to life with 1 hit point. This can't revive a creature that died of old age or one missing vital body parts."],
+["Restore Vigor","7","","A","Touch one creature and choose one: remove any reductions to one of its ability scores, remove one effect that reduces its hit point maximum, or reduce its exhaustion level by one."]]},
+"Psionic Weapon":{o:"Immortal",f:"Whenever you focus on this discipline, choose one weapon you're holding or your unarmed strike. While you're focused, attacks with it deal psychic, magical damage instead of their normal type. Until you reach 6th level as a mystic, you don't add your Strength or Dexterity modifier to the psychic attack's damage rolls.",x:[
+["Ethereal Weapon","1","","B","Turn one weapon you're holding, or your unarmed strike, into pure psionic energy. The next attack you make with it before the end of your turn ignores the target's armor and needs no attack roll. Instead the target makes a Dexterity save against this discipline. On a failure it takes the attack's normal damage and suffers its additional effects. On a success it takes half damage and none of the additional effects.","","DEX/h"],
+["Lethal Strike","1-7","","B","Imbue a weapon you're holding, or your unarmed strike, with psychic energy. The next time you hit with it before the end of your turn, it deals an extra 1d10 psychic damage per psi spent.","psychic|||1d10"],
+["Augmented Weapon","5","10 min","B","Touch one simple or martial weapon. Until your concentration ends it becomes a magic weapon with a +3 bonus to attack and damage rolls."]]},
+"Psychic Assault":{o:"Awakened",f:"A +2 bonus to damage rolls with psionic talents that deal psychic damage.",x:[
+["Psionic Blast","1-7","","A","One creature you can see within 60 feet takes 1d8 psychic damage per psi spent.","psychic|||1d8"],
+["Ego Whip","3","","A","One creature you can see within 60 feet makes an Intelligence save. On a failure it takes 3d8 psychic damage and is filled with self-doubt, so its action on its next turn can only be Dodge, Disengage or Hide. On a success it takes half damage.","psychic|3d8||","INT/h"],
+["Id Insinuation","5","","A","One creature you can see within 60 feet makes an Intelligence save. On a failure it takes 5d8 psychic damage and goes into a fury; on its next turn it can use its action only to Dodge or Attack. On a success it takes half damage.","psychic|5d8||","INT/h"],
+["Psychic Blast","6","","A","Unleash psychic energy in a 60-foot cone. Each creature in it makes an Intelligence save, taking 8d8 psychic damage on a failure or half on a success. +2d8 damage per additional psi spent.","psychic|8d8|2d8|","INT/h"],
+["Psychic Crush","7","","A","Create a 20-foot cube of psychic energy within 120 feet. Each creature in it makes an Intelligence save. On a failure it takes 8d8 psychic damage and is stunned until the end of your next turn; on a success it takes half damage.","psychic|8d8||","INT/h"]]},
+"Psychic Disruption":{o:"Awakened",f:"Advantage on Charisma (Deception) checks.",x:[
+["Distracting Haze","1-7","1 min","A","One creature you can see within 60 feet makes an Intelligence save. On a failure it takes 1d10 psychic damage per psi spent and can't see anything more than 10 feet from it until your concentration ends. On a success it takes half damage.","psychic|||1d10","INT/h"],
+["Daze","3","","A","One creature you can see within 60 feet makes an Intelligence save. On a failure it is incapacitated until the end of your next turn or until it takes any damage.","","INT"],
+["Mind Storm","5","","A","Choose a point you can see within 60 feet. Each creature in a 20-foot-radius sphere there makes a Wisdom save. On a failure it takes 6d8 psychic damage and has disadvantage on all saving throws until the end of your next turn; on a success it takes half damage. +1d6 damage per additional psi spent.","psychic|6d8|1d6|","WIS/h"]]},
+"Psychic Inquisition":{o:"Awakened",f:"You know when a creature communicating with you by telepathy is lying.",x:[
+["Hammer of Inquisition","1-7","","A","One creature you can see within 60 feet makes an Intelligence save. On a failure it takes 1d10 psychic damage per psi spent and has disadvantage on its next Wisdom save before the end of your next turn. On a success it takes half damage.","psychic|||1d10","INT/h"],
+["Forceful Query","2","","A","Ask a yes-or-no question of one creature that can see and hear you within 30 feet (otherwise this fails). It must succeed on a Wisdom save or answer truthfully. A creature immune to being charmed is immune to this.","","WIS"],
+["Ransack Mind","5","1 hr","A","Probe one creature's mind while you concentrate; it must stay within 30 feet and you must be able to see it. If you reach the full duration, it makes three Intelligence saves and you learn its key memories based on how many it fails: one failure = the past 12 hours, two = 24 hours, three = 48 hours.","","INT"],
+["Phantom Idea","6","1 hr","A","Probe one creature's mind while you concentrate; it must stay within 30 feet and you must be able to see it. If you reach the full duration, it makes three Intelligence saves and you plant a memory or idea in it (trivial or personality-defining, your choice). It lasts 4 hours with one failed save, 24 hours with two, 48 hours with three.","","INT"]]},
+"Psychic Phantoms":{o:"Awakened",f:"Advantage on Charisma (Deception) checks.",x:[
+["Distracting Figment","1-7","","A","One creature you can see within 60 feet makes an Intelligence save. On a failure it takes 1d10 psychic damage per psi spent and thinks it perceives a threatening creature just out of sight; until the end of your next turn it can't use reactions and melee attack rolls against it have advantage. On a success it takes half damage.","psychic|||1d10","INT/h"],
+["Phantom Foe","3","1 min","A","One creature you can see within 60 feet makes an Intelligence save. On a failure it perceives a horrid creature adjacent to it until your concentration ends, can't take reactions, and takes 1d8 psychic damage at the start of each of its turns. It repeats the save at the end of each of its turns, ending the effect on a success. +1d8 damage per additional psi spent.","psychic|1d8|1d8|","INT"],
+["Phantom Betrayal","5","1 min","A","Plant delusional paranoia in one creature you can see within 60 feet. It must succeed on an Intelligence save or, until your concentration ends, it must target its allies with attacks and other damaging effects. It repeats the save at the end of each of its turns, ending the effect on a success. A creature immune to being charmed is immune to this.","","INT"],
+["Phantom Riches","7","1 min","A","Plant the phantom of a greatly desired object in one creature's mind. Choose one creature you can see within 60 feet. It makes an Intelligence save. On a failure you gain partial control of it until your concentration ends: it moves as you wish on its turns, and if it hasn't taken damage since its last turn it can use its action only to admire the object. It repeats the save at the end of each of its turns, ending the effect on a success.","","INT"]]},
+"Telepathic Contact":{o:"Awakened",f:"You can use your Telepathy feature with up to six creatures at once. If you don't have that feature from the mystic class, you gain it while focused on this discipline.",x:[
+["Exacting Query","2","","A","Target one creature you can communicate with by telepathy. It makes an Intelligence save. On a failure it truthfully answers one question you ask by telepathy. On a success it is unaffected and you can't use this on it again until you finish a long rest. A creature immune to being charmed is immune to this.","","INT"],
+["Occluded Mind","2","","A","Target one creature you can communicate with by telepathy. It makes an Intelligence save. On a failure it believes one statement of your choice, up to ten words long, for the next 5 minutes; it must describe you or a creature or object the target can see. On a success it is unaffected and you can't use this on it again until you finish a long rest. A creature immune to being charmed is immune to this.","","INT"],
+["Broken Will","5","","A","Target one creature you can communicate with by telepathy. It makes an Intelligence save. On a failure you choose its movement and action on its next turn. On a success it is unaffected and you can't use this on it again until you finish a long rest. A creature immune to being charmed is immune to this.","","INT"],
+["Psychic Grip","6","1 min","A","Target one creature you can see within 60 feet. It must succeed on an Intelligence save or be paralyzed until your concentration ends. At the end of each of its turns it can repeat the save, ending the effect on a success. On a failure you can use your reaction to force it to move up to half its speed, even though it's paralyzed.","","INT"],
+["Psychic Domination","7","1 min","A","Target one creature you can see within 60 feet. It must succeed on an Intelligence save or you choose its actions and movement on its turns until your concentration ends. At the end of each of its turns it can repeat the save, ending the effect on a success. A creature immune to being charmed is immune to this.","","INT"]]},
+"Third Eye":{o:"Nomad",f:"You have darkvision with a range of 60 feet. If you already have darkvision with that range or greater, increase its range by 10 feet.",x:[
+["Tremorsense","2","1 min","B","Gain tremorsense with a 30-foot radius until your concentration ends."],
+["Unwavering Eye","2","","B","Gain advantage on Wisdom checks for 1 minute."],
+["Piercing Sight","3","1 min","B","See through objects up to 1 foot thick within 30 feet of you until your concentration ends."],
+["Truesight","5","1 min","B","Gain truesight with a 30-foot radius until your concentration ends."]]}
+};
+const MYS_D_ORDER_LIST=o=>Object.keys(MYS_D).filter(k=>MYS_D[k].o===o).sort();
+
+const MYS_LVL=c=>c&&c.charClass==='Mystic'?(c.multiClassLevel>0?c.classLevel:c.level||1):0;
 const CLASSES = {
   Artificer: { preparedFormula:"INT+halfLevel",cantripKnown:[2,2,2,2,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4],hitDie:8, primaryAbility:"INT", savingThrows:["CON","INT"], armorProf:["Light","Medium","Shields"], weaponProf:["Simple"], toolProf:["Thieves' tools","Tinker's tools","One artisan's tool of your choice"], skillChoices:["Arcana","History","Investigation","Medicine","Nature","Perception","Sleight of Hand"], skillCount:2, multiclassReq:{INT:13}, features:{1:["Magical Tinkering", "Spellcasting (INT)"],2:["Infuse Item"],3:["Artificer Specialist (Subclass)", "The Right Tool for the Job"],4:["Ability Score Increase"],5:["Subclass Feature"],6:["Tool Expertise"],7:["Flash of Genius"],8:["Ability Score Increase"],9:["Subclass Feature"],10:["Magic Item Adept"],11:["Spell-Storing Item"],12:["Ability Score Increase"],14:["Magic Item Savant"],15:["Subclass Feature"],16:["Ability Score Increase"],18:["Magic Item Master"],19:["Ability Score Increase"],20:["Soul of Artifice"]}, startingEquipment:"Any two simple weapons; A light crossbow and 20 bolts; Studded leather armor or scale mail; Thieves' tools and a dungeoneer's pack", spellcastingAbility:"INT", halfCaster:true, artCaster:true, spells:{cantrips:["Acid Splash", "Booming Blade", "Create Bonfire", "Dancing Lights", "Fire Bolt", "Frostbite", "Green-Flame Blade", "Guidance", "Light", "Lightning Lure", "Mage Hand", "Magic Stone", "Mending", "Message", "Poison Spray", "Prestidigitation", "Ray of Frost", "Resistance", "Shocking Grasp", "Spare the Dying", "Sword Burst", "Thorn Whip", "Thunderclap"],1:["Absorb Elements", "Alarm", "Catapult", "Cure Wounds", "Detect Magic", "Disguise Self", "Expeditious Retreat", "Faerie Fire", "False Life", "Feather Fall", "Grease", "Identify", "Jump", "Longstrider", "Purify Food and Drink", "Sanctuary", "Snare", "Tasha's Caustic Brew"],2:["Aid", "Alter Self", "Arcane Lock", "Blur", "Continual Flame", "Darkvision", "Enhance Ability", "Enlarge/Reduce", "Heat Metal", "Invisibility", "Lesser Restoration", "Levitate", "Magic Mouth", "Magic Weapon", "Protection from Poison", "Rope Trick", "See Invisibility", "Skywrite", "Spider Climb", "Web"],3:["Blink", "Catnap", "Create Food and Water", "Dispel Magic", "Elemental Weapon", "Flame Arrows", "Fly", "Glyph of Warding", "Haste", "Intellect Fortress", "Protection from Energy", "Revivify", "Tiny Servant", "Water Breathing", "Water Walk"],4:["Arcane Eye", "Elemental Bane", "Fabricate", "Freedom of Movement", "Leomund's Secret Chest", "Mordenkainen's Faithful Hound", "Mordenkainen's Private Sanctum", "Otiluke's Resilient Sphere", "Stone Shape", "Stoneskin", "Summon Construct"],5:["Animate Objects", "Bigby's Hand", "Creation", "Greater Restoration", "Skill Empowerment", "Transmute Rock", "Wall of Stone"]} },
+  Mystic:{ hitDie:8, primaryAbility:"INT", savingThrows:["INT","WIS"], armorProf:["Light"], weaponProf:["Simple"], toolProf:[], skillChoices:["Arcana","History","Insight","Medicine","Nature","Perception","Religion"], skillCount:2, features:{1:["Psionics","Mystic Order (Subclass)"],2:["Mystical Recovery","Telepathy"],3:["Subclass Feature"],4:["Ability Score Increase","Strength of Mind"],6:["Subclass Feature"],8:["Ability Score Increase","Potent Psionics (1d8)"],10:["Consumptive Power"],11:["Psionic Mastery (1/day)"],12:["Ability Score Increase"],13:["Psionic Mastery (2/day)"],14:["Subclass Feature","Potent Psionics (2d8)"],15:["Psionic Mastery (3/day)"],16:["Ability Score Increase"],17:["Psionic Mastery (4/day)"],19:["Ability Score Increase"],20:["Psionic Body"]}, startingEquipment:"A spear or a mace; Leather armor or studded leather armor; A light crossbow and 20 bolts or any simple weapon; A scholar's pack or an explorer's pack", spellcastingAbility:null, spells:{} },
   Barbarian:{ hitDie:12, primaryAbility:"STR", savingThrows:["STR","CON"], armorProf:["Light","Medium","Shields"], weaponProf:["Simple","Martial"], skillChoices:["Animal Handling","Athletics","Intimidation","Nature","Perception","Survival"], skillCount:2, features:{1:["Rage (2/LR, +2 dmg)","Unarmored Defense (10+DEX+CON)","Weapon Mastery"],2:["Reckless Attack","Danger Sense"],3:["Primal Path (Subclass)","Primal Knowledge"],4:["Ability Score Increase"],5:["Extra Attack","Fast Movement"],6:["Rage (3/LR)","Primal Path Feature"],7:["Feral Instinct","Instinctive Pounce"],8:["Ability Score Increase"],9:["Brutal Critical"],10:["Subclass Feature","Primal Knowledge"],11:["Relentless Rage"],12:["Ability Score Increase"],13:["Brutal Critical (2 dice)"],14:["Subclass Feature"],15:["Persistent Rage"],16:["Ability Score Increase"],17:["Brutal Critical (3 dice)"],18:["Indomitable Might"],19:["Ability Score Increase"],20:["Primal Champion"]}, startingEquipment:"Greataxe or any martial melee weapon; 2 handaxes or any simple weapon; 4 javelins; Explorer's Pack", spellcastingAbility:null, spells:{} },
   Bard: { cantripKnown:[2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4],spellsKnownTable:[4,5,6,7,8,9,10,11,12,14,15,15,16,18,19,20,22,22,22,22],hitDie:8, primaryAbility:"CHA", savingThrows:["DEX","CHA"], armorProf:["Light"], weaponProf:["Simple","Hand Crossbow","Longsword","Rapier","Shortsword"], toolProf:["Three musical instruments of your choice"], skillChoices:["Acrobatics","Animal Handling","Arcana","Athletics","Deception","History","Insight","Intimidation","Investigation","Medicine","Nature","Perception","Performance","Persuasion","Religion","Sleight of Hand","Stealth","Survival"], skillCount:3, features:{1:["Bardic Inspiration d6","Spellcasting (CHA)","Weapon Mastery"],2:["Jack of All Trades","Song of Rest","Magical Inspiration"],3:["Bard College","Expertise (2 skills)"],4:["Bardic Versatility","Ability Score Increase"],5:["Font of Inspiration","Bardic Inspiration d8"],6:["Subclass Feature","Countercharm"],7:[],8:["Bardic Versatility","Ability Score Increase"],9:[],10:["Bardic Inspiration d10","Magical Secrets","Expertise (2 more)"],11:[],12:["Bardic Versatility","Ability Score Increase"],13:[],14:[],15:["Bardic Inspiration d12"],16:["Bardic Versatility","Ability Score Increase"],17:[],18:[],19:["Bardic Versatility","Ability Score Increase"],20:["Superior Inspiration"]}, startingEquipment:"Rapier or longsword or any simple weapon; Diplomat's Pack or Entertainer's Pack; Lute or other musical instrument; Leather armor; Dagger", spellcastingAbility:"CHA", spells:{cantrips:["Blade Ward","Dancing Lights","Friends","Light","Mage Hand","Mending","Message","Minor Illusion","Prestidigitation","Starry Wisp","Thunderclap","True Strike","Vicious Mockery"],1:["Animal Friendship","Bane","Charm Person","Color Spray","Command","Comprehend Languages","Cure Wounds","Detect Magic","Disguise Self","Dissonant Whispers","Earth Tremor","Faerie Fire","Feather Fall","Healing Word","Heroism","Identify","Illusory Script","Longstrider","Silent Image","Sleep","Speak with Animals","Tasha's Hideous Laughter","Thunderwave","Unseen Servant"],2:["Aid","Animal Messenger","Blindness/Deafness","Calm Emotions","Cloud of Daggers","Crown of Madness","Detect Thoughts","Enhance Ability","Enthrall","Heat Metal","Hold Person","Invisibility","Knock","Lesser Restoration","Locate Animals or Plants","Locate Object","Magic Mouth","Phantasmal Force","Pyrotechnics","See Invisibility","Shatter","Silence","Skywrite","Suggestion","Warding Wind","Zone of Truth"],3:["Bestow Curse","Catnap","Clairvoyance","Dispel Magic","Enemies Abound","Fear","Feign Death","Glyph of Warding","Hypnotic Pattern","Intellect Fortress","Leomund's Tiny Hut","Major Image","Mass Healing Word","Nondetection","Plant Growth","Sending","Speak with Dead","Speak with Plants","Stinking Cloud","Tongues"],4:["Charm Monster","Compulsion","Confusion","Dimension Door","Freedom of Movement","Greater Invisibility","Hallucinatory Terrain","Locate Creature","Phantasmal Killer","Polymorph"],5:["Animate Objects","Awaken","Dominate Person","Dream","Geas","Greater Restoration","Hold Monster","Legend Lore","Mass Cure Wounds","Mislead","Modify Memory","Planar Binding","Raise Dead","Scrying","Seeming","Skill Empowerment","Synaptic Static","Teleportation Circle"],6:["Eyebite","Find the Path","Guards and Wards","Heroes' Feast","Mass Suggestion","Otto's Irresistible Dance","Programmed Illusion","True Seeing"],7:["Dream of the Blue Veil","Etherealness","Forcecage","Mirage Arcane","Mordenkainen's Magnificent Mansion","Mordenkainen's Sword","Power Word Fortify","Project Image","Regenerate","Resurrection","Symbol","Teleport"],8:["Dominate Monster","Feeblemind","Glibness","Mind Blank","Power Word Stun"],9:["Foresight","Mass Polymorph","Power Word Heal","Power Word Kill","Psychic Scream","True Polymorph"]} },
   Cleric: { cantripKnown:[3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5],preparedFormula:"WIS+level",hitDie:8, primaryAbility:"WIS", savingThrows:["WIS","CHA"], armorProf:["Light","Medium","Shields"], weaponProf:["Simple"], skillChoices:["History","Insight","Medicine","Persuasion","Religion"], skillCount:2, features:{1:["Spellcasting (WIS)","Divine Domain (choose your domain, gain domain spells)"],2:["Channel Divinity (1/rest)","Harness Divine Power"],3:[],4:["Cantrip Versatility","Ability Score Increase"],5:["Destroy Undead (CR 1/2)"],6:["Channel Divinity (2/rest)"],7:[],8:["Cantrip Versatility","Ability Score Increase","Destroy Undead (CR 1)"],9:[],10:["Divine Intervention"],11:["Destroy Undead (CR 2)"],12:["Cantrip Versatility","Ability Score Increase"],13:[],14:["Destroy Undead (CR 3)"],15:[],16:["Cantrip Versatility","Ability Score Increase"],17:["Destroy Undead (CR 4)"],18:["Channel Divinity (3/rest)"],19:["Cantrip Versatility","Ability Score Increase"],20:[]}, startingEquipment:"Mace or warhammer (if proficient); Scale mail or Leather armor or Chain mail; Light crossbow + 20 bolts or any simple weapon; Priest's Pack or Explorer's Pack; Shield; Holy symbol", spellcastingAbility:"WIS", spells:{cantrips:["Guidance","Light","Mending","Resistance","Sacred Flame","Spare the Dying","Thaumaturgy","Toll the Dead","Word of Radiance"],1:["Bane","Bless","Ceremony","Command","Create or Destroy Water","Cure Wounds","Detect Evil and Good","Detect Magic","Detect Poison and Disease","Guiding Bolt","Healing Word","Inflict Wounds","Protection from Evil and Good","Purify Food and Drink","Sanctuary","Shield of Faith"],2:["Aid","Augury","Blindness/Deafness","Calm Emotions","Continual Flame","Enhance Ability","Find Traps","Gentle Repose","Hold Person","Lesser Restoration","Locate Object","Prayer of Healing","Protection from Poison","Silence","Spiritual Weapon","Warding Bond","Zone of Truth"],3:["Animate Dead","Aura of Vitality","Beacon of Hope","Bestow Curse","Clairvoyance","Create Food and Water","Daylight","Dispel Magic","Feign Death","Glyph of Warding","Life Transference","Magic Circle","Mass Healing Word","Meld into Stone","Protection from Energy","Remove Curse","Revivify","Sending","Speak with Dead","Spirit Guardians","Spirit Shroud","Tongues","Water Walk"],4:["Banishment","Control Water","Death Ward","Divination","Freedom of Movement","Guardian of Faith","Locate Creature","Stone Shape"],5:["Commune","Contagion","Dawn","Dispel Evil and Good","Flame Strike","Geas","Greater Restoration","Hallow","Holy Weapon","Insect Plague","Legend Lore","Mass Cure Wounds","Planar Binding","Raise Dead","Scrying","Summon Celestial"],6:["Blade Barrier","Create Undead","Find the Path","Forbiddance","Harm","Heal","Heroes' Feast","Planar Ally","Sunbeam","True Seeing","Word of Recall"],7:["Conjure Celestial","Divine Word","Etherealness","Fire Storm","Plane Shift","Power Word Fortify","Regenerate","Resurrection","Symbol","Temple of the Gods"],8:["Antimagic Field","Control Weather","Earthquake","Holy Aura"],9:["Astral Projection","Gate","Mass Heal","True Resurrection"]} },
@@ -2618,7 +2871,7 @@ const BLANK = {
  documents:[],
   // Rounds tab
  conditions:[], concentrating:"", actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, actionItems:[], bonusActionItems:[], reactionItems:[], dismissedAutoItems:[], rageActive:false, rageUsed:0, recklessActive:false, relentlessRageDC:10, relentlessRageResult:null, primalKnowledgeSkill1:"", primalKnowledgeSkill2:"", _turnDmgMap:{}, _actionDiceStart:0, turnLog:[], turnStartHp:null, clericCDUsed:0, clericHDPSlot:1, clericDIUsed:false, clericCDChoice:"", clericDeity:"", clericKnowledgeLangs:[], clericKnowledgeSkills:[], clericKnowledgeAgesChoice:"", clericVisionsUsed:false, clericVisionsMode:"", clericWardingFlareUsed:0, clericAcolyteNatureCantrip:"", clericAcolyteNatureSkill:"", clericWrathStormUsed:0, clericDivStrikeArmed:false, clericWarPriestUsed:0, clericOrderSkill:"", clericEmbodimentSpell:"", clericEmbodimentUsed:0, clericDivStrikeUsedThisTurn:false, clericOrdersWrathUsed:false, clericPeaceSkill:"", clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericTwilightSanctuaryChoice:"", clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericArtisanBlessingItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, clericArcaneInitiateCantrip1:"", clericArcaneInitiateCantrip2:"", clericArcaneMastery6:"", clericArcaneMastery7:"", clericArcaneMastery8:"", clericArcaneMastery9:"", druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidBeastsSeen:[], druidCircle:"", druidLandTerrain:"", druidLandCantrip:"", druidNaturalRecoverySpent:0, druidRecoverySlot:1, druidNatureSanctuaryResult:null, saveResults:{}, durationCounters:{}, durationTimers:{}, druidCombatHealSlot:1, druidCombatWildShapeUsed:false, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarMapForm:0, druidStarryFormActive:false, druidConstellation:"", druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidBalmSpend:1, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerSpell:"", druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFungalInfestationUsed:0, bardInspirationUsed:0, bardPoCUsed:false, bardAPUsed:false, bardCollege:"", bardExpertise:[], bardMS1:"", bardMS2:"", bardMS14a:"", bardMS14b:"", bardMS18a:"", bardMS18b:"", bardLoreSkill1:"", bardLoreSkill2:"", bardLoreSkill3:"", bardEMSa:"", bardEMSb:"", bardMoteOption:"", bardFightingStyle:"", bardBFFlourish:"", bardDFRoll:0, bardSFRoll:0, bardMFRoll:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, bardDancingItemId:null, libItemState:{}, classFightingStyle:"", fighterIndomitableUsed:0, fighterSecondWindUsed:false, fighterActionSurgeUsed:0, actionSurgeUsedThisTurn:false, martialArchetype:"", championExtraStyle:"", battleMasterManeuvers:[], battleMasterDiceUsed:0, ekBondedWeapon:"", ekBondedWeapon2:"", ekWarMagicUsed:false, ekCantrips:[], ekSpells:[], ekSlotsUsed:[0,0,0,0], samuraiFightingSpiritUsed:0, samuraiSBDUsed:false, arcaneArcherShotUsed:0, arcaneArcherShots:[], cavalierWardingUsed:0, psiWarriorDiceUsed:0, psiWarriorPowerChoice:"", psiPoweredLeapUsedFree:false, bulwarkOfForceUsedFree:false, telekineticMasterUsedFree:false, samuraiBonusProf:"", pdkRoyalEnvoySkill:"", cavalierMarkUsed:0, cavalierMarkWeapon:"", vigilantDefenderWeapon:"", paladinSmiteWeapon:"", paladinSacredWeaponChoice:"", paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinAvengingAngelActive:false, paladinBWCantrip1:"", paladinBWCantrip2:"", paladinHarnessUsed:0, paladinHarnessSlot:1, paladinGloriousDefenseUsed:0, paladinPeerlessAthleteActive:false, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, frenzyWeapon:"", retaliationWeapon:"", wolfTotemWeapon:"", unstableBacklashTriggered:false, controlledSurgeTriggered:false, runeKnightShieldUsed:0, psiTelekineticMoveUsedFree:false, runeKnightRunes:[], runeKnightInscriptions:{}, runeKnightInvokeUsed:{}, frostRuneBuffActive:false, hillRuneBuffActive:false, arcaneArcherSkill:"", arcaneArcherCantrip:"", arcaneArcherCurvingShotUsed:false, cavalierSkill:"", cavalierLang:"", samuraiLang:"", elegantCourtierSave:"", runeKnightGiantsMightUsed:0, runeKnightGiantActive:false, runeKnightGreatStatureRoll:0, twfActionWeapon1:"", twfActionWeapon2:"", championSurvivorUsed:false, superiorTechniqueDiceUsed:false, thrownWeaponFightingWeapon:"", battleMasterToolChoice:"", battleMasterKYE1:"", battleMasterKYE1Result:"", battleMasterKYE2:"", battleMasterKYE2Result:"",
- monasticTradition:"", monkToolChoice:"", artSpecialist:"", artToolChoice:"", artInf:[], artInfused:[], artInfChg:{}, artInfOpt:{}, artFlashUsed:0, artStoredSpell:"", artStoredUsed:0, artRingUsed:false, artTinker:[], artRightTool:"", artAttuned:0, monkKiUsed:0, monkDeflectWeapon:"", monkStunWeapon:"", monkOpenHandChoice:"", monkFlurryUsedThisTurn:false, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowArtsSpell:"", monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkOpportunistWeapon:"", monkFourElementsDisciplines:[], monkFourElementsExtraKi:{}, monkFangsActive:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkKenseiWeapons:[], monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkMercyImplement:"", monkFlurryHealHarmChoice:"", monkDedicatedWeapon:"", monkDedicatedProperty:"", monkQuickenedHealingExtraKi:0, monkFocusedAimKi:1, monkKiFueledWeapon:"Unarmed Strike", monkMercyMask:"", monkUltimateMercyUsed:false, monkAstralArmsActive:false, monkAstralVisageActive:false, monkAstralBodyActive:false, monkAstralStrMod:"WIS", monkAstralAwakened:false, monkUnerringAccuracyUsed:false, monkAgileParryActive:false, monkBrushTool:"", monkSunArcExtraKi:0, monkSunSunburstExtraKi:0, monkSunShieldActive:false, monkLongDeathTouchKi:1,
+ monasticTradition:"", monkToolChoice:"", artSpecialist:"", artToolChoice:"", artInf:[], artInfused:[], artInfChg:{}, artInfOpt:{}, artFlashUsed:0, artStoredSpell:"", artStoredUsed:0, artRingUsed:false, artTinker:[], artRightTool:"", artAttuned:0, mysOrder:"", mysTalents:[], mysDisc:[], mysBonusDisc:[], mysFocus:"", mysStrSave:"", mysPsiUsed:0, mysConsumeUsed:false, mysHpLost:0, mysMasteryUsed:0, mysMasteryPool:0, mysLastSpent:0, monkKiUsed:0, monkDeflectWeapon:"", monkStunWeapon:"", monkOpenHandChoice:"", monkFlurryUsedThisTurn:false, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowArtsSpell:"", monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkOpportunistWeapon:"", monkFourElementsDisciplines:[], monkFourElementsExtraKi:{}, monkFangsActive:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkKenseiWeapons:[], monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkMercyImplement:"", monkFlurryHealHarmChoice:"", monkDedicatedWeapon:"", monkDedicatedProperty:"", monkQuickenedHealingExtraKi:0, monkFocusedAimKi:1, monkKiFueledWeapon:"Unarmed Strike", monkMercyMask:"", monkUltimateMercyUsed:false, monkAstralArmsActive:false, monkAstralVisageActive:false, monkAstralBodyActive:false, monkAstralStrMod:"WIS", monkAstralAwakened:false, monkUnerringAccuracyUsed:false, monkAgileParryActive:false, monkBrushTool:"", monkSunArcExtraKi:0, monkSunSunburstExtraKi:0, monkSunShieldActive:false, monkLongDeathTouchKi:1,
  bonusActions:"", reactions:"", legendaryActions:"",
   // Companion tab
  companionName:"", companionType:"", companionAC:"", companionHP:"", companionHpCurrent:"", companionSpeed:"",
@@ -2639,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Nov 29, 2026";
-const SHEET_VERSION = "v3232";
+const SHEET_VERSION = "v3233";
 const CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3607,6 +3860,7 @@ function clsFor(char){
   const c=CLASSES[char.charClass];
   if(c&&char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)") return {...c,armorProf:[...(c.armorProf||[]),"Medium","Shields"],weaponProf:[...(c.weaponProf||[]),"Martial"]};
   if(c&&char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) return {...c,armorProf:[...(c.armorProf||[]),"Light"]};
+  if(c&&char.charClass==="Mystic"&&MYS_LVL(char)>=4&&["STR","DEX","CON","CHA"].includes(char.mysStrSave)) return {...c,savingThrows:c.savingThrows.map(x=>x==="WIS"?char.mysStrSave:x)};
   return c;
 }
 function critThreshold(char){
@@ -4883,8 +5137,8 @@ const artInfOptions=lvl=>{
   ART_REPL.filter(t=>t.lv<=lvl).forEach(t=>t.items.forEach(([n])=>out.push({v:"Replicate Magic Item: "+n,l:"Replicate Magic Item: "+n+" ("+artOrd(t.lv)+")"})));
   return out.sort((a,b)=>a.l.localeCompare(b.l));
 };
-const LU_SUB={Barbarian:3,Bard:3,Cleric:1,Druid:2,Fighter:3,Monk:3,Paladin:3,Ranger:3,Rogue:3,Sorcerer:1,Warlock:1,Wizard:2,Artificer:3};
-const LU_SUBFIELD={Barbarian:"primalPath",Bard:"bardCollege",Cleric:"divineDomain",Druid:"druidCircle",Fighter:"martialArchetype",Monk:"monasticTradition",Paladin:"sacredOath",Ranger:"rangerArchetype",Rogue:"rogueArchetype",Sorcerer:"sorcOrigin",Warlock:"warPatron",Wizard:"wizTradition",Artificer:"artSpecialist"};
+const LU_SUB={Barbarian:3,Bard:3,Cleric:1,Druid:2,Fighter:3,Monk:3,Paladin:3,Ranger:3,Rogue:3,Sorcerer:1,Warlock:1,Wizard:2,Artificer:3,Mystic:1};
+const LU_SUBFIELD={Barbarian:"primalPath",Bard:"bardCollege",Cleric:"divineDomain",Druid:"druidCircle",Fighter:"martialArchetype",Monk:"monasticTradition",Paladin:"sacredOath",Ranger:"rangerArchetype",Rogue:"rogueArchetype",Sorcerer:"sorcOrigin",Warlock:"warPatron",Wizard:"wizTradition",Artificer:"artSpecialist",Mystic:"mysOrder"};
 const luSubOptions=(cls,libEntries,char)=>{
   const subs=(libEntries||[]).filter(e=>e.category==="Subclass");
   const tag=(e,t)=>(e.tags||"").toLowerCase().includes(t);
@@ -4902,6 +5156,7 @@ const luSubOptions=(cls,libEntries,char)=>{
   else if(cls==="Warlock") l=subs.filter(e=>/\(Warlock\)\s*$/.test(e.title));
   else if(cls==="Wizard") l=subs.filter(e=>/\(Wizard\)\s*$/.test(e.title));
   else if(cls==="Artificer") l=subs.filter(e=>/\(Artificer\)\s*$/.test(e.title));
+  else if(cls==="Mystic") l=subs.filter(e=>/\(Mystic\)\s*$/.test(e.title));
   return l.map(e=>e.title).sort();
 };
 const LU_CASTERS=["Bard","Cleric","Druid","Paladin","Ranger","Sorcerer","Warlock","Wizard","Artificer"];
@@ -4983,6 +5238,16 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
       const haveArt=new Set((Array.isArray(char.artInf)?char.artInf:[]).filter(Boolean));
       const artSlots=Math.max(0,(ART_INF_KNOWN[Math.min(20,lvlN)-1]||0)-filledN(char.artInf));
       if(artSlots>0) sec.artinf={title:"Artificer Infusion",slots:artSlots,opts:artInfOptions(lvlN).filter(o=>!haveArt.has(o.v)),note:"Replicate Magic Item can be learned more than once, each time for a different item. You can swap an infusion for another each time you gain an artificer level (Features tab)."};
+    }
+    if(cls==="Mystic"){
+      const tk=MYS_TALENTS_KNOWN[Math.min(20,lvlN)-1]||0, dk=MYS_DISC_KNOWN[Math.min(20,lvlN)-1]||0;
+      const tal=Array.isArray(char.mysTalents)?char.mysTalents:[], dis=Array.isArray(char.mysDisc)?char.mysDisc:[], bon=Array.isArray(char.mysBonusDisc)?char.mysBonusDisc:[];
+      const eT=[],eD=[]; for(let i=0;i<tk;i++) if(!tal[i]) eT.push("mysTalents."+i); for(let i=0;i<dk;i++) if(!dis[i]) eD.push("mysDisc."+i);
+      if(eT.length) sec.mtal={title:"Psionic Talent",slots:eT.length,fields:eT,opts:Object.keys(MYS_TAL).filter(n=>!tal.includes(n)).map(n=>({v:n,l:n}))};
+      const ordK=mysOrderKey(char.mysOrder||subPick||"");
+      const takenD=new Set([...dis,...bon].filter(Boolean));
+      if(eD.length) sec.mdisc={title:"Psionic Discipline",slots:eD.length,fields:eD,opts:Object.keys(MYS_D).filter(n=>!takenD.has(n)).sort().map(n=>({v:n,l:n+" ("+MYS_D[n].o+")"})),note:"Whenever you gain a mystic level you can also swap one known discipline for another (Features tab)."};
+      if(ordK&&!bon.filter(Boolean).length) sec.mbonus={title:"Bonus Disciplines ("+ordK+")",slots:2,fields:["mysBonusDisc.0","mysBonusDisc.1"],opts:MYS_D_ORDER_LIST(ordK).map(n=>({v:n,l:n})),note:"Two additional disciplines chosen from your order's list."};
     }
     if(cls==="Warlock"){
       if(lvlN>=3&&!char.warBoon) sec.boon={title:"Pact Boon",slots:1,opts:WAR_BOONS.map(b=>({v:b.n,l:b.n}))};
@@ -5160,7 +5425,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
     if(lvlN===20&&!char.wizSignature1&&!char.wizSignature2&&bookAt(3).length) sec.sig={title:"Signature Spell",slots:2,fields:["wizSignature1","wizSignature2"],opts:bookAt(3),note:"Two 3rd-level spells from your spellbook; each is cast once per short or long rest without a slot."};
     if(subW==="School of Illusion (Wizard)"&&lvlN>=2&&!char.wizImprovedCantrip&&knownNow.has("Minor Illusion")) sec.imi={title:"Improved Minor Illusion cantrip",slots:1,fields:["wizImprovedCantrip"],opts:(wizSp.cantrips||[]).filter(x=>!knownNow.has(x)).slice().sort().map(x=>({v:x,l:x})),note:"You already know Minor Illusion, so you learn a different wizard cantrip instead."};
   }
-  Object.keys(sec).forEach(k=>{ items.push({k:"pk_"+k,t:"Choose "+(sec[k].slots>1?sec[k].slots+" "+(({inv:"Eldritch Invocations",exp:"Expertise skills",meta:"Metamagic options",man:"Maneuvers",aaShot:"Arcane Shots",wbook:"spellbook spells",sig:"Signature Spells",artinf:"Artificer Infusions"})[k]||sec[k].title):sec[k].title),tab:"features",sec:k}); });
+  Object.keys(sec).forEach(k=>{ items.push({k:"pk_"+k,t:"Choose "+(sec[k].slots>1?sec[k].slots+" "+(({inv:"Eldritch Invocations",exp:"Expertise skills",meta:"Metamagic options",man:"Maneuvers",aaShot:"Arcane Shots",wbook:"spellbook spells",sig:"Signature Spells",artinf:"Artificer Infusions",mtal:"Psionic Talents",mdisc:"Psionic Disciplines",mbonus:"Bonus Disciplines"})[k]||sec[k].title):sec[k].title),tab:"features",sec:k}); });
   items.push({k:"ft",t:"Review the new "+cls+" features",tab:"features"});
   const btn = (on)=>({fontSize:12,fontWeight:700,padding:"6px 12px",borderRadius:8,border:"1px solid "+(on?"var(--accent)":"var(--border)"),background:on?"rgba(var(--accent-rgb),0.15)":"var(--input)",color:on?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"});
   const apply = (after)=>{ if(hpGain==null) return; onApply(cls,newClsLvl,hpGain,after,(subCanPick&&subPick)?{field:subField,value:subPick}:null,(asiCanPick&&asiVal)?{key:asiKey,value:asiVal}:null,[...cPicks,...sPicks,...Object.keys(sec).filter(k=>sec[k].spell).flatMap(k=>pk[k]||[])].filter(Boolean),{...pk,_cls:cls,_fields:Object.fromEntries(Object.keys(sec).filter(k=>sec[k].fields).map(k=>[k,sec[k].fields]))}); };
@@ -6645,6 +6910,223 @@ function App() {
     );
   };
   const sorcNote = (txt)=><div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,marginTop:6}}><span>✨</span><span>{txt}</span></div>;
+  // ===== MYSTIC — Psionics (shared by Features + Rounds) =====
+  const mysLvl = char.charClass==="Mystic" ? MYS_LVL(char) : 0;
+  const mysLvlI = Math.min(20,Math.max(1,mysLvl));
+  const mysPsiMax = mysLvl>0 ? MYS_PSI[mysLvlI-1] : 0;
+  const mysLimit = mysLvl>0 ? MYS_LIMIT[mysLvlI-1] : 0;
+  const mysPsiUsedN = Math.min(mysPsiMax, char.mysPsiUsed||0);
+  const mysPsiLeft = mysPsiMax - mysPsiUsedN;
+  const mysPool = char.mysMasteryPool||0;
+  const mysMasteryMax = mysLvl>=17?4:mysLvl>=15?3:mysLvl>=13?2:mysLvl>=11?1:0;
+  const mysTalSlots = mysLvl>0 ? MYS_TALENTS_KNOWN[mysLvlI-1] : 0;
+  const mysDiscSlots = mysLvl>0 ? MYS_DISC_KNOWN[mysLvlI-1] : 0;
+  const mysKnownTal = (Array.isArray(char.mysTalents)?char.mysTalents:[]).slice(0,mysTalSlots).filter(n=>n&&MYS_TAL[n]);
+  const mysMainDisc = (Array.isArray(char.mysDisc)?char.mysDisc:[]).slice(0,mysDiscSlots).filter(n=>n&&MYS_D[n]);
+  const mysBonusDiscK = (Array.isArray(char.mysBonusDisc)?char.mysBonusDisc:[]).slice(0,2).filter(n=>n&&MYS_D[n]);
+  const mysKnownDisc = [...new Set([...mysMainDisc,...mysBonusDiscK])];
+  const [mysSpend,setMysSpend] = useState({});
+  const [mysPayHp,setMysPayHp] = useState(false);
+  const mysDC = ()=>8+pb+abilityMod(eff.INT||10);
+  const mysAtk = ()=>pb+abilityMod(eff.INT||10);
+  const mysParseCost = c=>{const m=/^(\d+)(?:-(\d+))?$/.exec(String(c||""));return m?{lo:+m[1],hi:m[2]?+m[2]:+m[1]}:null;};
+  const mysParseDmg = d=>{const p=String(d||"").split("|");return {ty:p[0]||"",base:p[1]||"",xtra:p[2]||"",per:p[3]||""};};
+  const mysActLbl = {A:"Action",B:"Bonus action",R:"Reaction","-":"With an attack"};
+  const mysActCol = {A:"#6366f1",B:"#f97316",R:"var(--green)","-":"var(--muted)"};
+  const mysFocusBonus = (type,isTalent)=>{
+    let b=0;
+    if(char.mysFocus==="Mastery of Fire"&&type==="fire") b+=2;
+    if(isTalent&&char.mysFocus==="Psychic Assault"&&type==="psychic") b+=2;
+    return b;
+  };
+  const mysRollDice = (label,g,flat,type,bonus,extra)=>{
+    const sides=Object.keys(g).map(Number).filter(s=>g[s]>0);
+    const rolls=[]; sides.forEach(s=>{for(let i=0;i<g[s];i++) rolls.push(Math.floor(Math.random()*s)+1);});
+    const fb=(flat||0)+(bonus||0);
+    const total=rolls.reduce((a,b)=>a+b,0)+fb;
+    const dice=sides.map(s=>g[s]+"d"+s).join("+")+(flat?"+"+flat:"");
+    const s0=sides[0]||1;
+    const {half,...ex2}=(extra||{});
+    if(ex2.saveType){ if(half){ ex2.saveHalf=Math.floor(total/2); } else { ex2.saveHalf=null; ex2.noHalf=true; } }
+    setSkillRoll({label:label+" — "+dice+(bonus?"+"+bonus:"")+(type?" "+type:""),roll:rolls[0]||total,bonus:fb,total,allDmgRolls:rolls,dmgRolls:rolls,dmgTotal:total,dmgBonus:fb,dmgType:type,dmgDice:dice,diceSides:s0,baseDiceCount:rolls.length,isCrit:false,isFail:false,sides:s0,r1:rolls[0]||0,r2:null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,spiritShield:false,...ex2});
+  };
+  const mysAddDice = (g,str,mult)=>{const d=mysDice(str);if(!d||!mult)return 0;if(d.f)return d.f*mult;g[d.s]=(g[d.s]||0)+d.n*mult;return 0;};
+  const mysDiceStr = (g,flat)=>Object.keys(g).map(Number).filter(s=>g[s]>0).map(s=>g[s]+"d"+s).join("+")+(flat?(Object.keys(g).length?"+":"")+flat:"");
+  // spend: mode "psi" (normal pool), "special" (Psionic Mastery pool), "hp" (Consumptive Power)
+  const mysSpendNow = (name,n,conc,mode)=>{
+    setCharSaving(p=>{
+      const u={...p};
+      if(mode==="special") u.mysMasteryPool=Math.max(0,(p.mysMasteryPool||0)-n);
+      else if(mode==="hp"){ u.hp={...p.hp,max:Math.max(1,(p.hp?.max||0)-n),current:Math.max(0,(p.hp?.current||0)-n)}; u.mysHpLost=(p.mysHpLost||0)+n; u.mysConsumeUsed=true; }
+      else u.mysPsiUsed=Math.min(mysPsiMax,(p.mysPsiUsed||0)+n);
+      if(mode!=="hp") u.mysLastSpent=n;
+      if(conc) u.concentrating=name;
+      return u;
+    });
+    if(mode==="hp") setMysPayHp(false);
+  };
+  // save-vs-DC strip shared by talents and discipline options (convention 3)
+  const mysSaveStrip = (skey,abl,half,hasDmg,rollBtn)=>{
+    const res=char.saveResults?.[skey];
+    const setRes=v=>setCharSaving(p=>({...p,saveResults:{...(p.saveResults||{}),[skey]:v}}));
+    const clr=()=>setCharSaving(p=>{const n={...(p.saveResults||{})};delete n[skey];return {...p,saveResults:n};});
+    return (
+      <div style={{marginTop:5}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:4}}>
+          <div style={{display:"flex",gap:4,alignItems:"center",flexWrap:"wrap"}}>
+            <span style={{fontSize:9,color:"var(--red)",fontWeight:700}}>{abl} save DC {mysDC()}</span>
+            <button style={{fontSize:9,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid "+(res==="success"?"rgba(34,197,94,0.5)":"rgba(34,197,94,0.3)"),background:res==="success"?"rgba(34,197,94,0.18)":"rgba(34,197,94,0.08)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();setRes("success");}}>✓ Succeeded</button>
+            <button style={{fontSize:9,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid "+(res==="fail"?"rgba(239,68,68,0.5)":"rgba(239,68,68,0.3)"),background:res==="fail"?"rgba(239,68,68,0.18)":"rgba(239,68,68,0.08)",color:"var(--red)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();setRes("fail");}}>✗ Failed</button>
+            {res&&<button style={{fontSize:8,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",padding:0,fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();clr();}}>↺ Clear</button>}
+          </div>
+          {rollBtn}
+        </div>
+        {res==="success"&&<div style={{fontSize:9,color:"var(--green)",marginTop:4}}>{hasDmg?(half?"Creature succeeded — takes half damage.":"Creature succeeded — takes no damage."):"Creature succeeded — resists the effect."}</div>}
+        {res==="fail"&&<div style={{fontSize:9,color:"var(--red)",marginTop:4}}>{hasDmg?"Creature failed — takes full damage and the effect applies.":"Creature failed — the effect applies."}</div>}
+      </div>
+    );
+  };
+  // one effect option of a discipline
+  const mysOptRow = (dName,opt,filt)=>{
+    const [oName,cost,conc,act,text,dmgS,saveS,ex0]=opt; const ex=ex0||{};
+    if(filt&&act!==filt&&!(filt==="A"&&act==="-")) return null;
+    const key=dName+"|"+oName;
+    const info=mysParseCost(cost); const dm=mysParseDmg(dmgS);
+    const sv=String(saveS||"").match(/^([A-Z]{3})(\/h)?$/); const abl=sv?sv[1]:""; const half=!!(sv&&sv[2]);
+    const multi=ex.multi;
+    const msel=(mysSpend[key+"|m"]||[]);
+    const mCost=multi?msel.reduce((a,i)=>a+(multi[i]?multi[i][1]:0),0):0;
+    const hasX=!!dm.xtra;
+    const hi0=info?(info.hi>info.lo?info.hi:(hasX?Math.max(info.lo,mysLimit):info.lo)):0;
+    const hi=info?Math.min(hi0,mysLimit):0;
+    const usable=multi?true:(info&&info.lo<=mysLimit);
+    const n=multi?mCost:(info?Math.min(Math.max(mysSpend[key]||info.lo,info.lo),Math.max(info.lo,hi)):0);
+    const canSet=!multi&&info&&hi>info.lo;
+    const g={}; let flat=0, type=dm.ty;
+    if(ex.lut){ flat+=mysAddDice(g,ex.lut[n],1); type=ex.lutTy||type; }
+    else if(ex.heal){ flat+=mysAddDice(g,ex.heal,n); type="healing"; }
+    else if(ex.rl){ flat+=mysAddDice(g,ex.rl,n); type=""; }
+    else { flat+=mysAddDice(g,dm.base,1); flat+=mysAddDice(g,dm.per,n); flat+=mysAddDice(g,dm.xtra,Math.max(0,n-(info?info.lo:0))); }
+    const perHit=!!(ex.th&&dm.base);
+    const hasRoll=(Object.keys(g).length>0||flat>0)&&!perHit&&!multi;
+    const bonus=hasRoll?mysFocusBonus(type,false):0;
+    const dice=hasRoll?mysDiceStr(g,flat):"";
+    const rollLbl=ex.rl?"HP worth of creatures":(type==="healing"?"healing":type||"damage");
+    const hasCost=cost!==""||!!multi;
+    const hpArmed=mysPayHp&&mysLvl>=10&&!char.mysConsumeUsed;
+    const mode=hpArmed?"hp":"psi";
+    const payOk=usable&&n>0&&(mode==="hp"?((char.hp?.current||0)>n):mysPsiLeft>=n);
+    const spOk=usable&&n>0&&mysPool>=n&&(act==="A"||act==="B");
+    const doRoll=(m)=>{
+      if(hasRoll){
+        mysRollDice(oName,g,flat,type,bonus,abl?{saveDC:mysDC(),saveType:abl,half}:{});
+      }
+    };
+    const fire=(m)=>{
+      mysSpendNow(oName,n,!!conc,m);
+      if(ex.th) setCharSaving(p=>({...p,hp:{...p.hp,temp:Math.max(p.hp?.temp||0,ex.th)}}));
+      doRoll(m);
+    };
+    const rollCol=dmgTypeColor(type==="healing"?"healing":type||"");
+    const useLbl=(hpArmed?"HP":"psi");
+    const mainBtn=(
+      <span style={{display:"inline-flex",gap:5,alignItems:"center",flexWrap:"wrap",justifyContent:"flex-end"}}>
+        {hasCost&&<button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+(payOk&&hasRoll?rollCol.border:"rgba(var(--accent-rgb),0.4)"),background:payOk?(hasRoll?rollCol.bg:"rgba(var(--accent-rgb),0.12)"):"var(--input)",color:payOk?(hasRoll?rollCol.fg:"var(--accent)"):"var(--muted)",cursor:payOk?"pointer":"not-allowed",opacity:payOk?1:0.6,fontFamily:"inherit"}} disabled={!payOk} onClick={e=>{e.stopPropagation();fire(mode);}}>{hasRoll?"🎲 "+dice+(bonus?"+"+bonus:"")+" "+rollLbl+" · ":"Use · "}{n} {useLbl}</button>}
+        {hasCost&&spOk&&<button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.4)",background:"rgba(var(--accent-rgb),0.12)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();fire("special");}}>Special · {n}</button>}
+      </span>
+    );
+    return (
+      <div key={key} style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,padding:"6px 8px",marginTop:4}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",marginBottom:2}}>
+          <span style={{fontSize:11,fontWeight:700,color:"var(--accent)"}}>{oName}</span>
+          {hasCost&&<span className="ft-note-tag" style={{fontSize:9}}>{info&&info.hi>info.lo?info.lo+"–"+info.hi:(multi?"per effect":info?info.lo:cost)} psi</span>}
+          <span className="ft-note-tag" style={{fontSize:9,color:mysActCol[act],borderColor:mysActCol[act]}}>{mysActLbl[act]||act}</span>
+          {conc&&<span className="ft-note-tag" style={{fontSize:9}}>conc., {conc}</span>}
+          {ex.atk&&<span className="ft-note-tag" style={{fontSize:9}}>Attack +{mysAtk()}</span>}
+        </div>
+        <div style={{fontSize:11,color:"var(--muted)",lineHeight:1.5}}>{text}</div>
+        {multi&&(
+          <div style={{display:"flex",flexWrap:"wrap",gap:4,marginTop:5}}>
+            {multi.map((m,i)=>{const on=msel.includes(i);return(
+              <button key={m[0]} className="ft-note-tag" title={m[2]} style={{fontSize:10,cursor:"pointer",background:on?"rgba(var(--accent-rgb),0.18)":"var(--input)",borderColor:on?"var(--accent)":"var(--border)",color:on?"var(--accent)":"var(--muted)",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();setMysSpend(p=>({...p,[key+"|m"]:on?msel.filter(x=>x!==i):[...msel,i]}));}}>{m[0]} ({m[1]})</button>
+            );})}
+          </div>
+        )}
+        {multi&&msel.length>0&&<div style={{display:"flex",flexDirection:"column",gap:2,marginTop:5,paddingLeft:10}}>{msel.map(i=><div key={i} style={{display:"flex",gap:6,fontSize:11}}><span>•</span><span style={{color:"var(--muted)"}}><b style={{color:"var(--accent)"}}>{multi[i][0]}</b> — {multi[i][2]}</span></div>)}</div>}
+        {perHit&&<div style={{display:"flex",justifyContent:"flex-end",marginTop:4}}><button style={{fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid "+dmgTypeColor(type).border,background:dmgTypeColor(type).bg,color:dmgTypeColor(type).fg,cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();mysRollDice(oName+" (per hit)",g,flat,type,0,{});}}>🎲 {mysDiceStr(g,flat)} {type} per hit</button></div>}
+        {canSet&&(
+          <div style={{display:"flex",alignItems:"center",gap:6,marginTop:5}}>
+            <span style={{fontSize:10,color:"var(--muted)",fontWeight:700}}>Psi to spend</span>
+            <button style={{...sorcLink,fontSize:14,padding:"0 6px"}} onClick={e=>{e.stopPropagation();setMysSpend(p=>({...p,[key]:Math.max(info.lo,n-1)}));}}>−</button>
+            <span style={{fontSize:12,fontWeight:700,color:"var(--accent)",minWidth:14,textAlign:"center"}}>{n}</span>
+            <button style={{...sorcLink,fontSize:14,padding:"0 6px"}} onClick={e=>{e.stopPropagation();setMysSpend(p=>({...p,[key]:Math.min(hi,n+1)}));}}>+</button>
+            {hasX&&<span style={{fontSize:10,color:"var(--subtle)"}}>extra points add damage</span>}
+          </div>
+        )}
+        {!usable&&<div style={{fontSize:10,color:"var(--red)",marginTop:4}}>Costs more than your psi limit ({mysLimit}).</div>}
+        {abl?mysSaveStrip("mys_"+key,abl,half,hasRoll,mainBtn)
+          :(hasCost?<div style={{display:"flex",justifyContent:"flex-end",marginTop:5}}>{mainBtn}</div>:null)}
+        {ex.th&&<div style={{fontSize:9,color:"var(--muted)",marginTop:3}}>Using this sets your temporary hit points to {ex.th} if that is higher than what you have.</div>}
+        {ex.thp&&<div style={{fontSize:9,color:"var(--muted)",marginTop:3}}>Each target gains {ex.thp*n} temporary hit points.</div>}
+      </div>
+    );
+  };
+  // a whole discipline: psychic focus + its option rows (filt limits to one action type for Rounds)
+  const mysDiscCard = (dName,filt)=>{
+    const d=MYS_D[dName]; if(!d) return null;
+    const focused=char.mysFocus===dName;
+    return (
+      <div key={dName} style={{marginTop:6}} onClick={e=>e.stopPropagation()}>
+        {!filt&&<div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+          <span style={{fontSize:11,fontWeight:700,color:"var(--accent)"}}>{dName}</span>
+          <span className="ft-note-tag" style={{fontSize:9}}>{d.o}</span>
+        </div>}
+        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8,marginTop:3}}>
+          <div style={{fontSize:11,color:"var(--muted)",lineHeight:1.5}}><b style={{color:focused?"var(--green)":"var(--text)"}}>Psychic focus.</b> {d.f}</div>
+          {!filt&&(focused
+            ?<button style={sorcLink} onClick={e=>{e.stopPropagation();setF("mysFocus","");}}>↺ End focus</button>
+            :<button style={{...sorcBtn,whiteSpace:"nowrap"}} onClick={e=>{e.stopPropagation();setF("mysFocus",dName);}}>Focus</button>)}
+        </div>
+        {d.x.map(o=>mysOptRow(dName,o,filt))}
+      </div>
+    );
+  };
+  // a psionic talent
+  const mysTalRow = (tName,filt)=>{
+    const t=MYS_TAL[tName]; if(!t) return null;
+    if(filt&&t.a!==filt) return null;
+    const tier=mysLvl>=17?4:mysLvl>=11?3:mysLvl>=5?2:1;
+    const type=t.ty==="choice"?(mysSpend.ebType||"fire"):(t.ty||"");
+    const bonus=(t.d?((mysLvl>=8?abilityMod(eff.INT||10):0)+mysFocusBonus(type,true)):0);
+    const dice=t.d?tier+"d"+t.d:"";
+    const skey="mys_tal_"+tName;
+    const col=dmgTypeColor(type);
+    const roll=t.d?<button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+col.border,background:col.bg,color:col.fg,cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();mysRollDice(tName,{[t.d]:tier},0,type,bonus,t.sv?{saveDC:mysDC(),saveType:t.sv,half:false}:{});}}>🎲 {dice}{bonus?(bonus>0?"+"+bonus:bonus):""} {type}</button>:null;
+    return (
+      <div key={tName} style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,padding:"6px 8px",marginTop:4}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",marginBottom:2}}>
+          <span style={{fontSize:11,fontWeight:700,color:"var(--accent)"}}>{tName}</span>
+          <span className="ft-note-tag" style={{fontSize:9}}>Talent · no psi</span>
+          <span className="ft-note-tag" style={{fontSize:9,color:mysActCol[t.a],borderColor:mysActCol[t.a]}}>{mysActLbl[t.a]}</span>
+        </div>
+        <div style={{fontSize:11,color:"var(--muted)",lineHeight:1.5}}>{t.t}</div>
+        {t.ty==="choice"&&<div style={{display:"flex",gap:4,flexWrap:"wrap",marginTop:5}}>{["acid","cold","fire","lightning","thunder"].map(x=>{const on=type===x;return <button key={x} className="ft-note-tag" style={{fontSize:10,cursor:"pointer",background:on?"rgba(var(--accent-rgb),0.18)":"var(--input)",borderColor:on?"var(--accent)":"var(--border)",color:on?"var(--accent)":"var(--muted)",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();setMysSpend(p=>({...p,ebType:x}));}}>{x}</button>;})}</div>}
+        {t.sv?mysSaveStrip(skey,t.sv.slice(0,3).toUpperCase(),false,!!t.d,roll):(roll&&<div style={{display:"flex",justifyContent:"flex-end",marginTop:5}}>{roll}</div>)}
+      </div>
+    );
+  };
+  const mysRecover = ()=>setCharSaving(p=>{const n=p.mysLastSpent||0;if(!n)return p;return {...p,hp:{...p.hp,current:Math.min(effHpMax,(p.hp?.current||0)+n)},mysLastSpent:0};});
+  const mysFeatNotes = (()=>{
+    if(!(char.charClass==="Mystic")) return {};
+    const o={
+      "Psychic Focus":"Choose one discipline you know and gain its psychic focus benefit. It lasts until you are incapacitated or pick a different focus with another bonus action. You can only have one focus at a time.",
+      "Mystical Recovery":"Right after you spend psi points on a discipline, regain hit points equal to the psi points you spent.",
+      "Psionic Mastery":"Gain special psi points that can be spent only on disciplines that take an action or bonus action, never mixed with your normal psi points. Unspent points are lost on a long rest."
+    };
+    Object.keys(MYS_TAL).forEach(k=>{o[k]=MYS_TAL[k].t;});
+    Object.keys(MYS_D).forEach(k=>{o[k]="Psionic discipline of the "+MYS_D[k].o+" order.";});
+    return o;
+  })();
   const sorcSetUsed = (v)=>setCharSaving(p=>({...p,sorcSPUsed:Math.max(0,Math.min(sorcSPMax,v))}));
   const sorcSpend = (n)=>setCharSaving(p=>({...p,sorcSPUsed:Math.min(sorcSPMax,(p.sorcSPUsed||0)+n)}));
   const sorcReadout = <span style={{fontSize:11,color:"var(--muted)",fontWeight:700,textTransform:"uppercase",letterSpacing:".05em"}}>Sorcery Points ({sorcSPLeft}/{sorcSPMax})</span>;
@@ -7339,7 +7821,7 @@ function App() {
  setF("deathSaves.successes", 0);
  setF("deathSaves.failures", 0);
  TRINKET_TXT.length=0;
- setCharSaving(p=>({...p, warInvUsed:{}, companions:(p.companions||[]).filter(c=>c.id!=="hexblade-specter"), saveResults:{}, durationCounters:{}, durationTimers:{}, spellSlotsUsed: Array(9).fill(0), sorcSPUsed:0, sorcCreatedSlots:Array(9).fill(0), wizArcRecoveryUsed:false, artFlashUsed:0, artStoredUsed:0, artRingUsed:false, wizArcRecSel:[0,0,0,0,0], wizSignatureUsed:[false,false], wizWardMade:false, wizWardHP:0, wizWardAmt:"", wizWardLast:"", wizWardAllyLast:"", wizBenignUsed:false, wizMinorConjOn:false, wizPortent:[], wizGazeOn:false, wizOverUses:0, wizOverArmed:false, wizOverBack:null, wizThirdEye:"", wizThirdEyeUsed:false, wizExpertPend:0, wizIllSelfUsed:false, wizShapeUsed:false,wizMindOn:false,wizSurges:1,wizSurgeArmed:false,wizSurgeTurn:false,wizDeflect:"",wizDeflectLock:false,wizAwakTypes:{},wizWordRoll:(p.wizLostBook||[]).length?p.wizWordRoll:0,...wizLostTick(p),wizMindFreeUsed:false,wizMindCastUsed:0,wizWordUsed:false,wizRitualUsed:false,wizScrollOn:false,wizScrollSpell:"", wizBladesongUsed:0, wizBladesongOn:false, wizSongDefLvl:0, wizCantripSwapUsed:false, wizStoneGone:false, wizMasterLast:"", wizRealityOn:false, sorcRestoUsed:false, warInvUsed:{}, warMasterUsed:false, warFeyUsed:false, warMistyUsed:false, warDelirUsed:false, warLuckUsed:false, warEntropicUsed:false, warHurlUsed:false, warHexUsed:false, warHexCurseOn:false, warTombOn:false, warTentOn:false, warTentUsed:0, warGenieFlyOn:false, warGenieFlyUsed:0, warIndestUsed:false, warDeathUsed:false, warBottleUsed:false, warBottleIn:false, warWishLeft:Math.max(0,(p.warWishLeft||0)-1), warGraspUsed:false, warPlungeUsed:false, warTalismanUsed:0, warBondUsed:0, warTalSaveUsed:0, warSpecterUsed:false, warHealUsed:0, warSearUsed:false, psionicFreeCast:"", sorcDracResistOn:false, sorcTidesUsed:false, sorcBalUsed:0, sorcBastionDice:0, sorcTranceUsed:false, sorcTranceOn:false, sorcCavalcadeUsed:false, sorcImplosionUsed:false, sorcTelepathyOn:false, sorcRevOn:false, sorcRevOpts:[], sorcRevPick:[], sorcWindUsed:false, sorcWindActive:false, sorcGraveUsed:false, sorcHoundOn:false, sorcUmbralOn:false, sorcFavoredUsed:false, sorcUnearthlyUsed:false, sorcOtherWingsActive:false, sorcDragonWingsActive:false, sorcPresenceOn:false, mysticArcanum:{}, inspirationActive: false, breathWeaponUsed: false, rageUsed:0, relentlessRageDC:10, relentlessRageResult:null, actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, beastSoul:"", infectiousFuryUsed:0, huntUsed:0, magicAwarenessUsed:0, bolsteringMagicUsed:0, bolsteringSlotUsed:false, bolsteringSlotRoll:0, bolsteringSlotChosen:0, zealousPresenceUsed:0, healerFeatUsed:false, inspiringLeaderUsed:false, luckyPointsUsed:[false,false,false], miSpellUsed:false, maSDUsed:false, aiSpellUsed:false, ftMistyStepUsed:false, ftSpellUsed:false, stInvisUsed:false, stSpellUsed:false, tpDetectUsed:false, dhmLevitateUsed:false, dhmDispelUsed:false, fadeAwayUsed:false, ftpMistyUsed:false, orcishFuryUsed:false, wemLongstriderUsed:false, wemPassUsed:false, mmSPUsed:[false,false], bardInspirationUsed:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, clericCDUsed:0, clericDIUsed:false, clericVisionsUsed:false, clericWardingFlareUsed:0, clericWrathStormUsed:0, clericWarPriestUsed:0, clericEmbodimentUsed:0, clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidCombatWildShapeUsed:false, druidNaturalRecoverySpent:0, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarryFormActive:false, druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFaithfulSummonsBeast1:"", druidFaithfulSummonsBeast2:"", druidFaithfulSummonsBeast3:"", druidFaithfulSummonsBeast4:"", druidFungalInfestationUsed:0, monkKiUsed:0, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkUltimateMercyUsed:false, paladinAvengingAngelActive:false, paladinPeerlessAthleteActive:false, paladinLOHSpent:0, paladinDivineSenseUsed:0, paladinCDUsed:0, paladinVowActive:false, rogueStrokeOfLuckUsed:false, rogueSpellThiefUsed:false,rogueSpellThiefSpell:"",rogueSpellThiefQ:"", rogueVersatileOn:false, rogueAssassinateAdv:false, rogueSupremeSneakOn:false, rogueImpostorOn:false, rogueAssassinateSurprised:false, rogueInsightfulOn:false, rogueUnerringEyeUsed:0, rogueAmbushMarked:false, rogueSwashPanacheOn:false, rogueMasterDuelistUsed:false, roguePhantomWailsUsed:0, roguePhantomGhostWalkUsed:false, roguePhantomGhostOn:false, roguePhantomProf:"", roguePhantomTrinkets:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?1:(p.roguePhantomTrinkets||0)),roguePhantomTrinketNames:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?["Free trinket - long rest"]:(p.roguePhantomTrinketNames||[])), rogueSoulDiceUsed:0, rogueSoulRegainUsed:false, rogueSoulVeilUsed:false, rogueSoulRendUsed:false, rogueSoulWhisperUsed:false, paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinHarnessUsed:0, paladinCleansingTouchUsed:0, rangerHideActive:false, rangerMADefActive:false, rangerFeyReinforcementsUsed:false, rangerMistyWandererUsed:0, rangerWrithingTideUsed:0, rangerSwarmDispersalUsed:0, rangerDreadAmbusherUsed:false, rangerDetectPortalUsed:false, rangerEtherealStepUsed:false, rangerPlanarMarked:false, rangerNemesisUsed:false, rangerSlayersPreyOn:false, rangerHuntersSenseUsed:0, paladinGloriousDefenseUsed:0, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, companions:(p.companions||[]).filter(c=>c.id!=="wildshape-form"&&c.id!==HOUND_ID&&!(c.id||"").toString().startsWith("fungal-zombie-")&&!(c.id||"").toString().startsWith("faithfulsummons-"))}));
+ setCharSaving(p=>({...p, warInvUsed:{}, companions:(p.companions||[]).filter(c=>c.id!=="hexblade-specter"), saveResults:{}, durationCounters:{}, durationTimers:{}, spellSlotsUsed: Array(9).fill(0), sorcSPUsed:0, sorcCreatedSlots:Array(9).fill(0), wizArcRecoveryUsed:false, artFlashUsed:0, mysPsiUsed:0, mysConsumeUsed:false, mysMasteryUsed:0, mysMasteryPool:0, ...(p.mysHpLost?{hp:{...p.hp,max:(p.hp?.max||0)+p.mysHpLost,current:(p.hp?.max||0)+p.mysHpLost},mysHpLost:0}:{}), artStoredUsed:0, artRingUsed:false, wizArcRecSel:[0,0,0,0,0], wizSignatureUsed:[false,false], wizWardMade:false, wizWardHP:0, wizWardAmt:"", wizWardLast:"", wizWardAllyLast:"", wizBenignUsed:false, wizMinorConjOn:false, wizPortent:[], wizGazeOn:false, wizOverUses:0, wizOverArmed:false, wizOverBack:null, wizThirdEye:"", wizThirdEyeUsed:false, wizExpertPend:0, wizIllSelfUsed:false, wizShapeUsed:false,wizMindOn:false,wizSurges:1,wizSurgeArmed:false,wizSurgeTurn:false,wizDeflect:"",wizDeflectLock:false,wizAwakTypes:{},wizWordRoll:(p.wizLostBook||[]).length?p.wizWordRoll:0,...wizLostTick(p),wizMindFreeUsed:false,wizMindCastUsed:0,wizWordUsed:false,wizRitualUsed:false,wizScrollOn:false,wizScrollSpell:"", wizBladesongUsed:0, wizBladesongOn:false, wizSongDefLvl:0, wizCantripSwapUsed:false, wizStoneGone:false, wizMasterLast:"", wizRealityOn:false, sorcRestoUsed:false, warInvUsed:{}, warMasterUsed:false, warFeyUsed:false, warMistyUsed:false, warDelirUsed:false, warLuckUsed:false, warEntropicUsed:false, warHurlUsed:false, warHexUsed:false, warHexCurseOn:false, warTombOn:false, warTentOn:false, warTentUsed:0, warGenieFlyOn:false, warGenieFlyUsed:0, warIndestUsed:false, warDeathUsed:false, warBottleUsed:false, warBottleIn:false, warWishLeft:Math.max(0,(p.warWishLeft||0)-1), warGraspUsed:false, warPlungeUsed:false, warTalismanUsed:0, warBondUsed:0, warTalSaveUsed:0, warSpecterUsed:false, warHealUsed:0, warSearUsed:false, psionicFreeCast:"", sorcDracResistOn:false, sorcTidesUsed:false, sorcBalUsed:0, sorcBastionDice:0, sorcTranceUsed:false, sorcTranceOn:false, sorcCavalcadeUsed:false, sorcImplosionUsed:false, sorcTelepathyOn:false, sorcRevOn:false, sorcRevOpts:[], sorcRevPick:[], sorcWindUsed:false, sorcWindActive:false, sorcGraveUsed:false, sorcHoundOn:false, sorcUmbralOn:false, sorcFavoredUsed:false, sorcUnearthlyUsed:false, sorcOtherWingsActive:false, sorcDragonWingsActive:false, sorcPresenceOn:false, mysticArcanum:{}, inspirationActive: false, breathWeaponUsed: false, rageUsed:0, relentlessRageDC:10, relentlessRageResult:null, actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, beastSoul:"", infectiousFuryUsed:0, huntUsed:0, magicAwarenessUsed:0, bolsteringMagicUsed:0, bolsteringSlotUsed:false, bolsteringSlotRoll:0, bolsteringSlotChosen:0, zealousPresenceUsed:0, healerFeatUsed:false, inspiringLeaderUsed:false, luckyPointsUsed:[false,false,false], miSpellUsed:false, maSDUsed:false, aiSpellUsed:false, ftMistyStepUsed:false, ftSpellUsed:false, stInvisUsed:false, stSpellUsed:false, tpDetectUsed:false, dhmLevitateUsed:false, dhmDispelUsed:false, fadeAwayUsed:false, ftpMistyUsed:false, orcishFuryUsed:false, wemLongstriderUsed:false, wemPassUsed:false, mmSPUsed:[false,false], bardInspirationUsed:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, clericCDUsed:0, clericDIUsed:false, clericVisionsUsed:false, clericWardingFlareUsed:0, clericWrathStormUsed:0, clericWarPriestUsed:0, clericEmbodimentUsed:0, clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidCombatWildShapeUsed:false, druidNaturalRecoverySpent:0, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarryFormActive:false, druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFaithfulSummonsBeast1:"", druidFaithfulSummonsBeast2:"", druidFaithfulSummonsBeast3:"", druidFaithfulSummonsBeast4:"", druidFungalInfestationUsed:0, monkKiUsed:0, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkUltimateMercyUsed:false, paladinAvengingAngelActive:false, paladinPeerlessAthleteActive:false, paladinLOHSpent:0, paladinDivineSenseUsed:0, paladinCDUsed:0, paladinVowActive:false, rogueStrokeOfLuckUsed:false, rogueSpellThiefUsed:false,rogueSpellThiefSpell:"",rogueSpellThiefQ:"", rogueVersatileOn:false, rogueAssassinateAdv:false, rogueSupremeSneakOn:false, rogueImpostorOn:false, rogueAssassinateSurprised:false, rogueInsightfulOn:false, rogueUnerringEyeUsed:0, rogueAmbushMarked:false, rogueSwashPanacheOn:false, rogueMasterDuelistUsed:false, roguePhantomWailsUsed:0, roguePhantomGhostWalkUsed:false, roguePhantomGhostOn:false, roguePhantomProf:"", roguePhantomTrinkets:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?1:(p.roguePhantomTrinkets||0)),roguePhantomTrinketNames:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?["Free trinket - long rest"]:(p.roguePhantomTrinketNames||[])), rogueSoulDiceUsed:0, rogueSoulRegainUsed:false, rogueSoulVeilUsed:false, rogueSoulRendUsed:false, rogueSoulWhisperUsed:false, paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinHarnessUsed:0, paladinCleansingTouchUsed:0, rangerHideActive:false, rangerMADefActive:false, rangerFeyReinforcementsUsed:false, rangerMistyWandererUsed:0, rangerWrithingTideUsed:0, rangerSwarmDispersalUsed:0, rangerDreadAmbusherUsed:false, rangerDetectPortalUsed:false, rangerEtherealStepUsed:false, rangerPlanarMarked:false, rangerNemesisUsed:false, rangerSlayersPreyOn:false, rangerHuntersSenseUsed:0, paladinGloriousDefenseUsed:0, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, companions:(p.companions||[]).filter(c=>c.id!=="wildshape-form"&&c.id!==HOUND_ID&&!(c.id||"").toString().startsWith("fungal-zombie-")&&!(c.id||"").toString().startsWith("faithfulsummons-"))}));
  setF("wisSpellUsed_ConsultTheSpirits", false);
  setF("libItemState", resetLibItemUses(char, libEntries, "long"));
  setF("fighterIndomitableUsed", 0);
@@ -12751,6 +13233,143 @@ function App() {
                                           / {mxA}
                                         </span>
                                         <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>+{n} to all saving throws</span>
+                                      </div>
+                                    );
+                                  })()}
+                                  {feat==="Psionics"&&char.charClass==="Mystic"&&(()=>{
+                                    const setArr=(base,i,v)=>setCharSaving(p=>{const a=Array.isArray(p[base])?[...p[base]]:[];a[i]=v;return {...p,[base]:a};});
+                                    const takenT=new Set(mysKnownTal), takenD=new Set(mysKnownDisc);
+                                    const pct=mysPsiMax>0?Math.round(100*mysPsiLeft/mysPsiMax):0;
+                                    const hpPay=mysLvl>=10&&!char.mysConsumeUsed;
+                                    const focD=char.mysFocus&&MYS_D[char.mysFocus]?char.mysFocus:"";
+                                    const slotSel=(base,i,names,cur,ph)=>(
+                                      <select className="ri-sel" value={cur||""} onChange={e=>setArr(base,i,e.target.value)} style={{borderColor:"rgba(var(--accent-rgb),0.4)",color:cur?"var(--accent)":"var(--subtle)",width:"100%"}}>
+                                        <option value="">{ph}</option>
+                                        {names.filter(n=>n===cur||!(base==="mysTalents"?takenT:takenD).has(n)).map(n=><option key={n} value={n}>{base==="mysDisc"?n+" ("+MYS_D[n].o+")":n}</option>)}
+                                      </select>
+                                    );
+                                    return (
+                                      <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:10}} onClick={e=>e.stopPropagation()}>
+                                        <div style={{display:"flex",flexDirection:"column",gap:5}}>
+                                          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                                            <span style={sorcLbl}>Psi points ({mysPsiLeft}/{mysPsiMax})</span>
+                                            <span style={{display:"inline-flex",alignItems:"center",gap:8}}>
+                                              <span className="ft-note-tag" style={{fontSize:10}}>Limit {mysLimit} per use</span>
+                                              {mysPsiUsedN>0&&<button style={sorcLink} onClick={e=>{e.stopPropagation();setF("mysPsiUsed",0);}}>↺ Reset</button>}
+                                            </span>
+                                          </div>
+                                          <div style={{height:8,borderRadius:4,background:"var(--input)",border:"1px solid var(--border)",overflow:"hidden"}}><div style={{width:pct+"%",height:"100%",background:"var(--accent)"}}/></div>
+                                          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                                            <span style={{display:"inline-flex",alignItems:"center",gap:6}}>
+                                              <button style={mysPsiUsedN<mysPsiMax?sorcBtn:sorcOffBtn} disabled={mysPsiUsedN>=mysPsiMax} onClick={e=>{e.stopPropagation();setF("mysPsiUsed",Math.min(mysPsiMax,mysPsiUsedN+1));}}>−1 psi</button>
+                                              <button style={mysPsiUsedN>0?sorcBtn:sorcOffBtn} disabled={mysPsiUsedN<=0} onClick={e=>{e.stopPropagation();setF("mysPsiUsed",Math.max(0,mysPsiUsedN-1));}}>+1 psi</button>
+                                            </span>
+                                            {mysLvl>=2&&(char.mysLastSpent||0)>0&&<button style={sorcBtn} onClick={e=>{e.stopPropagation();mysRecover();}}>Mystical Recovery · +{char.mysLastSpent} HP</button>}
+                                          </div>
+                                          {hpPay&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                                            <span style={{fontSize:11,color:"var(--muted)"}}>Consumptive Power: pay a discipline's cost with hit points</span>
+                                            <button style={mysPayHp?{...sorcBtn,background:"rgba(var(--accent-rgb),0.28)"}:sorcBtn} onClick={e=>{e.stopPropagation();setMysPayHp(!mysPayHp);}}>{mysPayHp?"✓ Next discipline costs HP":"Pay next with HP"}</button>
+                                          </div>}
+                                          {mysPool>0&&<div style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Special psi points: {mysPool} (action or bonus action disciplines only)</div>}
+                                        </div>
+                                        <div>
+                                          <div style={{...sorcLbl,marginBottom:4}}>Psychic focus</div>
+                                          {focD
+                                            ?<div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8}}>
+                                              <span style={{fontSize:11,color:"var(--muted)",lineHeight:1.5}}><b style={{color:"var(--green)"}}>{focD}.</b> {MYS_D[focD].f}</span>
+                                              <button style={sorcLink} onClick={e=>{e.stopPropagation();setF("mysFocus","");}}>↺ End focus</button>
+                                            </div>
+                                            :<span style={{fontSize:11,color:"var(--subtle)"}}>No focus active. Use a bonus action to pick one of your disciplines below.</span>}
+                                        </div>
+                                        <div>
+                                          <div style={{...sorcLbl,marginBottom:4}}>Psionic talents ({mysKnownTal.length}/{mysTalSlots})</div>
+                                          {Array.from({length:mysTalSlots}).map((_,i)=>{const cur=(Array.isArray(char.mysTalents)?char.mysTalents:[])[i]||"";return(
+                                            <div key={i} style={{marginTop:i?6:0}}>
+                                              {slotSel("mysTalents",i,Object.keys(MYS_TAL).sort(),cur,"-- Choose a talent --")}
+                                              {cur&&mysTalRow(cur)}
+                                            </div>
+                                          );})}
+                                        </div>
+                                        <div>
+                                          <div style={{...sorcLbl,marginBottom:4}}>Psionic disciplines ({mysMainDisc.length}/{mysDiscSlots})</div>
+                                          {Array.from({length:mysDiscSlots}).map((_,i)=>{const cur=(Array.isArray(char.mysDisc)?char.mysDisc:[])[i]||"";return(
+                                            <div key={i} style={{marginTop:i?8:0}}>
+                                              {slotSel("mysDisc",i,Object.keys(MYS_D).sort(),cur,"-- Choose a discipline --")}
+                                              {cur&&mysDiscCard(cur)}
+                                            </div>
+                                          );})}
+                                          {mysBonusDiscK.length>0&&<div style={{marginTop:10}}>
+                                            <div style={{...sorcLbl,marginBottom:4}}>Order bonus disciplines</div>
+                                            {mysBonusDiscK.map(n=><div key={n} style={{marginTop:6}}>{mysDiscCard(n)}</div>)}
+                                          </div>}
+                                        </div>
+                                        {sorcNote("When you gain a mystic level you can swap one discipline you know for another. Talents never take your psychic focus and cost no psi points.")}
+                                      </div>
+                                    );
+                                  })()}
+                                  {feat==="Mystic Order"&&char.charClass==="Mystic"&&(()=>{
+                                    const ords=libEntries.filter(e=>e.category==="Subclass"&&/\(Mystic\)\s*$/.test(e.title)).map(e=>e.title).sort();
+                                    const ordK=mysOrderKey(char.mysOrder||"");
+                                    const bon=Array.isArray(char.mysBonusDisc)?char.mysBonusDisc:[];
+                                    const setBon=(i,v)=>setCharSaving(p=>{const a=Array.isArray(p.mysBonusDisc)?[...p.mysBonusDisc]:[];a[i]=v;return {...p,mysBonusDisc:a};});
+                                    const ordEntry=libEntries.find(e=>e.title===char.mysOrder);
+                                    return (
+                                      <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:6}} onClick={e=>e.stopPropagation()}>
+                                        <select className="ri-sel" value={char.mysOrder||""} onChange={e=>setF("mysOrder",e.target.value)}
+                                          style={{borderColor:"rgba(var(--accent-rgb),0.4)",color:char.mysOrder?"var(--accent)":"var(--subtle)",width:"100%"}}>
+                                          <option value="">-- Choose a Mystic Order --</option>
+                                          {ords.map(a=><option key={a} value={a}>{a}</option>)}
+                                        </select>
+                                        {ordEntry&&<div style={{fontSize:11,color:"var(--muted)",lineHeight:1.5}}>{ordEntry.desc}</div>}
+                                        {ordK&&[0,1].map(i=>(
+                                          <select key={i} className="ri-sel" value={bon[i]||""} onChange={e=>setBon(i,e.target.value)} style={{borderColor:"rgba(var(--accent-rgb),0.4)",color:bon[i]?"var(--accent)":"var(--subtle)",width:"100%"}}>
+                                            <option value="">-- Bonus {ordK} discipline {i+1} --</option>
+                                            {MYS_D_ORDER_LIST(ordK).filter(n=>n===bon[i]||!bon.includes(n)).map(n=><option key={n} value={n}>{n}</option>)}
+                                          </select>
+                                        ))}
+                                        {ordK&&sorcNote("You learn two extra disciplines from your order's list at 1st level. They show under Psionics.")}
+                                        {ordK&&<div style={{fontSize:11,color:"var(--subtle)",fontStyle:"italic"}}>Full interactive cards for the order's own features (1st, 3rd, 6th and 14th level) haven't been built yet.</div>}
+                                      </div>
+                                    );
+                                  })()}
+                                  {feat==="Strength of Mind"&&char.charClass==="Mystic"&&(
+                                    <div style={{marginTop:8}} onClick={e=>e.stopPropagation()}>
+                                      <select className="ri-sel" value={char.mysStrSave||""} onChange={e=>setF("mysStrSave",e.target.value)}
+                                        style={{borderColor:"rgba(var(--accent-rgb),0.4)",color:char.mysStrSave?"var(--accent)":"var(--subtle)",width:"100%"}}>
+                                        <option value="">Wisdom saves (no change)</option>
+                                        {Object.entries({STR:"Strength",DEX:"Dexterity",CON:"Constitution",CHA:"Charisma"}).map(([k,v])=><option key={k} value={k}>{v} saves instead of Wisdom</option>)}
+                                      </select>
+                                      {sorcNote("Change this whenever you finish a short or long rest. It replaces your Wisdom save proficiency.")}
+                                    </div>
+                                  )}
+                                  {feat==="Potent Psionics"&&char.charClass==="Mystic"&&(
+                                    <div style={{marginTop:8}} onClick={e=>e.stopPropagation()}>
+                                      {buildWeaponRoller("mysPotentWeapon","Potent Psionics",undefined,{label:"Potent Psionics",icon:"🧠",sides:8,count:mysLvl>=14?2:1,type:"psychic",note:"If the attack hit — once per turn."})}
+                                      {sorcNote("You also add your Intelligence modifier ("+(abilityMod(eff.INT||10)>=0?"+":"")+abilityMod(eff.INT||10)+") to damage from psionic talents. It's applied in the talent rollers.")}
+                                    </div>
+                                  )}
+                                  {feat==="Consumptive Power"&&char.charClass==="Mystic"&&(
+                                    <div style={{marginTop:8,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}} onClick={e=>e.stopPropagation()}>
+                                      <span style={{fontSize:11,color:char.mysConsumeUsed?"var(--red)":"var(--green)",fontWeight:700}}>{char.mysConsumeUsed?"Used — max HP down "+(char.mysHpLost||0)+" until a long rest":"Available"}</span>
+                                      {char.mysConsumeUsed&&<button style={sorcLink} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,mysConsumeUsed:false}));}}>↺ Reset</button>}
+                                    </div>
+                                  )}
+                                  {feat==="Psionic Mastery"&&char.charClass==="Mystic"&&(()=>{
+                                    const mx=mysMasteryMax; const used=Math.min(mx,char.mysMasteryUsed||0), left=mx-used;
+                                    const pts=mysLvl>=15?11:9;
+                                    return (
+                                      <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:6}} onClick={e=>e.stopPropagation()}>
+                                        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                                          <PipRow label={"Uses ("+left+"/"+mx+")"} count={mx} used={used} color="fail" onSet={v=>setF("mysMasteryUsed",v)}/>
+                                          <span style={{display:"inline-flex",alignItems:"center",gap:8}}>
+                                            {used>0&&<button style={sorcLink} onClick={e=>{e.stopPropagation();setF("mysMasteryUsed",0);}}>↺ Reset</button>}
+                                            <button style={left>0?sorcBtn:sorcOffBtn} disabled={left<=0} onClick={e=>{e.stopPropagation();if(left>0)setCharSaving(p=>({...p,mysMasteryUsed:used+1,mysMasteryPool:pts}));}}>Use · {pts} special psi</button>
+                                          </span>
+                                        </div>
+                                        {mysPool>0&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}>
+                                          <span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Special psi points left: {mysPool}</span>
+                                          <button style={sorcLink} onClick={e=>{e.stopPropagation();setF("mysMasteryPool",0);}}>↺ Clear</button>
+                                        </div>}
                                       </div>
                                     );
                                   })()}
@@ -32727,6 +33346,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       "Deflect Missiles":"When a ranged weapon attack hits you, use your reaction to reduce the damage, and catch and throw back the missile if the damage drops to zero.",
                                       "Sun Shield — Radiant Retort":"While your light is shining, when a creature hits you with a melee attack, you can use your reaction to deal radiant damage to it equal to 5 plus your WIS modifier.",
                                       "Shove":"Make a STR (Athletics) check contested by the target's STR (Athletics) or DEX (Acrobatics) to push the target 5 ft away or knock it prone. Target must be within reach and no more than one size larger than you.",
+                                    ...mysFeatNotes,
                                     };
                                     const featureNote = !sd&&!libEntry&&!matchName.startsWith("Wild Shape") ? (FEATURE_NOTES[matchName]||Object.entries(FEATURE_NOTES).find(([k])=>matchName.startsWith(k.split("(")[0].trim()))?.[1]) : null;
                                     const isCuttingWords=matchName.startsWith("Cutting Words");
@@ -33067,6 +33687,47 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           </select>:<span style={{fontSize:11,color:"var(--muted)",fontWeight:700}}>no spell slots left</span>)}
                                           {char.wizSongDefLvl>0&&<><span style={{fontSize:11,color:"var(--green)",fontWeight:700}}>Reduced by {5*char.wizSongDefLvl}</span><button style={oLink} onClick={e=>{e.stopPropagation();setF("wizSongDefLvl",0);}}>↺ Clear</button></>}
                                         </>));
+                                      }
+                                      if(char.charClass==="Mystic"&&(nm==="Psychic Focus"||nm==="Mystical Recovery"||nm==="Psionic Mastery"||MYS_TAL[nm]||MYS_D[nm])){
+                                        const colF=key==="actionUsed"?"A":key==="bonusActionUsed"?"B":"R";
+                                        if(nm==="Psychic Focus"){
+                                          const fd=char.mysFocus&&MYS_D[char.mysFocus]?char.mysFocus:"";
+                                          return wrapO(<>
+                                            <select className="ri-sel" value={fd} onClick={e=>e.stopPropagation()} onChange={e=>setF("mysFocus",e.target.value)} style={{borderColor:"rgba(var(--accent-rgb),0.4)",color:fd?"var(--accent)":"var(--subtle)",width:"100%"}}>
+                                              <option value="">-- Choose a discipline to focus on --</option>
+                                              {mysKnownDisc.map(n=><option key={n} value={n}>{n}</option>)}
+                                            </select>
+                                            {fd&&<div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8}}>
+                                              <span style={{fontSize:11,color:"var(--muted)",lineHeight:1.5}}>{MYS_D[fd].f}</span>
+                                              <button style={oLink} onClick={e=>{e.stopPropagation();setF("mysFocus","");}}>↺ End</button>
+                                            </div>}
+                                          </>);
+                                        }
+                                        if(nm==="Mystical Recovery"){
+                                          const ls=char.mysLastSpent||0;
+                                          return wrapO(endO(<>
+                                            <span style={{fontSize:11,color:ls>0?"var(--accent)":"var(--subtle)",fontWeight:700}}>{ls>0?"Last spend: "+ls+" psi":"Spend psi on a discipline first"}</span>
+                                            <button style={ls>0?oBtn:oOff} disabled={ls<=0} onClick={e=>{e.stopPropagation();mysRecover();}}>+{ls} HP</button>
+                                          </>));
+                                        }
+                                        if(nm==="Psionic Mastery"){
+                                          const mxM=mysMasteryMax, usedM=Math.min(mxM,char.mysMasteryUsed||0), leftM=mxM-usedM, ptsM=mysLvl>=15?11:9;
+                                          return wrapO(<>
+                                            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+                                              <PipRow label={"Uses ("+leftM+"/"+mxM+")"} count={mxM} used={usedM} color="fail" onSet={v=>setF("mysMasteryUsed",v)}/>
+                                              <span style={{display:"inline-flex",alignItems:"center",gap:8}}>
+                                                {usedM>0&&<button style={oLink} onClick={e=>{e.stopPropagation();setF("mysMasteryUsed",0);}}>↺ Reset</button>}
+                                                <button style={leftM>0?oBtn:oOff} disabled={leftM<=0} onClick={e=>{e.stopPropagation();if(leftM>0)setCharSaving(p=>({...p,mysMasteryUsed:usedM+1,mysMasteryPool:ptsM}));}}>Use · {ptsM} special psi</button>
+                                              </span>
+                                            </div>
+                                            {mysPool>0&&<span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>Special psi points left: {mysPool}</span>}
+                                          </>);
+                                        }
+                                        if(MYS_TAL[nm]) return wrapO(mysTalRow(nm,colF));
+                                        return wrapO(<>
+                                          <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"var(--muted)",fontWeight:700}}><span>Psi {mysPsiLeft}/{mysPsiMax}</span><span>Limit {mysLimit}</span></div>
+                                          {mysDiscCard(nm,colF)}
+                                        </>);
                                       }
                                       if(nm==="Flash of Genius"&&char.charClass==="Artificer"){
                                         const mxF=Math.max(1,abilityMod(eff.INT||10));
@@ -36303,6 +36964,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 {name:"Shove",emoji:"💥",desc:"Push a creature 5 feet or knock it prone with a STR (Athletics) check.",rolls:[{label:"Shove — Athletics",sk:{name:"Athletics",ability:"STR"},adv:false}]},
               ];
               const actFeatures=[];
+              if(char.charClass==="Mystic"&&mysLvl>0){
+                if(mysLvl>=11) actFeatures.push("Psionic Mastery");
+                mysKnownTal.filter(t=>MYS_TAL[t].a==="A").forEach(t=>actFeatures.push(t));
+                mysKnownDisc.filter(d=>MYS_D[d].x.some(o=>o[3]==="A"||o[3]==="-")).forEach(d=>actFeatures.push(d));
+              }
               const cls=clsFor(char);
               if(cls?.features){levelGatedFeatures(cls.features,char.multiClassLevel>0?char.classLevel:char.level||1).forEach(f=>{const fl=f.toLowerCase();if(f==="Cunning Action") return;if((fl.includes("action")||fl.includes("attack"))&&!fl.includes("spellcast")&&!fl.includes("cast a spell"))actFeatures.push(f);});}
               // Two-Weapon Fighting — manual action option, always available, pulls up both weapon slots at once
@@ -36707,6 +37373,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
               const baAlwaysKnownNames=alwaysKnownSpells.map(({spell})=>spell);
               const baSpells=[...new Set([...(char.spellsKnown||[]),...baAlwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=baAlwaysKnownNames.includes(s);const isGraveSTD=s==="Spare the Dying"&&char.charClass==="Cleric"&&char.divineDomain==="Grave Domain (Cleric)";return c==="1 bonus action"||(isAlways&&c.startsWith("1 bonus"))||isGraveSTD;}).sort();
               const baFeatures=[];
+              if(char.charClass==="Mystic"&&mysLvl>0){
+                if(mysKnownDisc.length) baFeatures.push("Psychic Focus");
+                if(mysLvl>=2) baFeatures.push("Mystical Recovery");
+                mysKnownTal.filter(t=>MYS_TAL[t].a==="B").forEach(t=>baFeatures.push(t));
+                mysKnownDisc.filter(d=>MYS_D[d].x.some(o=>o[3]==="B")).forEach(d=>baFeatures.push(d));
+              }
               if(char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) baFeatures.push("Bladesong");
               if(char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) baFeatures.push("Wizardly Quill");
               if(char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) baFeatures.push("Manifest Mind");
@@ -37218,6 +37890,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
               const rxnAlwaysKnownNames=alwaysKnownSpells.map(({spell})=>spell);
               const rxnSpells=[...new Set([...(char.spellsKnown||[]),...rxnAlwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=rxnAlwaysKnownNames.includes(s);return c==="1 reaction"||(isAlways&&c.startsWith("1 reaction"));}).sort();
               const rxnFeatures=[];
+              if(char.charClass==="Mystic"&&mysLvl>0){
+                mysKnownDisc.filter(d=>MYS_D[d].x.some(o=>o[3]==="R")).forEach(d=>rxnFeatures.push(d));
+              }
               // Opportunity Attack — available to all characters with a melee weapon or unarmed
               rxnFeatures.push("Opportunity Attack");
               if(char.charClass==="Artificer"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7) rxnFeatures.push("Flash of Genius");
@@ -38972,7 +39647,7 @@ function libLoad() {
  const missing = LIB_SEED.filter(e => !ids.has(e.id));
       // Also refresh any seed entries that have been updated (by id match)
  const seedById = Object.fromEntries(LIB_SEED.map(e => [e.id, e]));
- const refreshed = parsed.map(e => seedById[e.id] && (e.phb || /(^|,)(TCE|XGE|SCAG)(,|$)/.test(e.tags||"")) ? seedById[e.id] : e);
+ const refreshed = parsed.map(e => seedById[e.id] && (e.phb || /(^|,)(TCE|XGE|SCAG)(,|$)/.test(e.tags||"") || /^(cl_mystic|ft_mys|sc_mystic)/.test(e.id)) ? seedById[e.id] : e);
  return [...refreshed, ...missing];
     }
   } catch(_) {}
