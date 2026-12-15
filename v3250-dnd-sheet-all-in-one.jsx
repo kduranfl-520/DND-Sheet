@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3249";
+const SHEET_VERSION = "v3250";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39901,8 +39901,10 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  const commit = updated => { setEntries(updated); libSave(updated); };
  const addNew = () => {
  const id = "c_" + Date.now();
- commit([...entries, {id, title:"New Entry", category:"Other", desc:"", notes:"", tags:""}]);
- setEditing(id);
+ const nc = cat!=="All" ? cat : "Other";
+ commit([...entries, {id, title:"New Entry", category:nc, desc:"", notes:"", tags:""}]);
+ setQ(""); setCat("All"); setOpenCat(nc); setEditing(id);
+ setTimeout(()=>{ try{ const el=document.querySelector(".lp-form"); if(el) el.scrollIntoView({block:"start",behavior:"smooth"}); }catch(e){} },120);
   };
  const upd = (id, k, v) => commit(entries.map(e => e.id===id ? {...e,[k]:v} : e));
  const del = id => { commit(entries.filter(e => e.id!==id)); if(editing===id) setEditing(null); };
@@ -40012,7 +40014,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                           <input className="lp-in lp-in-title" value={entry.title||""} placeholder="Title"
  onChange={e=>upd(entry.id,"title",e.target.value)}/>
                           <select className="lp-in" value={entry.category}
- onChange={e=>upd(entry.id,"category",e.target.value)}>
+ onChange={e=>{upd(entry.id,"category",e.target.value); setOpenCat(e.target.value);}}>
                             {LIB_CATS.map(c=><option key={c} value={c}>{c}</option>)}
                           </select>
                           <textarea className="lp-in lp-ta" rows={3} placeholder="Description..."
