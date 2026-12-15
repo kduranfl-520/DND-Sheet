@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3248";
+const SHEET_VERSION = "v3249";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39792,6 +39792,103 @@ function LibCardPopup({ entry, onClose }) {
   );
 }
 
+// ---- Library entry formatting (v3249) ----
+const LIB_RAR_COL = {common:"#6b7280",uncommon:"#16a34a",rare:"#2563eb","very rare":"#7c3aed",legendary:"#d97706",artifact:"#dc2626"};
+const LIB_SPELL_KEYS = /(?:^|[|.]\s*|\s)(Level|School|Classes|Casting Time|Range|Components|Duration|Attack\/Save|Save|Damage|Concentration|Materials|At Higher Levels|Higher Levels|Healing|Effect)\s*:\s*/g;
+const LIB_GEN_KEYS = /(?:^|\s*\|\s*|\.\s+)([A-Z][A-Za-z\/'&\-]*(?: [A-Za-z\/'&\-]+){0,3}):\s+/g;
+function libParse(notes, spell){
+  const t=(notes||"").trim();
+  if(!t) return {lead:"",rows:[]};
+  const re=new RegExp((spell?LIB_SPELL_KEYS:LIB_GEN_KEYS).source,"g");
+  const ms=[]; let m;
+  while((m=re.exec(t))){ ms.push({i:m.index,e:m.index+m[0].length,k:m[1].trim()}); if(m[0].length===0) re.lastIndex++; }
+  if(!ms.length) return {lead:t,rows:[]};
+  const clean=v=>v.replace(/[\s|.;]+$/,"").replace(/^[\s|.]+/,"").trim();
+  const lead=clean(t.slice(0,ms[0].i));
+  const rows=ms.map((x,j)=>({k:x.k,v:clean(t.slice(x.e,j+1<ms.length?ms[j+1].i:t.length))})).filter(r=>r.v);
+  return {lead,rows};
+}
+const LIB_CHIP_KEYS = new Set(["Classes","Skills","Languages","Saves","Saving Throws"]);
+function LibStat({k,v,wide}){
+  return (
+    <div style={{gridColumn:wide?"1 / -1":undefined,background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"6px 9px",minWidth:0}}>
+      <div style={{fontSize:10,fontWeight:700,letterSpacing:".06em",textTransform:"uppercase",color:"var(--muted)"}}>{k}</div>
+      <div style={{fontSize:13,fontWeight:600,color:"var(--text)",lineHeight:1.35,wordBreak:"break-word"}}>{v}</div>
+    </div>
+  );
+}
+function LibPill({children,col}){
+  return <span style={{fontSize:11,fontWeight:700,padding:"2px 9px",borderRadius:999,color:col,background:col+"1f",border:"1px solid "+col+"55",whiteSpace:"nowrap"}}>{children}</span>;
+}
+function LibBody({entry}){
+  const spell = entry.category==="Spells";
+  let {lead,rows} = libParse(entry.notes, spell);
+  if(spell && rows.length){
+    const order=["Level","School","Casting Time","Range","Components","Duration"];
+    const fx=(k,v)=>k==="Casting Time"?(/^act(ion)?$/i.test(v)?"1 action":/^bonus( act(ion)?)?$/i.test(v)?"1 bonus action":/^react(ion)?$/i.test(v)?"1 reaction":v):v;
+    const first=order.map(k=>rows.find(r=>r.k===k)).filter(Boolean);
+    const rest=rows.filter(r=>!order.includes(r.k));
+    return (
+      <div>
+        <div style={{display:"flex",flexDirection:"column",gap:3,fontSize:15,lineHeight:1.4}}>
+          {[...first,...rest].map((r,i)=><div key={i}><b style={{color:"var(--text)"}}>{r.k}:</b> <span style={{color:"var(--muted)"}}>{fx(r.k,r.v)}</span></div>)}
+        </div>
+        {entry.desc && <div style={{borderTop:"1px solid var(--border)",marginTop:10,paddingTop:10,fontSize:15,lineHeight:1.6,color:"var(--text)"}}>{entry.desc}</div>}
+      </div>
+    );
+  }
+  const pills=[]; let note=lead;
+  const take=k=>{ const i=rows.findIndex(r=>r.k.toLowerCase()===k.toLowerCase()); if(i<0) return ""; const v=rows[i].v; rows=rows.filter((_,j)=>j!==i); return v; };
+  let schoolCol=null;
+  if(spell){
+    const lvl=take("Level"), sch=take("School"), cls=take("Classes");
+    const schName=(sch||"").replace(/\s*\(.*\)/,"").trim();
+    schoolCol=SCHOOL_COLORS[schName]||null;
+    if(lvl) pills.push(<LibPill key="lv" col="#6366f1">{/cantrip/i.test(lvl)?"Cantrip":lvl.replace(/level/i,"").trim()+" level"}</LibPill>);
+    if(sch) pills.push(<LibPill key="sc" col={schoolCol||"#64748b"}>{sch}</LibPill>);
+    if(/ritual/i.test(entry.tags||"")&&!/ritual/i.test(sch||"")) pills.push(<LibPill key="rt" col="#0d9488">Ritual</LibPill>);
+    rows=[{k:"__cls",v:cls},...rows];
+  } else {
+    const full=(entry.notes||"");
+    const rm=full.match(/Rarity:\s*(very rare|legendary|uncommon|rare|common|artifact|varies)/i);
+    if(rm){ const r=rm[1].toLowerCase(); pills.push(<LibPill key="rar" col={LIB_RAR_COL[r]||"#6b7280"}>{rm[1].replace(/\b\w/g,c=>c.toUpperCase())}</LibPill>);
+      take("Rarity"); note=note.replace(/Rarity:\s*[A-Za-z ]+\.?/i,"").trim(); }
+    const am=full.match(/(No attune(?:ment)?|Attune(?:ment)?:\s*(Yes|No|[^.|]+)|Requires attunement[^.|]*)/i);
+    if(am){ const no=/^no attune/i.test(am[0])||/attune:\s*no/i.test(am[0]); pills.push(<LibPill key="att" col={no?"#6b7280":"#c026d3"}>{no?"No attunement":"Attunement"}</LibPill>);
+      take("Attune"); take("Attunement"); note=note.replace(/No attune(?:ment)?\.?/i,"").trim(); }
+  }
+  const castFix=v=>/^act(ion)?$/i.test(v)?"1 action":/^bonus( act(ion)?)?$/i.test(v)?"1 bonus action":/^react(ion)?$/i.test(v)?"1 reaction":v;
+  const get=k=>{ const r=rows.find(x=>x.k===k); return r?r.v:""; };
+  const tiles=[], chips=[], longs=[];
+  rows.forEach(r=>{
+    if(r.k==="__cls"){ if(r.v) chips.push({k:"Classes",v:r.v}); return; }
+    if(LIB_CHIP_KEYS.has(r.k) && r.v.length<=160){ chips.push(r); return; }
+    const v=r.k==="Casting Time"?castFix(r.v):r.v;
+    if(v.length<=34) tiles.push({k:r.k,v}); else longs.push({k:r.k,v});
+  });
+  const desc=entry.desc;
+  return (
+    <div style={{display:"flex",flexDirection:"column",gap:9}}>
+      {pills.length>0 && <div style={{display:"flex",flexWrap:"wrap",gap:6}}>{pills}</div>}
+      {desc && <div style={{fontSize:14,lineHeight:1.55,color:"var(--text)",borderLeft:schoolCol?"4px solid "+schoolCol:"3px solid var(--border)",background:schoolCol?schoolCol+"12":"transparent",borderRadius:schoolCol?6:0,padding:schoolCol?"8px 10px":"0 0 0 10px"}}>{desc}</div>}
+      {note && <div style={{fontSize:13,lineHeight:1.5,color:"var(--muted)"}}>{note}</div>}
+      {tiles.length>0 && <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6}}>{tiles.map((t,i)=><LibStat key={i} k={t.k} v={t.v}/>)}</div>}
+      {chips.map((c,i)=>(
+        <div key={"c"+i}>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:".06em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>{c.k}</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:5}}>{c.v.split(/\s*,\s*/).filter(Boolean).map(x=><span key={x} style={{fontSize:12,padding:"2px 9px",borderRadius:999,background:"var(--input)",border:"1px solid var(--border)",color:"var(--text)"}}>{x}</span>)}</div>
+        </div>
+      ))}
+      {longs.map((l,i)=>(
+        <div key={"l"+i} style={{borderTop:"1px solid var(--border)",paddingTop:7}}>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:".06em",textTransform:"uppercase",color:"var(--accent)",marginBottom:2}}>{l.k}</div>
+          <div style={{fontSize:13,lineHeight:1.55,color:"var(--text)"}}>{l.v}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat }) {
  const [entries, setEntries]  = useState(libLoad);
  const [cat, setCat]      = useState("All");
@@ -39904,9 +40001,12 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                 {group.map(entry => {
  const isEditing  = editing===entry.id && !entry.phb && !(entry.tags||"").includes("TCE") && !(entry.tags||"").includes("XGE") && !(entry.tags||"").includes("SCAG") && !(entry.tags||"").includes("DMG");
  const isExpanded = expanded[entry.id];
+ const spSch = entry.category==="Spells" ? ((entry.notes||"").match(/School:\s*([A-Za-z]+)/)||[])[1] : null;
+ const spCol = spSch ? (SCHOOL_COLORS[spSch]||null) : null;
+ const spLvl = entry.category==="Spells" ? ((entry.tags||"").includes("cantrip") ? "C" : ((entry.notes||"").match(/Level:\s*(\d+)/)||[])[1]||"") : "";
  return (
                     <div key={entry.id} className="lp-entry"
- style={{borderLeft:entry.phb?"3px solid rgba(212,163,83,0.55)":(entry.tags||"").includes("XGE")?"3px solid rgba(124,58,237,0.55)":(entry.tags||"").includes("TCE")?"3px solid rgba(8,145,178,0.55)":(entry.tags||"").includes("SCAG")?"3px solid rgba(37,99,235,0.55)":(entry.tags||"").includes("DMG")?"3px solid rgba(220,38,38,0.55)":"3px solid var(--border-focus)"}}>
+ style={{background:spCol?spCol+"14":undefined,borderLeft:spCol?"4px solid "+spCol:entry.phb?"3px solid rgba(212,163,83,0.55)":(entry.tags||"").includes("XGE")?"3px solid rgba(124,58,237,0.55)":(entry.tags||"").includes("TCE")?"3px solid rgba(8,145,178,0.55)":(entry.tags||"").includes("SCAG")?"3px solid rgba(37,99,235,0.55)":(entry.tags||"").includes("DMG")?"3px solid rgba(220,38,38,0.55)":"3px solid var(--border-focus)"}}>
                       {isEditing ? (
                         <div className="lp-form">
                           <input className="lp-in lp-in-title" value={entry.title||""} placeholder="Title"
@@ -40003,6 +40103,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                           <div className="lp-entry-row"
  onClick={()=>setExpanded(p=>({...p,[entry.id]:!p[entry.id]}))}>
                             <span className="lp-chev" style={{transform:isExpanded?"rotate(0)":"rotate(-90deg)",color:entry.phb?"var(--accent)":(entry.tags||"").includes("XGE")?"#7c3aed":(entry.tags||"").includes("TCE")?"#0891b2":(entry.tags||"").includes("SCAG")?"#2563eb":(entry.tags||"").includes("DMG")?"#dc2626":"var(--muted)"}}>v</span>
+                            {spCol&&spLvl&&<span style={{width:20,height:20,minWidth:20,borderRadius:"50%",border:"1.5px solid "+spCol,background:spCol+"22",color:spCol,fontSize:11,fontWeight:700,display:"inline-flex",alignItems:"center",justifyContent:"center",marginRight:7}}>{spLvl}</span>}
                             <span className="lp-entry-title">{entry.title||"Untitled"}</span>
                             {entry.phb && <span className="lp-phb-badge">PHB</span>}{!entry.phb && (entry.tags||"").includes("XGE") && <span className="lp-phb-badge" style={{color:"#7c3aed"}}>XGE</span>}{!entry.phb && (entry.tags||"").includes("SCAG") && <span className="lp-phb-badge" style={{color:"#2563eb"}}>SCAG</span>}{!entry.phb && (entry.tags||"").includes("DMG") && <span className="lp-phb-badge" style={{color:"#dc2626"}}>DMG</span>}
                             {!entry.phb && (entry.tags||"").includes("TCE") && <span className="lp-tce-badge">TCE</span>}
@@ -40010,8 +40111,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                           </div>
                           {isExpanded && (
                             <div className="lp-entry-body">
-                              {entry.desc  && <div className="lp-desc">{entry.desc}</div>}
-                              {entry.notes && <div className="lp-notes">{entry.notes}</div>}
+                              <LibBody entry={entry}/>
                               {entry.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                               {entry.tags  && (
                                 <div className="lp-tags">
