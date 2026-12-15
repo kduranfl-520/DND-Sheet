@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3252";
+const SHEET_VERSION = "v3253";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3761,6 +3761,29 @@ function resetLibItemUses(char, libEntries, restType){
   });
   return changed ? state : char.libItemState;
 }
+// ---- Library roller helpers (v3253): dice count/type, save DC, and "at higher levels" tiers ----
+function libRollParse(roll){
+  if(roll && roll.count>0 && roll.sides>0) return {count:roll.count, sides:roll.sides};
+  const m=((roll&&roll.dice)||"").match(/(\d+)\s*d\s*(\d+)/i);
+  return {count:m?parseInt(m[1]):1, sides:m?parseInt(m[2]):6};
+}
+function libRollDice(roll, char){
+  const b=libRollParse(roll); let count=b.count;
+  const lvl=(char&&char.level)||1;
+  (roll&&roll.higher||[]).forEach(t=>{ if(t && t.level<=lvl && t.count>0 && t.level>0) count=Math.max(count,t.count); });
+  return {count, sides:b.sides, dice:count+"d"+b.sides};
+}
+function libRollDC(roll, char){
+  const sv=roll&&roll.save; if(!sv||!sv.ability) return null;
+  let dc;
+  if(sv.dcMode==="fixed") dc=sv.dc||10;
+  else{
+    const eff=(typeof window!=="undefined"&&window.__DND_EFF)||null;
+    const score=(eff&&eff[sv.dcAbility||"INT"])||((char&&char.abilities&&char.abilities[sv.dcAbility||"INT"])||10);
+    dc=8+profBonus((char&&char.level)||1)+abilityMod(score);
+  }
+  return {dc, ab:sv.ability, half:!!sv.half};
+}
 function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat}){
   const itv = entry.interactive;
   if(!itv) return null;
@@ -3776,11 +3799,11 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
   const stopDuration = () => { if(!hasDuration) return; const nt={...(char.durationTimers||{})}; delete nt[durId]; setF("durationTimers",nt); };
 
   const doRoll = () => {
-    const m=(itv.roll.dice||"").match(/(\d+)d(\d+)/i);
-    const count=m?parseInt(m[1]):1, sides=m?parseInt(m[2]):6;
+    const rd=libRollDice(itv.roll,char), rsv=libRollDC(itv.roll,char);
+    const count=rd.count, sides=rd.sides;
     const rolls=Array.from({length:count},()=>Math.floor(Math.random()*sides)+1);
     const bonus=itv.roll.bonus||0, total=rolls.reduce((a,b)=>a+b,0)+bonus, dmgType=itv.roll.type||"";
-    setSkillRoll({label:entry.title+" ("+itv.roll.dice+(bonus?(bonus>0?"+"+bonus:bonus):"")+")",roll:rolls[0],bonus,total,isCrit:false,isFail:false,sides,r1:rolls[0],r2:rolls[1]||null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:bonus,dmgType,dmgDice:itv.roll.dice,diceSides:sides,baseDiceCount:count,saveDC:null,saveType:null,spiritShield:false});
+    setSkillRoll({label:entry.title+" ("+rd.dice+(bonus?(bonus>0?"+"+bonus:bonus):"")+")",roll:rolls[0],bonus,total,isCrit:false,isFail:false,sides,r1:rolls[0],r2:rolls[1]||null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:bonus,dmgType,dmgDice:rd.dice,diceSides:sides,baseDiceCount:count,saveDC:rsv?rsv.dc:null,saveType:rsv?rsv.ab:null,spiritShield:false});
     if(hasUses) updateState({usesUsed:(state.usesUsed||0)+1});
   };
   const doToggle = () => {
@@ -3803,6 +3826,12 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
         {hasDuration && <DurationBadge id={durId} short={itv.duration.total+" "+itv.duration.unit} full={"Duration: "+itv.duration.total+" "+itv.duration.unit+"."} total={itv.duration.total} unit={itv.duration.unit} openFeat={openFeat} setOpenFeat={setOpenFeat} char={char} setF={setF}/>}
       </div>
       {entry.desc && <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>{entry.desc}</div>}
+      {hasRoll && (()=>{ const sv=libRollDC(itv.roll,char); const hi=(itv.roll.higher||[]).filter(t=>t&&t.level>0&&t.count>0).sort((a,b)=>a.level-b.level);
+        if(!sv&&!hi.length) return null;
+        return <div style={{fontSize:11,color:"var(--muted)",lineHeight:1.5,marginBottom:6}}>
+          {sv&&<div><b style={{color:"var(--text)"}}>DC {sv.dc} {sv.ab} save</b>{sv.half?" · half damage on a save":""}</div>}
+          {hi.length>0&&<div><b style={{color:"var(--text)"}}>Higher levels:</b> {hi.map(t=>t.count+"d"+libRollParse(itv.roll).sides+" at lvl "+t.level).join(", ")}</div>}
+        </div>; })()}
       {hasUses && (
         <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:6,flexWrap:"wrap"}}>
           <span style={{fontSize:11,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>Uses ({usesLeft}/{itv.uses.max})</span>
@@ -3820,7 +3849,7 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
         {hasRoll ? (
           <button disabled={hasUses&&usesLeft<=0} onClick={doRoll}
             style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+color.border,background:color.bg,color:color.fg,cursor:(hasUses&&usesLeft<=0)?"not-allowed":"pointer",opacity:(hasUses&&usesLeft<=0)?0.4:1,fontFamily:"inherit"}}>
-            🎲 Roll {itv.roll.dice}{itv.roll.type?" "+itv.roll.type:""}
+            🎲 Roll {libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}
           </button>
         ) : hasToggle ? (
           <button disabled={!state.active&&hasUses&&usesLeft<=0} onClick={doToggle}
@@ -8021,6 +8050,7 @@ function App({onHome}) {
  })();
  const stoneConSave = char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.wizStone==="Constitution Saves"&&!char.wizStoneGone;
  const elegantCourtierAbilities = (stoneConSave&&!_ecBase.has("CON"))?new Set([..._ecBase,"CON"]):_ecBase;
+ if(typeof window!=="undefined") window.__DND_EFF = eff;
  const svBonus = k => wizDMB() + abilityMod(eff[k]) + ((cls?.savingThrows?.includes(k)||(resilientAbilities.has(k)&&!cls?.savingThrows?.includes(k))||(elegantCourtierAbilities.has(k)&&!cls?.savingThrows?.includes(k)&&!resilientAbilities.has(k))) ? pb : 0);
 
  const racialSpellAbility = RACIAL_SPELL_ABILITY[char.species] || RACIAL_SPELL_ABILITY[char.subrace] || null;
@@ -40057,16 +40087,66 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                 </div>
                               )}
                               <label style={{display:"flex",alignItems:"center",gap:6,fontSize:12,color:"var(--muted)",cursor:"pointer"}}>
-                                <input type="checkbox" checked={!!itv.roll} onChange={e=>e.target.checked?updItv({roll:{dice:"1d6",bonus:0,type:""}}):removeItv("roll")}/>
+                                <input type="checkbox" checked={!!itv.roll} onChange={e=>e.target.checked?updItv({roll:{dice:"1d6",count:1,sides:6,bonus:0,type:""}}):removeItv("roll")}/>
                                 Dice roller
                               </label>
-                              {itv.roll && (
-                                <div style={{display:"flex",gap:6,paddingLeft:20,flexWrap:"wrap"}}>
-                                  <input className="lp-in" style={{width:64}} placeholder="2d6" value={itv.roll.dice||""} onChange={e=>updItv({roll:{...itv.roll,dice:e.target.value}})}/>
-                                  <input className="lp-in" type="number" style={{width:60}} placeholder="Bonus" value={itv.roll.bonus||0} onChange={e=>updItv({roll:{...itv.roll,bonus:parseInt(e.target.value)||0}})}/>
-                                  <input className="lp-in" style={{width:100}} placeholder="Damage type" value={itv.roll.type||""} onChange={e=>updItv({roll:{...itv.roll,type:e.target.value}})}/>
+                              {itv.roll && (()=>{
+ const rl=itv.roll, pr=libRollParse(rl);
+ const setRoll=p=>{ const m={...rl,...p}; const c=libRollParse(m); updItv({roll:{...m,count:c.count,sides:c.sides,dice:c.count+"d"+c.sides}}); };
+ const ABS=["STR","DEX","CON","INT","WIS","CHA"];
+ const lab={fontSize:12,color:"var(--muted)",cursor:"pointer",display:"flex",alignItems:"center",gap:6};
+ const hi=rl.higher||[];
+ return (
+                                <div style={{display:"flex",flexDirection:"column",gap:7,paddingLeft:20}}>
+                                  <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                                    <input className="lp-in" type="number" min="1" style={{width:58}} aria-label="Number of dice" value={pr.count} onChange={e=>setRoll({count:Math.max(1,parseInt(e.target.value)||1)})}/>
+                                    <select className="lp-in" style={{width:76}} aria-label="Dice type" value={pr.sides} onChange={e=>setRoll({sides:parseInt(e.target.value)})}>
+                                      {[4,6,8,10,12,20,100].map(n=><option key={n} value={n}>d{n}</option>)}
+                                    </select>
+                                    <span style={{fontSize:12,color:"var(--muted)"}}>+</span>
+                                    <input className="lp-in" type="number" style={{width:58}} placeholder="Bonus" value={rl.bonus||0} onChange={e=>setRoll({bonus:parseInt(e.target.value)||0})}/>
+                                    <input className="lp-in" style={{flex:1,minWidth:90}} placeholder="Damage type" value={rl.type||""} onChange={e=>setRoll({type:e.target.value})}/>
+                                  </div>
+                                  <label style={lab}>
+                                    <input type="checkbox" checked={!!rl.save} onChange={e=>e.target.checked?setRoll({save:{ability:"DEX",dcMode:"auto",dcAbility:"INT",dc:13,half:false}}):(()=>{const n={...rl};delete n.save;updItv({roll:n});})()}/>
+                                    Saving throw (DC)
+                                  </label>
+                                  {rl.save && (
+                                    <div style={{display:"flex",gap:6,flexWrap:"wrap",paddingLeft:20,alignItems:"center"}}>
+                                      <select className="lp-in" style={{width:100}} aria-label="Save ability" value={rl.save.ability||"DEX"} onChange={e=>setRoll({save:{...rl.save,ability:e.target.value}})}>
+                                        {ABS.map(a=><option key={a} value={a}>{a} save</option>)}
+                                      </select>
+                                      <select className="lp-in" style={{flex:1,minWidth:130}} aria-label="DC type" value={rl.save.dcMode||"auto"} onChange={e=>setRoll({save:{...rl.save,dcMode:e.target.value}})}>
+                                        <option value="auto">8 + prof + ability mod</option>
+                                        <option value="fixed">Fixed DC</option>
+                                      </select>
+                                      {(rl.save.dcMode||"auto")==="auto"
+                                        ? <select className="lp-in" style={{width:76}} aria-label="DC ability" value={rl.save.dcAbility||"INT"} onChange={e=>setRoll({save:{...rl.save,dcAbility:e.target.value}})}>{ABS.map(a=><option key={a} value={a}>{a}</option>)}</select>
+                                        : <input className="lp-in" type="number" style={{width:64}} aria-label="Fixed DC" value={rl.save.dc||10} onChange={e=>setRoll({save:{...rl.save,dc:parseInt(e.target.value)||10}})}/>}
+                                      <label style={lab}><input type="checkbox" checked={!!rl.save.half} onChange={e=>setRoll({save:{...rl.save,half:e.target.checked}})}/>Half damage on save</label>
+                                    </div>
+                                  )}
+                                  <label style={lab}>
+                                    <input type="checkbox" checked={hi.length>0} onChange={e=>e.target.checked?setRoll({higher:[{level:5,count:pr.count+1}]}):(()=>{const n={...rl};delete n.higher;updItv({roll:n});})()}/>
+                                    At higher levels
+                                  </label>
+                                  {hi.length>0 && (
+                                    <div style={{display:"flex",flexDirection:"column",gap:6,paddingLeft:20}}>
+                                      {hi.map((t,i)=>(
+                                        <div key={i} style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                                          <span style={{fontSize:12,color:"var(--muted)"}}>Level</span>
+                                          <input className="lp-in" type="number" min="1" max="20" style={{width:58}} value={t.level} onChange={e=>setRoll({higher:hi.map((x,j)=>j===i?{...x,level:Math.max(1,Math.min(20,parseInt(e.target.value)||1))}:x)})}/>
+                                          <span style={{fontSize:12,color:"var(--muted)"}}>→</span>
+                                          <input className="lp-in" type="number" min="1" style={{width:58}} value={t.count} onChange={e=>setRoll({higher:hi.map((x,j)=>j===i?{...x,count:Math.max(1,parseInt(e.target.value)||1)}:x)})}/>
+                                          <span style={{fontSize:12,color:"var(--muted)"}}>d{pr.sides}</span>
+                                          <button className="lp-btn" style={{padding:"2px 8px"}} onClick={()=>setRoll({higher:hi.filter((_,j)=>j!==i)})}>✕</button>
+                                        </div>
+                                      ))}
+                                      <button className="lp-btn" style={{alignSelf:"flex-start",padding:"3px 10px"}} onClick={()=>{const last=hi[hi.length-1];setRoll({higher:[...hi,{level:Math.min(20,(last?last.level:1)+6),count:(last?last.count:pr.count)+1}]});}}>+ Add level</button>
+                                    </div>
+                                  )}
                                 </div>
-                              )}
+                              );})()}
                               <label style={{display:"flex",alignItems:"center",gap:6,fontSize:12,color:"var(--muted)",cursor:"pointer"}}>
                                 <input type="checkbox" checked={!!itv.duration} onChange={e=>e.target.checked?updItv({duration:{total:10,unit:"min"}}):removeItv("duration")}/>
                                 Duration badge
