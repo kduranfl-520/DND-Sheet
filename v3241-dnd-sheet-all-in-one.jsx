@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3239";
+const SHEET_VERSION = "v3241";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -29548,7 +29548,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                 {wearingInfo===infoKey&&(
                                   <>
                                     <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                    <SmartPopup desc={[infoEntry.desc,infoEntry.notes].filter(Boolean).join(" | ")}/>
+                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} onClose={()=>setWearingInfo(null)}/>}
                                   </>
                                 )}
                               </div>
@@ -29672,7 +29672,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                 {wearingInfo===infoKey&&(
                                   <>
                                     <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                    <SmartPopup desc={[infoEntry.desc,infoEntry.notes].filter(Boolean).join(" | ")}/>
+                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} onClose={()=>setWearingInfo(null)}/>}
                                   </>
                                 )}
                               </div>
@@ -30064,7 +30064,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                 {wearingInfo===infoKey&&(
                                   <>
                                     <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                    <SmartPopup desc={[infoEntry.desc,infoEntry.notes].filter(Boolean).join(" | ")}/>
+                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} onClose={()=>setWearingInfo(null)}/>}
                                   </>
                                 )}
                               </div>
@@ -30206,7 +30206,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30314,7 +30314,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30422,7 +30422,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30530,7 +30530,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30637,7 +30637,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30756,7 +30756,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30875,7 +30875,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30983,7 +30983,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31091,7 +31091,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[entry.desc,entry.notes].filter(Boolean).join(" | ")}/>
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31223,7 +31223,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[gemEntry?.desc,gemEntry?.notes].filter(Boolean).join(" | ")}/>
+                                  {gemEntry&&<LibCardPopup key={gemEntry.id||gemEntry.title} entry={gemEntry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31299,7 +31299,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[miEntry?.desc,miEntry?.notes].filter(Boolean).join(" | ")}/>
+                                  {miEntry&&<LibCardPopup key={miEntry.id||miEntry.title} entry={miEntry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31353,7 +31353,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[cpEntry?.desc,cpEntry?.notes].filter(Boolean).join(" | ")}/>
+                                  {cpEntry&&<LibCardPopup key={cpEntry.id||cpEntry.title} entry={cpEntry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31625,7 +31625,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[tlEntry?.desc,tlEntry?.notes].filter(Boolean).join(" | ")}/>
+                                  {tlEntry&&<LibCardPopup key={tlEntry.id||tlEntry.title} entry={tlEntry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31693,7 +31693,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[jwlEntry?.desc,jwlEntry?.notes].filter(Boolean).join(" | ")}/>
+                                  {jwlEntry&&<LibCardPopup key={jwlEntry.id||jwlEntry.title} entry={jwlEntry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31745,7 +31745,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[wdEntry?.desc,wdEntry?.notes].filter(Boolean).join(" | ")}/>
+                                  {wdEntry&&<LibCardPopup key={wdEntry.id||wdEntry.title} entry={wdEntry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31800,7 +31800,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={[potEntry?.desc,potEntry?.notes].filter(Boolean).join(" | ")}/>
+                                  {potEntry&&<LibCardPopup key={potEntry.id||potEntry.title} entry={potEntry} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -36515,16 +36515,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       </>
                                     );
                                   })()}
-                                  {/* Library item info popout */}
+                                  {/* Library item info popout - shows the item card */}
                                   {roundsSpellPopup===item.id&&libEntry&&(
-                                    <>
-                                    <div onClick={()=>setRoundsSpellPopup(null)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:400}}/>
-                                    <div style={{position:"fixed",top:"50%",left:"50%",transform:"translate(-50%,-50%)",zIndex:401,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:12,padding:"12px 14px",width:"min(320px,92vw)",maxHeight:"80vh",overflowY:"auto",boxShadow:"0 8px 32px rgba(0,0,0,0.2)",fontSize:13}} onClick={e=>e.stopPropagation()}>
-                                      <div style={{fontWeight:700,color:"var(--text)",marginBottom:6,fontSize:14}}>{libEntry.title}</div>
-                                      {libEntry.desc&&<div style={{color:"var(--muted)",fontSize:12,marginBottom:6}}>{libEntry.desc}</div>}
-                                      {libEntry.notes&&<div style={{color:"var(--text)",fontSize:12,lineHeight:1.6,borderTop:"1px solid var(--divider)",paddingTop:6}}>{libEntry.notes}</div>}
-                                    </div>
-                                    </>
+                                    <LibCardPopup key={libEntry.id} entry={libEntry} onClose={()=>setRoundsSpellPopup(null)}/>
                                   )}
                                   {/* Weapon attack + damage rolls */}
                                   {libDmg&&!sd&&(()=>{
@@ -39677,29 +39670,40 @@ function libPhotoSet(id,url){
   }catch(_){ try{window.alert("Couldn't save the photo - the device storage is full.");}catch(__){} return false; }
 }
 const LC_CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Almendra+SC&display=swap');
-.lc-back{position:fixed;inset:0;z-index:100000;background:rgba(8,6,4,.78);display:flex;align-items:center;justify-content:center;padding:18px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.lc-card{position:relative;width:100%;max-width:370px;margin:auto;border-radius:12px;padding:12px;background:repeating-linear-gradient(90deg,#2b1a0d 0 3px,#3a250f 3px 7px,#21140a 7px 11px);border:2px solid #0f0903;box-shadow:0 18px 50px rgba(0,0,0,.7),inset 0 0 14px rgba(0,0,0,.8);font-family:'Almendra',Georgia,serif;color:#1b120a}
-.lc-banner{position:relative;z-index:2;margin:0 -2px -26px;padding:12px 22px 10px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.45),transparent 70%),linear-gradient(180deg,#f0e0b2,#e0c88e 55%,#d2b479);border-top:1.5px solid #9c7a3f;border-bottom:1.5px solid #9c7a3f;box-shadow:0 5px 10px rgba(0,0,0,.55),inset 0 0 14px rgba(120,80,20,.35)}
-.lc-banner::before,.lc-banner::after{content:"";position:absolute;top:-6px;bottom:-6px;width:18px;border-radius:9px;background:linear-gradient(90deg,#8e6b33,#e9d49d 45%,#b48f4e 75%,#7a5826);border:1.5px solid #6b4a1e;box-shadow:0 3px 6px rgba(0,0,0,.45)}
-.lc-banner::before{left:-10px}.lc-banner::after{right:-10px}
-.lc-name{font-family:'Almendra SC',Georgia,serif;font-size:25px;font-weight:700;letter-spacing:1.5px;line-height:1.1;color:#2a1a0a;text-shadow:0 1px 0 rgba(255,255,255,.55)}
-.lc-sub{margin-top:5px;font-size:12px;font-style:italic;font-weight:700;letter-spacing:.5px;color:var(--glowd,#6b4a1e)}
-.lc-inner{position:relative;border-radius:6px;padding-top:36px;background:radial-gradient(ellipse at 50% 38%,#f1e3bd 0%,#e3ca92 62%,#c9a766 100%);box-shadow:inset 0 0 34px rgba(95,55,12,.65);overflow:hidden;display:flex;flex-direction:column}
-.lc-inner::before,.lc-inner::after{content:"❦";position:absolute;top:38px;font-size:38px;line-height:1;color:rgba(140,80,20,.28);pointer-events:none}
-.lc-inner::before{left:10px}.lc-inner::after{right:10px;transform:scaleX(-1)}
-.lc-photo{position:relative;margin:6px 22px 0;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
-.lc-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(60,30,5,.45))}
-.lc-ph-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#6e4d22;font-size:14px;border:2px dashed #a8884f;border-radius:10px;padding:30px 24px;background:rgba(255,255,255,.18)}
+@import url('https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Almendra+SC&display=swap');
+.lc-back{position:fixed;inset:0;z-index:100000;background:rgba(8,6,4,.8);display:flex;align-items:center;justify-content:center;padding:20px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lc-card{position:relative;width:100%;max-width:380px;margin:auto;border-radius:7px 11px 8px 12px;padding:14px 13px 15px;background:repeating-linear-gradient(90deg,#2a190c 0 2px,#3d2711 2px 6px,#1e1208 6px 9px,#33210f 9px 12px);border:2px solid #0b0602;box-shadow:0 18px 50px rgba(0,0,0,.75),inset 0 0 22px rgba(0,0,0,.9);font-family:'Almendra',Georgia,serif;color:#120a04}
+.lc-banner{position:relative;z-index:2;margin:-6px -8px -34px;padding:14px 30px 12px;text-align:center;border:3px solid #1b1b1b;clip-path:polygon(0 10%,2.5% 0,97.5% 0,100% 10%,100% 90%,97.5% 100%,2.5% 100%,0 90%);background:radial-gradient(circle at 14px 14px,#e0e0e0 0 2px,#3a3a3a 3.5px,transparent 4.5px),radial-gradient(circle at calc(100% - 14px) 14px,#e0e0e0 0 2px,#3a3a3a 3.5px,transparent 4.5px),radial-gradient(circle at 14px calc(100% - 14px),#e0e0e0 0 2px,#3a3a3a 3.5px,transparent 4.5px),radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#e0e0e0 0 2px,#3a3a3a 3.5px,transparent 4.5px),repeating-linear-gradient(35deg,rgba(255,255,255,.07) 0 2px,transparent 2px 6px),linear-gradient(180deg,#a3a3a3,#7a7a7a 50%,#939393)}
+.lc-name{font-family:'Almendra SC',Georgia,serif;font-size:27px;font-weight:700;letter-spacing:1.5px;line-height:1.05;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 0 10px var(--glow),0 0 20px var(--glow)}
+.lc-sub{margin-top:4px;font-size:12.5px;font-style:italic;letter-spacing:.5px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.lc-inner{position:relative;border-radius:4px;padding-top:46px;background:radial-gradient(ellipse at 20% 30%,rgba(255,236,170,.5),transparent 55%),radial-gradient(ellipse at 50% 45%,#f4d683 0%,#e8b65a 58%,#b9742b 100%);box-shadow:inset 0 0 46px rgba(70,28,0,.8);overflow:hidden;display:flex;flex-direction:column}
+.lc-strip{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:62%;height:11px;background:repeating-linear-gradient(90deg,#c99a55 0 3px,#b98543 3px 7px);border:1px solid #6e4416;border-radius:1px}
+.lc-inner::before,.lc-inner::after{content:"❦";position:absolute;top:50px;font-size:54px;line-height:1;color:rgba(125,62,10,.38);pointer-events:none}
+.lc-inner::before{left:8px}.lc-inner::after{right:8px;transform:scaleX(-1)}
+.lc-photo{position:relative;margin:10px 46px 0;height:215px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.lc-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(60,25,0,.5))}
+.lc-ph-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#6e4318;font-size:14px;border:2px dashed #9d6a2c;border-radius:10px;padding:30px 24px;background:rgba(255,255,255,.14)}
 .lc-ph-empty b{font-size:28px;line-height:1}
 .lc-photo-act{display:flex;justify-content:center;gap:12px;margin-top:2px;min-height:18px}
-.lc-photo-act button{background:none;border:none;color:#6e4d22;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 4px;font-family:inherit}
-.lc-desc{margin:6px 18px 20px;font-size:17px;line-height:1.28;text-align:center;white-space:pre-wrap;font-weight:700}
-.lc-desc .lc-notes{margin-top:10px;padding-top:10px;border-top:1px solid rgba(110,70,20,.35);font-size:14.5px;font-weight:400}
-.lc-x{position:absolute;top:-12px;right:-10px;z-index:3;width:32px;height:32px;border-radius:50%;border:2px solid #555;background:#bdbdbd;color:#1a1a1a;font-size:16px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-`;const LC_DARK = {common:"#5a5f66",uncommon:"#1f7a3a",rare:"#1b5fb0","very rare":"#6a2fb0",legendary:"#b3620a",artifact:"#a82020"};
+.lc-photo-act button{background:none;border:none;color:#5e3a12;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 4px;font-family:inherit}
+.lc-desc{margin:8px 20px 24px;font-size:19.5px;line-height:1.2;text-align:center;white-space:pre-wrap;font-weight:400;color:#100804}
+.lc-desc .lc-notes{margin-top:12px;padding-top:10px;border-top:1px solid rgba(90,45,5,.4);font-size:15.5px;line-height:1.25}
+.lc-x{position:absolute;top:-12px;right:-9px;z-index:3;width:32px;height:32px;border-radius:50%;border:2px solid #444;background:#c4c4c4;color:#1a1a1a;font-size:16px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+`;
+const LC_GLOW = {common:"#cfd4da",uncommon:"#3ddc6a",rare:"#3b9bff","very rare":"#b266ff",legendary:"#ffa62b",artifact:"#ff4d4d"};
+let _lcRe=null;
+function lcItalic(text){
+  if(_lcRe===null){
+    try{
+      const names=Object.keys(SPELL_DATA).filter(n=>n.length>=3&&/^[A-Za-z' -]+$/.test(n)).sort((x,y)=>y.length-x.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+      _lcRe=names.length?new RegExp("\\b("+names.join("|")+")\\b","g"):false;
+    }catch(_){ _lcRe=false; }
+  }
+  if(!_lcRe||!text) return text;
+  return text.split(_lcRe).map((t,i)=>i%2?<i key={i}>{t}</i>:t);
+}
 function LibCardPopup({ entry, onClose }) {
-  const [photo, setPhoto] = useState(() => libPhotoGet(entry.id));
+  const [photo, setPhoto] = useState(() => libPhotoGet(entry.id||entry.title));
   const fileRef = useRef(null);
   const rtxt = (entry.notes||"")+" "+(entry.tags||"");
   const rm = rtxt.match(/rarity:\s*(very rare|legendary|uncommon|rare|common|artifact|varies)/i) || (entry.tags||"").match(/\b(very rare|legendary|uncommon|rare|common|artifact)\b/i);
@@ -39711,19 +39715,20 @@ function LibCardPopup({ entry, onClose }) {
     ev.target.value = "";
     if (!f) return;
     const url = await shrinkImage(f, 800, 0.82);
-    if (url && libPhotoSet(entry.id, url)) setPhoto(url);
+    if (url && libPhotoSet(entry.id||entry.title, url)) setPhoto(url);
   };
-  const remove = () => { libPhotoSet(entry.id, ""); setPhoto(""); };
+  const remove = () => { libPhotoSet(entry.id||entry.title, ""); setPhoto(""); };
   return (
     <div className="lc-back" onClick={onClose}>
       <style>{LC_CSS}</style>
-      <div className="lc-card" style={{"--glowd":LC_DARK[(rarity||"").toLowerCase()]||"#6b4a1e"}} onClick={e=>e.stopPropagation()}>
+      <div className="lc-card" style={{"--glow":LC_GLOW[(rarity||"").toLowerCase()]||"#aeb6c0"}} onClick={e=>e.stopPropagation()}>
         <button className="lc-x" aria-label="Close card" onClick={onClose}>✕</button>
         <div className="lc-banner">
           <div className="lc-name">{entry.title||"Untitled"}</div>
           <div className="lc-sub">{sub}</div>
         </div>
         <div className="lc-inner">
+          <div className="lc-strip"/>
           <div className="lc-photo" onClick={()=>fileRef.current&&fileRef.current.click()}>
             {photo
               ? <img src={photo} alt={entry.title||"Item"}/>
@@ -39735,7 +39740,7 @@ function LibCardPopup({ entry, onClose }) {
           </div>
           <input ref={fileRef} type="file" accept="image/*" style={{display:"none"}} onChange={onFile}/>
           <div className="lc-desc">
-            {entry.desc || "No description yet."}
+            {lcItalic(entry.desc) || "No description yet."}
             {entry.notes && <div className="lc-notes">{entry.notes}</div>}
           </div>
         </div>
