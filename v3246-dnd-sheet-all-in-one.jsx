@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3245";
+const SHEET_VERSION = "v3246";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39682,8 +39682,8 @@ const LC_CSS = `
 .lc-sub{margin-top:5px;font-size:13px;font-style:italic;letter-spacing:.5px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 .lc-body{position:relative;z-index:2;padding:60px 30px 38px;display:flex;flex-direction:column}
 .lc-strip{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:60%;height:12px;background:repeating-linear-gradient(90deg,#d6a45c 0 4px,#bf8a45 4px 9px);border:1.5px solid #5c3810;border-radius:1px;box-shadow:inset 0 0 4px rgba(60,30,0,.6)}
-.lc-orn{position:absolute;top:66px;width:92px;height:128px;pointer-events:none}
-.lc-orn.l{left:16px}.lc-orn.r{right:16px;transform:scaleX(-1)}
+.lc-orn{position:absolute;top:68px;width:80px;height:90px;pointer-events:none}
+.lc-orn.l{left:20px}.lc-orn.r{right:20px;transform:scaleX(-1)}
 .lc-photo{position:relative;margin:10px 26px 0;height:250px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
 .lc-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(60,25,0,.55))}
 .lc-ph-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#6e4318;font-size:14px;border:2px dashed #9d6a2c;border-radius:10px;padding:30px 24px;background:rgba(255,255,255,.14)}
@@ -39723,7 +39723,7 @@ const LC_ST = (()=>{
     bedge:{background:"#1c1c1c",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",position:"absolute",inset:0}
   };
 })();
-const LC_ORN = (<svg viewBox="0 0 92 128" width="92" height="128" fill="none" stroke="rgba(120,58,8,.5)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6 C34 4 54 18 54 40 C54 58 36 64 30 52 C25 42 36 34 43 41"/><path d="M6 6 C8 34 4 60 16 92 C20 104 30 112 40 112"/><path d="M20 30 C30 32 36 40 32 50"/><path d="M16 70 C26 66 34 72 34 82 C34 92 24 94 22 86"/><path d="M40 112 C52 112 60 104 58 94" strokeWidth="2.6"/><path d="M52 18 C60 10 72 10 80 18 C72 24 60 24 52 18 Z" fill="rgba(120,58,8,.28)" strokeWidth="1.6"/><path d="M30 100 C26 112 30 122 40 124 C42 114 38 106 30 100 Z" fill="rgba(120,58,8,.28)" strokeWidth="1.6"/></svg>);
+const LC_ORN = (<svg viewBox="0 0 80 90" width="80" height="90" fill="none" stroke="rgba(130,72,16,.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3 C3 28 9 46 24 58 C32 64 43 62 43 54 C43 47 35 45 32 51 C30 55 34 58 37 56"/><path d="M3 3 C28 3 46 10 54 24 C60 35 54 44 46 41 C40 39 41 32 47 33"/><path d="M12 36 C20 34 24 28 22 22 C16 22 11 28 12 36 Z" fill="rgba(130,72,16,.32)" strokeWidth="1.2"/><path d="M26 12 C30 18 36 20 41 17 C39 11 32 8 26 12 Z" fill="rgba(130,72,16,.32)" strokeWidth="1.2"/><path d="M9 52 C16 52 20 58 18 64 C12 64 8 58 9 52 Z" fill="rgba(130,72,16,.32)" strokeWidth="1.2"/><circle cx="54" cy="52" r="2.2" fill="rgba(130,72,16,.5)" stroke="none"/><circle cx="60" cy="14" r="2.2" fill="rgba(130,72,16,.5)" stroke="none"/></svg>);
 const LC_METAL = {common:["#eef0f2","#9aa0a6","#d2d6da","#8d9399"],uncommon:["#e6bd86","#8a5a26","#c18c4a","#7a4c1e"],rare:["#f4b08c","#b5562f","#dd8259","#9a4524"],"very rare":["#fbe9a0","#c9971f","#f1cf64","#b07f12"],legendary:["#fff3b8","#e0a800","#ffe27a","#c58f00"],artifact:["#8a8f96","#2f3338","#5a6068","#1f2226"]};
 const LC_GLOW = {common:"#cfd4da",uncommon:"#3ddc6a",rare:"#3b9bff","very rare":"#b266ff",legendary:"#ffa62b",artifact:"#ff4d4d"};
 let _lcRe=null;
