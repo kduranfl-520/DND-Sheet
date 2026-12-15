@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3247";
+const SHEET_VERSION = "v3248";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39717,7 +39717,7 @@ const LC_ST = (()=>{
   };
   return {
     frame:{background:tex.woodHi+","+tex.wood+",linear-gradient(90deg,#3a2310,#2a190b 50%,#3a2310)",clipPath:lcRagged(11,2.6,1.3,0.8)},
-    parch:{background:"radial-gradient(circle at 80% 20%,transparent 0 34px,rgba(150,92,28,.26) 37px,rgba(150,92,28,.11) 42px,transparent 48px),radial-gradient(circle at 16% 72%,transparent 0 26px,rgba(150,92,28,.22) 29px,rgba(150,92,28,.09) 33px,transparent 38px),radial-gradient(ellipse 90px 60px at 20% 32%,rgba(170,108,36,.24),transparent 70%),radial-gradient(ellipse 120px 80px at 82% 58%,rgba(170,108,36,.2),transparent 70%),radial-gradient(ellipse 70px 95px at 28% 90%,rgba(160,98,30,.24),transparent 70%),radial-gradient(ellipse 110px 70px at 68% 10%,rgba(160,98,30,.18),transparent 70%),radial-gradient(ellipse 60px 40px at 50% 52%,rgba(170,108,36,.12),transparent 70%),"+tex.stain+","+tex.parchFine+","+tex.parch+",radial-gradient(ellipse at 22% 22%,rgba(255,240,180,.55),transparent 55%),radial-gradient(ellipse at 50% 45%,#fdf3d6 0%,#f8e4ac 58%,#ebc47f 100%)",boxShadow:"inset 0 0 36px 6px rgba(120,70,15,.38)",clipPath:lcRagged(23,2.2,1.0,0.6)},
+    parch:{background:"radial-gradient(ellipse 90px 60px at 20% 32%,rgba(170,108,36,.24),transparent 70%),radial-gradient(ellipse 120px 80px at 82% 58%,rgba(170,108,36,.2),transparent 70%),radial-gradient(ellipse 70px 95px at 28% 90%,rgba(160,98,30,.24),transparent 70%),radial-gradient(ellipse 110px 70px at 68% 10%,rgba(160,98,30,.18),transparent 70%),radial-gradient(ellipse 60px 40px at 50% 52%,rgba(170,108,36,.12),transparent 70%),"+tex.stain+","+tex.parchFine+","+tex.parch+",radial-gradient(ellipse at 22% 22%,rgba(255,240,180,.55),transparent 55%),radial-gradient(ellipse at 50% 45%,#fdf3d6 0%,#f8e4ac 58%,#ebc47f 100%)",boxShadow:"inset 0 0 36px 6px rgba(120,70,15,.38)",clipPath:lcRagged(23,2.2,1.0,0.6)},
     banner:{background:tex.stoneFine+","+tex.stone+",repeating-linear-gradient(28deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,var(--m1),var(--m2) 48%,var(--m3) 52%,var(--m4))",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",border:"none"},
     bedge:{background:"#1c1c1c",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",position:"absolute",inset:0}
   };
