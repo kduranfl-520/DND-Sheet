@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3242";
+const SHEET_VERSION = "v3243";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39711,19 +39711,20 @@ const LC_ST = (()=>{
   const tex={
     wood: lcTex("0.012 0.45",3,4,"0 0 0 0 0.03  0 0 0 0 0.01  0 0 0 0 0  0 0 0 1.7 -0.35",320),
     woodHi: lcTex("0.02 0.7",2,9,"0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.12  0 0 0 1.4 -0.62",320),
-    parch: lcTex("0.011",4,7,"0 0 0 0 0.45  0 0 0 0 0.22  0 0 0 0 0.03  0 0 0 2.2 -0.85",400),
+    parch: lcTex("0.011",4,7,"0 0 0 0 0.45  0 0 0 0 0.22  0 0 0 0 0.03  0 0 0 1.6 -0.7",400),
     parchFine: lcTex("0.5",2,3,"0 0 0 0 0.35  0 0 0 0 0.18  0 0 0 0 0.02  0 0 0 0.9 -0.28",200),
     stone: lcTex("0.035",4,11,"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.3 -0.5",300),
     stoneFine: lcTex("0.7",2,5,"0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.8 -0.34",200)
   };
   return {
     frame:{background:tex.woodHi+","+tex.wood+",linear-gradient(90deg,#3a2310,#2a190b 50%,#3a2310)",clipPath:lcRagged(11,2.6,1.3,0.8)},
-    parch:{background:tex.parchFine+","+tex.parch+",radial-gradient(ellipse at 22% 22%,rgba(255,240,180,.55),transparent 55%),radial-gradient(ellipse at 50% 45%,#f2d27c 0%,#e6b254 55%,#bb7a2c 100%)",boxShadow:"inset 0 0 55px 12px rgba(78,32,0,.85)",clipPath:lcRagged(23,2.2,1.0,0.6)},
-    banner:{background:tex.stoneFine+","+tex.stone+",repeating-linear-gradient(28deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,#b3b3b3,#8a8a8a 45%,#a1a1a1)",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",border:"none"},
+    parch:{background:tex.parchFine+","+tex.parch+",radial-gradient(ellipse at 22% 22%,rgba(255,240,180,.55),transparent 55%),radial-gradient(ellipse at 50% 45%,#fbeab9 0%,#f3d38a 55%,#dca255 100%)",boxShadow:"inset 0 0 42px 8px rgba(105,52,8,.55)",clipPath:lcRagged(23,2.2,1.0,0.6)},
+    banner:{background:tex.stoneFine+","+tex.stone+",repeating-linear-gradient(28deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,var(--m1),var(--m2) 45%,var(--m3))",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",border:"none"},
     bedge:{background:"#1c1c1c",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",position:"absolute",inset:0}
   };
 })();
 const LC_ORN = (<svg viewBox="0 0 92 128" width="92" height="128" fill="none" stroke="rgba(120,58,8,.5)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6 C34 4 54 18 54 40 C54 58 36 64 30 52 C25 42 36 34 43 41"/><path d="M6 6 C8 34 4 60 16 92 C20 104 30 112 40 112"/><path d="M20 30 C30 32 36 40 32 50"/><path d="M16 70 C26 66 34 72 34 82 C34 92 24 94 22 86"/><path d="M40 112 C52 112 60 104 58 94" strokeWidth="2.6"/><path d="M52 18 C60 10 72 10 80 18 C72 24 60 24 52 18 Z" fill="rgba(120,58,8,.28)" strokeWidth="1.6"/><path d="M30 100 C26 112 30 122 40 124 C42 114 38 106 30 100 Z" fill="rgba(120,58,8,.28)" strokeWidth="1.6"/></svg>);
+const LC_METAL = {common:["#c9cdd1","#999ea4","#b4b8bd"],uncommon:["#86cc96","#3f8a55","#6cb67e"],rare:["#86b6ea","#3f73b4","#6c9cd2"],"very rare":["#bb98ea","#7447b0","#a384d2"],legendary:["#f3cb72","#b8801f","#deb24f"],artifact:["#e59090","#a02c2c","#cc5e5e"]};
 const LC_GLOW = {common:"#cfd4da",uncommon:"#3ddc6a",rare:"#3b9bff","very rare":"#b266ff",legendary:"#ffa62b",artifact:"#ff4d4d"};
 let _lcRe=null;
 function lcItalic(text){
@@ -39756,7 +39757,7 @@ function LibCardPopup({ entry, onClose }) {
   return (
     <div className="lc-back" onClick={onClose}>
       <style>{LC_CSS}</style>
-      <div className="lc-card" style={{"--glow":LC_GLOW[(rarity||"").toLowerCase()]||"#aeb6c0"}} onClick={e=>e.stopPropagation()}>
+      <div className="lc-card" style={{"--glow":LC_GLOW[(rarity||"").toLowerCase()]||"#aeb6c0","--m1":(LC_METAL[(rarity||"").toLowerCase()]||LC_METAL.common)[0],"--m2":(LC_METAL[(rarity||"").toLowerCase()]||LC_METAL.common)[1],"--m3":(LC_METAL[(rarity||"").toLowerCase()]||LC_METAL.common)[2]}} onClick={e=>e.stopPropagation()}>
         <div className="lc-frame" style={LC_ST.frame}/>
         <div className="lc-parch" style={LC_ST.parch}/>
         <div className="lc-bwrap">
