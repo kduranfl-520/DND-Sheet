@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3236";
+const SHEET_VERSION = "v3237";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39664,6 +39664,81 @@ function libSave(entries) {
  try { localStorage.setItem(LIB_KEY, JSON.stringify(entries)); } catch(_) {}
 }
 
+// ---- Item pop-out card (Library) ----
+const LIB_ITEM_CATS = new Set(["Magic Item","Armor","Shield","Weapon","Equipment","Tools & Kits","Potion","Scroll","Wand & Rod","Jewelry","Gem","Component"]);
+const LIB_PHOTO_KEY = "dnd5e_libphotos_v1";
+function libPhotoGet(id){ try{ const m=JSON.parse(localStorage.getItem(LIB_PHOTO_KEY)||"{}"); return m[id]||""; }catch(_){ return ""; } }
+function libPhotoSet(id,url){
+  try{
+    const m=JSON.parse(localStorage.getItem(LIB_PHOTO_KEY)||"{}");
+    if(url) m[id]=url; else delete m[id];
+    localStorage.setItem(LIB_PHOTO_KEY,JSON.stringify(m));
+    return true;
+  }catch(_){ try{window.alert("Couldn't save the photo - the device storage is full.");}catch(__){} return false; }
+}
+const LC_CSS = `
+.lc-back{position:fixed;inset:0;z-index:100000;background:rgba(10,8,5,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lc-card{position:relative;width:100%;max-width:360px;margin:auto;border-radius:16px;padding:10px;background:linear-gradient(160deg,#5b3d22,#3a2514);box-shadow:0 18px 50px rgba(0,0,0,.6);font-family:Georgia,'Palatino Linotype',serif;color:#2e1f10}
+.lc-inner{border-radius:10px;background:radial-gradient(ellipse at 50% 30%,#f7ecce 0%,#ecd9a8 70%,#dcc48c 100%);border:1.5px solid #8a6a3a;overflow:hidden;display:flex;flex-direction:column}
+.lc-banner{margin:10px 10px 0;padding:10px 12px 8px;text-align:center;background:linear-gradient(180deg,#d9c08a,#c2a468);border:1.5px solid #7a5a2c;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.lc-name{font-size:21px;font-weight:700;letter-spacing:.5px;font-variant:small-caps;line-height:1.15;color:#2a1a0a}
+.lc-sub{margin-top:3px;font-size:12px;font-weight:700;font-variant:small-caps;letter-spacing:1px;color:#6b4a1e}
+.lc-photo{position:relative;margin:10px 14px 0;height:210px;border-radius:8px;border:1.5px solid #9b7a45;background:rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.lc-photo img{width:100%;height:100%;object-fit:contain}
+.lc-ph-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#7a5a2c;font-size:13px;border:2px dashed #b99a64;border-radius:8px;padding:26px 20px;background:rgba(255,255,255,.2)}
+.lc-ph-empty b{font-size:26px;line-height:1}
+.lc-photo-act{display:flex;justify-content:center;gap:12px;margin-top:5px;min-height:18px}
+.lc-photo-act button{background:none;border:none;color:#6b4a1e;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 4px;font-family:inherit}
+.lc-desc{margin:8px 10px 10px;padding:12px 14px;background:linear-gradient(180deg,#e9d3a0,#dcc388);border:1.5px solid #8a6a3a;border-radius:8px;font-size:14px;line-height:1.45;text-align:center;white-space:pre-wrap}
+.lc-desc .lc-notes{margin-top:8px;padding-top:8px;border-top:1px solid rgba(110,80,40,.35);font-size:13px}
+.lc-x{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:2px solid #8a6a3a;background:#f7ecce;color:#3a2514;font-size:16px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+`;
+function LibCardPopup({ entry, onClose }) {
+  const [photo, setPhoto] = useState(() => libPhotoGet(entry.id));
+  const fileRef = useRef(null);
+  const rtxt = (entry.notes||"")+" "+(entry.tags||"");
+  const rm = rtxt.match(/rarity:\s*(very rare|legendary|uncommon|rare|common|artifact|varies)/i) || (entry.tags||"").match(/\b(very rare|legendary|uncommon|rare|common|artifact)\b/i);
+  const rarity = rm ? rm[1].replace(/\b\w/g,c=>c.toUpperCase()) : "";
+  const attune = /attune:\s*yes|requires attunement/i.test(rtxt);
+  const sub = [rarity, attune ? "Requires Attunement" : ""].filter(Boolean).join(" · ") || entry.category;
+  const onFile = async ev => {
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!f) return;
+    const url = await shrinkImage(f, 800, 0.82);
+    if (url && libPhotoSet(entry.id, url)) setPhoto(url);
+  };
+  const remove = () => { libPhotoSet(entry.id, ""); setPhoto(""); };
+  return (
+    <div className="lc-back" onClick={onClose}>
+      <style>{LC_CSS}</style>
+      <div className="lc-card" onClick={e=>e.stopPropagation()}>
+        <button className="lc-x" aria-label="Close card" onClick={onClose}>✕</button>
+        <div className="lc-inner">
+          <div className="lc-banner">
+            <div className="lc-name">{entry.title||"Untitled"}</div>
+            <div className="lc-sub">{sub}</div>
+          </div>
+          <div className="lc-photo" onClick={()=>fileRef.current&&fileRef.current.click()}>
+            {photo
+              ? <img src={photo} alt={entry.title||"Item"}/>
+              : <div className="lc-ph-empty"><b>📷</b><span>Tap to add a photo</span></div>}
+          </div>
+          <div className="lc-photo-act">
+            {photo && <button onClick={()=>fileRef.current&&fileRef.current.click()}>Change photo</button>}
+            {photo && <button onClick={remove}>Remove photo</button>}
+          </div>
+          <input ref={fileRef} type="file" accept="image/*" style={{display:"none"}} onChange={onFile}/>
+          <div className="lc-desc">
+            {entry.desc || "No description yet."}
+            {entry.notes && <div className="lc-notes">{entry.notes}</div>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat }) {
  const [entries, setEntries]  = useState(libLoad);
  const [cat, setCat]      = useState("All");
@@ -39671,6 +39746,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  const [editing, setEditing]  = useState(null);
  const [openCat, setOpenCat]  = useState(null);   // only one book open at a time
  const [expanded, setExpanded] = useState({});
+ const [cardId, setCardId] = useState(null);
 
  const commit = updated => { setEntries(updated); libSave(updated); };
  const addNew = () => {
@@ -39892,6 +39968,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                 </div>
                               )}
                               <div className="lp-entry-foot">
+                                {LIB_ITEM_CATS.has(entry.category) && <button className="lp-edit-link" style={{marginRight:10}} onClick={()=>setCardId(entry.id)}>🃏 View card</button>}
                                 {entry.phb
                                   ? <span className="lp-phb-lbl">📖 Player's Handbook</span>
                                   : (entry.tags||"").includes("DMG") ? <span className="lp-tce-lbl" style={{color:"#dc2626"}}>📖 Dungeon Master's Guide</span>
@@ -39915,6 +39992,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
         </>)}
       </div>
 
+      {cardId && entries.find(e=>e.id===cardId) && <LibCardPopup key={cardId} entry={entries.find(e=>e.id===cardId)} onClose={()=>setCardId(null)}/>}
       <div className="lp-foot">Changes auto-save . PHB entries are read-only</div>
     </div>
   );
