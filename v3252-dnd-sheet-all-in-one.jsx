@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3251";
+const SHEET_VERSION = "v3252";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40011,6 +40011,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                       {isEditing ? (
                         <div className="lp-form">
                           <input className="lp-in lp-in-title" value={entry.title||""} placeholder="Title"
+ onFocus={e=>{ if(e.target.value==="New Entry"){ const t=e.target; setTimeout(()=>{try{t.select();}catch(x){}},0); } }}
  onChange={e=>upd(entry.id,"title",e.target.value)}/>
                           <select className="lp-in" value={entry.category}
  onChange={e=>{upd(entry.id,"category",e.target.value); setOpenCat(e.target.value);}}>
