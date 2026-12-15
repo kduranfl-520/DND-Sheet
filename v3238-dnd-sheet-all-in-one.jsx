@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3237";
+const SHEET_VERSION = "v3238";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39677,22 +39677,25 @@ function libPhotoSet(id,url){
   }catch(_){ try{window.alert("Couldn't save the photo - the device storage is full.");}catch(__){} return false; }
 }
 const LC_CSS = `
-.lc-back{position:fixed;inset:0;z-index:100000;background:rgba(10,8,5,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.lc-card{position:relative;width:100%;max-width:360px;margin:auto;border-radius:16px;padding:10px;background:linear-gradient(160deg,#5b3d22,#3a2514);box-shadow:0 18px 50px rgba(0,0,0,.6);font-family:Georgia,'Palatino Linotype',serif;color:#2e1f10}
-.lc-inner{border-radius:10px;background:radial-gradient(ellipse at 50% 30%,#f7ecce 0%,#ecd9a8 70%,#dcc48c 100%);border:1.5px solid #8a6a3a;overflow:hidden;display:flex;flex-direction:column}
-.lc-banner{margin:10px 10px 0;padding:10px 12px 8px;text-align:center;background:linear-gradient(180deg,#d9c08a,#c2a468);border:1.5px solid #7a5a2c;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
-.lc-name{font-size:21px;font-weight:700;letter-spacing:.5px;font-variant:small-caps;line-height:1.15;color:#2a1a0a}
-.lc-sub{margin-top:3px;font-size:12px;font-weight:700;font-variant:small-caps;letter-spacing:1px;color:#6b4a1e}
-.lc-photo{position:relative;margin:10px 14px 0;height:210px;border-radius:8px;border:1.5px solid #9b7a45;background:rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
-.lc-photo img{width:100%;height:100%;object-fit:contain}
-.lc-ph-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#7a5a2c;font-size:13px;border:2px dashed #b99a64;border-radius:8px;padding:26px 20px;background:rgba(255,255,255,.2)}
-.lc-ph-empty b{font-size:26px;line-height:1}
-.lc-photo-act{display:flex;justify-content:center;gap:12px;margin-top:5px;min-height:18px}
-.lc-photo-act button{background:none;border:none;color:#6b4a1e;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 4px;font-family:inherit}
-.lc-desc{margin:8px 10px 10px;padding:12px 14px;background:linear-gradient(180deg,#e9d3a0,#dcc388);border:1.5px solid #8a6a3a;border-radius:8px;font-size:14px;line-height:1.45;text-align:center;white-space:pre-wrap}
-.lc-desc .lc-notes{margin-top:8px;padding-top:8px;border-top:1px solid rgba(110,80,40,.35);font-size:13px}
-.lc-x{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:2px solid #8a6a3a;background:#f7ecce;color:#3a2514;font-size:16px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-`;
+@import url('https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Almendra+SC&display=swap');
+.lc-back{position:fixed;inset:0;z-index:100000;background:rgba(8,6,4,.78);display:flex;align-items:center;justify-content:center;padding:18px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lc-card{--glow:#9aa3ad;position:relative;width:100%;max-width:370px;margin:auto;border-radius:12px;padding:12px;background:repeating-linear-gradient(90deg,#2b1a0d 0 3px,#3a250f 3px 7px,#21140a 7px 11px);border:2px solid #0f0903;box-shadow:0 18px 50px rgba(0,0,0,.7),inset 0 0 14px rgba(0,0,0,.8);font-family:'Almendra',Georgia,serif;color:#1b120a}
+.lc-banner{position:relative;z-index:2;margin:0 -6px -24px;padding:11px 14px 9px;text-align:center;border-radius:6px;border:2px solid #2c2c2c;background:radial-gradient(circle at 12px 50%,#d4d4d4 0 2.5px,#4a4a4a 3.5px,transparent 4.5px),radial-gradient(circle at calc(100% - 12px) 50%,#d4d4d4 0 2.5px,#4a4a4a 3.5px,transparent 4.5px),linear-gradient(180deg,#9a9a9a,#6c6c6c 45%,#8a8a8a);box-shadow:0 4px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.lc-name{font-family:'Almendra SC',Georgia,serif;font-size:25px;font-weight:700;letter-spacing:1.5px;line-height:1.1;color:#fff;text-shadow:0 0 6px var(--glow),0 0 14px var(--glow),0 0 22px var(--glow),2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.lc-sub{margin-top:5px;font-size:12px;font-style:italic;letter-spacing:.5px;color:#f1f1f1;text-shadow:1px 1px 2px #000}
+.lc-inner{position:relative;border-radius:6px;padding-top:36px;background:radial-gradient(ellipse at 50% 38%,#f1e3bd 0%,#e3ca92 62%,#c9a766 100%);box-shadow:inset 0 0 34px rgba(95,55,12,.65);overflow:hidden;display:flex;flex-direction:column}
+.lc-inner::before,.lc-inner::after{content:"❦";position:absolute;top:38px;font-size:38px;line-height:1;color:rgba(140,80,20,.28);pointer-events:none}
+.lc-inner::before{left:10px}.lc-inner::after{right:10px;transform:scaleX(-1)}
+.lc-photo{position:relative;margin:6px 22px 0;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.lc-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(60,30,5,.45))}
+.lc-ph-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#6e4d22;font-size:14px;border:2px dashed #a8884f;border-radius:10px;padding:30px 24px;background:rgba(255,255,255,.18)}
+.lc-ph-empty b{font-size:28px;line-height:1}
+.lc-photo-act{display:flex;justify-content:center;gap:12px;margin-top:2px;min-height:18px}
+.lc-photo-act button{background:none;border:none;color:#6e4d22;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 4px;font-family:inherit}
+.lc-desc{margin:6px 18px 20px;font-size:17px;line-height:1.28;text-align:center;white-space:pre-wrap;font-weight:700}
+.lc-desc .lc-notes{margin-top:10px;padding-top:10px;border-top:1px solid rgba(110,70,20,.35);font-size:14.5px;font-weight:400}
+.lc-x{position:absolute;top:-12px;right:-10px;z-index:3;width:32px;height:32px;border-radius:50%;border:2px solid #555;background:#bdbdbd;color:#1a1a1a;font-size:16px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+`;const LC_GLOW = {common:"#cfd4da",uncommon:"#3ddc6a",rare:"#3b9bff","very rare":"#b266ff",legendary:"#ffa62b",artifact:"#ff4d4d"};
 function LibCardPopup({ entry, onClose }) {
   const [photo, setPhoto] = useState(() => libPhotoGet(entry.id));
   const fileRef = useRef(null);
@@ -39712,13 +39715,13 @@ function LibCardPopup({ entry, onClose }) {
   return (
     <div className="lc-back" onClick={onClose}>
       <style>{LC_CSS}</style>
-      <div className="lc-card" onClick={e=>e.stopPropagation()}>
+      <div className="lc-card" style={{"--glow":LC_GLOW[(rarity||"").toLowerCase()]||"#9aa3ad"}} onClick={e=>e.stopPropagation()}>
         <button className="lc-x" aria-label="Close card" onClick={onClose}>✕</button>
+        <div className="lc-banner">
+          <div className="lc-name">{entry.title||"Untitled"}</div>
+          <div className="lc-sub">{sub}</div>
+        </div>
         <div className="lc-inner">
-          <div className="lc-banner">
-            <div className="lc-name">{entry.title||"Untitled"}</div>
-            <div className="lc-sub">{sub}</div>
-          </div>
           <div className="lc-photo" onClick={()=>fileRef.current&&fileRef.current.click()}>
             {photo
               ? <img src={photo} alt={entry.title||"Item"}/>
