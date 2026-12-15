@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3244";
+const SHEET_VERSION = "v3245";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39711,14 +39711,14 @@ const LC_ST = (()=>{
   const tex={
     wood: lcTex("0.012 0.45",3,4,"0 0 0 0 0.03  0 0 0 0 0.01  0 0 0 0 0  0 0 0 1.7 -0.35",320),
     woodHi: lcTex("0.02 0.7",2,9,"0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.12  0 0 0 1.4 -0.62",320),
-    parch: lcTex("0.011",4,7,"0 0 0 0 0.45  0 0 0 0 0.22  0 0 0 0 0.03  0 0 0 1.6 -0.7",400),
+    parch: lcTex("0.011",4,7,"0 0 0 0 0.5  0 0 0 0 0.28  0 0 0 0 0.06  0 0 0 1.2 -0.55",400),
     parchFine: lcTex("0.5",2,3,"0 0 0 0 0.35  0 0 0 0 0.18  0 0 0 0 0.02  0 0 0 0.9 -0.28",200),
     stone: lcTex("0.035",4,11,"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 -0.36",300),
     stoneFine: lcTex("0.7",2,5,"0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.8 -0.34",200)
   };
   return {
     frame:{background:tex.woodHi+","+tex.wood+",linear-gradient(90deg,#3a2310,#2a190b 50%,#3a2310)",clipPath:lcRagged(11,2.6,1.3,0.8)},
-    parch:{background:tex.parchFine+","+tex.parch+",radial-gradient(ellipse at 22% 22%,rgba(255,240,180,.55),transparent 55%),radial-gradient(ellipse at 50% 45%,#fbeab9 0%,#f3d38a 55%,#dca255 100%)",boxShadow:"inset 0 0 42px 8px rgba(105,52,8,.55)",clipPath:lcRagged(23,2.2,1.0,0.6)},
+    parch:{background:tex.parchFine+","+tex.parch+",radial-gradient(ellipse at 22% 22%,rgba(255,240,180,.55),transparent 55%),radial-gradient(ellipse at 50% 45%,#fdf3d6 0%,#f8e4ac 58%,#ebc47f 100%)",boxShadow:"inset 0 0 36px 6px rgba(120,70,15,.38)",clipPath:lcRagged(23,2.2,1.0,0.6)},
     banner:{background:tex.stoneFine+","+tex.stone+",repeating-linear-gradient(28deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,var(--m1),var(--m2) 48%,var(--m3) 52%,var(--m4))",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",border:"none"},
     bedge:{background:"#1c1c1c",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",position:"absolute",inset:0}
   };
