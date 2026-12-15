@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3241";
+const SHEET_VERSION = "v3242";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39671,25 +39671,59 @@ function libPhotoSet(id,url){
 }
 const LC_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Almendra+SC&display=swap');
-.lc-back{position:fixed;inset:0;z-index:100000;background:rgba(8,6,4,.8);display:flex;align-items:center;justify-content:center;padding:20px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.lc-card{position:relative;width:100%;max-width:380px;margin:auto;border-radius:7px 11px 8px 12px;padding:14px 13px 15px;background:repeating-linear-gradient(90deg,#2a190c 0 2px,#3d2711 2px 6px,#1e1208 6px 9px,#33210f 9px 12px);border:2px solid #0b0602;box-shadow:0 18px 50px rgba(0,0,0,.75),inset 0 0 22px rgba(0,0,0,.9);font-family:'Almendra',Georgia,serif;color:#120a04}
-.lc-banner{position:relative;z-index:2;margin:-6px -8px -34px;padding:14px 30px 12px;text-align:center;border:3px solid #1b1b1b;clip-path:polygon(0 10%,2.5% 0,97.5% 0,100% 10%,100% 90%,97.5% 100%,2.5% 100%,0 90%);background:radial-gradient(circle at 14px 14px,#e0e0e0 0 2px,#3a3a3a 3.5px,transparent 4.5px),radial-gradient(circle at calc(100% - 14px) 14px,#e0e0e0 0 2px,#3a3a3a 3.5px,transparent 4.5px),radial-gradient(circle at 14px calc(100% - 14px),#e0e0e0 0 2px,#3a3a3a 3.5px,transparent 4.5px),radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#e0e0e0 0 2px,#3a3a3a 3.5px,transparent 4.5px),repeating-linear-gradient(35deg,rgba(255,255,255,.07) 0 2px,transparent 2px 6px),linear-gradient(180deg,#a3a3a3,#7a7a7a 50%,#939393)}
-.lc-name{font-family:'Almendra SC',Georgia,serif;font-size:27px;font-weight:700;letter-spacing:1.5px;line-height:1.05;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 0 10px var(--glow),0 0 20px var(--glow)}
-.lc-sub{margin-top:4px;font-size:12.5px;font-style:italic;letter-spacing:.5px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-.lc-inner{position:relative;border-radius:4px;padding-top:46px;background:radial-gradient(ellipse at 20% 30%,rgba(255,236,170,.5),transparent 55%),radial-gradient(ellipse at 50% 45%,#f4d683 0%,#e8b65a 58%,#b9742b 100%);box-shadow:inset 0 0 46px rgba(70,28,0,.8);overflow:hidden;display:flex;flex-direction:column}
-.lc-strip{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:62%;height:11px;background:repeating-linear-gradient(90deg,#c99a55 0 3px,#b98543 3px 7px);border:1px solid #6e4416;border-radius:1px}
-.lc-inner::before,.lc-inner::after{content:"❦";position:absolute;top:50px;font-size:54px;line-height:1;color:rgba(125,62,10,.38);pointer-events:none}
-.lc-inner::before{left:8px}.lc-inner::after{right:8px;transform:scaleX(-1)}
-.lc-photo{position:relative;margin:10px 46px 0;height:215px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
-.lc-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(60,25,0,.5))}
+.lc-back{position:fixed;inset:0;z-index:100000;background:rgba(8,6,4,.82);display:flex;align-items:center;justify-content:center;padding:22px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lc-card{position:relative;width:100%;max-width:390px;margin:auto;font-family:'Almendra',Georgia,serif;color:#100804;filter:drop-shadow(0 16px 26px rgba(0,0,0,.75))}
+.lc-frame{position:absolute;inset:0;z-index:0}
+.lc-parch{position:absolute;inset:17px 18px 18px 18px;z-index:1}
+.lc-bwrap{position:relative;z-index:3;margin:8px 2px -40px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.7))}
+.lc-banner{position:relative;padding:15px 34px 13px;text-align:center}
+.lc-rv{position:absolute;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2f2f2 0,#b9b9b9 35%,#5b5b5b 75%,#2b2b2b 100%);box-shadow:0 1px 2px rgba(0,0,0,.7)}
+.lc-name{font-family:'Almendra SC',Georgia,serif;font-size:28px;font-weight:700;letter-spacing:1.5px;line-height:1.04;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 2px 0 #000,0 -2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 0 10px var(--glow),0 0 22px var(--glow),0 0 30px var(--glow)}
+.lc-sub{margin-top:5px;font-size:13px;font-style:italic;letter-spacing:.5px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.lc-body{position:relative;z-index:2;padding:60px 30px 38px;display:flex;flex-direction:column}
+.lc-strip{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:60%;height:12px;background:repeating-linear-gradient(90deg,#d6a45c 0 4px,#bf8a45 4px 9px);border:1.5px solid #5c3810;border-radius:1px;box-shadow:inset 0 0 4px rgba(60,30,0,.6)}
+.lc-orn{position:absolute;top:66px;width:92px;height:128px;pointer-events:none}
+.lc-orn.l{left:16px}.lc-orn.r{right:16px;transform:scaleX(-1)}
+.lc-photo{position:relative;margin:10px 26px 0;height:250px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.lc-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(60,25,0,.55))}
 .lc-ph-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#6e4318;font-size:14px;border:2px dashed #9d6a2c;border-radius:10px;padding:30px 24px;background:rgba(255,255,255,.14)}
 .lc-ph-empty b{font-size:28px;line-height:1}
 .lc-photo-act{display:flex;justify-content:center;gap:12px;margin-top:2px;min-height:18px}
 .lc-photo-act button{background:none;border:none;color:#5e3a12;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 4px;font-family:inherit}
-.lc-desc{margin:8px 20px 24px;font-size:19.5px;line-height:1.2;text-align:center;white-space:pre-wrap;font-weight:400;color:#100804}
-.lc-desc .lc-notes{margin-top:12px;padding-top:10px;border-top:1px solid rgba(90,45,5,.4);font-size:15.5px;line-height:1.25}
-.lc-x{position:absolute;top:-12px;right:-9px;z-index:3;width:32px;height:32px;border-radius:50%;border:2px solid #444;background:#c4c4c4;color:#1a1a1a;font-size:16px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.lc-desc{margin:8px 4px 0;font-size:21px;line-height:1.18;text-align:center;white-space:pre-wrap;font-weight:400;color:#0f0703}
+.lc-desc .lc-notes{margin-top:12px;padding-top:10px;border-top:1px solid rgba(90,45,5,.4);font-size:16px;line-height:1.25}
+.lc-x{position:absolute;top:-12px;right:-9px;z-index:5;width:34px;height:34px;border-radius:50%;border:2px solid #444;background:#c4c4c4;color:#1a1a1a;font-size:16px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 `;
+function lcRagged(seed,step,ax,ay){
+  let r=seed; const rnd=()=>{ r=(r*16807)%2147483647; return r/2147483647; };
+  const n=Math.round(100/step), P=[];
+  for(let i=0;i<=n;i++) P.push([i*step, rnd()*ay]);
+  for(let i=0;i<=n;i++) P.push([100-rnd()*ax, i*step]);
+  for(let i=0;i<=n;i++) P.push([100-i*step, 100-rnd()*ay]);
+  for(let i=0;i<=n;i++) P.push([rnd()*ax, 100-i*step]);
+  return "polygon("+P.map(p=>p[0].toFixed(1)+"% "+p[1].toFixed(1)+"%").join(",")+")";
+}
+function lcTex(bf,oct,seed,mat,size){
+  const svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+size+"' height='"+size+"'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='"+bf+"' numOctaves='"+oct+"' seed='"+seed+"' stitchTiles='stitch'/><feColorMatrix values='"+mat+"'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>";
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
+const LC_ST = (()=>{
+  const tex={
+    wood: lcTex("0.012 0.45",3,4,"0 0 0 0 0.03  0 0 0 0 0.01  0 0 0 0 0  0 0 0 1.7 -0.35",320),
+    woodHi: lcTex("0.02 0.7",2,9,"0 0 0 0 0.45  0 0 0 0 0.27  0 0 0 0 0.12  0 0 0 1.4 -0.62",320),
+    parch: lcTex("0.011",4,7,"0 0 0 0 0.45  0 0 0 0 0.22  0 0 0 0 0.03  0 0 0 2.2 -0.85",400),
+    parchFine: lcTex("0.5",2,3,"0 0 0 0 0.35  0 0 0 0 0.18  0 0 0 0 0.02  0 0 0 0.9 -0.28",200),
+    stone: lcTex("0.035",4,11,"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.3 -0.5",300),
+    stoneFine: lcTex("0.7",2,5,"0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.8 -0.34",200)
+  };
+  return {
+    frame:{background:tex.woodHi+","+tex.wood+",linear-gradient(90deg,#3a2310,#2a190b 50%,#3a2310)",clipPath:lcRagged(11,2.6,1.3,0.8)},
+    parch:{background:tex.parchFine+","+tex.parch+",radial-gradient(ellipse at 22% 22%,rgba(255,240,180,.55),transparent 55%),radial-gradient(ellipse at 50% 45%,#f2d27c 0%,#e6b254 55%,#bb7a2c 100%)",boxShadow:"inset 0 0 55px 12px rgba(78,32,0,.85)",clipPath:lcRagged(23,2.2,1.0,0.6)},
+    banner:{background:tex.stoneFine+","+tex.stone+",repeating-linear-gradient(28deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,#b3b3b3,#8a8a8a 45%,#a1a1a1)",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",border:"none"},
+    bedge:{background:"#1c1c1c",clipPath:"polygon(0 8%,1.2% 3%,3% 0,50% 1.5%,97% 0,98.8% 3%,100% 9%,99% 50%,100% 92%,98.5% 97%,97% 100%,50% 98.5%,3% 100%,1.2% 96%,0 91%,1% 50%)",position:"absolute",inset:0}
+  };
+})();
+const LC_ORN = (<svg viewBox="0 0 92 128" width="92" height="128" fill="none" stroke="rgba(120,58,8,.5)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6 C34 4 54 18 54 40 C54 58 36 64 30 52 C25 42 36 34 43 41"/><path d="M6 6 C8 34 4 60 16 92 C20 104 30 112 40 112"/><path d="M20 30 C30 32 36 40 32 50"/><path d="M16 70 C26 66 34 72 34 82 C34 92 24 94 22 86"/><path d="M40 112 C52 112 60 104 58 94" strokeWidth="2.6"/><path d="M52 18 C60 10 72 10 80 18 C72 24 60 24 52 18 Z" fill="rgba(120,58,8,.28)" strokeWidth="1.6"/><path d="M30 100 C26 112 30 122 40 124 C42 114 38 106 30 100 Z" fill="rgba(120,58,8,.28)" strokeWidth="1.6"/></svg>);
 const LC_GLOW = {common:"#cfd4da",uncommon:"#3ddc6a",rare:"#3b9bff","very rare":"#b266ff",legendary:"#ffa62b",artifact:"#ff4d4d"};
 let _lcRe=null;
 function lcItalic(text){
@@ -39718,17 +39752,28 @@ function LibCardPopup({ entry, onClose }) {
     if (url && libPhotoSet(entry.id||entry.title, url)) setPhoto(url);
   };
   const remove = () => { libPhotoSet(entry.id||entry.title, ""); setPhoto(""); };
+  const rv={}; 
   return (
     <div className="lc-back" onClick={onClose}>
       <style>{LC_CSS}</style>
       <div className="lc-card" style={{"--glow":LC_GLOW[(rarity||"").toLowerCase()]||"#aeb6c0"}} onClick={e=>e.stopPropagation()}>
-        <button className="lc-x" aria-label="Close card" onClick={onClose}>✕</button>
-        <div className="lc-banner">
-          <div className="lc-name">{entry.title||"Untitled"}</div>
-          <div className="lc-sub">{sub}</div>
+        <div className="lc-frame" style={LC_ST.frame}/>
+        <div className="lc-parch" style={LC_ST.parch}/>
+        <div className="lc-bwrap">
+          <div style={{position:"relative"}}>
+            <div style={LC_ST.bedge}/>
+            <div className="lc-banner" style={{...LC_ST.banner,margin:3}}>
+              <span className="lc-rv" style={{left:11,top:11}}/><span className="lc-rv" style={{right:11,top:11}}/>
+              <span className="lc-rv" style={{left:11,bottom:11}}/><span className="lc-rv" style={{right:11,bottom:11}}/>
+              <div className="lc-name">{entry.title||"Untitled"}</div>
+              <div className="lc-sub">{sub}</div>
+            </div>
+          </div>
         </div>
-        <div className="lc-inner">
+        <div className="lc-body">
           <div className="lc-strip"/>
+          <div className="lc-orn l">{LC_ORN}</div>
+          <div className="lc-orn r">{LC_ORN}</div>
           <div className="lc-photo" onClick={()=>fileRef.current&&fileRef.current.click()}>
             {photo
               ? <img src={photo} alt={entry.title||"Item"}/>
@@ -39744,6 +39789,7 @@ function LibCardPopup({ entry, onClose }) {
             {entry.notes && <div className="lc-notes">{entry.notes}</div>}
           </div>
         </div>
+        <button className="lc-x" aria-label="Close card" onClick={onClose}>✕</button>
       </div>
     </div>
   );
