@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3273";
+const SHEET_VERSION = "v3274";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8261,7 +8261,8 @@ function App({onHome}) {
   const stoneRuneDV=stoneRuneEquippedDV?120:0;
   const umbralSightDV=(char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&eonLvl>=3)?(racialDV>0?racialDV+30:60):0;
   const shadowDV=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
-  const devilsSightDV=(char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Devil's Sight"))?120:0;
+  const hasEAFeatDV=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Eldritch Adept");
+  const devilsSightDV=((isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Devil's Sight"))||(hasEAFeatDV&&char.eaInvocation==="Devil's Sight"))?120:0;
   const ghostTaken=char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Ghostly Gaze");
   const ghostlyDV=(ghostTaken&&char.warInvUsed&&char.warInvUsed["Ghostly Gaze"])?30:0;
   const transStoneDV=(char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&eonLvl>=6&&char.wizStone==="Darkvision"&&!char.wizStoneGone)?60:0;
