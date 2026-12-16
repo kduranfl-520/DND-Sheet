@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3262";
+const SHEET_VERSION = "v3263";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32337,14 +32337,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     {lbl:"Flaw",f:"flaws",key:"flaws",ph:"What is your character's weakness or vice?",icon:"!"},
                   ].map(({lbl,f,key,ph,icon})=>{
                     const bgOpts=(BG_TRAITS[char.background]||{})[key]||[];
-                    const hasVal=!!(char[f]&&char[f].trim());
+                    const hasVal=!!(char[f]&&String(char[f]).replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").trim());
                     return(
                     <div key={f} style={{marginBottom:14}}>
                       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
                         <Lbl>{icon} {lbl}</Lbl>
                         {hasVal&&<span onClick={()=>setF(f,"")} style={{fontSize:11,color:"var(--muted)",cursor:"pointer",textDecoration:"underline"}}>clear</span>}
                       </div>
-                      {bgOpts.length>0&&(
+                      {bgOpts.length>0&&!hasVal&&(
                         <select style={{width:"100%",marginBottom:6,padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid var(--accent)",color:"var(--text)",fontSize:12,cursor:"pointer"}}
                           value=""
                           onChange={e=>{if(e.target.value){setF(f,(char[f]&&char[f].trim()?char[f].trim()+"\n":"")+e.target.value);}e.target.value="";}}
@@ -32353,7 +32353,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                           {bgOpts.map((opt,i)=><option key={i} value={opt}>{i+1}. {opt.length>65?opt.slice(0,62)+"...":opt}</option>)}
                         </select>
                       )}
-                      <RichTextArea value={char[f]||""} onChange={v=>setF(f,v)} placeholder={bgOpts.length>0?"Selected above, or write your own...":ph} minH={48}/>
+                      <RichTextArea value={char[f]||""} onChange={v=>setF(f,v)} placeholder={bgOpts.length>0?"Pick from the list above, or write your own...":ph} minH={48}/>
                     </div>
                   );})}
                 </Card>
