@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3263";
+const SHEET_VERSION = "v3264";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4480,7 +4480,7 @@ const SUBRACE_CANTRIPS = {
 };
 
 // Standard languages available for choice
-const ALL_LANGUAGES = ["Abyssal","Celestial","Common","Deep Speech","Draconic","Dwarvish","Elvish","Giant","Gnomish","Goblin","Halfling","Infernal","Orc","Primordial","Sylvan","Thieves' Cant","Undercommon"];
+const ALL_LANGUAGES = ["Abyssal","Celestial","Common","Deep Speech","Draconic","Dwarvish","Elvish","Giant","Gnomish","Goblin","Halfling","Infernal","Orc","Primordial","Sylvan","Thieves' Cant","Undercommon","Druidic"];
 
 // Extra language choices granted by subrace (number of languages to pick)
 const SUBRACE_LANGUAGES = {
@@ -5386,7 +5386,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
       if(!char.rogueMastermindGameSet) sec.mmGame={title:"Mastermind gaming set",slots:1,fields:["rogueMastermindGameSet"],opts:["Dice set","Dragonchess set","Playing card set","Three-Dragon Ante set"].map(x=>({v:x,l:x}))};
       const ml=char.rogueMastermindLangs||[];
       if(!ml[0]||!ml[1]){
-        const knownL=new Set([...(char.languages||[]),...(RACE_LANGUAGES[char.species]||[]),...(char.bgLangChoices||[]),...(char.linguistLangs||[]),...(char.clericKnowledgeLangs||[]),"Common","Thieves' Cant",...ml].filter(Boolean));
+        const knownL=new Set([...(char.languages||[]),...(RACE_LANGUAGES[char.species]||[]),...(char.bgLangChoices||[]),...(char.linguistLangs||[]),...(char.clericKnowledgeLangs||[]),"Common","Thieves' Cant",...(isCls(char,"Druid")?["Druidic"]:[]),...ml].filter(Boolean));
         sec.mmLang={title:"Mastermind languages",slots:2,fields:["rogueMastermindLangs.0","rogueMastermindLangs.1"],opts:ALL_LANGUAGES.filter(l=>!knownL.has(l)).map(l=>({v:l,l}))};
       }
     }
@@ -8952,6 +8952,7 @@ function App({onHome}) {
                 {char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&!(char.languages||[]).includes("Primordial")&&!(RACE_LANGUAGES[char.species]||[]).includes("Primordial")&&<PopChip k="langSorcPrimordial" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Wind Speaker (Storm Sorcery)">Primordial</PopChip>}
                 {char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&!(char.languages||[]).includes("Draconic")&&!(RACE_LANGUAGES[char.species]||[]).includes("Draconic")&&<PopChip k="langSorcDraconic" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Dragon Ancestor (Draconic Bloodline)">Draconic</PopChip>}
                 {char.charClass==="Rogue"&&!(char.languages||[]).includes("Thieves' Cant")&&<PopChip k="langRogueCant" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Thieves' Cant (Rogue)">Thieves' Cant</PopChip>}
+                {isCls(char,"Druid")&&!(char.languages||[]).includes("Druidic")&&<PopChip k="langDruidic" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Druidic (Druid)">Druidic</PopChip>}
                 {rogueLvlC>=3&&char.rogueArchetype==="Mastermind (Rogue)"&&(char.rogueMastermindLangs||[]).filter(Boolean).map((lang,i)=>(
                   <PopChip key={`rml${i}`} k={mkPopKey("langRogueMastermind",i)} className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Master of Intrigue (Mastermind)">{lang}</PopChip>
                 ))}
