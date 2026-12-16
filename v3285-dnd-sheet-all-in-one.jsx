@@ -2621,7 +2621,7 @@ const MYS_D={
 };
 const MYS_D_ORDER_LIST=o=>Object.keys(MYS_D).filter(k=>MYS_D[k].o===o).sort();
 
-const MYS_LVL=c=>c&&c.charClass==='Mystic'?(c.multiClassLevel>0?c.classLevel:c.level||1):0;
+const MYS_LVL=c=>clsLevelOf(c,'Mystic');
 const CLASSES = {
   Artificer: { preparedFormula:"INT+halfLevel",cantripKnown:[2,2,2,2,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4],hitDie:8, primaryAbility:"INT", savingThrows:["CON","INT"], armorProf:["Light","Medium","Shields"], weaponProf:["Simple"], toolProf:["Thieves' tools","Tinker's tools","One artisan's tool of your choice"], skillChoices:["Arcana","History","Investigation","Medicine","Nature","Perception","Sleight of Hand"], skillCount:2, multiclassReq:{INT:13}, features:{1:["Magical Tinkering", "Spellcasting (INT)"],2:["Infuse Item"],3:["Artificer Specialist (Subclass)", "The Right Tool for the Job"],4:["Ability Score Increase"],5:["Subclass Feature"],6:["Tool Expertise"],7:["Flash of Genius"],8:["Ability Score Increase"],9:["Subclass Feature"],10:["Magic Item Adept"],11:["Spell-Storing Item"],12:["Ability Score Increase"],14:["Magic Item Savant"],15:["Subclass Feature"],16:["Ability Score Increase"],18:["Magic Item Master"],19:["Ability Score Increase"],20:["Soul of Artifice"]}, startingEquipment:"Any two simple weapons; Light crossbow + 20 bolts; Studded leather armor or Scale mail; Thieves' tools; Dungeoneer's Pack", spellcastingAbility:"INT", halfCaster:true, artCaster:true, spells:{cantrips:["Acid Splash", "Booming Blade", "Create Bonfire", "Dancing Lights", "Fire Bolt", "Frostbite", "Green-Flame Blade", "Guidance", "Light", "Lightning Lure", "Mage Hand", "Magic Stone", "Mending", "Message", "Poison Spray", "Prestidigitation", "Ray of Frost", "Resistance", "Shocking Grasp", "Spare the Dying", "Sword Burst", "Thorn Whip", "Thunderclap"],1:["Absorb Elements", "Alarm", "Catapult", "Cure Wounds", "Detect Magic", "Disguise Self", "Expeditious Retreat", "Faerie Fire", "False Life", "Feather Fall", "Grease", "Identify", "Jump", "Longstrider", "Purify Food and Drink", "Sanctuary", "Snare", "Tasha's Caustic Brew"],2:["Aid", "Alter Self", "Arcane Lock", "Blur", "Continual Flame", "Darkvision", "Enhance Ability", "Enlarge/Reduce", "Heat Metal", "Invisibility", "Lesser Restoration", "Levitate", "Magic Mouth", "Magic Weapon", "Protection from Poison", "Rope Trick", "See Invisibility", "Skywrite", "Spider Climb", "Web"],3:["Blink", "Catnap", "Create Food and Water", "Dispel Magic", "Elemental Weapon", "Flame Arrows", "Fly", "Glyph of Warding", "Haste", "Intellect Fortress", "Protection from Energy", "Revivify", "Tiny Servant", "Water Breathing", "Water Walk"],4:["Arcane Eye", "Elemental Bane", "Fabricate", "Freedom of Movement", "Leomund's Secret Chest", "Mordenkainen's Faithful Hound", "Mordenkainen's Private Sanctum", "Otiluke's Resilient Sphere", "Stone Shape", "Stoneskin", "Summon Construct"],5:["Animate Objects", "Bigby's Hand", "Creation", "Greater Restoration", "Skill Empowerment", "Transmute Rock", "Wall of Stone"]} },
   Mystic:{ hitDie:8, primaryAbility:"INT", savingThrows:["INT","WIS"], armorProf:["Light"], weaponProf:["Simple"], toolProf:[], skillChoices:["Arcana","History","Insight","Medicine","Nature","Perception","Religion"], skillCount:2, features:{1:["Psionics","Mystic Order (Subclass)"],2:["Mystical Recovery","Telepathy"],3:["Subclass Feature"],4:["Ability Score Increase","Strength of Mind"],6:["Subclass Feature"],8:["Ability Score Increase","Potent Psionics (1d8)"],10:["Consumptive Power"],11:["Psionic Mastery (1/day)"],12:["Ability Score Increase"],13:["Psionic Mastery (2/day)"],14:["Subclass Feature","Potent Psionics (2d8)"],15:["Psionic Mastery (3/day)"],16:["Ability Score Increase"],17:["Psionic Mastery (4/day)"],19:["Ability Score Increase"],20:["Psionic Body"]}, startingEquipment:"A spear or a mace; Leather armor or studded leather armor; A light crossbow and 20 bolts or any simple weapon; A scholar's pack or an explorer's pack", spellcastingAbility:null, spells:{} },
@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3284";
+const SHEET_VERSION = "v3285";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3918,7 +3918,7 @@ function clsFor(char){
   const c=CLASSES[char.charClass];
   if(c&&char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)") return {...c,armorProf:[...(c.armorProf||[]),"Medium","Shields"],weaponProf:[...(c.weaponProf||[]),"Martial"]};
   if(c&&char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2) return {...c,armorProf:[...(c.armorProf||[]),"Light"]};
-  if(c&&char.charClass==="Mystic"&&MYS_LVL(char)>=4&&["STR","DEX","CON","CHA"].includes(char.mysStrSave)) return {...c,savingThrows:c.savingThrows.map(x=>x==="WIS"?char.mysStrSave:x)};
+  if(c&&isCls(char,"Mystic")&&MYS_LVL(char)>=4&&["STR","DEX","CON","CHA"].includes(char.mysStrSave)) return {...c,savingThrows:c.savingThrows.map(x=>x==="WIS"?char.mysStrSave:x)};
   return c;
 }
 function critThreshold(char){
@@ -4703,6 +4703,7 @@ const MC_PREREQS = {
   Sorcerer: [["CHA",13]],
   Warlock: [["CHA",13]],
   Wizard: [["INT",13]],
+  Artificer: [["INT",13]],
 };
 // Fighter/Ranger have OR conditions - we handle them separately
 const MC_PREREQS_OR = {
@@ -6158,7 +6159,7 @@ function App({onHome}) {
  const wizIsNecro=()=>isCls(char,"Wizard")&&char.wizTradition==="School of Necromancy (Wizard)";
  const wizBSOn=()=>isCls(char,"Wizard")&&char.wizTradition==="Bladesinging (Wizard)"&&clsLevelOf(char,"Wizard")>=2&&!!char.wizBladesongOn;
  const wizBSAC=()=>wizBSOn()?Math.max(1,abilityMod(eff.INT||10)):0;
- const artACParts=()=>{ if(char.charClass!=="Artificer") return []; const lv=char.multiClassLevel>0?char.classLevel:(char.level||1); const on=n=>(Array.isArray(char.artInfused)?char.artInfused:[]).some(x=>x&&x.inf===n&&x.on); const out=[]; if(on("Enhanced Defense")) out.push({n:"Enhanced Defense",v:lv>=10?2:1}); if(on("Repulsion Shield")) out.push({n:"Repulsion Shield",v:1}); return out; };
+ const artACParts=()=>{ if(!isCls(char,"Artificer")) return []; const lv=clsLevelOf(char,"Artificer"); const on=n=>(Array.isArray(char.artInfused)?char.artInfused:[]).some(x=>x&&x.inf===n&&x.on); const out=[]; if(on("Enhanced Defense")) out.push({n:"Enhanced Defense",v:lv>=10?2:1}); if(on("Repulsion Shield")) out.push({n:"Repulsion Shield",v:1}); return out; };
  const artEDAC=()=>artACParts().reduce((a,x)=>a+x.v,0);
  const wizWMOn=()=>isCls(char,"Wizard")&&char.wizTradition==="War Magic (Wizard)";
  const wizWMLvl=()=>clsLevelOf(char,"Wizard");
@@ -7053,7 +7054,7 @@ function App({onHome}) {
   };
   const sorcNote = (txt)=><div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,marginTop:6}}><span>✨</span><span>{txt}</span></div>;
   // ===== MYSTIC — Psionics (shared by Features + Rounds) =====
-  const mysLvl = char.charClass==="Mystic" ? MYS_LVL(char) : 0;
+  const mysLvl = isCls(char,"Mystic") ? MYS_LVL(char) : 0;
   const mysLvlI = Math.min(20,Math.max(1,mysLvl));
   const mysPsiMax = mysLvl>0 ? MYS_PSI[mysLvlI-1] : 0;
   const mysLimit = mysLvl>0 ? MYS_LIMIT[mysLvlI-1] : 0;
@@ -7259,7 +7260,7 @@ function App({onHome}) {
   };
   const mysRecover = ()=>setCharSaving(p=>{const n=p.mysLastSpent||0;if(!n)return p;return {...p,hp:{...p.hp,current:Math.min(effHpMax,(p.hp?.current||0)+n)},mysLastSpent:0};});
   const mysFeatNotes = (()=>{
-    if(!(char.charClass==="Mystic")) return {};
+    if(!(isCls(char,"Mystic"))) return {};
     const o={
       "Psychic Focus":"Choose one discipline you know and gain its psychic focus benefit. It lasts until you are incapacitated or pick a different focus with another bonus action. You can only have one focus at a time.",
       "Mystical Recovery":"Right after you spend psi points on a discipline, regain hit points equal to the psi points you spent.",
@@ -7634,7 +7635,7 @@ function App({onHome}) {
     );
   };
   // ===== Artificer helpers =====
-  const artLvl = ()=>char.multiClassLevel>0?char.classLevel:(char.level||1);
+  const artLvl = ()=>clsLevelOf(char,"Artificer");
   const artIntN = ()=>Math.max(1,abilityMod(eff.INT||10));
   const artInfMax = ()=>ART_INF_KNOWN[Math.min(20,artLvl())-1]||0;
   const artItemMax = ()=>ART_INF_ITEMS[Math.min(20,artLvl())-1]||0;
@@ -11304,7 +11305,7 @@ function App({onHome}) {
                                   </div>
                                 );
                               })()}
-                              {char.charClass==="Artificer"&&(
+                              {isCls(char,"Artificer")&&(
                                 <div style={{marginTop:6}}>
                                   <div style={{fontSize:12,fontWeight:600,color:"var(--text)",marginBottom:5}}>Tool Proficiency — one artisan's tool</div>
                                   <select value={char.artToolChoice||""} onChange={e=>setF("artToolChoice",e.target.value)}
@@ -13348,7 +13349,7 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Artificer Specialist"&&char.charClass==="Artificer"&&(()=>{
+                                  {feat==="Artificer Specialist"&&isCls(char,"Artificer")&&(()=>{
                                     const specs=libEntries.filter(e=>e.category==="Subclass"&&/\(Artificer\)\s*$/.test(e.title)).map(e=>e.title).sort();
                                     return (
                                       <div style={{marginTop:8}}>
@@ -13360,7 +13361,7 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Magical Tinkering"&&char.charClass==="Artificer"&&(()=>{
+                                  {feat==="Magical Tinkering"&&isCls(char,"Artificer")&&(()=>{
                                     const mx=artIntN();
                                     const arr=Array.isArray(char.artTinker)?char.artTinker:[];
                                     const rows=Array.from({length:mx},(_,i)=>arr[i]||{prop:"",obj:""});
@@ -13381,13 +13382,13 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Infuse Item"&&char.charClass==="Artificer"&&(
+                                  {feat==="Infuse Item"&&isCls(char,"Artificer")&&(
                                     <div>
                                       {artInfPick()}
                                       {artInfusedUI()}
                                     </div>
                                   )}
-                                  {feat==="The Right Tool for the Job"&&char.charClass==="Artificer"&&(
+                                  {feat==="The Right Tool for the Job"&&isCls(char,"Artificer")&&(
                                     <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:6}} onClick={e=>e.stopPropagation()}>
                                       <select className="ri-sel" value={char.artRightTool||""} onChange={e=>setF("artRightTool",e.target.value)} style={{borderColor:"rgba(var(--accent-rgb),0.4)",color:char.artRightTool?"var(--accent)":"var(--subtle)",width:"100%"}}>
                                         <option value="">-- Tools currently created --</option>
@@ -13395,7 +13396,7 @@ function App({onHome}) {
                                       </select>
                                     </div>
                                   )}
-                                  {feat==="Flash of Genius"&&char.charClass==="Artificer"&&(()=>{
+                                  {feat==="Flash of Genius"&&isCls(char,"Artificer")&&(()=>{
                                     const mx=artIntN(); const used=Math.min(mx,char.artFlashUsed||0), left=mx-used;
                                     return (
                                       <div style={{marginTop:8,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}} onClick={e=>e.stopPropagation()}>
@@ -13407,7 +13408,7 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Spell-Storing Item"&&char.charClass==="Artificer"&&(()=>{
+                                  {feat==="Spell-Storing Item"&&isCls(char,"Artificer")&&(()=>{
                                     const art=(CLASSES.Artificer&&CLASSES.Artificer.spells)||{};
                                     const opts=[1,2].flatMap(l=>(art[l]||[]).filter(n=>{const sd=SPELL_DATA[n];return sd&&(sd.cast||"")==="1 action";}).map(n=>({n,l})));
                                     const mx=Math.max(2,2*abilityMod(eff.INT||10)); const used=Math.min(mx,char.artStoredUsed||0), left=mx-used;
@@ -13429,10 +13430,10 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {(feat==="Magic Item Adept"||feat==="Magic Item Savant"||feat==="Magic Item Master")&&char.charClass==="Artificer"&&(
+                                  {(feat==="Magic Item Adept"||feat==="Magic Item Savant"||feat==="Magic Item Master")&&isCls(char,"Artificer")&&(
                                     <div style={{marginTop:6,display:"flex",justifyContent:"flex-end"}}><span style={sorcLbl}>Attunement slots ({artAttuneMax()})</span></div>
                                   )}
-                                  {feat==="Soul of Artifice"&&char.charClass==="Artificer"&&(()=>{
+                                  {feat==="Soul of Artifice"&&isCls(char,"Artificer")&&(()=>{
                                     const mxA=artAttuneMax(); const n=Math.max(0,Math.min(mxA,Number(char.artAttuned)||0));
                                     return (
                                       <div style={{marginTop:8,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}} onClick={e=>e.stopPropagation()}>
@@ -13445,7 +13446,7 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Psionics"&&char.charClass==="Mystic"&&(()=>{
+                                  {feat==="Psionics"&&isCls(char,"Mystic")&&(()=>{
                                     const setArr=(base,i,v)=>setCharSaving(p=>{const a=Array.isArray(p[base])?[...p[base]]:[];a[i]=v;return {...p,[base]:a};});
                                     const takenT=new Set(mysKnownTal), takenD=new Set(mysKnownDisc);
                                     const pct=mysPsiMax>0?Math.round(100*mysPsiLeft/mysPsiMax):0;
@@ -13516,7 +13517,7 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Mystic Order"&&char.charClass==="Mystic"&&(()=>{
+                                  {feat==="Mystic Order"&&isCls(char,"Mystic")&&(()=>{
                                     const ords=libEntries.filter(e=>e.category==="Subclass"&&/\(Mystic\)\s*$/.test(e.title)).map(e=>e.title).sort();
                                     const ordK=mysOrderKey(char.mysOrder||"");
                                     const bon=Array.isArray(char.mysBonusDisc)?char.mysBonusDisc:[];
@@ -13541,7 +13542,7 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Strength of Mind"&&char.charClass==="Mystic"&&(
+                                  {feat==="Strength of Mind"&&isCls(char,"Mystic")&&(
                                     <div style={{marginTop:8}} onClick={e=>e.stopPropagation()}>
                                       <select className="ri-sel" value={char.mysStrSave||""} onChange={e=>setF("mysStrSave",e.target.value)}
                                         style={{borderColor:"rgba(var(--accent-rgb),0.4)",color:char.mysStrSave?"var(--accent)":"var(--subtle)",width:"100%"}}>
@@ -13551,19 +13552,19 @@ function App({onHome}) {
                                       {sorcNote("Change this whenever you finish a short or long rest. It replaces your Wisdom save proficiency.")}
                                     </div>
                                   )}
-                                  {feat==="Potent Psionics"&&char.charClass==="Mystic"&&(
+                                  {feat==="Potent Psionics"&&isCls(char,"Mystic")&&(
                                     <div style={{marginTop:8}} onClick={e=>e.stopPropagation()}>
                                       {buildWeaponRoller("mysPotentWeapon","Potent Psionics",undefined,{label:"Potent Psionics",icon:"🧠",sides:8,count:mysLvl>=14?2:1,type:"psychic",note:"If the attack hit — once per turn."})}
                                       {sorcNote("You also add your Intelligence modifier ("+(abilityMod(eff.INT||10)>=0?"+":"")+abilityMod(eff.INT||10)+") to damage from psionic talents. It's applied in the talent rollers.")}
                                     </div>
                                   )}
-                                  {feat==="Consumptive Power"&&char.charClass==="Mystic"&&(
+                                  {feat==="Consumptive Power"&&isCls(char,"Mystic")&&(
                                     <div style={{marginTop:8,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}} onClick={e=>e.stopPropagation()}>
                                       <span style={{fontSize:11,color:char.mysConsumeUsed?"var(--red)":"var(--green)",fontWeight:700}}>{char.mysConsumeUsed?"Used — max HP down "+(char.mysHpLost||0)+" until a long rest":"Available"}</span>
                                       {char.mysConsumeUsed&&<button style={sorcLink} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,mysConsumeUsed:false}));}}>↺ Reset</button>}
                                     </div>
                                   )}
-                                  {feat==="Psionic Mastery"&&char.charClass==="Mystic"&&(()=>{
+                                  {feat==="Psionic Mastery"&&isCls(char,"Mystic")&&(()=>{
                                     const mx=mysMasteryMax; const used=Math.min(mx,char.mysMasteryUsed||0), left=mx-used;
                                     const pts=mysLvl>=15?11:9;
                                     return (
@@ -27971,12 +27972,12 @@ const FC=({label,minLvl,headerBadge,children})=>{
                   })()}
                   </React.Fragment>);
                   const _mv = mcView(char);
-                  const _mvCls = _mv && !["Artificer","Mystic"].includes(_mv.charClass) ? clsFor(_mv) : null;
+                  const _mvCls = _mv ? clsFor(_mv) : null;
                   return (<>{renderClsBlock(char,cls,"")}{_mvCls&&_mvCls.features?renderClsBlock(_mv,_mvCls,"mc"):null}</>);
                   })()}
 
                   {/* Multiclass card */}
-                  {char.multiClass&&char.multiClassLevel>0&&CLASSES[char.multiClass]&&!(CLASSES[char.multiClass].features&&!["Artificer","Mystic"].includes(char.multiClass))&&(()=>{
+                  {char.multiClass&&char.multiClassLevel>0&&CLASSES[char.multiClass]&&!CLASSES[char.multiClass].features&&(()=>{
  const isOpen = openTrait("mc");
  const libMc = libEntries.find(e=>e.category==="Class"&&e.title===char.multiClass);
  return (
@@ -33914,7 +33915,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           {char.wizSongDefLvl>0&&<><span style={{fontSize:11,color:"var(--green)",fontWeight:700}}>Reduced by {5*char.wizSongDefLvl}</span><button style={oLink} onClick={e=>{e.stopPropagation();setF("wizSongDefLvl",0);}}>↺ Clear</button></>}
                                         </>));
                                       }
-                                      if(char.charClass==="Mystic"&&(nm==="Psychic Focus"||nm==="Mystical Recovery"||nm==="Psionic Mastery"||MYS_TAL[nm]||MYS_D[nm])){
+                                      if(isCls(char,"Mystic")&&(nm==="Psychic Focus"||nm==="Mystical Recovery"||nm==="Psionic Mastery"||MYS_TAL[nm]||MYS_D[nm])){
                                         const colF=key==="actionUsed"?"A":key==="bonusActionUsed"?"B":"R";
                                         if(nm==="Psychic Focus"){
                                           const fd=char.mysFocus&&MYS_D[char.mysFocus]?char.mysFocus:"";
@@ -33955,14 +33956,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           {mysDiscCard(nm,colF)}
                                         </>);
                                       }
-                                      if(nm==="Flash of Genius"&&char.charClass==="Artificer"){
+                                      if(nm==="Flash of Genius"&&isCls(char,"Artificer")){
                                         const mxF=Math.max(1,abilityMod(eff.INT||10));
                                         return wrapO(<>
                                           {pipsO("artFlashUsed",mxF)}
                                           <div style={{display:"flex",justifyContent:"flex-end"}}><span style={{fontSize:11,color:"var(--accent)",fontWeight:700}}>+{mxF} to the check or save</span></div>
                                         </>);
                                       }
-                                      if(nm==="Soul of Artifice"&&char.charClass==="Artificer"){
+                                      if(nm==="Soul of Artifice"&&isCls(char,"Artificer")){
                                         const infd=(Array.isArray(char.artInfused)?char.artInfused:[]).filter(x=>x&&x.inf);
                                         return wrapO(endO(infd.length===0
                                           ?<span style={{fontSize:11,color:"var(--subtle)"}}>No infusions to end</span>
@@ -37183,7 +37184,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 {name:"Shove",emoji:"💥",desc:"Push a creature 5 feet or knock it prone with a STR (Athletics) check.",rolls:[{label:"Shove — Athletics",sk:{name:"Athletics",ability:"STR"},adv:false}]},
               ];
               const actFeatures=[];
-              if(char.charClass==="Mystic"&&mysLvl>0){
+              if(isCls(char,"Mystic")&&mysLvl>0){
                 if(mysLvl>=11) actFeatures.push("Psionic Mastery");
                 mysKnownTal.filter(t=>MYS_TAL[t].a==="A").forEach(t=>actFeatures.push(t));
                 mysKnownDisc.filter(d=>MYS_D[d].x.some(o=>o[3]==="A"||o[3]==="-")).forEach(d=>actFeatures.push(d));
@@ -37592,7 +37593,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               const baAlwaysKnownNames=alwaysKnownSpells.map(({spell})=>spell);
               const baSpells=[...new Set([...(char.spellsKnown||[]),...baAlwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=baAlwaysKnownNames.includes(s);const isGraveSTD=s==="Spare the Dying"&&isCls(char,"Cleric")&&char.divineDomain==="Grave Domain (Cleric)";return c==="1 bonus action"||(isAlways&&c.startsWith("1 bonus"))||isGraveSTD;}).sort();
               const baFeatures=[];
-              if(char.charClass==="Mystic"&&mysLvl>0){
+              if(isCls(char,"Mystic")&&mysLvl>0){
                 if(mysKnownDisc.length) baFeatures.push("Psychic Focus");
                 if(mysLvl>=2) baFeatures.push("Mystical Recovery");
                 mysKnownTal.filter(t=>MYS_TAL[t].a==="B").forEach(t=>baFeatures.push(t));
@@ -38109,13 +38110,13 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               const rxnAlwaysKnownNames=alwaysKnownSpells.map(({spell})=>spell);
               const rxnSpells=[...new Set([...(char.spellsKnown||[]),...rxnAlwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=rxnAlwaysKnownNames.includes(s);return c==="1 reaction"||(isAlways&&c.startsWith("1 reaction"));}).sort();
               const rxnFeatures=[];
-              if(char.charClass==="Mystic"&&mysLvl>0){
+              if(isCls(char,"Mystic")&&mysLvl>0){
                 mysKnownDisc.filter(d=>MYS_D[d].x.some(o=>o[3]==="R")).forEach(d=>rxnFeatures.push(d));
               }
               // Opportunity Attack — available to all characters with a melee weapon or unarmed
               rxnFeatures.push("Opportunity Attack");
-              if(char.charClass==="Artificer"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7) rxnFeatures.push("Flash of Genius");
-              if(char.charClass==="Artificer"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=20) rxnFeatures.push("Soul of Artifice");
+              if(isCls(char,"Artificer")&&clsLevelOf(char,"Artificer")>=7) rxnFeatures.push("Flash of Genius");
+              if(isCls(char,"Artificer")&&clsLevelOf(char,"Artificer")>=20) rxnFeatures.push("Soul of Artifice");
               // Grave / Shadow / Vengeance / Sun Soul — reactions
               if(isCls(char,"Monk")&&char.monasticTradition==="Way of the Sun Soul (Monk)"&&clsLevelOf(char,"Monk")>=17) rxnFeatures.push("Sun Shield — Radiant Retort");
               if(isCls(char,"Cleric")&&char.divineDomain==="Grave Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=6) rxnFeatures.push("Sentinel at Death's Door");
