@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3281";
+const SHEET_VERSION = "v3282";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7003,7 +7003,7 @@ function App({onHome}) {
                                              );
                                            };
   // ===== SORCERER — Sorcery Points, Flexible Casting, Metamagic (shared by Features + Rounds) =====
-  const sorcLvl = char.charClass==="Sorcerer" ? (char.multiClassLevel>0?char.classLevel:char.level||1) : 0;
+  const sorcLvl = isCls(char,"Sorcerer") ? clsLevelOf(char,"Sorcerer") : 0;
   const sorcSPMax = sorcLvl>=2 ? sorcLvl : 0;
   const sorcSPUsed = Math.min(sorcSPMax, char.sorcSPUsed||0);
   const sorcSPLeft = sorcSPMax - sorcSPUsed;
@@ -7035,7 +7035,7 @@ function App({onHome}) {
   // Psionic Sorcery (Aberrant Mind 6th): cast a psionic spell with sorcery points instead of a slot — shown in spell popups
   const PSIONIC_SPELL_NAMES=["Arms of Hadar","Dissonant Whispers","Calm Emotions","Detect Thoughts","Hunger of Hadar","Sending","Evard's Black Tentacles","Summon Aberration","Rary's Telepathic Bond","Telekinesis"];
   const psionicCastBox = (key,sd)=>{
-    if(!(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&sorcLvl>=6)) return null;
+    if(!(isCls(char,"Sorcerer")&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&sorcLvl>=6)) return null;
     if(!sd||!(sd.level>=1)||!PSIONIC_SPELL_NAMES.includes(key)) return null;
     const cost=sd.level, ok=sorcSPLeft>=cost, armed=char.psionicFreeCast===key;
     const isConc=!!(sd.dur&&sd.dur.toLowerCase().includes("concentration"));
@@ -7956,7 +7956,7 @@ function App({onHome}) {
   };
   const toughnessBonus = char.subrace==="Hill Dwarf" ? (char.level||1) : 0;
   const toughFeatBonus = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Tough") ? (char.level||1)*2 : 0;
-  const draconicHpBonus = (char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)") ? sorcLvl : 0;
+  const draconicHpBonus = (isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)") ? sorcLvl : 0;
   const effHpMax = (char.hp?.max||0) + toughnessBonus + toughFeatBonus + draconicHpBonus;
   const doLongRest=()=>{
  setF("hp.current", effHpMax);
@@ -8180,7 +8180,7 @@ function App({onHome}) {
  const potentCantripBonus = (sd) => (hasPotentSpellcasting && sd && sd.cantripDie && sd.dmg && sd.atkType!=="heal") ? potentWisMod : 0;
  // Elemental Affinity (Draconic Bloodline, 6th) — add CHA mod to a damage roll of a spell dealing the ancestor's damage type
  const elementalAffinityBonus = (sd) => {
-   if(!(char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=6)) return 0;
+   if(!(isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=6)) return 0;
    const dt={Black:"acid",Blue:"lightning",Brass:"fire",Bronze:"lightning",Copper:"acid",Gold:"fire",Green:"poison",Red:"fire",Silver:"cold",White:"cold"}[char.sorcDragon];
    if(!dt||!sd||!sd.dmg||sd.atkType==="heal") return 0;
    return String(sd.dmgType||"").toLowerCase().includes(dt)?Math.max(0,abilityMod(eff.CHA||10)):0;
@@ -8272,7 +8272,7 @@ function App({onHome}) {
   );
   const stoneRuneDV=stoneRuneEquippedDV?120:0;
   const umbralSightDV=(isCls(char,"Ranger")&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&eonLvl>=3)?(racialDV>0?racialDV+30:60):0;
-  const shadowDV=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
+  const shadowDV=(isCls(char,"Sorcerer")&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
   const hasEAFeatDV=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Eldritch Adept");
   const devilsSightDV=((isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Devil's Sight"))||(hasEAFeatDV&&char.eaInvocation==="Devil's Sight"))?120:0;
   const ghostTaken=char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Ghostly Gaze");
@@ -8365,11 +8365,11 @@ function App({onHome}) {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    MONSTER_SLAYER_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
- if (char.charClass === "Sorcerer" && char.sorcOrigin === "Clockwork Soul (Sorcerer)") {
+ if (isCls(char,"Sorcerer") && char.sorcOrigin === "Clockwork Soul (Sorcerer)") {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    CLOCKWORK_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
- if (char.charClass === "Sorcerer" && char.sorcOrigin === "Aberrant Mind (Sorcerer)") {
+ if (isCls(char,"Sorcerer") && char.sorcOrigin === "Aberrant Mind (Sorcerer)") {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    ABERRANT_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
@@ -8377,7 +8377,7 @@ function App({onHome}) {
    const wl = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    (char.warPatron==="The Genie (Warlock)"?warGenieSpells(char.warGenieKind):WAR_PATRON_SPELLS[char.warPatron]).forEach(([sl,names])=>{ if(wl>=WAR_SLOT_MINLVL[sl]){ if(!base[sl]) base[sl]=[]; names.forEach(sp=>{ if(!base[sl].includes(sp)) base[sl].push(sp); }); } });
  }
- if (char.charClass === "Sorcerer" && char.sorcOrigin === "Divine Soul (Sorcerer)") {
+ if (isCls(char,"Sorcerer") && char.sorcOrigin === "Divine Soul (Sorcerer)") {
    const cl = CLASSES.Cleric?.spells||{};
    Object.keys(cl).forEach(k=>{ if(!Array.isArray(cl[k])) return; if(!base[k]) base[k]=[]; cl[k].forEach(sp=>{ if(!base[k].includes(sp)) base[k].push(sp); }); });
  }
@@ -8441,22 +8441,22 @@ function App({onHome}) {
    const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
    MONSTER_SLAYER_SPELLS.forEach(({lvl,spell})=>{ if(clsLvlNow>=lvl) spells.add(spell); });
  }
- if (char.charClass === "Sorcerer" && char.sorcOrigin === "Divine Soul (Sorcerer)" && DIVINE_SOUL_AFFINITY[char.sorcAffinity]) spells.add(DIVINE_SOUL_AFFINITY[char.sorcAffinity]);
- if (char.charClass === "Sorcerer" && char.sorcOrigin === "Clockwork Soul (Sorcerer)") {
+ if (isCls(char,"Sorcerer") && char.sorcOrigin === "Divine Soul (Sorcerer)" && DIVINE_SOUL_AFFINITY[char.sorcAffinity]) spells.add(DIVINE_SOUL_AFFINITY[char.sorcAffinity]);
+ if (isCls(char,"Sorcerer") && char.sorcOrigin === "Clockwork Soul (Sorcerer)") {
    const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
    CLOCKWORK_SPELLS.forEach(({lvl,spell})=>{ if(clsLvlNow>=lvl) spells.add(spell); });
  }
- if (char.charClass === "Sorcerer" && char.sorcOrigin === "Aberrant Mind (Sorcerer)") {
+ if (isCls(char,"Sorcerer") && char.sorcOrigin === "Aberrant Mind (Sorcerer)") {
    const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
    ABERRANT_SPELLS.forEach(({lvl,spell})=>{ if(clsLvlNow>=lvl) spells.add(spell); });
  }
- if (char.charClass === "Sorcerer" && char.sorcOrigin === "Shadow Magic (Sorcerer)" && (char.multiClassLevel > 0 ? char.classLevel : char.level) >= 3) spells.add("Darkness");
+ if (isCls(char,"Sorcerer") && char.sorcOrigin === "Shadow Magic (Sorcerer)" && clsLevelOf(char,"Sorcerer") >= 3) spells.add("Darkness");
  return spells;
   })();
  const maxSlot   = Math.min(9, Math.ceil((char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level)/2));
  const isEldritchKnightCaster = (isCls(char,"Fighter") && char.martialArchetype==="Eldritch Knight (Fighter)" && clsLevelOf(char,"Fighter")>=3) || (isCls(char,"Rogue") && char.rogueArchetype==="Arcane Trickster (Rogue)" && clsLevelOf(char,"Fighter")>=3);
  const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (mcSlotsFor(char)||[]) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
- const slots = (char.charClass==="Sorcerer"&&Array.isArray(char.sorcCreatedSlots)&&char.sorcCreatedSlots.some(x=>x>0)) ? Array.from({length:9},(_,i)=>(slotsBase[i]||0)+(char.sorcCreatedSlots[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)||i<slotsBase.length) : slotsBase;
+ const slots = (isCls(char,"Sorcerer")&&Array.isArray(char.sorcCreatedSlots)&&char.sorcCreatedSlots.some(x=>x>0)) ? Array.from({length:9},(_,i)=>(slotsBase[i]||0)+(char.sorcCreatedSlots[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)||i<slotsBase.length) : slotsBase;
  const totalLvl  = char.level||1;
  const alwaysKnownSpells = (()=>{
  const result=[];
@@ -8751,7 +8751,7 @@ function App({onHome}) {
  const hasMedArmorMaster = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Medium Armor Master");
  const mamDEXMod = Math.floor(((eff.DEX||10)-10)/2);
  const mamWearingMedium = hasMedArmorMaster && (char.armorItems||[]).some(i=>{if(typeof i!=="object"||!i.equipped||!i.name) return false;const entry=libEntries.find(e=>e.title===i.name&&e.category==="Armor");return entry?.notes?.match(/Type: (\w+)/)?.[1]?.toLowerCase()==="medium";});
- const hasDraconicRes=char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)";
+ const hasDraconicRes=isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)";
  const hasDragonHide=hasDraconicRes||Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dragon Hide");
  const medArmorMasterBonus = (mamWearingMedium && mamDEXMod>=3) ? 1 : 0;
  const hasDefenseFightingStyle = char.classFightingStyle==="Defense"||char.fiStyle==="Defense"||char.championExtraStyle==="Defense";
@@ -9060,8 +9060,8 @@ function App({onHome}) {
                 {(char.clericKnowledgeLangs||[]).filter(Boolean).map((lang,i)=>(
                   <PopChip key={`ckl${i}`} k={mkPopKey("langClericKnowledge",i)} className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Blessings of Knowledge">{lang}</PopChip>
                 ))}
-                {char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&!(char.languages||[]).includes("Primordial")&&!(RACE_LANGUAGES[char.species]||[]).includes("Primordial")&&<PopChip k="langSorcPrimordial" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Wind Speaker (Storm Sorcery)">Primordial</PopChip>}
-                {char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&!(char.languages||[]).includes("Draconic")&&!(RACE_LANGUAGES[char.species]||[]).includes("Draconic")&&<PopChip k="langSorcDraconic" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Dragon Ancestor (Draconic Bloodline)">Draconic</PopChip>}
+                {isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&!(char.languages||[]).includes("Primordial")&&!(RACE_LANGUAGES[char.species]||[]).includes("Primordial")&&<PopChip k="langSorcPrimordial" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Wind Speaker (Storm Sorcery)">Primordial</PopChip>}
+                {isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&!(char.languages||[]).includes("Draconic")&&!(RACE_LANGUAGES[char.species]||[]).includes("Draconic")&&<PopChip k="langSorcDraconic" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Dragon Ancestor (Draconic Bloodline)">Draconic</PopChip>}
                 {isCls(char,"Rogue")&&!(char.languages||[]).includes("Thieves' Cant")&&<PopChip k="langRogueCant" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Thieves' Cant (Rogue)">Thieves' Cant</PopChip>}
                 {isCls(char,"Druid")&&!(char.languages||[]).includes("Druidic")&&<PopChip k="langDruidic" className="hdr-chip" style={{background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)"}} label="Druidic (Druid)">Druidic</PopChip>}
                 {rogueLvlC>=3&&char.rogueArchetype==="Mastermind (Rogue)"&&(char.rogueMastermindLangs||[]).filter(Boolean).map((lang,i)=>(
@@ -9232,7 +9232,7 @@ function App({onHome}) {
         {levelUpMsg && (
           <div className="levelup-toast" onClick={()=>setLevelUpMsg("")}>{levelUpMsg}</div>
         )}
-        {(char.lvlUpPending>0) && <LevelUpChecklist spellCls={sCls} dualCasters={!!spCaps} onGoTab={setTab} key={(char.level||1)-(char.lvlUpPending||0)} char={char} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
+        {(char.lvlUpPending>0) && <LevelUpChecklist spellCls={sCls} dualCasters={!!spCaps} onGoTab={setTab} key={clsLevelOf(char,"Sorcerer")-(char.lvlUpPending||0)} char={char} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
         {arcRecOpen&&char.charClass==="Wizard"&&(()=>{
           const wl=char.multiClassLevel>0?char.classLevel:char.level||1;
           const budget=Math.ceil(wl/2);
@@ -9822,10 +9822,10 @@ function App({onHome}) {
                   const stormbornOn = isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17;
                   const dragonFlyOn = isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&clsLevelOf(char,"Druid")>=10;
                   const avengingAngelOn = isCls(char,"Paladin")&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
-                  const revOpts=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
-                  const windSoulOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
-                  const otherWingsOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
-                  const dragonWingsOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14&&!!char.sorcDragonWingsActive;
+                  const revOpts=(isCls(char,"Sorcerer")&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
+                  const windSoulOn = isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
+                  const otherWingsOn = isCls(char,"Sorcerer")&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
+                  const dragonWingsOn = isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14&&!!char.sorcDragonWingsActive;
                   const swimBeastOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&clsLevelOf(char,"Barbarian")>=6;
                   const stormSwimOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&clsLevelOf(char,"Barbarian")>=6;
                   const climbBeastOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&clsLevelOf(char,"Barbarian")>=6;
@@ -10287,12 +10287,12 @@ function App({onHome}) {
  const hasHillRunePoison = hillRuneEquipped && !(char.resistances||[]).find(x=>x.toLowerCase()==="poison");
  const hillRuneActiveTypes = char.hillRuneBuffActive ? ["Bludgeoning (nonmagical)","Piercing (nonmagical)","Slashing (nonmagical)"].filter(d=>!(char.resistances||[]).find(x=>x.toLowerCase()===d.toLowerCase())) : [];
  // Elemental Affinity (Draconic Bloodline, 6th) — 1 SP for resistance to the ancestor's damage type for 1 hour
- const sorcAffType = (char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=6&&char.sorcDracResistOn)
+ const sorcAffType = (isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=6&&char.sorcDracResistOn)
                   ? ({Black:"Acid",Blue:"Lightning",Brass:"Fire",Bronze:"Lightning",Copper:"Acid",Gold:"Fire",Green:"Poison",Red:"Fire",Silver:"Cold",White:"Cold"}[char.sorcDragon]||null)
                   : null;
- const sorcPsychicDef = char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&sorcLvl>=6&&!(char.resistances||[]).find(x=>String(x).toLowerCase()==="psychic");
- const sorcHeartStorm = (char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=6&&sorcLvl<18)?["Lightning","Thunder"].filter(d=>!(char.resistances||[]).find(x=>String(x).toLowerCase()===d.toLowerCase())):[];
- const sorcWindSoul = (char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18)?["Lightning","Thunder"].filter(d=>!(char.immunities||[]).find(x=>String(x).toLowerCase()===d.toLowerCase())):[];
+ const sorcPsychicDef = isCls(char,"Sorcerer")&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&sorcLvl>=6&&!(char.resistances||[]).find(x=>String(x).toLowerCase()==="psychic");
+ const sorcHeartStorm = (isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=6&&sorcLvl<18)?["Lightning","Thunder"].filter(d=>!(char.resistances||[]).find(x=>String(x).toLowerCase()===d.toLowerCase())):[];
+ const sorcWindSoul = (isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18)?["Lightning","Thunder"].filter(d=>!(char.immunities||[]).find(x=>String(x).toLowerCase()===d.toLowerCase())):[];
  const warResistEntries = (char.charClass==="Warlock"&&warLvl>=6) ? [
    ...((char.warPatron==="The Celestial (Warlock)")?[{type:"Resistance",damage:"Radiant",racial:false,auto:true,label:"Radiant Soul"}]:[]),
    ...((char.warPatron==="The Fathomless (Warlock)")?[{type:"Resistance",damage:"Cold",racial:false,auto:true,label:"Oceanic Soul"}]:[]),
@@ -11636,7 +11636,7 @@ function App({onHome}) {
  const rangerArchetypeEntry = isRangerArchetype&&char.rangerArchetype ? libEntries.find(e=>e.title===char.rangerArchetype) : null;
  const isRogueArchetype = feat==="Roguish Archetype" && isCls(char,"Rogue");
  const rogueArchetypeEntry = isRogueArchetype&&char.rogueArchetype ? libEntries.find(e=>e.title===char.rogueArchetype) : null;
- const isSorcOrigin = feat==="Sorcerous Origin" && char.charClass==="Sorcerer";
+ const isSorcOrigin = feat==="Sorcerous Origin" && isCls(char,"Sorcerer");
  const sorcOriginEntry = isSorcOrigin&&char.sorcOrigin ? libEntries.find(e=>e.title===char.sorcOrigin) : null;
  const isWizTradition = feat==="Arcane Tradition" && char.charClass==="Wizard";
  const wizTraditionEntry = isWizTradition&&char.wizTradition ? libEntries.find(e=>e.title===char.wizTradition) : null;
@@ -11728,7 +11728,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Sorcerous Versatility"&&char.charClass==="Sorcerer"&&(()=>{
+                                  {feat==="Sorcerous Versatility"&&isCls(char,"Sorcerer")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:8,ord:"8th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -13229,7 +13229,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* ===== SORCERER FEATURES ===== */}
-                                  {feat==="Sorcerous Origin"&&char.charClass==="Sorcerer"&&(()=>{
+                                  {feat==="Sorcerous Origin"&&isCls(char,"Sorcerer")&&(()=>{
                                     const origins=libEntries.filter(e=>e.category==="Subclass"&&/\(Sorcerer\)\s*$/.test(e.title)).map(e=>e.title).sort();
                                     return (
                                       <div style={{marginTop:8}}>
@@ -13241,20 +13241,20 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Font of Magic"&&char.charClass==="Sorcerer"&&(
+                                  {feat==="Font of Magic"&&isCls(char,"Sorcerer")&&(
                                     <div style={{marginTop:8}}>
                                       {sorcPips()}
                                       {sorcFlex()}
                                       {sorcNote("Slots you create are added on the Spells tab and disappear on a long rest. You can't create a slot above 5th level.")}
                                     </div>
                                   )}
-                                  {feat==="Metamagic"&&char.charClass==="Sorcerer"&&(
+                                  {feat==="Metamagic"&&isCls(char,"Sorcerer")&&(
                                     <div style={{marginTop:4}}>
                                       {sorcMetaPick()}
                                       {sorcNote("You can use only one Metamagic option on a spell, except Empowered Spell and Seeking Spell, which can be added to another option.")}
                                     </div>
                                   )}
-                                  {feat==="Sorcerous Versatility"&&char.charClass==="Sorcerer"&&(
+                                  {feat==="Sorcerous Versatility"&&isCls(char,"Sorcerer")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative"}}>
                                       <div style={{display:"flex",flexDirection:"column",gap:4,paddingLeft:10,marginBottom:6}}>
                                         <div style={{display:"flex",gap:6,fontSize:11,color:"var(--muted)"}}><span>•</span><span>Swap one sorcerer cantrip you know for a different sorcerer cantrip.</span></div>
@@ -13263,7 +13263,7 @@ function App({onHome}) {
                                       {sorcNote("Do one of these each time you gain an Ability Score Improvement (4th, 8th, 12th, 16th, 19th).")}
                                     </div>
                                   )}
-                                  {feat==="Magical Guidance"&&char.charClass==="Sorcerer"&&(
+                                  {feat==="Magical Guidance"&&isCls(char,"Sorcerer")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative"}}>
                                       <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap"}}>
                                         {sorcReadout}
@@ -13271,7 +13271,7 @@ function App({onHome}) {
                                       </div>
                                     </div>
                                   )}
-                                  {feat==="Sorcerous Restoration"&&char.charClass==="Sorcerer"&&(()=>{
+                                  {feat==="Sorcerous Restoration"&&isCls(char,"Sorcerer")&&(()=>{
                                     const u=!!char.sorcRestoUsed;
                                     return (
                                       <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,marginTop:6}}>
@@ -32928,7 +32928,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   const alreadyIn=name=>storedItems.some(i=>i.name.startsWith(name));
                   const actHasCantrip=acts.some(i=>SPELL_DATA[i.name]?.level===0);
                   // Storm Sorcery — Tempestuous Magic pops up when a 1st-level-or-higher spell is in the Action slot
-                  if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&acts.some(i=>(SPELL_DATA[i.name]?.level||0)>=1)&&!alreadyIn("Tempestuous Magic")){
+                  if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&acts.some(i=>(SPELL_DATA[i.name]?.level||0)>=1)&&!alreadyIn("Tempestuous Magic")){
                     autoInjectBA.push("⚡ Tempestuous Magic — Fly 10 ft");
                   }
                   // Battle Magic — Valor Bard L14+, spell as action
@@ -33701,7 +33701,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                         {itemInlineSummary&&<div style={{fontSize:12,color:"var(--muted)",marginTop:1,marginBottom:(sd||libEntry||featureNote)?6:0}}>{itemInlineSummary}</div>}
                                         {!itemInlineSummary&&(sd||libEntry||featureNote)&&<div style={{marginBottom:6}}/>}
                                         {featureNote&&<div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6,marginTop:2}}>{featureNote}</div>}
-                                    {char.charClass==="Sorcerer"&&(()=>{
+                                    {isCls(char,"Sorcerer")&&(()=>{
                                       const nm=matchName;
                                       const wrapS=kids=>(<div style={{marginTop:6,borderTop:"1px solid var(--divider)",paddingTop:6,display:"flex",flexDirection:"column",gap:6}} onClick={e=>e.stopPropagation()}>{kids}</div>);
                                       if(nm.startsWith("Font of Magic")) return wrapS(<>{sorcPips()}{sorcFlex()}</>);
@@ -37285,13 +37285,13 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   actFeatures.push("Blessing of the Trickster");
                 }
               }
-              if(char.charClass==="Sorcerer"&&sorcLvl>=3&&sorcChosenMeta.length>0) actFeatures.push("Metamagic — Modify a Spell");
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=18) actFeatures.push("Draconic Presence — Aura of Awe or Fear");
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18) actFeatures.push("Wind Soul — Share Flight");
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=6) actFeatures.push("Storm Guide — Stop the Rain");
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&sorcLvl>=18) actFeatures.push("Warping Implosion — Teleport and Pull");
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Clockwork Soul (Sorcerer)"&&sorcLvl>=6) actFeatures.push("Bastion of Law — Create a Ward");
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Clockwork Soul (Sorcerer)"&&sorcLvl>=18) actFeatures.push("Clockwork Cavalcade — Heal and Repair");
+              if(isCls(char,"Sorcerer")&&sorcLvl>=3&&sorcChosenMeta.length>0) actFeatures.push("Metamagic — Modify a Spell");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=18) actFeatures.push("Draconic Presence — Aura of Awe or Fear");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18) actFeatures.push("Wind Soul — Share Flight");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=6) actFeatures.push("Storm Guide — Stop the Rain");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&sorcLvl>=18) actFeatures.push("Warping Implosion — Teleport and Pull");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Clockwork Soul (Sorcerer)"&&sorcLvl>=6) actFeatures.push("Bastion of Law — Create a Ward");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Clockwork Soul (Sorcerer)"&&sorcLvl>=18) actFeatures.push("Clockwork Cavalcade — Heal and Repair");
               if(isCls(char,"Rogue")){
                 const lvl=clsLevelOf(char,"Rogue");
                 const arch=char.rogueArchetype;
@@ -37968,7 +37968,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 baFeatures.push(char.monkSunShieldActive?"Sun Shield — Extinguish Light":"Sun Shield — Ignite Light");
               }
               // Paladin — bonus-action Channel Divinity options, Harness Divine Power, and oath capstones cast as a bonus action
-              if(char.charClass==="Sorcerer"){
+              if(isCls(char,"Sorcerer")){
                 if(sorcLvl>=2) baFeatures.push("Font of Magic — Flexible Casting");
                 if(sorcChosenMeta.includes("Quickened Spell")) baFeatures.push("Quickened Spell — Cast as a Bonus Action");
                 if(char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14) baFeatures.push("Dragon Wings — Sprout or Dismiss");
@@ -38134,9 +38134,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(wp==="The Great Old One (Warlock)"&&wlR>=6) rxnFeatures.push("Entropic Ward");
                 if(wp==="The Hexblade (Warlock)"&&wlR>=10) rxnFeatures.push("Armor of Hexes");
               }
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Wild Magic (Sorcerer)"&&sorcLvl>=6) rxnFeatures.push("Bend Luck — Add or Subtract a d4");
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=14) rxnFeatures.push("Storm's Fury — Lightning Retort");
-              if(char.charClass==="Sorcerer"&&char.sorcOrigin==="Clockwork Soul (Sorcerer)") rxnFeatures.push("Restore Balance — Cancel Advantage or Disadvantage");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Wild Magic (Sorcerer)"&&sorcLvl>=6) rxnFeatures.push("Bend Luck — Add or Subtract a d4");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=14) rxnFeatures.push("Storm's Fury — Lightning Retort");
+              if(isCls(char,"Sorcerer")&&char.sorcOrigin==="Clockwork Soul (Sorcerer)") rxnFeatures.push("Restore Balance — Cancel Advantage or Disadvantage");
               // Lucky feat — luck points are spent out of turn, so it lives under Reaction
               if(Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Lucky")) rxnFeatures.push("Lucky — Use Luck Point");
               const cls=clsFor(char);
@@ -38484,10 +38484,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  const stormbornOnR = isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17;
  const dragonFlyOnR = isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&clsLevelOf(char,"Druid")>=10;
  const avengingAngelOnR = isCls(char,"Paladin")&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
- const revOptsR=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
- const windSoulOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
- const otherWingsOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
- const dragonWingsOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14&&!!char.sorcDragonWingsActive;
+ const revOptsR=(isCls(char,"Sorcerer")&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
+ const windSoulOnR = isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
+ const otherWingsOnR = isCls(char,"Sorcerer")&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
+ const dragonWingsOnR = isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14&&!!char.sorcDragonWingsActive;
  const swimBeastOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&clsLevelOf(char,"Barbarian")>=6;
  const stormSwimOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&clsLevelOf(char,"Barbarian")>=6;
  const climbBeastOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&clsLevelOf(char,"Barbarian")>=6;
@@ -38513,7 +38513,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  );
  const stoneRuneDVR=stoneRuneEquippedDVR?120:0;
  const umbralSightDVR=(isCls(char,"Ranger")&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&eonLvlR>=3)?(racialDVR>0?racialDVR+30:60):0;
- const shadowDVR=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
+ const shadowDVR=(isCls(char,"Sorcerer")&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
  const darkvisionRangeR=Math.max(racialDVR,eyesOfNightDVR,stoneRuneDVR,umbralSightDVR,shadowDVR);
 
 const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (Warlock)"&&warLvl>=6&&!!char.warGenieFlyOn;
