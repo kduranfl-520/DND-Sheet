@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3260";
+const SHEET_VERSION = "v3261";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -9209,34 +9209,41 @@ function App({onHome}) {
           <input className="hdr-xp-in" type="number" value={char.xp===""?"":(char.xp||0)}
  onChange={e=>{
  const raw = e.target.value;
- if(raw===""){ setCharSaving(p=>({...p,xp:""})); return; }
- const newXp = Math.max(0, Number(raw)||0);
+ setCharSaving(p=>({...p,xp:raw===""?"":Math.max(0,Number(raw)||0)}));
+            }}
+ onKeyDown={e=>{ if(e.key==="Enter") e.currentTarget.blur(); }}
+ onFocus={()=>{window.__fp=window.__fp||{};window.__fp.xp=char.xp;setCharSaving(p=>({...p,xp:""}));}}
+ onBlur={()=>{
+ const pv=(window.__fp||{}).xp;
+ setCharSaving(p=>{
+ const newXp = p.xp===""||p.xp==null ? ((pv===""||pv==null||isNaN(Number(pv)))?0:Number(pv)) : p.xp;
  const newLvl = Math.min(20, XP_THRESHOLDS.reduce((best,thresh,i) => newXp >= thresh ? i : best, 1));
- setCharSaving(p => {
  const u = {...p, xp: newXp};
- if (newLvl !== p.level) {
+ if (newLvl === p.level) return u;
+ const split = p.multiClassLevel>0 && !!p.multiClass;
+ if (split) {
+   // Multiclassed: keep each class's levels. Gains become pending level-ups (pick the class); drops trim the second class first.
+   u.level = newLvl;
+   if (newLvl > p.level) { u.lvlUpPending=(p.lvlUpPending||0)+(newLvl-p.level); }
+   else {
+     u.lvlUpPending=Math.max(0,(p.lvlUpPending||0)-(p.level-newLvl));
+     let over=(p.classLevel||1)+p.multiClassLevel-newLvl;
+     if(over>0){ const cut=Math.min(over,p.multiClassLevel); u.multiClassLevel=p.multiClassLevel-cut; over-=cut; if(u.multiClassLevel<=0){u.multiClassLevel=0;u.multiClass="";} if(over>0) u.classLevel=Math.max(1,(p.classLevel||1)-over); }
+   }
+   return u;
+ }
  u.level = newLvl;
  const nc = CLASSES[p.charClass]||null;
  if (nc) { const pl=Math.floor(nc.hitDie/2)+1; u.hp={...p.hp,max:Math.max(1,nc.hitDie+abilityMod(p.abilities.CON)+(u.level-1)*(pl+abilityMod(p.abilities.CON)))}; }
-                }
-                // Always reset splits when at level 1
- if (newLvl === 1) {
- u.classLevel = 1;
- u.multiClassLevel = 0;
- u.multiClass = "";
-                }
- // Reset Eldritch Adept invocation on any level change
- if(newLvl !== p.level){const hasEA=Object.values(u.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Eldritch Adept");if(hasEA){u.eaInvocation="";u.eaInvocationLevel=0;}}
- // Reset Fighting Initiate and Metamagic Adept only at ASI levels
- if(newLvl !== p.level&&[4,8,12,16,19].includes(newLvl)){
+ if (newLvl === 1) { u.classLevel = 1; u.multiClassLevel = 0; u.multiClass = ""; }
+ const hasEA=Object.values(u.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Eldritch Adept");if(hasEA){u.eaInvocation="";u.eaInvocationLevel=0;}
+ if([4,8,12,16,19].includes(newLvl)){
    if(Object.values(u.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Fighting Initiate")){ u.fiStyle=""; u.fiStyleLevel=0; }
    if(Object.values(u.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Metamagic Adept")){ u.mmOption1=""; u.mmOption1Level=0; u.mmOption2=""; u.mmOption2Level=0; }
  }
  return u;
-              });
-            }}
- onFocus={()=>{window.__fp=window.__fp||{};window.__fp.xp=char.xp;setCharSaving(p=>({...p,xp:""}));}}
- onBlur={()=>{ if(char.xp==="") {const pv=(window.__fp||{}).xp; setCharSaving(p=>({...p,xp:(pv===""||pv==null||isNaN(Number(pv)))?0:Number(pv)})); } }}
+ });
+ }}
  placeholder="0"/>
           <span className="hdr-xp-plus">+</span>
           <input className="hdr-xp-in" type="number" value={xpAdd}
