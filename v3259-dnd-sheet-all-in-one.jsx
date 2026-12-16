@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3258";
+const SHEET_VERSION = "v3259";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3886,23 +3886,23 @@ function parseCompanionStatsFromNotes(notes){
 // widened by Champion's Improved Critical (19-20 at 3rd) and Superior Critical (18-20 at 15th).
 // Class data with patron-granted proficiencies applied (Hexblade: Hex Warrior gives medium armor, shields and martial weapons)
 // Level in a given class for the primary class or the multiclass (0 if the character has no levels in it)
-function clsLvl(c,name){
+function clsLevelOf(c,name){
   if(!c||!name) return 0;
   if(c.charClass===name) return (c.multiClassLevel>0?c.classLevel:c.level)||1;
   if(c.multiClass===name && c.multiClassLevel>0) return c.multiClassLevel;
   return 0;
 }
-function isCls(c,name){ return clsLvl(c,name)>0; }
+function isCls(c,name){ return clsLevelOf(c,name)>0; }
 // A copy of the character as if the multiclass were its only class (used to render the second class's Features cards)
 function mcView(c){
   if(!c||!(c.multiClass&&c.multiClassLevel>0&&c.multiClass!==c.charClass)) return null;
-  return {...c, charClass:c.multiClass, level:c.multiClassLevel, classLevel:c.multiClassLevel, multiClassLevel:0, multiClass:"", __mcView:true};
+  return {...c, charClass:c.multiClass, level:c.multiClassLevel, classLevel:c.multiClassLevel, multiClassLevel:0, multiClass:"", __mcView:true, __tl:c.level||1};
 }
 // Spell slots for single- or multi-class casters (PHB multiclass spellcaster table). Warlock pact slots are handled separately.
 function mcSlotsFor(char){
   const parts=[];
   [char.charClass, (char.multiClassLevel>0?char.multiClass:"")].forEach(n=>{
-    const l=clsLvl(char,n), c=n&&CLASSES[n]; if(!l||!c||c.warlockCaster) return;
+    const l=clsLevelOf(char,n), c=n&&CLASSES[n]; if(!l||!c||c.warlockCaster) return;
     if(c.artCaster) parts.push({t:"art",l}); else if(c.halfCaster) parts.push({t:"half",l}); else if(c.spellcastingAbility) parts.push({t:"full",l});
   });
   if(!parts.length) return null;
@@ -6238,7 +6238,7 @@ function App({onHome}) {
    const remainder = Math.max(0, dmg-temp);
    const curBefore = char.hp?.current||0;
    const curAfter = Math.max(0, curBefore-remainder);
-   const hasRelentless = clsLvl(char,"Barbarian")>=11 && char.rageActive;
+   const hasRelentless = clsLevelOf(char,"Barbarian")>=11 && char.rageActive;
    if(curAfter===0&&curBefore>0&&hasRelentless){
      // Auto-roll Relentless Rage CON save
      const dc = char.relentlessRageDC||10;
@@ -6268,7 +6268,7 @@ function App({onHome}) {
  // Returns true if it already handled the update itself (Relentless Rage triggered), false if the caller should proceed normally.
  const checkRelentless = (newHp) => {
    const curBefore = char.hp?.current||0;
-   const hasRelentless = clsLvl(char,"Barbarian")>=11 && char.rageActive;
+   const hasRelentless = clsLevelOf(char,"Barbarian")>=11 && char.rageActive;
    if(newHp===0&&curBefore>0&&hasRelentless){
      const dc = char.relentlessRageDC||10;
      const conMod = Math.floor(((char.abilities?.CON||10)-10)/2);
@@ -6501,8 +6501,8 @@ function App({onHome}) {
  const dice=ebBeams?ebBeams+'d10':(sd.cantripDie?baseDmg:getScaledDice(baseDmg,sd.dmgScale,sd.scaleBase,sl,sd.scaleStep));
  const ebAgonizing=ebBeams>0&&char.charClass==='Warlock'&&(Array.isArray(char.warInv)?char.warInv:[]).includes('Agonizing Blast');
  const ebAgBonus=ebAgonizing?ebBeams*abilityMod(eff.CHA||10):0;
- const clsLvlForSupreme=char.multiClassLevel>0?char.classLevel:lv;
- const hasSupremeHealing = char.charClass==="Cleric" && char.divineDomain==="Life Domain (Cleric)" && clsLvlForSupreme>=17 && sd.atkType==="heal";
+ const clsLvlForSupreme=clsLevelOf(char,"Cleric");
+ const hasSupremeHealing = isCls(char,"Cleric") && char.divineDomain==="Life Domain (Cleric)" && clsLvlForSupreme>=17 && sd.atkType==="heal";
  let r=rollSpellDice(dice);
  if(hasSupremeHealing){
    const dm=dice.match(/(\d+)d(\d+)/);
@@ -6744,13 +6744,13 @@ function App({onHome}) {
  const _mvC = mcView(char);
  const sCls = (cls&&(cls.spellcastingAbility||cls.warlockCaster)) ? char.charClass : ((_mvC&&!["Artificer","Mystic"].includes(_mvC.charClass)&&CLASSES[_mvC.charClass]&&(CLASSES[_mvC.charClass].spellcastingAbility||CLASSES[_mvC.charClass].warlockCaster))?_mvC.charClass:char.charClass);
  const sClsObj = sCls===char.charClass ? cls : clsFor(_mvC);
- const sLvl = clsLvl(char,sCls)||char.level||1;
+ const sLvl = clsLevelOf(char,sCls)||char.level||1;
  const pb  = profBonus(char.level);
  // Shared equipped-weapon attack roller (weapon dropdown + attack/damage roll, optional extra-damage rider). Used by feature cards.
  // Divine Smite controls — shared by the Features tab and the Rounds tab
  const renderDivineSmite=()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                    const pb=Math.ceil(1+lvl/4);
+                                    const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const slotLvl=Math.max(1,Math.min(5,char.paladinSmiteSlotLvl||1));
                                     const isUndeadFiend=char.paladinSmiteVsUndead||false;
                                     const smiteDice=2+(slotLvl-1)+(isUndeadFiend?1:0)+(lvl>=11?1:0);
@@ -7882,7 +7882,7 @@ function App({onHome}) {
  setF("deathSaves.successes", 0);
  setF("deathSaves.failures", 0);
  TRINKET_TXT.length=0;
- setCharSaving(p=>({...p, warInvUsed:{}, companions:(p.companions||[]).filter(c=>c.id!=="hexblade-specter"), saveResults:{}, durationCounters:{}, durationTimers:{}, spellSlotsUsed: Array(9).fill(0), sorcSPUsed:0, sorcCreatedSlots:Array(9).fill(0), wizArcRecoveryUsed:false, artFlashUsed:0, mysPsiUsed:0, mysConsumeUsed:false, mysMasteryUsed:0, mysMasteryPool:0, ...(p.mysHpLost?{hp:{...p.hp,max:(p.hp?.max||0)+p.mysHpLost,current:(p.hp?.max||0)+p.mysHpLost},mysHpLost:0}:{}), artStoredUsed:0, artRingUsed:false, wizArcRecSel:[0,0,0,0,0], wizSignatureUsed:[false,false], wizWardMade:false, wizWardHP:0, wizWardAmt:"", wizWardLast:"", wizWardAllyLast:"", wizBenignUsed:false, wizMinorConjOn:false, wizPortent:[], wizGazeOn:false, wizOverUses:0, wizOverArmed:false, wizOverBack:null, wizThirdEye:"", wizThirdEyeUsed:false, wizExpertPend:0, wizIllSelfUsed:false, wizShapeUsed:false,wizMindOn:false,wizSurges:1,wizSurgeArmed:false,wizSurgeTurn:false,wizDeflect:"",wizDeflectLock:false,wizAwakTypes:{},wizWordRoll:(p.wizLostBook||[]).length?p.wizWordRoll:0,...wizLostTick(p),wizMindFreeUsed:false,wizMindCastUsed:0,wizWordUsed:false,wizRitualUsed:false,wizScrollOn:false,wizScrollSpell:"", wizBladesongUsed:0, wizBladesongOn:false, wizSongDefLvl:0, wizCantripSwapUsed:false, wizStoneGone:false, wizMasterLast:"", wizRealityOn:false, sorcRestoUsed:false, warInvUsed:{}, warMasterUsed:false, warFeyUsed:false, warMistyUsed:false, warDelirUsed:false, warLuckUsed:false, warEntropicUsed:false, warHurlUsed:false, warHexUsed:false, warHexCurseOn:false, warTombOn:false, warTentOn:false, warTentUsed:0, warGenieFlyOn:false, warGenieFlyUsed:0, warIndestUsed:false, warDeathUsed:false, warBottleUsed:false, warBottleIn:false, warWishLeft:Math.max(0,(p.warWishLeft||0)-1), warGraspUsed:false, warPlungeUsed:false, warTalismanUsed:0, warBondUsed:0, warTalSaveUsed:0, warSpecterUsed:false, warHealUsed:0, warSearUsed:false, psionicFreeCast:"", sorcDracResistOn:false, sorcTidesUsed:false, sorcBalUsed:0, sorcBastionDice:0, sorcTranceUsed:false, sorcTranceOn:false, sorcCavalcadeUsed:false, sorcImplosionUsed:false, sorcTelepathyOn:false, sorcRevOn:false, sorcRevOpts:[], sorcRevPick:[], sorcWindUsed:false, sorcWindActive:false, sorcGraveUsed:false, sorcHoundOn:false, sorcUmbralOn:false, sorcFavoredUsed:false, sorcUnearthlyUsed:false, sorcOtherWingsActive:false, sorcDragonWingsActive:false, sorcPresenceOn:false, mysticArcanum:{}, inspirationActive: false, breathWeaponUsed: false, rageUsed:0, relentlessRageDC:10, relentlessRageResult:null, actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, beastSoul:"", infectiousFuryUsed:0, huntUsed:0, magicAwarenessUsed:0, bolsteringMagicUsed:0, bolsteringSlotUsed:false, bolsteringSlotRoll:0, bolsteringSlotChosen:0, zealousPresenceUsed:0, healerFeatUsed:false, inspiringLeaderUsed:false, luckyPointsUsed:[false,false,false], miSpellUsed:false, maSDUsed:false, aiSpellUsed:false, ftMistyStepUsed:false, ftSpellUsed:false, stInvisUsed:false, stSpellUsed:false, tpDetectUsed:false, dhmLevitateUsed:false, dhmDispelUsed:false, fadeAwayUsed:false, ftpMistyUsed:false, orcishFuryUsed:false, wemLongstriderUsed:false, wemPassUsed:false, mmSPUsed:[false,false], bardInspirationUsed:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, clericCDUsed:0, clericDIUsed:false, clericVisionsUsed:false, clericWardingFlareUsed:0, clericWrathStormUsed:0, clericWarPriestUsed:0, clericEmbodimentUsed:0, clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidCombatWildShapeUsed:false, druidNaturalRecoverySpent:0, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarryFormActive:false, druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFaithfulSummonsBeast1:"", druidFaithfulSummonsBeast2:"", druidFaithfulSummonsBeast3:"", druidFaithfulSummonsBeast4:"", druidFungalInfestationUsed:0, monkKiUsed:0, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkUltimateMercyUsed:false, paladinAvengingAngelActive:false, paladinPeerlessAthleteActive:false, paladinLOHSpent:0, paladinDivineSenseUsed:0, paladinCDUsed:0, paladinVowActive:false, rogueStrokeOfLuckUsed:false, rogueSpellThiefUsed:false,rogueSpellThiefSpell:"",rogueSpellThiefQ:"", rogueVersatileOn:false, rogueAssassinateAdv:false, rogueSupremeSneakOn:false, rogueImpostorOn:false, rogueAssassinateSurprised:false, rogueInsightfulOn:false, rogueUnerringEyeUsed:0, rogueAmbushMarked:false, rogueSwashPanacheOn:false, rogueMasterDuelistUsed:false, roguePhantomWailsUsed:0, roguePhantomGhostWalkUsed:false, roguePhantomGhostOn:false, roguePhantomProf:"", roguePhantomTrinkets:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?1:(p.roguePhantomTrinkets||0)),roguePhantomTrinketNames:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!(p.roguePhantomTrinkets>0))?["Free trinket - long rest"]:(p.roguePhantomTrinketNames||[])), rogueSoulDiceUsed:0, rogueSoulRegainUsed:false, rogueSoulVeilUsed:false, rogueSoulRendUsed:false, rogueSoulWhisperUsed:false, paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinHarnessUsed:0, paladinCleansingTouchUsed:0, rangerHideActive:false, rangerMADefActive:false, rangerFeyReinforcementsUsed:false, rangerMistyWandererUsed:0, rangerWrithingTideUsed:0, rangerSwarmDispersalUsed:0, rangerDreadAmbusherUsed:false, rangerDetectPortalUsed:false, rangerEtherealStepUsed:false, rangerPlanarMarked:false, rangerNemesisUsed:false, rangerSlayersPreyOn:false, rangerHuntersSenseUsed:0, paladinGloriousDefenseUsed:0, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, companions:(p.companions||[]).filter(c=>c.id!=="wildshape-form"&&c.id!==HOUND_ID&&!(c.id||"").toString().startsWith("fungal-zombie-")&&!(c.id||"").toString().startsWith("faithfulsummons-"))}));
+ setCharSaving(p=>({...p, warInvUsed:{}, companions:(p.companions||[]).filter(c=>c.id!=="hexblade-specter"), saveResults:{}, durationCounters:{}, durationTimers:{}, spellSlotsUsed: Array(9).fill(0), sorcSPUsed:0, sorcCreatedSlots:Array(9).fill(0), wizArcRecoveryUsed:false, artFlashUsed:0, mysPsiUsed:0, mysConsumeUsed:false, mysMasteryUsed:0, mysMasteryPool:0, ...(p.mysHpLost?{hp:{...p.hp,max:(p.hp?.max||0)+p.mysHpLost,current:(p.hp?.max||0)+p.mysHpLost},mysHpLost:0}:{}), artStoredUsed:0, artRingUsed:false, wizArcRecSel:[0,0,0,0,0], wizSignatureUsed:[false,false], wizWardMade:false, wizWardHP:0, wizWardAmt:"", wizWardLast:"", wizWardAllyLast:"", wizBenignUsed:false, wizMinorConjOn:false, wizPortent:[], wizGazeOn:false, wizOverUses:0, wizOverArmed:false, wizOverBack:null, wizThirdEye:"", wizThirdEyeUsed:false, wizExpertPend:0, wizIllSelfUsed:false, wizShapeUsed:false,wizMindOn:false,wizSurges:1,wizSurgeArmed:false,wizSurgeTurn:false,wizDeflect:"",wizDeflectLock:false,wizAwakTypes:{},wizWordRoll:(p.wizLostBook||[]).length?p.wizWordRoll:0,...wizLostTick(p),wizMindFreeUsed:false,wizMindCastUsed:0,wizWordUsed:false,wizRitualUsed:false,wizScrollOn:false,wizScrollSpell:"", wizBladesongUsed:0, wizBladesongOn:false, wizSongDefLvl:0, wizCantripSwapUsed:false, wizStoneGone:false, wizMasterLast:"", wizRealityOn:false, sorcRestoUsed:false, warInvUsed:{}, warMasterUsed:false, warFeyUsed:false, warMistyUsed:false, warDelirUsed:false, warLuckUsed:false, warEntropicUsed:false, warHurlUsed:false, warHexUsed:false, warHexCurseOn:false, warTombOn:false, warTentOn:false, warTentUsed:0, warGenieFlyOn:false, warGenieFlyUsed:0, warIndestUsed:false, warDeathUsed:false, warBottleUsed:false, warBottleIn:false, warWishLeft:Math.max(0,(p.warWishLeft||0)-1), warGraspUsed:false, warPlungeUsed:false, warTalismanUsed:0, warBondUsed:0, warTalSaveUsed:0, warSpecterUsed:false, warHealUsed:0, warSearUsed:false, psionicFreeCast:"", sorcDracResistOn:false, sorcTidesUsed:false, sorcBalUsed:0, sorcBastionDice:0, sorcTranceUsed:false, sorcTranceOn:false, sorcCavalcadeUsed:false, sorcImplosionUsed:false, sorcTelepathyOn:false, sorcRevOn:false, sorcRevOpts:[], sorcRevPick:[], sorcWindUsed:false, sorcWindActive:false, sorcGraveUsed:false, sorcHoundOn:false, sorcUmbralOn:false, sorcFavoredUsed:false, sorcUnearthlyUsed:false, sorcOtherWingsActive:false, sorcDragonWingsActive:false, sorcPresenceOn:false, mysticArcanum:{}, inspirationActive: false, breathWeaponUsed: false, rageUsed:0, relentlessRageDC:10, relentlessRageResult:null, actionUsed:false, bonusActionUsed:false, reactionUsed:false, moveUsed:0, beastSoul:"", infectiousFuryUsed:0, huntUsed:0, magicAwarenessUsed:0, bolsteringMagicUsed:0, bolsteringSlotUsed:false, bolsteringSlotRoll:0, bolsteringSlotChosen:0, zealousPresenceUsed:0, healerFeatUsed:false, inspiringLeaderUsed:false, luckyPointsUsed:[false,false,false], miSpellUsed:false, maSDUsed:false, aiSpellUsed:false, ftMistyStepUsed:false, ftSpellUsed:false, stInvisUsed:false, stSpellUsed:false, tpDetectUsed:false, dhmLevitateUsed:false, dhmDispelUsed:false, fadeAwayUsed:false, ftpMistyUsed:false, orcishFuryUsed:false, wemLongstriderUsed:false, wemPassUsed:false, mmSPUsed:[false,false], bardInspirationUsed:0, bardPoCUsed:false, bardPoCItem:"", bardCCItem1:"", bardCCItem2:"", bardCCItem3:"", bardCCItem4:"", bardAPUsed:false, bardUSUsed:false, bardIIUsed:0, bardEPUsed:false, bardMMUsed:false, bardUMUsed:false, bardMWActive:false, bardWTUsed:false, bardSLUsed:false, clericCDUsed:0, clericDIUsed:false, clericVisionsUsed:false, clericWardingFlareUsed:0, clericWrathStormUsed:0, clericWarPriestUsed:0, clericEmbodimentUsed:0, clericEmboldeningUsed:0, clericEyesOfNightSharedUsed:false, clericStepsOfNightUsed:0, clericBlessingForgeUsed:false, clericBlessingForgeType:"", clericBlessingForgeItem:"", clericEyesOfGraveUsed:0, clericSentinelDeathUsed:0, druidWildShapeUsed:0, druidWildShapeActive:false, druidWildShapeForm:"", druidCombatWildShapeUsed:false, druidNaturalRecoverySpent:0, druidSymbioticActive:false, druidSpreadingSporesActive:false, druidGuidingBoltUsed:0, druidStarryFormActive:false, druidCosmicOmen:"", druidCosmicOmenRoll:0, druidCosmicOmenUsed:0, druidWildfireSpiritActive:false, druidCauterizingUsed:0, druidBlazingRevivalUsed:false, druidBalmUsed:0, druidHearthActive:false, druidHiddenPathsUsed:0, druidWalkerUsed:false, druidSpiritTotemActive:false, druidSpiritTotemType:"", druidSpiritTotemUsed:false, druidFaithfulSummonsUsed:false, druidFaithfulSummonsPicking:false, druidFaithfulSummonsBeast1:"", druidFaithfulSummonsBeast2:"", druidFaithfulSummonsBeast3:"", druidFaithfulSummonsBeast4:"", druidFungalInfestationUsed:0, monkKiUsed:0, monkWholenessOfBodyUsed:false, monkTranquilityUsed:false, monkTranquilityActive:false, monkQuiveringPalmActive:false, monkQuiveringPalmDC:0, monkQuiveringPalmDaysLeft:0, monkEmptyBodyInvisUsed:false, monkEmptyBodyAstralUsed:false, monkShadowStepUsed:false, monkCloakOfShadowsActive:false, monkOpportunistUsed:false, monkSunBoltExtraUsed:false, monkSearingArcUsed:false, monkSearingSunburstUsed:false, monkTouchOfDeathUsed:false, monkHourOfReapingUsed:false, monkMasteryOfDeathUsed:false, monkSharpenBladeActive:0, monkDrunkenTechniqueActive:false, monkDrunkardsLuckUsed:false, monkUltimateMercyUsed:false, paladinAvengingAngelActive:false, paladinPeerlessAthleteActive:false, paladinLOHSpent:0, paladinDivineSenseUsed:0, paladinCDUsed:0, paladinVowActive:false, rogueStrokeOfLuckUsed:false, rogueSpellThiefUsed:false,rogueSpellThiefSpell:"",rogueSpellThiefQ:"", rogueVersatileOn:false, rogueAssassinateAdv:false, rogueSupremeSneakOn:false, rogueImpostorOn:false, rogueAssassinateSurprised:false, rogueInsightfulOn:false, rogueUnerringEyeUsed:0, rogueAmbushMarked:false, rogueSwashPanacheOn:false, rogueMasterDuelistUsed:false, roguePhantomWailsUsed:0, roguePhantomGhostWalkUsed:false, roguePhantomGhostOn:false, roguePhantomProf:"", roguePhantomTrinkets:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&clsLevelOf(p,"Cleric")>=17&&!(p.roguePhantomTrinkets>0))?1:(p.roguePhantomTrinkets||0)),roguePhantomTrinketNames:((p.charClass==="Rogue"&&p.rogueArchetype==="Phantom (Rogue)"&&clsLevelOf(p,"Cleric")>=17&&!(p.roguePhantomTrinkets>0))?["Free trinket - long rest"]:(p.roguePhantomTrinketNames||[])), rogueSoulDiceUsed:0, rogueSoulRegainUsed:false, rogueSoulVeilUsed:false, rogueSoulRendUsed:false, rogueSoulWhisperUsed:false, paladinHolyNimbusUsed:false, paladinUndyingSentinelUsed:false, paladinElderChampionUsed:false, paladinAvengingAngelUsed:false, paladinHarnessUsed:0, paladinCleansingTouchUsed:0, rangerHideActive:false, rangerMADefActive:false, rangerFeyReinforcementsUsed:false, rangerMistyWandererUsed:0, rangerWrithingTideUsed:0, rangerSwarmDispersalUsed:0, rangerDreadAmbusherUsed:false, rangerDetectPortalUsed:false, rangerEtherealStepUsed:false, rangerPlanarMarked:false, rangerNemesisUsed:false, rangerSlayersPreyOn:false, rangerHuntersSenseUsed:0, paladinGloriousDefenseUsed:0, paladinLivingLegendUsed:false, paladinLivingLegendActive:false, paladinMortalBulwarkUsed:false, paladinMortalBulwarkActive:false, paladinInvincibleConquerorUsed:false, paladinInvincibleConquerorActive:false, paladinEmissaryOfPeaceActive:false, paladinExaltedChampionUsed:false, paladinExaltedChampionActive:false, companions:(p.companions||[]).filter(c=>c.id!=="wildshape-form"&&c.id!==HOUND_ID&&!(c.id||"").toString().startsWith("fungal-zombie-")&&!(c.id||"").toString().startsWith("faithfulsummons-"))}));
  setF("wisSpellUsed_ConsultTheSpirits", false);
  setF("libItemState", resetLibItemUses(char, libEntries, "long"));
  setF("fighterIndomitableUsed", 0);
@@ -7931,7 +7931,7 @@ function App({onHome}) {
 
  // Primal Champion (Barbarian, 20th) — +4 STR/CON, raises the max to 24 instead of the normal 20
  {
-   const pcLvl = clsLvl(char,"Barbarian");
+   const pcLvl = clsLevelOf(char,"Barbarian");
    if(pcLvl>=20){
      eff["STR"] = Math.min(24,(eff["STR"]||10)+4);
      eff["CON"] = Math.min(24,(eff["CON"]||10)+4);
@@ -7950,16 +7950,16 @@ function App({onHome}) {
    const cls = char.charClass||"";
    const race = (char.species||"").toLowerCase();
    const subrace = (char.subrace||"").toLowerCase();
-   const valorBonusArmor=(isCls(char,"Bard")&&(char.bardCollege==="College of Valor (Bard)"||char.bardCollege==="College of Swords (Bard)")&&clsLvl(char,"Bard")>=3)?["medium"]:[];
-   const valorShields=(isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3)?["shields"]:[];
+   const valorBonusArmor=(isCls(char,"Bard")&&(char.bardCollege==="College of Valor (Bard)"||char.bardCollege==="College of Swords (Bard)")&&clsLevelOf(char,"Bard")>=3)?["medium"]:[];
+   const valorShields=(isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3)?["shields"]:[];
    // Cleric Divine Domain bonus proficiencies (PHB/XGE/TCE) — granted at 1st level when domain is chosen
    const clericHeavyArmorDomains=["Life Domain (Cleric)","Nature Domain (Cleric)","Tempest Domain (Cleric)","War Domain (Cleric)","Forge Domain (Cleric)","Order Domain (Cleric)","Twilight Domain (Cleric)"];
    const clericMartialDomains=["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"];
-   const clericDomainHeavyArmor=char.charClass==="Cleric"&&clericHeavyArmorDomains.includes(char.divineDomain);
-   const clericDomainMartial=char.charClass==="Cleric"&&clericMartialDomains.includes(char.divineDomain);
-   const armorProfs = [...(char.armorProficiencies||[]),...(CLASSES[cls]?.armorProf||[]),...valorBonusArmor,...valorShields,...(clericDomainHeavyArmor?["heavy"]:[]),...((char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")?["Medium","Shields"]:[]),...((char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2)?["Light"]:[])].map(x=>x.toLowerCase());
+   const clericDomainHeavyArmor=isCls(char,"Cleric")&&clericHeavyArmorDomains.includes(char.divineDomain);
+   const clericDomainMartial=isCls(char,"Cleric")&&clericMartialDomains.includes(char.divineDomain);
+   const armorProfs = [...(char.armorProficiencies||[]),...(CLASSES[cls]?.armorProf||[]),...valorBonusArmor,...valorShields,...(clericDomainHeavyArmor?["heavy"]:[]),...((char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")?["Medium","Shields"]:[]),...((char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&clsLevelOf(char,"Cleric")>=2)?["Light"]:[])].map(x=>x.toLowerCase());
    const hasSpellcasting = !!(CLASSES[cls]?.spellcastingAbility||(char.spellsKnown||[]).length);
-   const valorBonusMartial=isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3;
+   const valorBonusMartial=isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3;
    const hasMartialProf = valorBonusMartial||clericDomainMartial||(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")||(CLASSES[cls]?.weaponProf||[]).some(w=>w.toLowerCase().includes("martial"));
    const scoreOk = (ab, minVal) => (eff[ab]||10) >= minVal;
    if(p.includes("spellcasting")&&p.includes("pact magic")) return hasSpellcasting;
@@ -8005,7 +8005,7 @@ function App({onHome}) {
  const varHumanSkill = (char.subrace==="Human (Variant)"&&char.variantHumanSkill)?[char.variantHumanSkill]:[];
   const halfElfSkillProfs = char.species==="Half-Elf"?(char.halfElfSkills||[]):[];
   const tigerSkills = (char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAspect==="Tiger") ? [char.tigerSkill1,char.tigerSkill2].filter(Boolean) : [];
- const arcanaDomainSkill = (char.charClass==="Cleric"&&char.divineDomain==="Arcana Domain (Cleric)")?["Arcana"]:[];
+ const arcanaDomainSkill = (isCls(char,"Cleric")&&char.divineDomain==="Arcana Domain (Cleric)")?["Arcana"]:[];
  const bladesingSkill = (char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2)?["Performance"]:[];
  const pdkLvl = char.charClass==="Fighter"&&char.martialArchetype==="Purple Dragon Knight (Fighter)"?(char.multiClassLevel>0?char.classLevel:char.level||1):0;
  const mercySkills = (char.charClass==="Monk"&&char.monasticTradition==="Way of Mercy (Monk)")?["Insight","Medicine"]:[];
@@ -8018,7 +8018,7 @@ function App({onHome}) {
  const roguePhantomSkill = (rogueLvlC>=3&&char.rogueArchetype==="Phantom (Rogue)"&&char.roguePhantomProf&&Object.values(SKILLS_BY_ABILITY||{}).flatMap(a=>a.map(sk=>sk.name)).includes(char.roguePhantomProf)) ? [char.roguePhantomProf] : [];
  const subclassGrantedProf = (()=>{
    const w=[],a=[],t=[]; const L=char.level||1;
-   if(char.charClass==="Cleric"&&L>=1){
+   if(isCls(char,"Cleric")&&L>=1){
      const d=char.divineDomain;
      if(["Life Domain (Cleric)","Nature Domain (Cleric)","Tempest Domain (Cleric)","War Domain (Cleric)","Forge Domain (Cleric)","Order Domain (Cleric)","Twilight Domain (Cleric)"].includes(d)) a.push("Heavy");
      if(["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(d)) w.push("Martial");
@@ -8056,7 +8056,7 @@ function App({onHome}) {
  if (pdkPersuasionExpertise||(char.skillExpertise||[]).includes(s.name)||(char.seExpertise&&char.seExpertise===s.name)||(char.bardExpertise||[]).includes(s.name)||(char.rogueExpertise||[]).includes(s.name)||rogueSubSkills.includes(s.name)) return b + pb*2 + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
  if (effSkillProfs.includes(s.name)) return b + pb + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
  // Jack of All Trades — Bard L2+ adds half PB to non-proficient checks
- const hasJoAT = isCls(char,"Bard") && clsLvl(char,"Bard")>=2;
+ const hasJoAT = isCls(char,"Bard") && clsLevelOf(char,"Bard")>=2;
  if (hasJoAT) return b + Math.floor(pb/2) + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
  return b + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
   };
@@ -8094,7 +8094,7 @@ function App({onHome}) {
  const spellDC  = spellMod!=null ? 8+spellMod : null;
  // Potent Spellcasting (Cleric: Light/Knowledge/Nature/Grave/Peace domains, 8th level) — adds WIS mod (not +PB) to damage-dealing cleric cantrips
  const potentSpellcastingDomains=["Light Domain (Cleric)","Knowledge Domain (Cleric)","Nature Domain (Cleric)","Grave Domain (Cleric)","Peace Domain (Cleric)"];
- const hasPotentSpellcasting = char.charClass==="Cleric" && potentSpellcastingDomains.includes(char.divineDomain) && (char.multiClassLevel>0?char.classLevel:char.level||1)>=8;
+ const hasPotentSpellcasting = isCls(char,"Cleric") && potentSpellcastingDomains.includes(char.divineDomain) && clsLevelOf(char,"Cleric")>=8;
  const potentWisMod = Math.floor(((char.abilities?.WIS||10)-10)/2);
  const potentCantripBonus = (sd) => (hasPotentSpellcasting && sd && sd.cantripDie && sd.dmg && sd.atkType!=="heal") ? potentWisMod : 0;
  // Elemental Affinity (Draconic Bloodline, 6th) — add CHA mod to a damage roll of a spell dealing the ancestor's damage type
@@ -8149,9 +8149,9 @@ function App({onHome}) {
  const ebAgDisplay = (sd) => (sd&&sd.ebBlast&&char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Agonizing Blast")) ? ((char.level||1)>=17?4:(char.level||1)>=11?3:(char.level||1)>=5?2:1)*abilityMod(eff.CHA||10) : 0;
  const cantripDisplayBonus = (sd) => (sd&&sd.cantripMod ? (spellMod||0) : potentCantripBonus(sd)) + elementalAffinityBonus(sd) + radiantSoulBonus(sd) + ebAgDisplay(sd);
  // Disciple of Life (Cleric: Life domain) — 1st-level-or-higher healing spells restore +2+slot level extra HP
- const discipleOfLifeBonus = (sd, slotLvl) => (char.charClass==="Cleric" && char.divineDomain==="Life Domain (Cleric)" && sd && sd.atkType==="heal" && slotLvl>=1) ? (2+slotLvl) : 0;
+ const discipleOfLifeBonus = (sd, slotLvl) => (isCls(char,"Cleric") && char.divineDomain==="Life Domain (Cleric)" && sd && sd.atkType==="heal" && slotLvl>=1) ? (2+slotLvl) : 0;
  // Blessed Healer (Cleric: Life domain, 6th level) — casting a 1st-level-or-higher healing spell on another creature also heals you for 2+slot level
- const blessedHealerBonus = (sd, slotLvl) => (char.charClass==="Cleric" && char.divineDomain==="Life Domain (Cleric)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=6 && sd && sd.atkType==="heal" && slotLvl>=1) ? (2+slotLvl) : 0;
+ const blessedHealerBonus = (sd, slotLvl) => (isCls(char,"Cleric") && char.divineDomain==="Life Domain (Cleric)" && clsLevelOf(char,"Cleric")>=6 && sd && sd.atkType==="heal" && slotLvl>=1) ? (2+slotLvl) : 0;
  const featDCInfo = (()=>{
    if(spellDC!=null) return null;
    const asiVals=Object.values(char.asiChoices||{});
@@ -8180,7 +8180,7 @@ function App({onHome}) {
   };
   const racialDV=Math.max(parseDV(raceEntryDV),parseDV(subEntryDV));
   const eonLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-  const hasEyesOfNight=char.charClass==="Cleric"&&char.divineDomain==="Twilight Domain (Cleric)"&&eonLvl>=1;
+  const hasEyesOfNight=isCls(char,"Cleric")&&char.divineDomain==="Twilight Domain (Cleric)"&&eonLvl>=1;
   const eyesOfNightDV=hasEyesOfNight?300:0;
   const WEARING_SLOTS_DV=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];
   const stoneRuneItemDV=(char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)")?(char.runeKnightInscriptions||{})["Stone Rune"]:null;
@@ -8218,11 +8218,11 @@ function App({onHome}) {
   // Build available spells, merging in domain spells if cleric with a domain chosen
  const availSpells = (() => {
  const base = isEK ? (()=>{const wiz=CLASSES.Wizard?.spells||{};const maxLvl=(SPELL_SLOTS_THIRD[char.level]||[]).length;const out={cantrips:(wiz.cantrips||[]).slice()};for(let l=1;l<=maxLvl;l++){if(wiz[l]) out[l]=wiz[l].slice();}return JSON.parse(JSON.stringify(out));})() : sClsObj?.spells ? JSON.parse(JSON.stringify(sClsObj.spells)) : {};
- if (char.charClass === "Cleric" && char.divineDomain) {
+ if (isCls(char,"Cleric") && char.divineDomain) {
  const domEntry = libEntries.find(e => e.title === char.divineDomain);
  if (domEntry?.notes) {
  const spellLvlToClsLvl = {"1st":1,"2nd":2,"3rd":3,"4th":4,"5th":5,"6th":6,"7th":7,"8th":8,"9th":9};
- const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
+ const clsLvlNow = clsLevelOf(char,"Cleric");
  const spellMatch = domEntry.notes.match(/Domain Spells: (.+)/);
  if (spellMatch) {
  const groups = spellMatch[1].split(/\(\d+[a-z]+\)\.?/).map(g=>g.trim()).filter(Boolean);
@@ -8305,13 +8305,13 @@ function App({onHome}) {
  const spellLvls = Object.keys(availSpells).filter(k=>k!=="cantrips").map(Number).sort((a,b)=>a-b);
  const domainSpellSet = (() => {
  const spells = new Set();
- if (char.charClass === "Cleric" && char.divineDomain) {
+ if (isCls(char,"Cleric") && char.divineDomain) {
  const domEntry = libEntries.find(e => e.title === char.divineDomain);
  if (domEntry?.notes) {
  const spellMatch = domEntry.notes.match(/Domain Spells: (.+)/);
  if (spellMatch) {
  const spellLvlToClsLvl = {"1st":1,"2nd":2,"3rd":3,"4th":4,"5th":5,"6th":6,"7th":7,"8th":8,"9th":9};
- const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
+ const clsLvlNow = clsLevelOf(char,"Cleric");
  const groups = spellMatch[1].split(/\(\d+[a-z]+\)\.?/).map(g=>g.trim()).filter(Boolean);
  const lvls = [...spellMatch[1].matchAll(/\((\d+[a-z]+)\)/g)].map(m=>m[1]);
  groups.forEach((group, i) => {
@@ -8373,7 +8373,7 @@ function App({onHome}) {
   })();
  const maxSlot   = Math.min(9, Math.ceil((char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level)/2));
  const isEldritchKnightCaster = (char.charClass==="Fighter" && char.martialArchetype==="Eldritch Knight (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3);
- const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLvl(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (isEldritchKnightCaster&&!mcSlotsFor(char) ? (SPELL_SLOTS_THIRD[clsLvl(char,char.charClass)]||[]) : (mcSlotsFor(char)||[])) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
+ const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (isEldritchKnightCaster&&!mcSlotsFor(char) ? (SPELL_SLOTS_THIRD[clsLevelOf(char,char.charClass)]||[]) : (mcSlotsFor(char)||[])) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
  const slots = (char.charClass==="Sorcerer"&&Array.isArray(char.sorcCreatedSlots)&&char.sorcCreatedSlots.some(x=>x>0)) ? Array.from({length:9},(_,i)=>(slotsBase[i]||0)+(char.sorcCreatedSlots[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)||i<slotsBase.length) : slotsBase;
  const totalLvl  = char.level||1;
  const alwaysKnownSpells = (()=>{
@@ -8391,15 +8391,15 @@ function App({onHome}) {
    if(iiSp&&!result.find(r=>r.spell===iiSp)) result.push({spell:iiSp,source:"Class"});
  }
  // Light Domain Bonus Cantrip — always know Light, doesn't count against cantrips known
- if(char.charClass==="Cleric"&&char.divineDomain==="Light Domain (Cleric)"&&!result.find(r=>r.spell==="Light")) result.push({spell:"Light",source:"DOMAIN"});
+ if(isCls(char,"Cleric")&&char.divineDomain==="Light Domain (Cleric)"&&!result.find(r=>r.spell==="Light")) result.push({spell:"Light",source:"DOMAIN"});
  // Swarmkeeper Magic (Ranger 3rd) — always know Mage Hand, doesn't count against anything
  if(char.charClass==="Ranger"&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3&&!result.find(r=>r.spell==="Mage Hand")) result.push({spell:"Mage Hand",source:"DOMAIN"});
  // Arcane Trickster (Rogue 3rd) — always know Mage Hand
  if(char.charClass==="Rogue"&&char.rogueArchetype==="Arcane Trickster (Rogue)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3&&!result.find(r=>r.spell==="Mage Hand")) result.push({spell:"Mage Hand",source:"DOMAIN"});
  // Nature Domain Acolyte of Nature — always know the chosen druid cantrip, doesn't count against cantrips known
- if(char.charClass==="Cleric"&&char.divineDomain==="Nature Domain (Cleric)"&&char.clericAcolyteNatureCantrip&&!result.find(r=>r.spell===char.clericAcolyteNatureCantrip)) result.push({spell:char.clericAcolyteNatureCantrip,source:"DOMAIN"});
+ if(isCls(char,"Cleric")&&char.divineDomain==="Nature Domain (Cleric)"&&char.clericAcolyteNatureCantrip&&!result.find(r=>r.spell===char.clericAcolyteNatureCantrip)) result.push({spell:char.clericAcolyteNatureCantrip,source:"DOMAIN"});
  // Grave Domain Circle of Mortality — always know Spare the Dying, doesn't count against cantrips known; cast as a bonus action with 30 ft range for this cleric
- if(char.charClass==="Cleric"&&char.divineDomain==="Grave Domain (Cleric)"&&!result.find(r=>r.spell==="Spare the Dying")) result.push({spell:"Spare the Dying",source:"DOMAIN"});
+ if(isCls(char,"Cleric")&&char.divineDomain==="Grave Domain (Cleric)"&&!result.find(r=>r.spell==="Spare the Dying")) result.push({spell:"Spare the Dying",source:"DOMAIN"});
  // Celestial patron Bonus Cantrips — Light and Sacred Flame, count as warlock cantrips but not against cantrips known
  if(char.charClass==="Warlock"&&char.warPatron==="The Fathomless (Warlock)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10){ if(!result.find(r=>r.spell==="Evard's Black Tentacles")) result.push({spell:"Evard's Black Tentacles",source:"Class"}); }
  if(char.charClass==="Warlock"&&char.warPatron==="The Undying (Warlock)"){ if(!result.find(r=>r.spell==="Spare the Dying")) result.push({spell:"Spare the Dying",source:"Class"}); }
@@ -8418,12 +8418,12 @@ function App({onHome}) {
    (Array.isArray(char.warInv)?char.warInv:[]).forEach(n=>{ const sp=slotInv[n]; if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"Class"}); });
  }
  // Arcana Domain Arcane Initiate — always know your 2 chosen wizard cantrips, doesn't count against cantrips known
- if(char.charClass==="Cleric"&&char.divineDomain==="Arcana Domain (Cleric)"){
+ if(isCls(char,"Cleric")&&char.divineDomain==="Arcana Domain (Cleric)"){
    if(char.clericArcaneInitiateCantrip1&&!result.find(r=>r.spell===char.clericArcaneInitiateCantrip1)) result.push({spell:char.clericArcaneInitiateCantrip1,source:"DOMAIN"});
    if(char.clericArcaneInitiateCantrip2&&!result.find(r=>r.spell===char.clericArcaneInitiateCantrip2)) result.push({spell:char.clericArcaneInitiateCantrip2,source:"DOMAIN"});
  }
  // Arcana Domain Arcane Mastery (17th) — always know your 4 chosen wizard spells (6th-9th level), always prepared
- if(char.charClass==="Cleric"&&char.divineDomain==="Arcana Domain (Cleric)"){
+ if(isCls(char,"Cleric")&&char.divineDomain==="Arcana Domain (Cleric)"){
    ["clericArcaneMastery6","clericArcaneMastery7","clericArcaneMastery8","clericArcaneMastery9"].forEach(f=>{
      if(char[f]&&!result.find(r=>r.spell===char[f])) result.push({spell:char[f],source:"DOMAIN"});
    });
@@ -8505,15 +8505,15 @@ function App({onHome}) {
    });
  }
  // Spirit Seeker (Totem Warrior L3+) — ritual spells only
- if(isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&clsLvl(char,"Barbarian")>=3){
+ if(isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&clsLevelOf(char,"Barbarian")>=3){
  ["Beast Sense","Speak with Animals"].forEach(s=>{if(!result.find(r=>r.spell===s)) result.push({spell:s,source:"R"});});
  }
  // Spirit Walker (Totem Warrior L10+) — Commune with Nature as ritual
- if(isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&clsLvl(char,"Barbarian")>=10){
+ if(isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&clsLevelOf(char,"Barbarian")>=10){
  if(!result.find(r=>r.spell==="Commune with Nature")) result.push({spell:"Commune with Nature",source:"R"});
  }
  // Consult the Spirits (Ancestral Guardians L10+) — Augury or Clairvoyance, 1/SR, no slot, WIS
- if(isCls(char,"Barbarian")&&char.primalPath==="Path of Ancestral Guardians (Barbarian)"&&clsLvl(char,"Barbarian")>=10){
+ if(isCls(char,"Barbarian")&&char.primalPath==="Path of Ancestral Guardians (Barbarian)"&&clsLevelOf(char,"Barbarian")>=10){
  if(!result.find(r=>r.spell==="Augury")) result.push({spell:"Augury",source:"WIS"});
  if(!result.find(r=>r.spell==="Clairvoyance")) result.push({spell:"Clairvoyance",source:"WIS"});
  }
@@ -8581,7 +8581,7 @@ function App({onHome}) {
      if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"Class"});
    });
    // Glamour: Mantle of Majesty grants Command as a free-cast BA (no slot)
-   if(char.bardCollege==="College of Glamour (Bard)"&&clsLvl(char,"Bard")>=6){
+   if(char.bardCollege==="College of Glamour (Bard)"&&clsLevelOf(char,"Bard")>=6){
      if(!result.find(r=>r.spell==="Command")) result.push({spell:"Command",source:"Class"});
    }
  }
@@ -8645,10 +8645,10 @@ function App({onHome}) {
  const medArmorMasterBonus = (mamWearingMedium && mamDEXMod>=3) ? 1 : 0;
  const hasDefenseFightingStyle = char.classFightingStyle==="Defense"||char.fiStyle==="Defense"||char.championExtraStyle==="Defense";
  const wearingHeavyArmor = (char.armorItems||[]).some(i=>{if(typeof i!=="object"||!i.equipped||!i.name) return false;const entry=libEntries.find(e=>e.title===i.name&&e.category==="Armor");return entry?.notes?.match(/Type: (\w+)/)?.[1]?.toLowerCase()==="heavy";});
- const soulOfForgeLvl = char.multiClassLevel>0?char.classLevel:char.level||1;
- const hasSoulOfForge = char.charClass==="Cleric"&&char.divineDomain==="Forge Domain (Cleric)"&&soulOfForgeLvl>=6;
+ const soulOfForgeLvl = clsLevelOf(char,"Cleric");
+ const hasSoulOfForge = isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&soulOfForgeLvl>=6;
  const soulOfForgeBonus = (hasSoulOfForge && wearingHeavyArmor) ? 1 : 0;
- const blessingForgeACBonus = (char.charClass==="Cleric"&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="armor"&&char.clericBlessingForgeItem&&(char.armorItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name===char.clericBlessingForgeItem)) ? 1 : 0;
+ const blessingForgeACBonus = (isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="armor"&&char.clericBlessingForgeItem&&(char.armorItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name===char.clericBlessingForgeItem)) ? 1 : 0;
 
  const charRef = React.useRef(char);
  React.useEffect(()=>{charRef.current=char;},[char]);
@@ -9371,7 +9371,7 @@ function App({onHome}) {
                           const seAbilEntry=(char.seAbil===k)?[{feat:"Skill Expert"}]:[];
                           const allFeatEntries=[...featEntries,...seAbilEntry];
                           const featBonus = featEntries.length;
-                          const pcLvlAb = clsLvl(char,"Barbarian");
+                          const pcLvlAb = clsLevelOf(char,"Barbarian");
                           const hasPrimalChampionAb = pcLvlAb>=20 && (k==="STR"||k==="CON");
                           // ASI (one/two choice) bonus, computed independently of the racial bonus
                           let asiOnly = 0;
@@ -9421,7 +9421,7 @@ function App({onHome}) {
  const isSubclassPick = (rogueSubSkills.includes(sk.name) || bladesingSkill.includes(sk.name) || roguePhantomSkill.includes(sk.name) || char.arcaneArcherSkill===sk.name || char.cavalierSkill===sk.name || char.samuraiBonusProf===sk.name || royalEnvoyGrant.includes(sk.name) || tigerSkills.includes(sk.name) || [char.bardLoreSkill1,char.bardLoreSkill2,char.bardLoreSkill3].filter(Boolean).includes(sk.name) || (char.charClass==="Monk"&&char.monasticTradition==="Way of Mercy (Monk)"&&(sk.name==="Insight"||sk.name==="Medicine")) || (char.charClass==="Monk"&&char.monasticTradition==="Way of the Drunken Master (Monk)"&&sk.name==="Performance") || feyGlamourSkills.includes(sk.name) || warInvSkills.includes(sk.name)) && !isBg && !isRace;
  const isClass = ((char.classSkills||[]).includes(sk.name) && !(char.skillProficiencies||[]).includes(sk.name)) && !isBg && !isRace && !isSubclassPick;
  const isKnowledgeSkill = (char.clericKnowledgeSkills||[]).includes(sk.name) && !isBg && !isRace;
- const isDomainSkill = (char.clericAcolyteNatureSkill===sk.name || char.clericOrderSkill===sk.name || char.clericPeaceSkill===sk.name || (char.charClass==="Cleric"&&char.divineDomain==="Arcana Domain (Cleric)"&&sk.name==="Arcana")) && !isBg && !isRace && !isKnowledgeSkill;
+ const isDomainSkill = (char.clericAcolyteNatureSkill===sk.name || char.clericOrderSkill===sk.name || char.clericPeaceSkill===sk.name || (isCls(char,"Cleric")&&char.divineDomain==="Arcana Domain (Cleric)"&&sk.name==="Arcana")) && !isBg && !isRace && !isKnowledgeSkill;
  const isVHuman = varHumanSkill.includes(sk.name) && !isBg && !isRace && !isClass && !isSubclassPick && !isKnowledgeSkill && !isDomainSkill;
  const isSkilledFeat = (char.skilledChoices||[]).includes(sk.name) && !isBg && !isRace && !isClass && !isSubclassPick && !isVHuman && !isKnowledgeSkill && !isDomainSkill && !(char.skillProficiencies||[]).includes(sk.name);
  const isSkillExpertFeat = char.seSkill===sk.name && !isSkilledFeat && !isBg && !isRace && !isClass && !isSubclassPick && !isVHuman && !isKnowledgeSkill && !isDomainSkill && !(char.skillProficiencies||[]).includes(sk.name);
@@ -9591,7 +9591,7 @@ function App({onHome}) {
                 </div>
                 {/* Initiative - click to roll d20 + DEX mod */}
                 {(()=>{
-                  const hasFeralBarb = isCls(char,"Barbarian")&&clsLvl(char,"Barbarian")>=7;
+                  const hasFeralBarb = isCls(char,"Barbarian")&&clsLevelOf(char,"Barbarian")>=7;
                   const scoutAmbushInit = rogueLvlC>=13&&char.rogueArchetype==="Scout (Rogue)";
                   const hasFeral = hasFeralBarb||scoutAmbushInit;
                   const rakishInit = (rogueLvlC>=3&&char.rogueArchetype==="Swashbuckler (Rogue)") ? abilityMod(eff.CHA) : 0;
@@ -9654,7 +9654,7 @@ function App({onHome}) {
                 })()}
                 {/* SPEED + FLY/SWIM/CLIMB + DARKVISION — one combined single-line row, shrinks font/padding as more cells are active */}
                 {(()=>{
-                  const barbLvlSpeed = clsLvl(char,"Barbarian");
+                  const barbLvlSpeed = clsLevelOf(char,"Barbarian");
                   const hasFastMovement = barbLvlSpeed>=5;
                   const hasHeavyArmor = (char.armorItems||[]).some(i=>{
                     if(typeof i!=="object"||!i.equipped||!i.name) return false;
@@ -9668,7 +9668,7 @@ function App({onHome}) {
                   const eagleFlyActive = eagleAttuned&&char.rageActive;
                   const hasMobileFeat = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Mobile");
                   const hasSquatNimble = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Squat Nimbleness");
-                  const hasBladeFlourishSpeed=isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3;
+                  const hasBladeFlourishSpeed=isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Bard")>=3;
                   const monkEquippedArmor=(char.armorItems||[]).filter(i=>typeof i==="object"&&i.equipped&&i.name);
                   const monkLvlForSpeed=char.multiClassLevel>0?char.classLevel:char.level||1;
                   const monkMoveActive=char.charClass==="Monk"&&monkEquippedArmor.length===0&&monkLvlForSpeed>=2;
@@ -9683,16 +9683,16 @@ function App({onHome}) {
                   const hasFM2=CLASSES[char.charClass]?.features&&Object.entries(CLASSES[char.charClass].features).some(([l,fs])=>Number(l)<=(char.level||1)&&fs.some(f=>f.toLowerCase().includes("fast movement")));
                   const beastSpd=(char.speed||30)+(hasFM2&&!hasHeavyArmor?10:0)+(elkActive?15:0)+(elkAspectActive?15:0);
 
-                  const stormbornOn = char.charClass==="Cleric"&&char.divineDomain==="Tempest Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=17;
+                  const stormbornOn = isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17;
                   const dragonFlyOn = char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10;
                   const avengingAngelOn = char.charClass==="Paladin"&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
                   const revOpts=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
                   const windSoulOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
                   const otherWingsOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
                   const dragonWingsOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14&&!!char.sorcDragonWingsActive;
-                  const swimBeastOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&clsLvl(char,"Barbarian")>=6;
-                  const stormSwimOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&clsLvl(char,"Barbarian")>=6;
-                  const climbBeastOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&clsLvl(char,"Barbarian")>=6;
+                  const swimBeastOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&clsLevelOf(char,"Barbarian")>=6;
+                  const stormSwimOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&clsLevelOf(char,"Barbarian")>=6;
+                  const climbBeastOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&clsLevelOf(char,"Barbarian")>=6;
 
 
                   const extraCells=[];
@@ -10101,22 +10101,22 @@ function App({onHome}) {
                   ? RAGE_RESISTANCES.filter(r=>!(char.resistances||[]).find(x=>x.toLowerCase()===r.toLowerCase()))
                   : [];
  // Storm Soul auto-resistances
- const stormSoulResist = (isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&clsLvl(char,"Barbarian")>=6&&char.stormEnvironment)
+ const stormSoulResist = (isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&clsLevelOf(char,"Barbarian")>=6&&char.stormEnvironment)
                   ? (char.stormEnvironment==="Desert"?"Fire":char.stormEnvironment==="Sea"?"Lightning":char.stormEnvironment==="Tundra"?"Cold":null)
                   : null;
  const hasInfernalConstitution=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Infernal Constitution");
  const infernalResists=hasInfernalConstitution?["Cold","Poison"].filter(d=>!(char.resistances||[]).find(r=>r.toLowerCase()===d.toLowerCase())):[];
  // Avatar of Battle (Cleric: War domain, 17th level) — resistance to nonmagical B/P/S, always on
- const avatarOfBattleResistances=(char.charClass==="Cleric"&&char.divineDomain==="War Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=17)
+ const avatarOfBattleResistances=(isCls(char,"Cleric")&&char.divineDomain==="War Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17)
                   ? RAGE_RESISTANCES.filter(r=>!(char.resistances||[]).find(x=>x.toLowerCase()===r.toLowerCase()))
                   : [];
  // Forge Domain — Soul of the Forge (6th, fire resistance) upgrades to Saint of Forge and Fire (17th, fire immunity); B/P/S resistance while wearing heavy armor at 17th
- const forgeDomLvl = char.multiClassLevel>0?char.classLevel:char.level||1;
- const hasForgeFireResist = char.charClass==="Cleric"&&char.divineDomain==="Forge Domain (Cleric)"&&forgeDomLvl>=6&&forgeDomLvl<17
+ const forgeDomLvl = clsLevelOf(char,"Cleric");
+ const hasForgeFireResist = isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&forgeDomLvl>=6&&forgeDomLvl<17
                   && !(char.resistances||[]).find(x=>x.toLowerCase()==="fire") && !(char.immunities||[]).find(x=>x.toLowerCase()==="fire");
- const hasForgeFireImmune = char.charClass==="Cleric"&&char.divineDomain==="Forge Domain (Cleric)"&&forgeDomLvl>=17
+ const hasForgeFireImmune = isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&forgeDomLvl>=17
                   && !(char.immunities||[]).find(x=>x.toLowerCase()==="fire");
- const saintOfForgeResistances=(char.charClass==="Cleric"&&char.divineDomain==="Forge Domain (Cleric)"&&forgeDomLvl>=17&&wearingHeavyArmor)
+ const saintOfForgeResistances=(isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&forgeDomLvl>=17&&wearingHeavyArmor)
                   ? RAGE_RESISTANCES.filter(r=>!(char.resistances||[]).find(x=>x.toLowerCase()===r.toLowerCase()))
                   : [];
  // Full of Stars (Druid: Circle of Stars, 14th level) — resistance to nonmagical B/P/S while in Starry Form
@@ -10530,7 +10530,7 @@ function App({onHome}) {
                         const rageOn = char.rageActive;
                         const isRageDuration = item.toLowerCase().startsWith("duration:") && isCls(char,"Barbarian") && (plain.some(p=>p.toLowerCase().startsWith("while raging:"))||plain.some(p=>p.toLowerCase().startsWith("uses per long rest")));
                         if(isRageDuration) return null;
-                        const isFastMovementBonus = item.toLowerCase().startsWith("bonus:") && isCls(char,"Barbarian") && clsLvl(char,"Barbarian")>=5;
+                        const isFastMovementBonus = item.toLowerCase().startsWith("bonus:") && isCls(char,"Barbarian") && clsLevelOf(char,"Barbarian")>=5;
                         // Brutal Critical — Trigger/Effect pills suppressed; already fully implemented on the Gear tab's crit damage roller
                         const isBrutalCriticalPill = isCls(char,"Barbarian") && (item.toLowerCase().startsWith("trigger:")||item.toLowerCase().startsWith("effect:")) && plain.some(p=>p.toLowerCase().includes("critical hit with a melee attack"));
                         if(isBrutalCriticalPill) return null;
@@ -10621,7 +10621,7 @@ function App({onHome}) {
                         // Uses per Long Rest chip — render as pip tracker for Barbarian Rage
                         const isUsesChip = item.toLowerCase().startsWith("uses per long rest");
                         if(isUsesChip && isCls(char,"Barbarian")){
-                          const lvl = clsLvl(char,"Barbarian");
+                          const lvl = clsLevelOf(char,"Barbarian");
                           const maxUses = lvl>=20?Infinity:lvl>=17?6:lvl>=12?5:lvl>=6?4:lvl>=3?3:2;
                           const usedCount = char.rageUsed||0;
                           const isUnlimited = maxUses===Infinity;
@@ -11141,11 +11141,11 @@ function App({onHome}) {
                                 <div style={{marginTop:4,display:"flex",flexDirection:"column",gap:3}}>
                                   <div className="ft-feature-row ft-feature-row-info">
                                     <span className="feat-badge feat-badge-info">Weapons</span>
-                                    <span className="ft-feature-name">{[...(cls.weaponProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3?["Martial"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3?["Scimitar"]:[]),...subclassGrantedProf.w].join(", ")||"None"}</span>
+                                    <span className="ft-feature-name">{[...(cls.weaponProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3?["Martial"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Bard")>=3?["Scimitar"]:[]),...subclassGrantedProf.w].join(", ")||"None"}</span>
                                   </div>
                                   <div className="ft-feature-row ft-feature-row-info">
                                     <span className="feat-badge feat-badge-info">Armor</span>
-                                    <span className="ft-feature-name">{[...(cls.armorProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3?["Medium","Shields"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3?["Medium"]:[]),...subclassGrantedProf.a].filter((x,i,arr)=>arr.indexOf(x)===i).join(", ")||"None"}</span>
+                                    <span className="ft-feature-name">{[...(cls.armorProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3?["Medium","Shields"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Bard")>=3?["Medium"]:[]),...subclassGrantedProf.a].filter((x,i,arr)=>arr.indexOf(x)===i).join(", ")||"None"}</span>
                                   </div>
                                   <div className="ft-feature-row ft-feature-row-info">
                                     <span className="feat-badge feat-badge-info">Tools</span>
@@ -11489,7 +11489,7 @@ function App({onHome}) {
  const isPrimalPath = feat==="Primal Path" && isCls(char,"Barbarian");
  const isBardSubclass = feat==="Bard College" && isCls(char,"Bard");
  const pathEntry = isPrimalPath&&char.primalPath ? libEntries.find(e=>e.title===char.primalPath) : null;
- const isDivineDomain = feat==="Divine Domain" && char.charClass==="Cleric";
+ const isDivineDomain = feat==="Divine Domain" && isCls(char,"Cleric");
  const bardCollegeEntry = isBardSubclass&&char.bardCollege ? libEntries.find(e=>e.title===char.bardCollege) : null;
  const domainEntry2 = isDivineDomain&&char.divineDomain ? libEntries.find(e=>e.title===char.divineDomain) : null;
  const isDruidCircle = feat==="Druid Circle" && char.charClass==="Druid";
@@ -11552,7 +11552,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Divine Intervention"&&char.charClass==="Cleric"&&(()=>{
+                                  {feat==="Divine Intervention"&&isCls(char,"Cleric")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     if(clsLvl<20) return null;
                                     return <span style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>20th</span>;
@@ -11578,7 +11578,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Cantrip Versatility"&&char.charClass==="Cleric"&&(()=>{
+                                  {feat==="Cantrip Versatility"&&isCls(char,"Cleric")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:8,ord:"8th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -12108,7 +12108,7 @@ function App({onHome}) {
                                             );
                                           })()}
                                           {chosenData.n==="Superior Technique"&&(()=>{
-                                            const stPb=Math.ceil(1+(char.multiClassLevel>0?char.classLevel:char.level||1)/4);
+                                            const stPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                             const stStrMod=Math.floor(((char.abilities?.STR||10)-10)/2);
                                             const stDexMod=Math.floor(((char.abilities?.DEX||10)-10)/2);
                                             const stDC=8+stPb+Math.max(stStrMod,stDexMod);
@@ -12136,7 +12136,7 @@ function App({onHome}) {
                                             );
                                           })()}
                                           {chosenData.n==="Blessed Warrior"&&(()=>{
-                                            const bwPb=Math.ceil(1+(char.multiClassLevel>0?char.classLevel:char.level||1)/4);
+                                            const bwPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                             const bwDC=8+bwPb+abilityMod(char.abilities?.CHA||10);
                                             const bwCantrips=(CLASSES.Cleric?.spells?.cantrips||[]).slice().sort();
                                             const BWPreview=({spell})=>{const sd=SPELL_DATA[spell];if(!sd) return null;return <SpellSaveBox name={spell} sd={sd} dc={bwDC} saveKey={"blessedWarrior_"+spell} char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/>;};
@@ -12158,7 +12158,7 @@ function App({onHome}) {
                                             );
                                           })()}
                                           {chosenData.n==="Druidic Warrior"&&(()=>{
-                                            const dwPb=Math.ceil(1+(char.multiClassLevel>0?char.classLevel:char.level||1)/4);
+                                            const dwPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                             const dwDC=spellDC||(8+dwPb+abilityMod(eff.WIS||10));
                                             const dwCantrips=(CLASSES.Druid?.spells?.cantrips||[]).slice().sort();
                                             const DWPreview=({spell})=>{const sd=SPELL_DATA[spell];if(!sd) return null;return <SpellSaveBox name={spell} sd={sd} dc={dwDC} saveKey={"druidicWarrior_"+spell} char={char} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll}/>;};
@@ -12358,7 +12358,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Domain picker for Cleric Divine Domain feature */}
-                                  {feat==="Divine Domain"&&char.charClass==="Cleric"&&(()=>{
+                                  {feat==="Divine Domain"&&isCls(char,"Cleric")&&(()=>{
  const domains = libEntries
                                       .filter(e=>e.category==="Subclass"&&(e.tags||"").toLowerCase().includes("cleric")&&e.title.toLowerCase().includes("domain")&&e.title!=="Divine Domain")
                                       .map(e=>e.title)
@@ -12512,11 +12512,11 @@ function App({onHome}) {
                                   {feat!=="Ability Score Increase"&&!libFeat&&det&&<div className="ft-lib-desc">{det}</div>}
                                   {/* ===== CLERIC FEATURES ===== */}
                                   {/* Channel Divinity — pip tracker + effect picker (Turn Undead or domain option) */}
-                                  {feat.startsWith("Channel Divinity")&&char.charClass==="Cleric"&&(()=>{
+                                  {feat.startsWith("Channel Divinity")&&isCls(char,"Cleric")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const maxUses=lvl>=18?3:lvl>=6?2:1;
                                     const used=char.clericCDUsed||0;
-                                    const pb=Math.ceil(1+lvl/4);
+                                    const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const wisMod=Math.floor(((char.abilities?.WIS||10)-10)/2);
                                     const saveDC=8+pb+wisMod;
                                     return(
@@ -12567,7 +12567,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Destroy Undead — CR threshold by level */}
-                                  {feat.startsWith("Destroy Undead")&&char.charClass==="Cleric"&&(()=>{
+                                  {feat.startsWith("Destroy Undead")&&isCls(char,"Cleric")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const cr=lvl>=17?"4":lvl>=14?"3":lvl>=11?"2":lvl>=8?"1":"1/2";
                                     return(
@@ -12580,7 +12580,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Divine Intervention — percentage roll + use button */}
-                                  {feat.startsWith("Divine Intervention")&&char.charClass==="Cleric"&&(()=>{
+                                  {feat.startsWith("Divine Intervention")&&isCls(char,"Cleric")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const autoSuccess=lvl>=20;
                                     const diUsed=char.clericDIUsed||false;
@@ -12756,7 +12756,7 @@ function App({onHome}) {
                                   {/* Harness Divine Power (TCE) — separate pool from the Sacred Oath Channel Divinity pool, long-rest only */}
                                   {feat==="Harness Divine Power"&&char.charClass==="Paladin"&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                    const pbHDP=Math.ceil(1+lvl/4);
+                                    const pbHDP=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const capLevel=Math.min(5,Math.ceil(pbHDP/2));
                                     const maxUses=lvl>=15?3:lvl>=7?2:1;
                                     const used=char.paladinHarnessUsed||0;
@@ -13706,7 +13706,7 @@ function App({onHome}) {
                                       ...(char.prodigySkill?[char.prodigySkill]:[]),
                                       ...[char.bardLoreSkill1,char.bardLoreSkill2,char.bardLoreSkill3].filter(Boolean),
                                     ].filter(Boolean))].sort();
-                                    const pb=Math.ceil(1+lvl/4);
+                                    const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const chosen=currentExpertise.length;
                                     const remaining=maxChoices-chosen;
                                     // Phase label: first 2 at 3rd, additional 2 at 10th
@@ -13953,9 +13953,9 @@ function App({onHome}) {
                                     </div>
                                   )}
                                   {/* Harness Divine Power (TCE) — informational only, small TCE tag */}
-                                  {feat==="Harness Divine Power"&&char.charClass==="Cleric"&&(()=>{
+                                  {feat==="Harness Divine Power"&&isCls(char,"Cleric")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                    const pbHDP=Math.ceil(1+lvl/4);
+                                    const pbHDP=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const capLevel=Math.min(5,Math.ceil(pbHDP/2));
                                     const maxCD=lvl>=18?3:lvl>=6?2:1;
                                     const cdUsedHDP=char.clericCDUsed||0;
@@ -13993,7 +13993,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Cantrip Versatility (TCE) — informational only, small TCE tag */}
-                                  {feat==="Cantrip Versatility"&&char.charClass==="Cleric"&&(
+                                  {feat==="Cantrip Versatility"&&isCls(char,"Cleric")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative",minHeight:16}}>
                                     </div>
                                   )}
@@ -14476,7 +14476,7 @@ function App({onHome}) {
                                         {/* Subclass feature cards — each path handles its own desc */}
                                         {char.primalPath==="Path of the Berserker (Barbarian)"?(()=>{
                                           const lvl=char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const chaMod=Math.floor(((char.abilities?.CHA||10)-10)/2);
                                           const ipDC=8+pb+chaMod;
                                           const BERSERKER_FEATURES={
@@ -14517,7 +14517,7 @@ function App({onHome}) {
                                                       const fStrMod=abilityMod((eff?.STR)||10);
                                                       const fDexMod=abilityMod((eff?.DEX)||10);
                                                       const fMod=(isFinesse&&fDexMod>fStrMod)?fDexMod:fStrMod;
-                                                      const fRageBonus=char.rageActive?(clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2):0;
+                                                      const fRageBonus=char.rageActive?(clsLevelOf(char,"Barbarian")>=16?4:clsLevelOf(char,"Barbarian")>=9?3:2):0;
                                                       const fAtkBonus=fMod+pb;
                                                       const fTotalDmgBonus=fMod+fRageBonus;
                                                       return(
@@ -14593,7 +14593,7 @@ function App({onHome}) {
                                                       const rtStrMod=abilityMod((eff?.STR)||10);
                                                       const rtDexMod=abilityMod((eff?.DEX)||10);
                                                       const rtMod=(isFinesseRt&&rtDexMod>rtStrMod)?rtDexMod:rtStrMod;
-                                                      const rtRageBonus=char.rageActive?(clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2):0;
+                                                      const rtRageBonus=char.rageActive?(clsLevelOf(char,"Barbarian")>=16?4:clsLevelOf(char,"Barbarian")>=9?3:2):0;
                                                       const rtAtkBonus=rtMod+pb;
                                                       const rtTotalDmgBonus=rtMod+rtRageBonus;
                                                       return(
@@ -14696,7 +14696,7 @@ function App({onHome}) {
                                               desc:"Choose a third totem for a combat benefit. You can choose the same animal you selected previously or a different one.",
                                               Bear:"Enemies within 5 ft that make attacks against creatures other than you have disadvantage.",
                                               Eagle:"Gain a fly speed equal to your walking speed while raging. You fall if you end your turn in the air.",
-                                              get Elk(){const pb=Math.ceil(1+(char.level||1)/4);const strMod=Math.floor(((char.abilities?.STR||10)-10)/2);const dc=8+pb+strMod;return"When you charge, any creature within 5 ft must succeed on a STR save or be knocked prone.";},
+                                              get Elk(){const pb=Math.ceil(1+(char.__tl||char.level||1)/4);const strMod=Math.floor(((char.abilities?.STR||10)-10)/2);const dc=8+pb+strMod;return"When you charge, any creature within 5 ft must succeed on a STR save or be knocked prone.";},
                                               Tiger:"You can make two additional attacks with your bonus action when you take the Attack action — but only against different targets.",
                                               Wolf:"You can knock a Large or smaller creature prone when you hit it with a melee weapon attack while raging.",
                                             },
@@ -14728,7 +14728,7 @@ function App({onHome}) {
                                                 })()}
                                                 {/* Totemic Attunement — Elk save-vs-DC layout */}
                                                 {featName==="Totemic Attunement (14th)"&&val==="Elk"&&(()=>{
-                                                  const pbElkTA=Math.ceil(1+(char.level||1)/4);
+                                                  const pbElkTA=Math.ceil(1+(char.__tl||char.level||1)/4);
                                                   const strModElkTA=Math.floor(((char.abilities?.STR||10)-10)/2);
                                                   const dcElkTA=8+pbElkTA+strModElkTA;
                                                   const saveKeyElkTA="totemicAttunementElk";
@@ -14770,7 +14770,7 @@ function App({onHome}) {
                                                   const wtStrMod=abilityMod((eff?.STR)||10);
                                                   const wtDexMod=abilityMod((eff?.DEX)||10);
                                                   const wtMod=(isFinesseWt&&wtDexMod>wtStrMod)?wtDexMod:wtStrMod;
-                                                  const wtRageBonus=clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2;
+                                                  const wtRageBonus=clsLevelOf(char,"Barbarian")>=16?4:clsLevelOf(char,"Barbarian")>=9?3:2;
                                                   const wtAtkBonus=wtMod+pb;
                                                   const wtTotalDmgBonus=wtMod+wtRageBonus;
                                                   return(
@@ -14873,7 +14873,7 @@ function App({onHome}) {
                                         : char.primalPath==="Path of the Storm Herald (Barbarian)"?(()=>{
                                           const lvl=char.level||1;
                                           const env=char.stormEnvironment||"";
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const conMod=Math.floor(((char.abilities?.CON||10)-10)/2);
                                           const strMod=Math.floor(((char.abilities?.STR||10)-10)/2);
                                           const dc=8+pb+conMod;
@@ -15072,7 +15072,7 @@ function App({onHome}) {
                                         : char.primalPath==="Path of the Zealot (Barbarian)"?(()=>{
                                           const lvl=char.level||1;
                                           const halfLvl=Math.floor(lvl/2);
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const ZEALOT_FEATURES=[
                                             {key:"df",label:"Divine Fury (3rd)",minLevel:3,desc:"At the start of each of your turns while raging, the first creature you hit deals extra damage — 1d6 + "+halfLvl+" (half barbarian level), either radiant or necrotic (chosen at 3rd level).",roller:true},
                                             {key:"wg",label:"Warrior of the Gods (3rd)",minLevel:3,desc:"Your soul is marked for endless battle. If a spell, such as raise dead, has the sole effect of restoring you to life (but not undeath), the caster doesn't need material components to cast the spell on you."},
@@ -15116,7 +15116,7 @@ function App({onHome}) {
                                         })()
                                         : char.primalPath==="Path of the Beast (Barbarian)"?(()=>{
                                           const lvl=char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const conMod=Math.floor(((char.abilities?.CON||10)-10)/2);
                                           const strMod=Math.floor(((char.abilities?.STR||10)-10)/2);
                                           const atkBonus=strMod+pb;
@@ -15350,7 +15350,7 @@ function App({onHome}) {
                                                         <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+dmgTypeColor("piercing").border,background:dmgTypeColor("piercing").bg,color:dmgTypeColor("piercing").fg,cursor:"pointer",fontFamily:"inherit"}}
                                                           onClick={e=>{e.stopPropagation();
                                                             const d20=Math.floor(Math.random()*20)+1;
-                                                            const pb2=Math.ceil(1+lvl/4);
+                                                            const pb2=Math.ceil(1+(char.__tl||char.level||1)/4);
                                                             const atkBonus=strModBA+pb2;
                                                             const dmgRoll=Math.floor(Math.random()*4)+1;
                                                             const dmgTotal=dmgRoll+strModBA;
@@ -15368,7 +15368,7 @@ function App({onHome}) {
                                         })()
                                         : char.primalPath==="Path of Wild Magic (Barbarian)"?(()=>{
                                           const lvl=char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const conMod=Math.floor(((char.abilities?.CON||10)-10)/2);
                                           const dc=8+pb+conMod;
                                           const maUsed=char.magicAwarenessUsed||0;
@@ -15813,7 +15813,7 @@ function App({onHome}) {
                                         })():
                                         char.martialArchetype==="Battle Master (Fighter)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const strMod=Math.floor(((char.abilities?.STR||10)-10)/2);
                                           const dexMod=Math.floor(((char.abilities?.DEX||10)-10)/2);
                                           const abilMod=Math.max(strMod,dexMod);
@@ -16281,7 +16281,7 @@ function App({onHome}) {
                                         })():
                                         char.martialArchetype==="Arcane Archer (Fighter)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const intMod=Math.floor(((char.abilities?.INT||10)-10)/2);
                                           const saveDC=8+pb+intMod;
                                           const max=2;
@@ -16701,7 +16701,7 @@ function App({onHome}) {
                                           const umMax=Math.max(1,strMod);
                                           const umUsed=char.cavalierMarkUsed||0;
                                           const umLeft=Math.max(0,umMax-umUsed);
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const fcDC=8+pb+strMod;
                                           const fcRes=char.saveResults?.ferociousCharger;
                                           return(
@@ -16936,7 +16936,7 @@ function App({onHome}) {
                                         })():
                                         char.martialArchetype==="Psi Warrior (Fighter)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const intMod=Math.floor(((char.abilities?.INT||10)-10)/2);
                                           const dieSize=lvl>=17?12:lvl>=11?10:lvl>=5?8:6;
                                           const diceMax=Math.max(1,pb*2);
@@ -17024,7 +17024,7 @@ function App({onHome}) {
                                               </div>
                                               {lvl>=7&&(()=>{
                                                 const leapUsedFree=char.psiPoweredLeapUsedFree||false;
-                                                const ttPb=Math.ceil(1+lvl/4);
+                                                const ttPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                                 const ttIntMod=Math.floor(((char.abilities?.INT||10)-10)/2);
                                                 const ttDC=8+ttPb+ttIntMod;
                                                 const ttRes=char.saveResults?.telekineticThrust;
@@ -17133,7 +17133,7 @@ function App({onHome}) {
                                         })():
                                         char.martialArchetype==="Rune Knight (Fighter)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const runesKnownMax=lvl>=15?5:lvl>=10?4:lvl>=7?3:2;
                                           const known=char.runeKnightRunes||[];
                                           const conMod=Math.floor(((char.abilities?.CON||10)-10)/2);
@@ -17551,7 +17551,7 @@ function App({onHome}) {
                                         {domainEntry2.desc&&<div className="ft-lib-desc">{domainEntry2.desc}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const wisMod=Math.floor(((char.abilities?.WIS||10)-10)/2);
                                           const strMod=Math.floor(((char.abilities?.STR||10)-10)/2);
                                           const saveDC=8+pb+wisMod;
@@ -18602,9 +18602,9 @@ function App({onHome}) {
                                                 </div>
                                               </FC>
                                               <FC label="Steps of Night (6th)" minLvl={6} headerBadge={<DurationBadge id="stepsofnight-duration" short="1 min" full="Duration: 1 minute." total={1} unit="min" openFeat={openFeat} setOpenFeat={setOpenFeat} char={char} setF={setF}/>}>
-                                                <Body>When you're in dim light or darkness, you can use a bonus action to give yourself a flying speed equal to your walking speed ({char.speed||30} ft) for 1 minute. Usable {Math.ceil(1+lvl/4)} times per long rest.</Body>
+                                                <Body>When you're in dim light or darkness, you can use a bonus action to give yourself a flying speed equal to your walking speed ({char.speed||30} ft) for 1 minute. Usable {Math.ceil(1+(char.__tl||char.level||1)/4)} times per long rest.</Body>
                                                 {(()=>{
-                                                  const maxUses=Math.ceil(1+lvl/4);
+                                                  const maxUses=Math.ceil(1+(char.__tl||char.level||1)/4);
                                                   const used=char.clericStepsOfNightUsed||0;
                                                   return(
                                                     <div style={{display:"flex",alignItems:"center",gap:8,marginTop:6,flexWrap:"wrap"}}>
@@ -18665,7 +18665,7 @@ function App({onHome}) {
                                           const chaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                                           const biUsed=char.bardInspirationUsed||0;
                                           const hasUses=biUsed<chaMod;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const glamFeatures=[
                                             {key:"mi",label:"Mantle of Inspiration (3rd)",minLevel:3,content:(()=>{
                                               const tempHP=lvl>=15?14:lvl>=10?11:lvl>=5?8:5;
@@ -18998,7 +18998,7 @@ function App({onHome}) {
                                           const die=lvl>=15?"d12":lvl>=10?"d10":lvl>=5?"d8":"d6";
                                           const dieSides=parseInt(die.slice(1));
                                           const chaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const biUsed=char.bardInspirationUsed||0;
                                           const hasUses=biUsed<chaMod;
                                           const psychicDice=lvl>=15?"8d6":lvl>=10?"5d6":lvl>=5?"3d6":"2d6";
@@ -19122,7 +19122,7 @@ function App({onHome}) {
                                           const die=lvl>=15?"d12":lvl>=10?"d10":lvl>=5?"d8":"d6";
                                           const dieSides=parseInt(die.slice(1));
                                           const chaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const biUsed=char.bardInspirationUsed||0;
                                           const hasUses=biUsed<chaMod;
                                           const eloqFeatures=[
@@ -19226,7 +19226,7 @@ function App({onHome}) {
                                           const die=lvl>=15?"d12":lvl>=10?"d10":lvl>=5?"d8":"d6";
                                           const dieSides=parseInt(die.slice(1));
                                           const chaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const biUsed=char.bardInspirationUsed||0;
                                           const hasUses=biUsed<chaMod;
                                           const creationFeatures=[
@@ -19637,7 +19637,7 @@ function App({onHome}) {
                                           );
                                         })():char.bardCollege==="College of Lore (Bard)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const chaMod=Math.floor(((char.abilities?.CHA||10)-10)/2);
                                           // Build already-proficient skill list
                                           const ALL_SKILLS=["Acrobatics","Animal Handling","Arcana","Athletics","Deception","History","Insight","Intimidation","Investigation","Medicine","Nature","Perception","Performance","Persuasion","Religion","Sleight of Hand","Stealth","Survival"];
@@ -22101,7 +22101,7 @@ function App({onHome}) {
                                         {rangerArchetypeEntry.desc&&<div className="ft-lib-desc">{rangerArchetypeEntry.desc}</div>}
                                         {char.rangerArchetype==="Hunter (Ranger)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const FC=({label,minLvl,children})=>{
                                             if(lvl<minLvl) return null;
                                             return(
@@ -22256,7 +22256,7 @@ function App({onHome}) {
                                           );
                                         })():char.rangerArchetype==="Beast Master (Ranger)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const FC=({label,minLvl,children})=>{
                                             if(lvl<minLvl) return null;
                                             return(
@@ -22342,7 +22342,7 @@ function App({onHome}) {
                                           );
                                         })():char.rangerArchetype==="Fey Wanderer (Ranger)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const wisMod=abilityMod(eff.WIS||10);
                                           const saveDC=spellDC||(8+pb+wisMod);
                                           const FC=({label,minLvl,headerBadge,children})=>{
@@ -22519,7 +22519,7 @@ function App({onHome}) {
                                           );
                                         })():char.rangerArchetype==="Monster Slayer (Ranger)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const wisMod=abilityMod(eff.WIS||10);
                                           const saveDC=spellDC||(8+pb+wisMod);
                                           const FC=({label,minLvl,children})=>{
@@ -22672,7 +22672,7 @@ function App({onHome}) {
                                           );
                                         })():char.rangerArchetype==="Horizon Walker (Ranger)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const wisMod=abilityMod(eff.WIS||10);
                                           const FC=({label,minLvl,children})=>{
                                             if(lvl<minLvl) return null;
@@ -22805,7 +22805,7 @@ function App({onHome}) {
                                           );
                                         })():char.rangerArchetype==="Gloom Stalker (Ranger)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const wisMod=abilityMod(eff.WIS||10);
                                           const FC=({label,minLvl,children})=>{
                                             if(lvl<minLvl) return null;
@@ -22934,7 +22934,7 @@ function App({onHome}) {
                                           );
                                         })():char.rangerArchetype==="Swarmkeeper (Ranger)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const wisMod=abilityMod(eff.WIS||10);
                                           const saveDC=spellDC||(8+pb+wisMod);
                                           const FC=({label,minLvl,headerBadge,children})=>{
@@ -25429,7 +25429,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                         {sacredOathEntry.desc&&<div className="ft-lib-desc">{sacredOathEntry.desc}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pb=Math.ceil(1+lvl/4);
+                                          const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const chaMod=Math.floor(((char.abilities?.CHA||10)-10)/2);
                                           const saveDC=8+pb+chaMod;
                                           const cdUsed=char.paladinCDUsed||0;
@@ -26207,7 +26207,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                             <div className="ft-lib-entry">
                               {featEntry?.desc&&<div className="ft-lib-desc">{featEntry.desc}</div>}
                               {featEntry?.notes&&(()=>{
-                                const rawNotes=v.feat==="Actor"?(()=>{const chaMod2=Math.floor(((char.abilities?.CHA||10)-10)/2);const pb2=Math.ceil(1+(char.level||1)/4);const dc2=8+pb2+chaMod2;return featEntry.notes.replace("[ACTOR_DC]",dc2);})():featEntry.notes;
+                                const rawNotes=v.feat==="Actor"?(()=>{const chaMod2=Math.floor(((char.abilities?.CHA||10)-10)/2);const pb2=Math.ceil(1+(char.__tl||char.level||1)/4);const dc2=8+pb2+chaMod2;return featEntry.notes.replace("[ACTOR_DC]",dc2);})():featEntry.notes;
                                 const items=rawNotes.split(/\s*\|\s*/).map(s=>s.trim()).filter(Boolean);
                                 const prereqItem=items.find(s=>s.toLowerCase().startsWith("prereq"));
                                 const benefitItems=items.filter(s=>s!==prereqItem).map(s=>s.replace(/^Benefits?:\s*/i,""));
@@ -26829,7 +26829,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                             return <span key={i} className="ft-note-tag">{b}</span>;
                                           }
                                           if(isPoisonerCraft){
-                                            const craftPB=Math.ceil(1+(char.level||1)/4);
+                                            const craftPB=Math.ceil(1+(char.__tl||char.level||1)/4);
                                             return(
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:6,width:"100%",boxSizing:"border-box",alignItems:"stretch"}}>
                                                 <span>{b}</span>
@@ -26902,7 +26902,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                     );
                                                   })()}
                                                   {chosenData.n==="Superior Technique"&&(()=>{
-                                                    const stPb2=Math.ceil(1+(char.multiClassLevel>0?char.classLevel:char.level||1)/4);
+                                                    const stPb2=Math.ceil(1+(char.__tl||char.level||1)/4);
                                                     const stStrMod2=Math.floor(((char.abilities?.STR||10)-10)/2);
                                                     const stDexMod2=Math.floor(((char.abilities?.DEX||10)-10)/2);
                                                     const stDC2=8+stPb2+Math.max(stStrMod2,stDexMod2);
@@ -27628,7 +27628,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                                   onClick={e=>{e.stopPropagation();
                                                     const dexMod=Math.floor(((char.abilities?.DEX||10)-10)/2);
                                                     const isProfDex=(char.savingThrows||[]).includes("DEX");
-                                                    const pbDD2=Math.ceil(1+(char.level||1)/4);
+                                                    const pbDD2=Math.ceil(1+(char.__tl||char.level||1)/4);
                                                     const bonus=dexMod+(isProfDex?pbDD2:0);
                                                     const r1=Math.floor(Math.random()*20)+1;
                                                     const r2=Math.floor(Math.random()*20)+1;
@@ -27781,7 +27781,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                               {/* Charger feat — option selector */}
                               {v.feat==="Charger"&&(()=>{
                                 const strMod=Math.floor(((char.abilities?.STR||10)-10)/2);
-                                const pb=Math.ceil(1+(char.level||1)/4);
+                                const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                 const atkBonus=strMod+pb;
                                 return(
                                   <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:6}}>
@@ -28869,7 +28869,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     const knownCantrips=allKnown.filter(s=>cantrips.includes(s));
                     const knownSpells=allKnown.filter(s=>!cantrips.includes(s));
                     // Divine Domain spells are always prepared and don't count against the Cleric's prepared spell limit
-                    const countedKnownSpells=(char.charClass==="Cleric"||char.charClass==="Ranger")?knownSpells.filter(s=>!domainSpellSet.has(s)):knownSpells;
+                    const countedKnownSpells=(isCls(char,"Cleric")||char.charClass==="Ranger")?knownSpells.filter(s=>!domainSpellSet.has(s)):knownSpells;
                     return(
                       <Card>
                         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
@@ -29022,7 +29022,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
     if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;return Math.max(1,ablMod+lvlPart);}
     return null;
   })();
-  const _sk=(char.spellsKnown||[]).filter(x=>!availSpells.cantrips?.includes(x)&&!((char.charClass==="Cleric"||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
+  const _sk=(char.spellsKnown||[]).filter(x=>!availSpells.cantrips?.includes(x)&&!((isCls(char,"Cleric")||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
   const _label=_prepFormula?"Prepared":_skt?"Known":null;
   return(
     <div style={{display:"flex",justifyContent:"center",gap:16,padding:"4px 0 6px",fontSize:13,fontWeight:600}}>
@@ -29179,7 +29179,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
    if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;return Math.max(1,ablMod+lvlPart);}
    return null;
  })();
- const _sk=(char.spellsKnown||[]).filter(x=>!CLASSES[sCls]?.spells?.cantrips?.includes(x)&&!((char.charClass==="Cleric"||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
+ const _sk=(char.spellsKnown||[]).filter(x=>!CLASSES[sCls]?.spells?.cantrips?.includes(x)&&!((isCls(char,"Cleric")||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
  const _label=_prepFormula?"Prepared":_skt?"Known":null;
  return (
                       <>
@@ -29480,15 +29480,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                         if(hasLightlyArmoredFeat&&!armorProfList.some(p=>p.toLowerCase().includes("light"))) armorProfList.push("Light");
                         if(hasModeratelyArmoredFeat&&!armorProfList.some(p=>p.toLowerCase().includes("medium"))) armorProfList.push("Medium");
                         // College of Valor bonus armor proficiencies
-                        if(char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3){
+                        if(char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3){
                           if(!armorProfList.some(p=>p.toLowerCase().includes("medium"))) armorProfList.push("Medium");
                         }
                         // College of Swords bonus armor proficiency (medium only, no shields)
-                        if(char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3){
+                        if(char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Bard")>=3){
                           if(!armorProfList.some(p=>p.toLowerCase().includes("medium"))) armorProfList.push("Medium");
                         }
                         // Cleric Divine Domain bonus heavy armor proficiency (Life, Nature, Tempest, War, Forge, Order, Twilight)
-                        if(char.charClass==="Cleric"&&["Life Domain (Cleric)","Nature Domain (Cleric)","Tempest Domain (Cleric)","War Domain (Cleric)","Forge Domain (Cleric)","Order Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain)){
+                        if(isCls(char,"Cleric")&&["Life Domain (Cleric)","Nature Domain (Cleric)","Tempest Domain (Cleric)","War Domain (Cleric)","Forge Domain (Cleric)","Order Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain)){
                           if(!armorProfList.some(p=>p.toLowerCase().includes("heavy"))) armorProfList.push("Heavy");
                         }
                         return armorProfList.length>0?(
@@ -29553,9 +29553,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  const hasModeratelyArmoredFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Moderately Armored");
  const racialArmorProf = char.subrace==="Mountain Dwarf"?["Light","Medium"]:[];
  const featArmorProf = [...(hasHeavilyArmoredFeat?["heavy"]:[]),...(hasLightlyArmoredFeat?["light"]:[]),...(hasModeratelyArmoredFeat?["medium","shield"]:[])];
- const clericDomainHeavyArmor2 = char.charClass==="Cleric"&&["Life Domain (Cleric)","Nature Domain (Cleric)","Tempest Domain (Cleric)","War Domain (Cleric)","Forge Domain (Cleric)","Order Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain);
- const hasValorMediumArmor = char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3;
- const hasSwordsMediumArmor = char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3;
+ const clericDomainHeavyArmor2 = isCls(char,"Cleric")&&["Life Domain (Cleric)","Nature Domain (Cleric)","Tempest Domain (Cleric)","War Domain (Cleric)","Forge Domain (Cleric)","Order Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain);
+ const hasValorMediumArmor = char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3;
+ const hasSwordsMediumArmor = char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Bard")>=3;
  const profList = [...(cls?.armorProf||[]),...racialArmorProf,...featArmorProf,...(clericDomainHeavyArmor2?["heavy"]:[]),...((hasValorMediumArmor||hasSwordsMediumArmor)?["medium"]:[])].map(p=>p.toLowerCase());
  const isProficient = !name || !arType ||
  profList.some(p=>p.includes(arType)||p.includes("all")||
@@ -29640,7 +29640,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                         const hasModeratelyArmoredFeatS=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Moderately Armored");
                         const hasShieldProf=(cls?.armorProf||[]).some(p=>p.toLowerCase().includes("shield"))
                           || hasModeratelyArmoredFeatS
-                          || (char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3);
+                          || (char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3);
                         return hasShieldProf?(
                           <span style={{fontSize:10,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",fontWeight:600,whiteSpace:"nowrap"}}>
                             Prof: Shields
@@ -29667,7 +29667,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                       });
  const hasModArmoredFeatS=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Moderately Armored");
  const classHasShield=(cls?.armorProf||[]).some(p=>p.toLowerCase().includes("shield"));
- const hasValorShield=char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3;
+ const hasValorShield=char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3;
  const isProficient = classHasShield || hasModArmoredFeatS || hasValorShield;
  return (
                         <div key={idx} style={{display:"flex",gap:4,alignItems:"center"}}>
@@ -29760,9 +29760,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     <div style={{display:"flex",alignItems:"center",gap:5,cursor:"pointer",flex:1,minWidth:0}} onClick={()=>setOpenGearWeapons(o=>!o)}>
                       <span style={{fontSize:13,flexShrink:0}}>⚔️</span>
                       <span style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",flexShrink:0}}>Weapons</span>
-                      {(cls?.weaponProf?.length>0||( char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3))&&(
+                      {(cls?.weaponProf?.length>0||( char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3))&&(
                         <span style={{fontSize:10,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",fontWeight:600,whiteSpace:"normal",overflow:"visible"}}>
-                          Prof: {[...(cls?.weaponProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3&&!(cls?.weaponProf||[]).some(p=>p.toLowerCase().includes("martial"))?["Martial"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3?["Scimitar"]:[]),...(char.charClass==="Cleric"&&["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain)&&!(cls?.weaponProf||[]).some(p=>p.toLowerCase().includes("martial"))?["Martial"]:[])].join(", ")}
+                          Prof: {[...(cls?.weaponProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Cleric")>=3&&!(cls?.weaponProf||[]).some(p=>p.toLowerCase().includes("martial"))?["Martial"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Cleric")>=3?["Scimitar"]:[]),...(isCls(char,"Cleric")&&["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain)&&!(cls?.weaponProf||[]).some(p=>p.toLowerCase().includes("martial"))?["Martial"]:[])].join(", ")}
                         </span>
                       )}
                       {char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2&&(
@@ -29771,7 +29771,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                         </span>
                       )}
                     </div>
-                    {isCls(char,"Barbarian")&&clsLvl(char,"Barbarian")>=2&&(
+                    {isCls(char,"Barbarian")&&clsLevelOf(char,"Barbarian")>=2&&(
                       <span title={char.recklessActive?"Reckless Attack active — click to deactivate":"Click to activate Reckless Attack"}
                         onClick={e=>{e.stopPropagation();setF("recklessActive",!char.recklessActive);}}
                         style={{fontSize:10,fontWeight:700,padding:"2px 6px",borderRadius:5,cursor:"pointer",flexShrink:0,
@@ -29781,7 +29781,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                         ⚡ Reckless{char.recklessActive?" ✓":""}
                       </span>
                     )}
-                    {(["Barbarian","Fighter","Monk","Paladin","Ranger"].some(n=>clsLvl(char,n)>=5))&&(()=>{
+                    {(["Barbarian","Fighter","Monk","Paladin","Ranger"].some(n=>clsLevelOf(char,n)>=5))&&(()=>{
                       const eaLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                       const atkCount=char.charClass==="Fighter"?(eaLvl>=20?3:eaLvl>=11?2:1)+1:2;
                       return (
@@ -29828,9 +29828,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  ...(RACE_WEAPON_PROFS[char.species]||[]),
  ...(RACE_WEAPON_PROFS[char.subrace]||[]),
 ].map(w=>w.toLowerCase());
- const hasValorMartial=char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3;
- const hasSwordsScimitar=char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3;
- const hasClericDomainMartial=char.charClass==="Cleric"&&["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain);
+ const hasValorMartial=char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3;
+ const hasSwordsScimitar=char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Bard")>=3;
+ const hasClericDomainMartial=isCls(char,"Cleric")&&["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain);
  const isKenseiWeapon=char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&(char.monkKenseiWeapons||[]).some(kw=>kw&&kw.toLowerCase()===name?.toLowerCase());
  const isProficient = !name || isKenseiWeapon || (typeof item==="object"&&!!item.pact) || (cls?.weaponProf||[]).some(p=>{
  const pl=p.toLowerCase();
@@ -30017,7 +30017,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  const diceCount = diceMatch?parseInt(diceMatch[1]):1;
  const diceSides = diceMatch?parseInt(diceMatch[2]):null;
  const dmgBonus = wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
- const blessedWeaponBonus2=(char.charClass==="Cleric"&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="weapon"&&char.clericBlessingForgeItem===name)?1:0;
+ const blessedWeaponBonus2=(isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="weapon"&&char.clericBlessingForgeItem===name)?1:0;
  const archeryBonus=((char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery")&&typeVal==="Ranged")?2:0;
  const gAmmoB2 = (wEntry?.tags||"").toLowerCase().includes("ranged")?Math.max(0,...(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&libEntries.some(e=>e.title===i.name&&e.category==="Equipment"&&(e.tags||"").toLowerCase().includes("ammunition"))&&(!i.parentWeapon||i.parentWeapon===name)).map(i=>Number(i.magicBonus)||0)):0;
  const magicB = ((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item)+gAmmoB2;
@@ -30026,7 +30026,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  const rageBonus = (char.rageActive
    && (wAbil==="STR"||(wAbil==="DEX/STR"&&abilityMod(eff.STR||10)>=abilityMod(eff.DEX||10)))
    && !((wEntry?.tags||"").toLowerCase().includes("ranged")))
-   ? (clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2) : 0;
+   ? (clsLevelOf(char,"Barbarian")>=16?4:clsLevelOf(char,"Barbarian")>=9?3:2) : 0;
  const bsVicB=(wizBSOn()&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14&&!((wEntry?.tags||"").toLowerCase().includes("ranged")))?wizBSAC():0;
  const hasThrownWeaponStyle=char.classFightingStyle==="Thrown Weapon Fighting"||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting";
  const thrownWeaponBonus=(hasThrownWeaponStyle&&char.thrownWeaponFightingWeapon===name)?2:0;
@@ -30060,7 +30060,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         const finalHit=useAdv?Math.max(hitRoll,hitRoll2):hitRoll;
                                         const isCrit = finalHit>=critThreshold(c);
                                         // Brutal Critical extra dice for Barbarian — melee only, uses Barbarian class level
-                                        const barbLevel = clsLvl(c,"Barbarian");
+                                        const barbLevel = clsLevelOf(c,"Barbarian");
                                         const brutalDice = (isCrit&&isMelee&&isCls(c,"Barbarian"))
                                           ? (barbLevel>=17?3:barbLevel>=13?2:barbLevel>=9?1:0) : 0;
                                         // On crit: double dice + brutal dice; otherwise normal
@@ -32647,7 +32647,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                       {isCls(char,"Barbarian")&&(
                         <span onClick={()=>{
                           const newActive = !char.rageActive;
-                          const maxUses = clsLvl(char,"Barbarian")>=20?Infinity:clsLvl(char,"Barbarian")>=17?6:clsLvl(char,"Barbarian")>=12?5:clsLvl(char,"Barbarian")>=6?4:clsLvl(char,"Barbarian")>=3?3:2;
+                          const maxUses = clsLevelOf(char,"Barbarian")>=20?Infinity:clsLevelOf(char,"Barbarian")>=17?6:clsLevelOf(char,"Barbarian")>=12?5:clsLevelOf(char,"Barbarian")>=6?4:clsLevelOf(char,"Barbarian")>=3?3:2;
                           const used = char.rageUsed||0;
                           // Only consume a use when activating (not deactivating)
                           if(newActive && used < maxUses){
@@ -32793,7 +32793,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     autoInjectBA.push("⚡ Tempestuous Magic — Fly 10 ft");
                   }
                   // Battle Magic — Valor Bard L14+, spell as action
-                  if(isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=14&&actHasSpell&&!alreadyIn("Battle Magic")){
+                  if(isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=14&&actHasSpell&&!alreadyIn("Battle Magic")){
                     autoInjectBA.push("⚡ Battle Magic — Weapon attack");
                   }
                   // War Magic — Eldritch Knight L7+, cantrip as action (any spell once Improved War Magic at 18th)
@@ -32862,8 +32862,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     autoInjectBA.push("⚡ Shield Master — Shield Bash / Shove");
                   }
                   // College of Glamour: Mantle of Inspiration also auto-shows (BA, needs BI uses)
-                  if(isCls(char,"Bard")&&char.bardCollege==="College of Glamour (Bard)"&&clsLvl(char,"Bard")>=3){
-                    const glamLvl=clsLvl(char,"Bard");
+                  if(isCls(char,"Bard")&&char.bardCollege==="College of Glamour (Bard)"&&clsLevelOf(char,"Bard")>=3){
+                    const glamLvl=clsLevelOf(char,"Bard");
                     const glamChaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                     const glamUsed=char.bardInspirationUsed||0;
                     const glamLeft=glamChaMod-glamUsed;
@@ -32904,8 +32904,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                   // Warlock — Guardian Coil appears while the tentacle is out
                   if(char.charClass==="Warlock"&&char.warPatron==="The Fathomless (Warlock)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.warTentOn&&!alreadyInRxn("Guardian Coil")) autoInjectRxn.push("Guardian Coil");
                   if(isCls(char,"Barbarian")){
-                    const rlvl=clsLvl(char,"Barbarian");
-                    const rpb=Math.ceil(1+rlvl/4);
+                    const rlvl=clsLevelOf(char,"Barbarian");
+                    const rpb=Math.ceil(1+(char.__tl||char.level||1)/4);
                     // Retaliation (Berserker L14+)
                     if(char.primalPath==="Path of the Berserker (Barbarian)"&&rlvl>=14&&!alreadyInRxn("Retaliation")){
                       autoInjectRxn.push("Retaliation");
@@ -32949,7 +32949,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     }
                   }
                   // Cleric — Light Domain: Warding Flare (reaction, impose disadvantage, L1+)
-                  if(char.charClass==="Cleric"&&char.divineDomain==="Light Domain (Cleric)"){
+                  if(isCls(char,"Cleric")&&char.divineDomain==="Light Domain (Cleric)"){
                     const wfMax=Math.max(1,Math.floor(((char.abilities?.WIS||10)-10)/2));
                     const wfUsed=char.clericWardingFlareUsed||0;
                     const wfLeft=wfMax-wfUsed;
@@ -32958,16 +32958,16 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     }
                   }
                   // Cleric — Nature Domain: Dampen Elements (reaction, unlimited uses, L6+)
-                  if(char.charClass==="Cleric"&&char.divineDomain==="Nature Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&!alreadyInRxn("Dampen Elements")){
+                  if(isCls(char,"Cleric")&&char.divineDomain==="Nature Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=6&&!alreadyInRxn("Dampen Elements")){
                     autoInjectRxn.push("Dampen Elements");
                   }
                   // Cleric — Order Domain: Order's Wrath (only after Divine Strike connects this turn, L17+)
-                  if(char.charClass==="Cleric"&&char.divineDomain==="Order Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=17&&char.clericDivStrikeUsedThisTurn&&!char.clericOrdersWrathUsed&&!alreadyInRxn("Order's Wrath")){
+                  if(isCls(char,"Cleric")&&char.divineDomain==="Order Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17&&char.clericDivStrikeUsedThisTurn&&!char.clericOrdersWrathUsed&&!alreadyInRxn("Order's Wrath")){
                     autoInjectRxn.push("Order's Wrath");
                   }
                   // Cleric — War Domain: Channel Divinity: War God's Blessing (L6+)
-                  if(char.charClass==="Cleric"&&char.divineDomain==="War Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6){
-                    const wgbLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                  if(isCls(char,"Cleric")&&char.divineDomain==="War Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=6){
+                    const wgbLvl=clsLevelOf(char,"Cleric");
                     const wgbMax=wgbLvl>=18?3:wgbLvl>=6?2:1;
                     const wgbUsed=char.clericCDUsed||0;
                     const wgbLeft=wgbMax-wgbUsed;
@@ -32976,7 +32976,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     }
                   }
                   // Cleric — Tempest Domain: Wrath of the Storm (reaction, WIS mod uses, L1+)
-                  if(char.charClass==="Cleric"&&char.divineDomain==="Tempest Domain (Cleric)"){
+                  if(isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"){
                     const wsMax=Math.max(1,Math.floor(((char.abilities?.WIS||10)-10)/2));
                     const wsUsed=char.clericWrathStormUsed||0;
                     const wsLeft=wsMax-wsUsed;
@@ -33119,7 +33119,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                   {/* Header row */}
                                   {(()=>{
                                     // Feature notes lookup for class features
-                                    const ipPb=Math.ceil(1+(char.level||1)/4);
+                                    const ipPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const ipChaMod=Math.floor(((char.abilities?.CHA||10)-10)/2);
                                     const ipDC=8+ipPb+ipChaMod;
                                     const eagleSpd = (char.speed||30)+((char.level||1)>=5?10:0);
@@ -33128,7 +33128,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                     const ssKey="Spirit Shield ("+ssNumDice+"d6)";
                                     const ssResult = char.roundsSpiritShieldResult||null;
                                     const lvlR=char.level||1;
-                                    const pbR=Math.ceil(1+lvlR/4);
+                                    const pbR=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const strModR=Math.floor(((char.abilities?.STR||10)-10)/2);
                                     const conModR=Math.floor(((char.abilities?.CON||10)-10)/2);
                                     const atkBonusR=strModR+pbR;
@@ -34003,7 +34003,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           </>)}
                                         </>);
                                       }
-                                      if(nm==="Sentinel at Death's Door"&&char.charClass==="Cleric") return wrapO(pipsO("clericSentinelDeathUsed",wisO));
+                                      if(nm==="Sentinel at Death's Door"&&isCls(char,"Cleric")) return wrapO(pipsO("clericSentinelDeathUsed",wisO));
                                       if(nm.startsWith("Hidden Paths")&&char.charClass==="Druid") return wrapO(pipsO("druidHiddenPathsUsed",wisO));
                                       if(nm==="Wholeness of Body"&&char.charClass==="Monk"){
                                         const used=!!char.monkWholenessOfBodyUsed, heal=3*oLvl, col=dmgTypeColor("healing");
@@ -34534,7 +34534,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {/* Cutting Words — reaction roller that deducts a BI use */}
                                         {isCuttingWords&&(()=>{
-                                          const cwLvl2=clsLvl(char,"Bard");
+                                          const cwLvl2=clsLevelOf(char,"Bard");
                                           const cwDie2=cwLvl2>=15?"d12":cwLvl2>=10?"d10":cwLvl2>=5?"d8":"d6";
                                           const cwSides=parseInt(cwDie2.slice(1));
                                           const cwUsed2=char.bardInspirationUsed||0;
@@ -34561,7 +34561,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {/* Blade Flourish — reaction roller when selected from reaction picker */}
                                         {matchName.startsWith("Blade Flourish")&&(()=>{
-                                          const bfRxnLvl=clsLvl(char,"Bard");
+                                          const bfRxnLvl=clsLevelOf(char,"Bard");
                                           const bfDie=bfRxnLvl>=15?"d12":bfRxnLvl>=10?"d10":bfRxnLvl>=5?"d8":"d6";
                                           const bfSides=parseInt(bfDie.slice(1));
                                           const bfUsed=char.bardInspirationUsed||0;
@@ -34628,7 +34628,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {/* Unsettling Words — BA roller (Eloquence bard, deducts BI) */}
                                         {matchName.startsWith("Unsettling Words")&&(()=>{
-                                          const uwLvl=clsLvl(char,"Bard");
+                                          const uwLvl=clsLevelOf(char,"Bard");
                                           const uwDie=uwLvl>=15?"d12":uwLvl>=10?"d10":uwLvl>=5?"d8":"d6";
                                           const uwSides=parseInt(uwDie.slice(1));
                                           const uwUsed=char.bardInspirationUsed||0;
@@ -34649,7 +34649,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {/* Mantle of Inspiration — BA roller (Glamour bard, deducts BI, temp HP) */}
                                         {matchName.startsWith("Mantle of Inspiration")&&(()=>{
-                                          const miLvl=clsLvl(char,"Bard");
+                                          const miLvl=clsLevelOf(char,"Bard");
                                           const miTempHP=miLvl>=15?14:miLvl>=10?11:miLvl>=5?8:5;
                                           const miChaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                                           const miUsed=char.bardInspirationUsed||0;
@@ -34669,7 +34669,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {/* Peerless Skill — BA roller (Lore bard L14+, deducts BI) */}
                                         {matchName.startsWith("Peerless Skill")&&(()=>{
-                                          const psLvl=clsLvl(char,"Bard");
+                                          const psLvl=clsLevelOf(char,"Bard");
                                           const psDie=psLvl>=15?"d12":psLvl>=10?"d10":psLvl>=5?"d8":"d6";
                                           const psSides=parseInt(psDie.slice(1));
                                           const psUsed=char.bardInspirationUsed||0;
@@ -34709,7 +34709,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           const fStrMod=abilityMod((eff?.STR)||10);
                                           const fDexMod=abilityMod((eff?.DEX)||10);
                                           const fMod=(isFinesse&&fDexMod>fStrMod)?fDexMod:fStrMod;
-                                          const fRageBonus=char.rageActive?(clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2):0;
+                                          const fRageBonus=char.rageActive?(clsLevelOf(char,"Barbarian")>=16?4:clsLevelOf(char,"Barbarian")>=9?3:2):0;
                                           const fAtkBonus=fMod+pb;
                                           const fTotalDmgBonus=fMod+fRageBonus;
                                           return(
@@ -35017,7 +35017,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           const diceMaxM=bmLvl>=15?5:4;
                                           const diceUsedM=char.battleMasterDiceUsed||0;
                                           const diceLeftM=Math.max(0,diceMaxM-diceUsedM);
-                                          const pbM=Math.ceil(1+bmLvl/4);
+                                          const pbM=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const strModM=Math.floor(((char.abilities?.STR||10)-10)/2);
                                           const dexModM=Math.floor(((char.abilities?.DEX||10)-10)/2);
                                           const abilModM=Math.max(strModM,dexModM);
@@ -35119,7 +35119,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           const shotData=ARCANE_SHOTS.find(s=>s.n===chosenShot);
                                           const knownShots=(char.arcaneArcherShots||[]).filter(Boolean);
                                           const aaLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pbAA=Math.ceil(1+aaLvl/4);
+                                          const pbAA=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const intModAA=Math.floor(((char.abilities?.INT||10)-10)/2);
                                           const shotSaveDC=8+pbAA+intModAA;
                                           const shotMax=2;
@@ -35246,7 +35246,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           const isFinWM=(wEntryWM?.tags||"").toLowerCase().includes("finesse");
                                           const isRangedWM=(wEntryWM?.tags||"").toLowerCase().includes("ranged");
                                           const wmLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const wmPb=Math.ceil(1+wmLvl/4);
+                                          const wmPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const strModWM=Math.floor(((char.abilities?.STR||10)-10)/2);
                                           const dexModWM=Math.floor(((char.abilities?.DEX||10)-10)/2);
                                           const wmMod=(isRangedWM||(isFinWM&&dexModWM>strModWM))?dexModWM:strModWM;
@@ -35280,7 +35280,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           );
                                         })()}
                                         {isInterception&&(()=>{
-                                          const icPb=Math.ceil(1+(char.level||1)/4);
+                                          const icPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const hasSimpleOrMartial=(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&(()=>{const e=libEntries.find(x=>x.title===i.name&&x.category==="Weapon");return e&&((e.tags||"").toLowerCase().includes("simple")||(e.tags||"").toLowerCase().includes("martial"));})());
                                           const icEligible=char.shield||hasSimpleOrMartial;
                                           return (
@@ -35300,7 +35300,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isProtectiveField&&(()=>{
                                           const pfLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const pfPb=Math.ceil(1+pfLvl/4);
+                                          const pfPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const pfDieSize=pfLvl>=17?12:pfLvl>=11?10:pfLvl>=5?8:6;
                                           const pfDiceMax=Math.max(1,pfPb*2);
                                           const pfUsed=char.psiWarriorDiceUsed||0;
@@ -35325,7 +35325,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isPsionicStrike&&(()=>{
                                           const psLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const psPb=Math.ceil(1+psLvl/4);
+                                          const psPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const psDieSize=psLvl>=17?12:psLvl>=11?10:psLvl>=5?8:6;
                                           const psDiceMax=Math.max(1,psPb*2);
                                           const psUsed=char.psiWarriorDiceUsed||0;
@@ -35346,7 +35346,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                                 </button>
                                               </div>
                                               {psLvl>=7&&(()=>{
-                                                const ttPbR=Math.ceil(1+psLvl/4);
+                                                const ttPbR=Math.ceil(1+(char.__tl||char.level||1)/4);
                                                 const ttDCR=8+ttPbR+psIntMod;
                                                 const ttResR=char.saveResults?.telekineticThrust;
                                                 return (
@@ -35371,7 +35371,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isTelekineticMovement&&(()=>{
                                           const tmvLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const tmvPb=Math.ceil(1+tmvLvl/4);
+                                          const tmvPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const tmvDiceMax=Math.max(1,tmvPb*2);
                                           const tmvUsed=char.psiWarriorDiceUsed||0;
                                           const tmvLeft=Math.max(0,tmvDiceMax-tmvUsed);
@@ -35397,7 +35397,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isGuardedMind&&(()=>{
                                           const gmLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const gmPb=Math.ceil(1+gmLvl/4);
+                                          const gmPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const gmDiceMax=Math.max(1,gmPb*2);
                                           const gmUsed=char.psiWarriorDiceUsed||0;
                                           const gmLeft=Math.max(0,gmDiceMax-gmUsed);
@@ -35416,7 +35416,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isPsiPoweredLeapR&&(()=>{
                                           const plLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const plPb=Math.ceil(1+plLvl/4);
+                                          const plPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const plDiceMax=Math.max(1,plPb*2);
                                           const plUsed=char.psiWarriorDiceUsed||0;
                                           const plLeft=Math.max(0,plDiceMax-plUsed);
@@ -35442,7 +35442,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isBulwarkOfForceR&&(()=>{
                                           const bfLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const bfPb=Math.ceil(1+bfLvl/4);
+                                          const bfPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const bfDiceMax=Math.max(1,bfPb*2);
                                           const bfUsed=char.psiWarriorDiceUsed||0;
                                           const bfLeft=Math.max(0,bfDiceMax-bfUsed);
@@ -35471,7 +35471,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isTelekineticMasterR&&(()=>{
                                           const tmasLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const tmasPb=Math.ceil(1+tmasLvl/4);
+                                          const tmasPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const tmasDiceMax=Math.max(1,tmasPb*2);
                                           const tmasUsed=char.psiWarriorDiceUsed||0;
                                           const tmasLeft=Math.max(0,tmasDiceMax-tmasUsed);
@@ -35497,7 +35497,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isGiantsMightR&&(()=>{
                                           const gmrLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const gmrPb=Math.ceil(1+gmrLvl/4);
+                                          const gmrPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const gmrMax=gmrPb;
                                           const gmrUsed=char.runeKnightGiantsMightUsed||0;
                                           const gmrLeft=Math.max(0,gmrMax-gmrUsed);
@@ -35535,7 +35535,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isRunicShieldR&&(()=>{
                                           const rsrLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const rsrPb=Math.ceil(1+rsrLvl/4);
+                                          const rsrPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const rsrMax=rsrPb;
                                           const rsrUsed=char.runeKnightShieldUsed||0;
                                           const rsrLeft=Math.max(0,rsrMax-rsrUsed);
@@ -35554,7 +35554,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isCloudRuneR&&(()=>{
                                           const cri=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const crPb=Math.ceil(1+cri/4);
+                                          const crPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const crMax=crPb>=15?2:1; // placeholder fallback if not 15th scaling
                                           const crLvl=cri;
                                           const crInvMax=crLvl>=15?2:1;
@@ -35575,7 +35575,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isFireRuneR&&(()=>{
                                           const frrLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const frrPb=Math.ceil(1+frrLvl/4);
+                                          const frrPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const frrConMod=Math.floor(((char.abilities?.CON||10)-10)/2);
                                           const frrDC=8+frrPb+frrConMod;
                                           const frrInvMax=frrLvl>=15?2:1;
@@ -35638,7 +35638,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isStoneRuneR&&(()=>{
                                           const strLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                          const strPb=Math.ceil(1+strLvl/4);
+                                          const strPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const strConMod=Math.floor(((char.abilities?.CON||10)-10)/2);
                                           const strDC=8+strPb+strConMod;
                                           const strInvMax=strLvl>=15?2:1;
@@ -35757,7 +35757,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           const wsLvl=char.level||1;
                                           const wsMax=wsLvl>=20?Infinity:2;
                                           const wsUsed=char.druidWildShapeUsed||0;
-                                          const pbW=Math.ceil(1+wsLvl/4);
+                                          const pbW=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const wisModW=Math.floor(((char.abilities?.WIS||10)-10)/2);
                                           return(
                                             <div style={{marginTop:6,display:"flex",justifyContent:"flex-end"}}>
@@ -35865,7 +35865,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         })()}
                                         {isCauterizingFlamesItem&&(()=>{
                                           const lvlCF=char.level||1;
-                                          const pbCF=Math.ceil(1+lvlCF/4);
+                                          const pbCF=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const wisModCF=Math.floor(((char.abilities?.WIS||10)-10)/2);
                                           const cfUsed=char.druidCauterizingUsed||0;
                                           const cfLeft=Math.max(0,pbCF-cfUsed);
@@ -36523,7 +36523,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                             })()}
                                             {isStepsOfNightItem&&(()=>{
                                               const sonLvlR=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                              const sonMaxR=Math.ceil(1+sonLvlR/4);
+                                              const sonMaxR=Math.ceil(1+(char.__tl||char.level||1)/4);
                                               const sonUsedR=char.clericStepsOfNightUsed||0;
                                               const sonLeftR=sonMaxR-sonUsedR;
                                               return(
@@ -36555,7 +36555,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                               const wsUsedR=char.clericWrathStormUsed||0;
                                               const wsLeftR=wsMaxR-wsUsedR;
                                               const wsLvlR=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                              const wsPbR=Math.ceil(1+wsLvlR/4);
+                                              const wsPbR=Math.ceil(1+(char.__tl||char.level||1)/4);
                                               const wsWisModR=Math.floor(((char.abilities?.WIS||10)-10)/2);
                                               const wsSaveDC=8+wsPbR+wsWisModR;
                                               return(
@@ -36607,12 +36607,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                     const dexMod=abilityMod((eff?.DEX)||10);
                                     const mod=(isRanged||(isFinesse&&dexMod>strMod))?dexMod:strMod;
                                     const atkBonus=wEntry?.atk??(mod+pb);
-                                    const blessedWeaponBonus=(char.charClass==="Cleric"&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="weapon"&&char.clericBlessingForgeItem===item.name)?1:0;
+                                    const blessedWeaponBonus=(isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="weapon"&&char.clericBlessingForgeItem===item.name)?1:0;
                                     const archeryBonusR=((char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery")&&isRanged)?2:0;
                                     const magicBR=ipwB((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.pact&&i.equipped&&i.name===item.name))+(Number(((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.equipped&&(!i.pact||i.bonded)&&i.name===item.name)||{}).magicBonus)||0)+(isRanged?Math.max(0,...(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&libEntries.some(e=>e.title===i.name&&e.category==="Equipment"&&(e.tags||"").toLowerCase().includes("ammunition"))&&(!i.parentWeapon||i.parentWeapon===item.name)).map(i=>Number(i.magicBonus)||0)):0);
                                     const atkBonusNum=(typeof atkBonus==="string"?parseInt(atkBonus)||0:atkBonus||0)+blessedWeaponBonus+archeryBonusR+magicBR;
                                     const rageBonus=(char.rageActive&&!isRanged&&(!isFinesse||strMod>=dexMod))
-                                      ?(clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2):0;
+                                      ?(clsLevelOf(char,"Barbarian")>=16?4:clsLevelOf(char,"Barbarian")>=9?3:2):0;
                                     const bsVicR=(wizBSOn()&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14&&!isRanged)?wizBSAC():0;
                                     const hasChargerFeatR=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Charger");
                                     const chargerBonusR=(hasChargerFeatR&&char.chargerChoice==="damage"&&!isRanged)?5:0;
@@ -36658,8 +36658,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                     const dispDice=(m?m[1]+"d"+m[2]:libDmg.dice)+dispBonus+(rageBonus>0?" 🔥":"")+(chargerBonusR>0?" ⚡":"")+(duelingBonus>0?" ⚔️":"")+(thrownWeaponBonusR>0?" 🪃":"")+(blessedWeaponBonus>0?" 🔨":"")+(magicBR>0?" ✨":"");
                                     // Divine Strike (Cleric, 8th level, 8 domains) — extra weapon-hit damage of a different type, auto-attaches via toggle
                                     const DIV_STRIKE_TYPE={"Life Domain (Cleric)":"radiant","Nature Domain (Cleric)":"cold, fire, or lightning","Tempest Domain (Cleric)":"thunder","Trickery Domain (Cleric)":"poison","War Domain (Cleric)":"the weapon's type","Forge Domain (Cleric)":"fire","Order Domain (Cleric)":"psychic","Twilight Domain (Cleric)":"radiant"};
-                                    const clsLvlDS=char.multiClassLevel>0?char.classLevel:char.level||1;
-                                    const hasDivineStrike=char.charClass==="Cleric"&&DIV_STRIKE_TYPE[char.divineDomain]&&clsLvlDS>=8;
+                                    const clsLvlDS=clsLevelOf(char,"Cleric");
+                                    const hasDivineStrike=isCls(char,"Cleric")&&DIV_STRIKE_TYPE[char.divineDomain]&&clsLvlDS>=8;
                                     const divStrikeType=DIV_STRIKE_TYPE[char.divineDomain];
                                     const divStrikeDiceCount=clsLvlDS>=14?2:1;
                                     const divStrikeArmed=hasDivineStrike&&char.clericDivStrikeArmed;
@@ -36702,7 +36702,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                             const gsMax=gsLvl>=18?3:gsLvl>=6?2:1;
                                             const gsUsed=char.clericCDUsed||0;
                                             const gsLeft=gsMax-gsUsed;
-                                            if(!(char.charClass==="Cleric"&&char.divineDomain==="War Domain (Cleric)"&&gsLeft>0)) return null;
+                                            if(!(isCls(char,"Cleric")&&char.divineDomain==="War Domain (Cleric)"&&gsLeft>0)) return null;
                                             return(
                                               <span title="Roll your attack, then decide whether to spend a Channel Divinity charge for +10 — the option appears next to your roll result"
                                                 style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 5px"}}>
@@ -36720,7 +36720,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                             const isCrit=d20>=critThreshold(char);
                                             const isMiss=d20===1&&!recklessAdv;
                                             const hitTotal=d20+atkBonusNum;
-                                            const barbLevel=isCls(char,"Barbarian")?clsLvl(char,"Barbarian"):0;
+                                            const barbLevel=isCls(char,"Barbarian")?clsLevelOf(char,"Barbarian"):0;
                                             const brutalDice=isCrit&&!isRanged&&barbLevel>=9?(barbLevel>=17?3:barbLevel>=13?2:1):0;
                                             const baseCount=Number(m[1]);
                                             const dieSize=Number(m[2]);
@@ -36734,7 +36734,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                               setCharSaving(p=>{
                                                 const hit=!isMiss;
                                                 const next={...p,clericDivStrikeArmed:false,clericDivStrikeUsedThisTurn:hit?true:p.clericDivStrikeUsedThisTurn};
-                                                if(hit&&p.charClass==="Cleric"&&p.divineDomain==="Order Domain (Cleric)"&&(p.multiClassLevel>0?p.classLevel:p.level||1)>=17&&!p.clericOrdersWrathUsed){
+                                                if(hit&&isCls(p,"Cleric")&&p.divineDomain==="Order Domain (Cleric)"&&clsLevelOf(p,"Cleric")>=17&&!p.clericOrdersWrathUsed){
                                                   const owName="Order's Wrath — roll 2d8 psychic when an ally hits the creature you cursed with Divine Strike (once per turn)";
                                                   if(!(p.reactionItems||[]).some(it=>it.name.startsWith("Order's Wrath"))){
                                                     next.reactionItems=[...(p.reactionItems||[]),{id:Date.now()+2,name:owName}];
@@ -37013,7 +37013,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
             {/* Action picker popup — fixed centered modal */}
             {actionPickerOpen==="actionUsed"&&(()=>{
               const alwaysKnownNames=alwaysKnownSpells.map(({spell})=>spell);
-              const actSpells=[...new Set([...(char.spellsKnown||[]),...alwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=alwaysKnownNames.includes(s);const isGraveSTD=s==="Spare the Dying"&&char.charClass==="Cleric"&&char.divineDomain==="Grave Domain (Cleric)";if(isGraveSTD) return false;return c==="1 action"||(isAlways&&(c.startsWith("1 action")||c==="1 minute"||c==="10 minutes"));}).sort();
+              const actSpells=[...new Set([...(char.spellsKnown||[]),...alwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=alwaysKnownNames.includes(s);const isGraveSTD=s==="Spare the Dying"&&isCls(char,"Cleric")&&char.divineDomain==="Grave Domain (Cleric)";if(isGraveSTD) return false;return c==="1 action"||(isAlways&&(c.startsWith("1 action")||c==="1 minute"||c==="10 minutes"));}).sort();
               const weapons=(char.weapons||[]).filter(w=>w.name&&w.name.trim()).map(w=>w.name.trim());
               const atkSpells=(char.attackSpells||[]).filter(a=>a.name&&a.name.trim()).map(a=>a.name.trim());
               // Gear page items — equipped only
@@ -37099,9 +37099,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 actFeatures.push("Rapid Strike");
               }
               // Cleric class features — Actions
-              if(char.charClass==="Cleric"){
-                const lvl=char.level||1;
-                const pb=Math.ceil(1+lvl/4);
+              if(isCls(char,"Cleric")){
+                const lvl=clsLevelOf(char,"Cleric");
+                const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                 const wisMod=Math.floor(((char.abilities?.WIS||10)-10)/2);
                 const saveDC=8+pb+wisMod;
                 const cdUsed=char.clericCDUsed||0;
@@ -37156,7 +37156,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               if(char.charClass==="Rogue"){
                 const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                 const arch=char.rogueArchetype;
-                const rPbA=Math.ceil(1+lvl/4);
+                const rPbA=Math.ceil(1+(char.__tl||char.level||1)/4);
                 const soulLeftA=rPbA*2-Math.min(rPbA*2,char.rogueSoulDiceUsed||0);
                 const trinketsA=Math.min(rPbA,char.roguePhantomTrinkets||0);
                 if(lvl>=13&&arch==="Inquisitive (Rogue)"&&(char.rogueUnerringEyeUsed||0)<Math.max(1,abilityMod(eff.WIS||10))) actFeatures.push("Unerring Eye — Sense Illusions and Shapechangers");
@@ -37239,7 +37239,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 if(lvl>=20&&!char.paladinExaltedChampionUsed&&char.sacredOath==="Oath of the Crown (Paladin)") actFeatures.push("Exalted Champion (1/LR)");
               }
               if(isCls(char,"Bard")){
-                const lvl=clsLvl(char,"Bard");
+                const lvl=clsLevelOf(char,"Bard");
                 if(lvl>=6) actFeatures.push("Countercharm — Performance (30 ft adv vs frightened/charmed)");
                 // College of Valor and Swords get Extra Attack at 6th level
                 if((char.bardCollege==="College of Valor (Bard)"||char.bardCollege==="College of Swords (Bard)")&&lvl>=6){
@@ -37259,7 +37259,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 }
                 // College of Swords: Blade Flourish (rider on a melee weapon hit during the Attack action — NOT a reaction)
                 if(char.bardCollege==="College of Swords (Bard)"&&lvl>=3){
-                  const sfLvl=clsLvl(char,"Bard");
+                  const sfLvl=clsLevelOf(char,"Bard");
                   const sfDie=sfLvl>=15?"d12":sfLvl>=10?"d10":sfLvl>=5?"d8":"d6";
                   const sfUsed=char.bardInspirationUsed||0;
                   const sfMax=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
@@ -37284,8 +37284,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               }
               // Barbarian class features — Actions
               if(isCls(char,"Barbarian")){
-                const lvl = clsLvl(char,"Barbarian");
-                const pb=Math.ceil(1+lvl/4);
+                const lvl = clsLevelOf(char,"Barbarian");
+                const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                 if(lvl>=2) actFeatures.push("Reckless Attack");
                 // Berserker
                 if(char.primalPath==="Path of the Berserker (Barbarian)"&&lvl>=10){
@@ -37416,7 +37416,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                           <button key={name} onClick={()=>{
                             setCharSaving(p=>{
                               let next={...p,[itemKey]:[...(p[itemKey]||[]),{id:Date.now(),name}]};
-                              if(label==="Weapons & Attacks"&&p.charClass==="Cleric"&&p.divineDomain==="War Domain (Cleric)"){
+                              if(label==="Weapons & Attacks"&&isCls(p,"Cleric")&&p.divineDomain==="War Domain (Cleric)"){
                                 const wpMax=Math.max(1,Math.floor(((p.abilities?.WIS||10)-10)/2));
                                 const wpUsed=p.clericWarPriestUsed||0;
                                 if(wpUsed<wpMax){
@@ -37449,7 +37449,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
             {/* Bonus Action picker popup — fixed centered modal */}
             {actionPickerOpen==="bonusActionUsed"&&(()=>{
               const baAlwaysKnownNames=alwaysKnownSpells.map(({spell})=>spell);
-              const baSpells=[...new Set([...(char.spellsKnown||[]),...baAlwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=baAlwaysKnownNames.includes(s);const isGraveSTD=s==="Spare the Dying"&&char.charClass==="Cleric"&&char.divineDomain==="Grave Domain (Cleric)";return c==="1 bonus action"||(isAlways&&c.startsWith("1 bonus"))||isGraveSTD;}).sort();
+              const baSpells=[...new Set([...(char.spellsKnown||[]),...baAlwaysKnownNames])].filter(s=>{const sd=SPELL_DATA[s];if(!sd) return false;const c=sd.cast||"";const isAlways=baAlwaysKnownNames.includes(s);const isGraveSTD=s==="Spare the Dying"&&isCls(char,"Cleric")&&char.divineDomain==="Grave Domain (Cleric)";return c==="1 bonus action"||(isAlways&&c.startsWith("1 bonus"))||isGraveSTD;}).sort();
               const baFeatures=[];
               if(char.charClass==="Mystic"&&mysLvl>0){
                 if(mysKnownDisc.length) baFeatures.push("Psychic Focus");
@@ -37558,27 +37558,27 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 if(wp==="The Undying (Warlock)"&&wlB>=14) baFeatures.push("Indestructible Life");
               }
               // Cleric — Nature Domain: Master of Nature (bonus action, L17+)
-              if(char.charClass==="Cleric"&&char.divineDomain==="Nature Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=17){
+              if(isCls(char,"Cleric")&&char.divineDomain==="Nature Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17){
                 baFeatures.push("Master of Nature");
               }
               // Cleric — War Domain: War Priest (bonus action weapon attack after using Attack action, L1+)
-              if(char.charClass==="Cleric"&&char.divineDomain==="War Domain (Cleric)"){
+              if(isCls(char,"Cleric")&&char.divineDomain==="War Domain (Cleric)"){
                 const wpMax=Math.max(1,Math.floor(((char.abilities?.WIS||10)-10)/2));
                 const wpUsed=char.clericWarPriestUsed||0;
                 const wpLeft=wpMax-wpUsed;
                 if(wpLeft>0) baFeatures.push("War Priest ("+wpLeft+"/"+wpMax+" left)");
               }
               // Cleric — Order Domain: Embodiment of the Law (change an enchantment spell's casting time to a bonus action, L6+)
-              if(char.charClass==="Cleric"&&char.divineDomain==="Order Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6){
+              if(isCls(char,"Cleric")&&char.divineDomain==="Order Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=6){
                 const eolMax=Math.max(1,Math.floor(((char.abilities?.WIS||10)-10)/2));
                 const eolUsed=char.clericEmbodimentUsed||0;
                 const eolLeft=eolMax-eolUsed;
                 if(eolLeft>0) baFeatures.push("Embodiment of the Law ("+eolLeft+"/"+eolMax+" left)"+(char.clericEmbodimentSpell?" — "+char.clericEmbodimentSpell:""));
               }
               // Cleric — Twilight Domain: Steps of Night (fly speed for 1 min, PB uses per long rest, L6+)
-              if(char.charClass==="Cleric"&&char.divineDomain==="Twilight Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6){
+              if(isCls(char,"Cleric")&&char.divineDomain==="Twilight Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=6){
                 const sonLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                const sonMax=Math.ceil(1+sonLvl/4);
+                const sonMax=Math.ceil(1+(char.__tl||char.level||1)/4);
                 const sonUsed=char.clericStepsOfNightUsed||0;
                 const sonLeft=sonMax-sonUsed;
                 if(sonLeft>0) baFeatures.push("Steps of Night ("+sonLeft+"/"+sonMax+" left)");
@@ -37592,7 +37592,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               const actionHasUnarmed=actionItems.some(i=>i.name.toLowerCase().includes("unarmed")||i.name.toLowerCase().includes("improvised"));
               // Bard — replace auto-scanned Bardic Inspiration entries with a live-use-count entry
               if(isCls(char,"Bard")){
-                const lvl=clsLvl(char,"Bard");
+                const lvl=clsLevelOf(char,"Bard");
                 const die=lvl>=15?"d12":lvl>=10?"d10":lvl>=5?"d8":"d6";
                 const chaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                 const used=char.bardInspirationUsed||0;
@@ -37646,7 +37646,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               }
               // Barbarian class features — Bonus Actions
               if(isCls(char,"Barbarian")){
-                const lvl = clsLvl(char,"Barbarian");
+                const lvl = clsLevelOf(char,"Barbarian");
                 const maxUses=lvl>=20?Infinity:lvl>=17?6:lvl>=12?5:lvl>=6?4:lvl>=3?3:2;
                 const usedCount=char.rageUsed||0;
                 const hasUses=maxUses===Infinity||usedCount<maxUses;
@@ -37693,7 +37693,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                   if(surge===3) baFeatures.push("Wild Surge — Intangible Spirit (place spirit, BA each turn)");
                   if(surge===8){
                     const conMod=Math.floor(((char.abilities?.CON||10)-10)/2);
-                    const dc=8+(Math.ceil(1+lvl/4))+conMod;
+                    const dc=8+(Math.ceil(1+(char.__tl||char.level||1)/4))+conMod;
                     baFeatures.push("Wild Surge — Blinding Bolt (CON DC "+dc+", 1d6 radiant, BA each turn)");
                   }
                 }
@@ -37847,7 +37847,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               if(char.charClass==="Rogue"){
                 const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                 const arch=char.rogueArchetype;
-                const rPbB=Math.ceil(1+lvl/4);
+                const rPbB=Math.ceil(1+(char.__tl||char.level||1)/4);
                 const soulUsedB=Math.min(rPbB*2,char.rogueSoulDiceUsed||0);
                 const trinketsB=Math.min(rPbB,char.roguePhantomTrinkets||0);
                 if(lvl>=3) baFeatures.push("Steady Aim — Advantage on Next Attack");
@@ -37874,12 +37874,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 if(lvl>=3&&char.rangerArchetype==="Monster Slayer (Ranger)") baFeatures.push("Slayer's Prey — Designate a creature within 60 ft as your prey");
                 if(lvl>=3&&char.rangerArchetype==="Horizon Walker (Ranger)") baFeatures.push("Planar Warrior — Mark a creature within 30 ft (force damage)");
                 if(lvl>=7&&char.rangerArchetype==="Horizon Walker (Ranger)"&&!char.rangerEtherealStepUsed) baFeatures.push("Ethereal Step — Cast Etherealness (no slot) until end of turn");
-                if(lvl>=7&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.rangerWrithingTideUsed||0)<Math.ceil(1+lvl/4)) baFeatures.push("Writhing Tide — Gain 10 ft fly speed (hover) for 1 min");
+                if(lvl>=7&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.rangerWrithingTideUsed||0)<Math.ceil(1+(char.__tl||char.level||1)/4)) baFeatures.push("Writhing Tide — Gain 10 ft fly speed (hover) for 1 min");
                 if(lvl>=15&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&(char.rangerMistyWandererUsed||0)<Math.max(1,abilityMod(eff.WIS||10))) baFeatures.push("Misty Wanderer — Cast Misty Step (no slot)");
               }
               if(char.charClass==="Paladin"){
                 const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                const pb=Math.ceil(1+lvl/4);
+                const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                 const hdpMax=lvl>=15?3:lvl>=7?2:1;
                 const hdpLeft=Math.max(0,hdpMax-(char.paladinHarnessUsed||0));
                 if(lvl>=3&&hdpLeft>0) baFeatures.push("Harness Divine Power ("+hdpLeft+"/"+hdpMax+" left)");
@@ -37934,7 +37934,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                         {opts.map(name=>(
                           <button key={name} onClick={()=>{
                             if(name.startsWith("Rage 🔥")){
-                              const maxUses=clsLvl(char,"Barbarian")>=20?Infinity:clsLvl(char,"Barbarian")>=17?6:clsLvl(char,"Barbarian")>=12?5:clsLvl(char,"Barbarian")>=6?4:clsLvl(char,"Barbarian")>=3?3:2;
+                              const maxUses=clsLevelOf(char,"Barbarian")>=20?Infinity:clsLevelOf(char,"Barbarian")>=17?6:clsLevelOf(char,"Barbarian")>=12?5:clsLevelOf(char,"Barbarian")>=6?4:clsLevelOf(char,"Barbarian")>=3?3:2;
                               const used=char.rageUsed||0;
                           if(maxUses===Infinity||used<maxUses){
                             setCharSaving(p=>({...p,rageActive:true,rageUsed:(p.rageUsed||0)+1,bonusActionUsed:true,unstableBacklashTriggered:false,controlledSurgeTriggered:false}));
@@ -37977,7 +37977,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               if(char.charClass==="Artificer"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=20) rxnFeatures.push("Soul of Artifice");
               // Grave / Shadow / Vengeance / Sun Soul — reactions
               if(char.charClass==="Monk"&&char.monasticTradition==="Way of the Sun Soul (Monk)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=17) rxnFeatures.push("Sun Shield — Radiant Retort");
-              if(char.charClass==="Cleric"&&char.divineDomain==="Grave Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) rxnFeatures.push("Sentinel at Death's Door");
+              if(isCls(char,"Cleric")&&char.divineDomain==="Grave Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=6) rxnFeatures.push("Sentinel at Death's Door");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Abjuration (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) rxnFeatures.push("Projected Ward");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Enchantment (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) rxnFeatures.push("Instinctive Charm");
               if(char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14) rxnFeatures.push("One with the Word");
@@ -38025,8 +38025,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               }
               // Barbarian class features — Reactions
               if(isCls(char,"Barbarian")){
-                const lvl = clsLvl(char,"Barbarian");
-                const pb=Math.ceil(1+lvl/4);
+                const lvl = clsLevelOf(char,"Barbarian");
+                const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                 // Retaliation (Berserker L14+)
                 if(char.primalPath==="Path of the Berserker (Barbarian)"&&lvl>=14){
                   rxnFeatures.push("Retaliation");
@@ -38073,7 +38073,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     return (entry?.tags||"").toLowerCase().includes("finesse");
                   });
                   if(equippedFinesseWeapon){
-                    const pbDD=Math.ceil(1+(char.level||1)/4);
+                    const pbDD=Math.ceil(1+(char.__tl||char.level||1)/4);
                     // Compute current AC the same way the core/rounds tabs do (armor + shield + Dual Wielder)
                     const arACDD=computeArmorAC(char.armorItems,eff,libEntries,char);
                     const shieldBonusDD=char.shield?2:0;
@@ -38108,15 +38108,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 rxnFeatures.push("Sentinel — Attack (Ally Targeted)");
               }
               // Bard — College of Lore: Cutting Words (reaction, L3+)
-              if(isCls(char,"Bard")&&char.bardCollege==="College of Lore (Bard)"&&clsLvl(char,"Bard")>=3){
-                const cwLvl=clsLvl(char,"Bard");
+              if(isCls(char,"Bard")&&char.bardCollege==="College of Lore (Bard)"&&clsLevelOf(char,"Bard")>=3){
+                const cwLvl=clsLevelOf(char,"Bard");
                 const cwDie=cwLvl>=15?"d12":cwLvl>=10?"d10":cwLvl>=5?"d8":"d6";
                 const cwUsed=char.bardInspirationUsed||0;
                 const cwMax=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                 rxnFeatures.push("Cutting Words ("+cwDie+", "+(cwMax-cwUsed)+"/"+cwMax+" left)");
               }
               // Bard — College of Eloquence: Infectious Inspiration (reaction, L14+)
-              if(isCls(char,"Bard")&&char.bardCollege==="College of Eloquence (Bard)"&&clsLvl(char,"Bard")>=14){
+              if(isCls(char,"Bard")&&char.bardCollege==="College of Eloquence (Bard)"&&clsLevelOf(char,"Bard")>=14){
                 const iiMax2=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                 const iiUsed2=char.bardIIUsed||0;
                 const iiLeft2=iiMax2-iiUsed2;
@@ -38132,7 +38132,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               }
               // Druid — Circle of Wildfire: Cauterizing Flames (reaction, L10+)
               if(char.charClass==="Druid"&&char.druidCircle==="Circle of Wildfire (Druid)"&&(char.level||1)>=10){
-                const cfPb=Math.ceil(1+(char.level||1)/4);
+                const cfPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                 const cfUsed=char.druidCauterizingUsed||0;
                 const cfLeft=cfPb-cfUsed;
                 if(cfLeft>0) rxnFeatures.push("Cauterizing Flames ("+cfLeft+"/"+cfPb+" left)");
@@ -38148,7 +38148,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 }
               }
               // Cleric — Light Domain: Warding Flare (reaction, impose disadvantage, L1+)
-              if(char.charClass==="Cleric"&&char.divineDomain==="Light Domain (Cleric)"){
+              if(isCls(char,"Cleric")&&char.divineDomain==="Light Domain (Cleric)"){
                 const wfLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                 const wfMax=Math.max(1,Math.floor(((char.abilities?.WIS||10)-10)/2));
                 const wfUsed=char.clericWardingFlareUsed||0;
@@ -38156,32 +38156,32 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 if(wfLeft>0) rxnFeatures.push("Warding Flare ("+wfLeft+"/"+wfMax+" left)");
               }
               // Cleric — Nature Domain: Dampen Elements (reaction, unlimited uses, L6+)
-              if(char.charClass==="Cleric"&&char.divineDomain==="Nature Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6){
+              if(isCls(char,"Cleric")&&char.divineDomain==="Nature Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=6){
                 rxnFeatures.push("Dampen Elements");
               }
               // Cleric — Order Domain: Order's Wrath (triggers off an ally's follow-up hit on the cursed
               // target — costs no action of its own, but Reaction is the best practical home since it's
               // resolved in response to another creature's attack, not the cleric's own turn actions)
-              if(char.charClass==="Cleric"&&char.divineDomain==="Order Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=17&&char.clericDivStrikeUsedThisTurn&&!char.clericOrdersWrathUsed){
+              if(isCls(char,"Cleric")&&char.divineDomain==="Order Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17&&char.clericDivStrikeUsedThisTurn&&!char.clericOrdersWrathUsed){
                 rxnFeatures.push("Order's Wrath");
               }
               // Cleric — War Domain: War God's Blessing (reaction, Channel Divinity, L6+)
-              if(char.charClass==="Cleric"&&char.divineDomain==="War Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6){
-                const wgbLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+              if(isCls(char,"Cleric")&&char.divineDomain==="War Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=6){
+                const wgbLvl=clsLevelOf(char,"Cleric");
                 const wgbMax=wgbLvl>=18?3:wgbLvl>=6?2:1;
                 const wgbUsed=char.clericCDUsed||0;
                 const wgbLeft=wgbMax-wgbUsed;
                 if(wgbLeft>0) rxnFeatures.push("Channel Divinity: War God's Blessing ("+wgbLeft+"/"+wgbMax+" left)");
               }
               // Cleric — Tempest Domain: Wrath of the Storm (reaction, WIS mod uses, L1+)
-              if(char.charClass==="Cleric"&&char.divineDomain==="Tempest Domain (Cleric)"){
+              if(isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"){
                 const wsMax=Math.max(1,Math.floor(((char.abilities?.WIS||10)-10)/2));
                 const wsUsed=char.clericWrathStormUsed||0;
                 const wsLeft=wsMax-wsUsed;
                 if(wsLeft>0) rxnFeatures.push("Wrath of the Storm ("+wsLeft+"/"+wsMax+" left)");
               }
               // Bard — College of Whispers: Mantle of Whispers (reaction when humanoid dies within 30 ft)
-              if(isCls(char,"Bard")&&char.bardCollege==="College of Whispers (Bard)"&&clsLvl(char,"Bard")>=6){
+              if(isCls(char,"Bard")&&char.bardCollege==="College of Whispers (Bard)"&&clsLevelOf(char,"Bard")>=6){
                 if(char.bardMWActive){
                   rxnFeatures.push("⚡ Mantle of Whispers (Active) — Disguise in effect · end as BA");
                 } else {
@@ -38189,7 +38189,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 }
               }
               // Bard — College of Swords: Mobile Flourish's bonus reaction-move (Blade Flourish itself lives in the Action section — see below)
-              if(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3){
+              if(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Bard")>=3){
                 if((char.bardMFRoll||0)>0){
                   rxnFeatures.push("⚡ Mobile Flourish — Move up to 5 ft without OA (push was "+(5+(char.bardMFRoll||0))+" ft)");
                 }
@@ -38242,7 +38242,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               if(char.charClass==="Rogue"){
                 const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                 const arch=char.rogueArchetype;
-                const rPbR=Math.ceil(1+lvl/4);
+                const rPbR=Math.ceil(1+(char.__tl||char.level||1)/4);
                 if(lvl>=3&&arch==="Scout (Rogue)") rxnFeatures.push("Skirmisher — Move Half Your Speed");
                 if(lvl>=17&&arch==="Arcane Trickster (Rogue)"&&!char.rogueSpellThiefUsed) rxnFeatures.push("Spell Thief — Steal a Spell");
                 if(lvl>=13&&arch==="Mastermind (Rogue)") rxnFeatures.push("Misdirection — Redirect an Attack to the Cover Creature");
@@ -38260,7 +38260,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               if(char.charClass==="Ranger"&&char.rangerArchetype==="Monster Slayer (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15&&char.rangerSlayersPreyOn) rxnFeatures.push("Slayer's Counter — Attack your prey before a save forced by it");
               if(char.charClass==="Ranger"&&char.rangerArchetype==="Horizon Walker (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15) rxnFeatures.push("Spectral Defense — Resistance to an attack's damage this turn");
               if(char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15) rxnFeatures.push("Shadowy Dodge — Impose disadvantage on an attack against you");
-              if(char.charClass==="Ranger"&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15&&(char.rangerSwarmDispersalUsed||0)<Math.ceil(1+(char.multiClassLevel>0?char.classLevel:char.level||1)/4)) rxnFeatures.push("Swarming Dispersal — Resist the damage and teleport 30 ft");
+              if(char.charClass==="Ranger"&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15&&(char.rangerSwarmDispersalUsed||0)<Math.ceil(1+(char.__tl||char.level||1)/4)) rxnFeatures.push("Swarming Dispersal — Resist the damage and teleport 30 ft");
               if(char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7) rxnFeatures.push("Beguiling Twist — Force a WIS Save to Charm or Frighten");
               // Paladin — reaction Channel Divinity options and reaction-based oath features
               if(char.charClass==="Paladin"){
@@ -38318,7 +38318,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
 
             {/* Movement row */}
             {(()=>{
- const barbLvlSpeedR = clsLvl(char,"Barbarian");
+ const barbLvlSpeedR = clsLevelOf(char,"Barbarian");
  const hasFastMovement = barbLvlSpeedR>=5;
  const hasHeavyArmorRounds = (char.armorItems||[]).some(i=>{
  if(typeof i!=="object"||!i.equipped||!i.name) return false;
@@ -38330,7 +38330,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  const eagleAttunedR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAttunement==="Eagle";
  const eagleFlyRaging = eagleAttunedR&&char.rageActive;
  const hasSquatNimbleR=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Squat Nimbleness");
- const bladeFlourishSpeedBonus=(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3&&(char.actionItems||[]).some(i=>libEntries.find(e=>e.title===i.name&&e.category==="Weapon")))?10:0;
+ const bladeFlourishSpeedBonus=(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLevelOf(char,"Bard")>=3&&(char.actionItems||[]).some(i=>libEntries.find(e=>e.title===i.name&&e.category==="Weapon")))?10:0;
  const monkEquippedArmorR=(char.armorItems||[]).filter(i=>typeof i==="object"&&i.equipped&&i.name);
  const monkLvlForSpeedR=char.multiClassLevel>0?char.classLevel:char.level||1;
  const monkMoveActiveR=char.charClass==="Monk"&&monkEquippedArmorR.length===0&&monkLvlForSpeedR>=2;
@@ -38342,16 +38342,16 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  const increments = [5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120];
  const moveUsed = char.moveUsed||0;
 
- const stormbornOnR = char.charClass==="Cleric"&&char.divineDomain==="Tempest Domain (Cleric)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=17;
+ const stormbornOnR = isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17;
  const dragonFlyOnR = char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10;
  const avengingAngelOnR = char.charClass==="Paladin"&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
  const revOptsR=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
  const windSoulOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
  const otherWingsOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
  const dragonWingsOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14&&!!char.sorcDragonWingsActive;
- const swimBeastOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&clsLvl(char,"Barbarian")>=6;
- const stormSwimOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&clsLvl(char,"Barbarian")>=6;
- const climbBeastOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&clsLvl(char,"Barbarian")>=6;
+ const swimBeastOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&clsLevelOf(char,"Barbarian")>=6;
+ const stormSwimOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&clsLevelOf(char,"Barbarian")>=6;
+ const climbBeastOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&clsLevelOf(char,"Barbarian")>=6;
  const beastSpdR=(char.speed||30)+(hasFastMovement&&!hasHeavyArmorRounds?10:0)+(elkRaging?15:0)+(elkAspectNotRaging?15:0);
 
  const raceEntryDVR = char.species?libEntries.find(e=>e.title===char.species&&e.category==="Race"):null;
@@ -38363,7 +38363,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  };
  const racialDVR=Math.max(parseDVR(raceEntryDVR),parseDVR(subEntryDVR));
  const eonLvlR=char.multiClassLevel>0?char.classLevel:char.level||1;
- const hasEyesOfNightR=char.charClass==="Cleric"&&char.divineDomain==="Twilight Domain (Cleric)"&&eonLvlR>=1;
+ const hasEyesOfNightR=isCls(char,"Cleric")&&char.divineDomain==="Twilight Domain (Cleric)"&&eonLvlR>=1;
  const eyesOfNightDVR=hasEyesOfNightR?300:0;
  const WEARING_SLOTS_DVR=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];
  const stoneRuneItemDVR=(char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)")?(char.runeKnightInscriptions||{})["Stone Rune"]:null;
@@ -39047,7 +39047,7 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
                             const hitTotal=finalHit+skillRoll.atkBonus;
                             setSkillRoll({...skillRoll,hitRoll:finalHit,hitTotal,isCrit:finalHit>=(skillRoll.isWeaponRoll?critThreshold(char):20),isFail:finalHit===1&&!skillRoll.isAdv,roll:finalHit,total:hitTotal,r1:hitRoll,r2:hitRoll2});
                           }}>↺ Roll</button>
-                        {char.charClass==="Cleric"&&char.divineDomain==="War Domain (Cleric)"&&skillRoll.isWeaponRoll&&(()=>{
+                        {isCls(char,"Cleric")&&char.divineDomain==="War Domain (Cleric)"&&skillRoll.isWeaponRoll&&(()=>{
                           const gsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                           const gsMax=gsLvl>=18?3:gsLvl>=6?2:1;
                           const gsUsed=char.clericCDUsed||0;
@@ -39148,7 +39148,7 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
                         const finalHit=skillRoll.isAdv?Math.max(hitRoll,hitRoll2):hitRoll;
                         const newIsCrit = finalHit>=(skillRoll.isWeaponRoll?critThreshold(c):20);
                         const base = skillRoll.baseDiceCount||1;
-                        const barbLvl = clsLvl(c,"Barbarian");
+                        const barbLvl = clsLevelOf(c,"Barbarian");
                         const brutal = (newIsCrit&&isCls(c,"Barbarian")&&skillRoll.isMelee!==false)
                           ? (barbLvl>=17?3:barbLvl>=13?2:barbLvl>=9?1:0) : 0;
                         const rerollCount = newIsCrit ? base*2+brutal : base;
