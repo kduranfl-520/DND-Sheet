@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3257";
+const SHEET_VERSION = "v3258";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3897,6 +3897,20 @@ function isCls(c,name){ return clsLvl(c,name)>0; }
 function mcView(c){
   if(!c||!(c.multiClass&&c.multiClassLevel>0&&c.multiClass!==c.charClass)) return null;
   return {...c, charClass:c.multiClass, level:c.multiClassLevel, classLevel:c.multiClassLevel, multiClassLevel:0, multiClass:"", __mcView:true};
+}
+// Spell slots for single- or multi-class casters (PHB multiclass spellcaster table). Warlock pact slots are handled separately.
+function mcSlotsFor(char){
+  const parts=[];
+  [char.charClass, (char.multiClassLevel>0?char.multiClass:"")].forEach(n=>{
+    const l=clsLvl(char,n), c=n&&CLASSES[n]; if(!l||!c||c.warlockCaster) return;
+    if(c.artCaster) parts.push({t:"art",l}); else if(c.halfCaster) parts.push({t:"half",l}); else if(c.spellcastingAbility) parts.push({t:"full",l});
+  });
+  if(!parts.length) return null;
+  if(parts.length===1){
+    const p=parts[0]; return ((p.t==="art"?SPELL_SLOTS_ART:p.t==="half"?SPELL_SLOTS_HALF:SPELL_SLOTS)[p.l])||[];
+  }
+  const tot=parts.reduce((a,p)=>a+(p.t==="full"?p.l:p.t==="half"?Math.floor(p.l/2):Math.ceil(p.l/2)),0);
+  return SPELL_SLOTS[Math.min(20,tot)]||[];
 }
 function clsFor(char){
   const c=CLASSES[char.charClass];
@@ -6727,6 +6741,10 @@ function App({onHome}) {
  return null;
   })();
  const cls = clsFor(char) || null;
+ const _mvC = mcView(char);
+ const sCls = (cls&&(cls.spellcastingAbility||cls.warlockCaster)) ? char.charClass : ((_mvC&&!["Artificer","Mystic"].includes(_mvC.charClass)&&CLASSES[_mvC.charClass]&&(CLASSES[_mvC.charClass].spellcastingAbility||CLASSES[_mvC.charClass].warlockCaster))?_mvC.charClass:char.charClass);
+ const sClsObj = sCls===char.charClass ? cls : clsFor(_mvC);
+ const sLvl = clsLvl(char,sCls)||char.level||1;
  const pb  = profBonus(char.level);
  // Shared equipped-weapon attack roller (weapon dropdown + attack/damage roll, optional extra-damage rider). Used by feature cards.
  // Divine Smite controls — shared by the Features tab and the Rounds tab
@@ -7932,8 +7950,8 @@ function App({onHome}) {
    const cls = char.charClass||"";
    const race = (char.species||"").toLowerCase();
    const subrace = (char.subrace||"").toLowerCase();
-   const valorBonusArmor=(char.charClass==="Bard"&&(char.bardCollege==="College of Valor (Bard)"||char.bardCollege==="College of Swords (Bard)")&&(char.level||1)>=3)?["medium"]:[];
-   const valorShields=(char.charClass==="Bard"&&char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3)?["shields"]:[];
+   const valorBonusArmor=(isCls(char,"Bard")&&(char.bardCollege==="College of Valor (Bard)"||char.bardCollege==="College of Swords (Bard)")&&clsLvl(char,"Bard")>=3)?["medium"]:[];
+   const valorShields=(isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3)?["shields"]:[];
    // Cleric Divine Domain bonus proficiencies (PHB/XGE/TCE) — granted at 1st level when domain is chosen
    const clericHeavyArmorDomains=["Life Domain (Cleric)","Nature Domain (Cleric)","Tempest Domain (Cleric)","War Domain (Cleric)","Forge Domain (Cleric)","Order Domain (Cleric)","Twilight Domain (Cleric)"];
    const clericMartialDomains=["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"];
@@ -7941,7 +7959,7 @@ function App({onHome}) {
    const clericDomainMartial=char.charClass==="Cleric"&&clericMartialDomains.includes(char.divineDomain);
    const armorProfs = [...(char.armorProficiencies||[]),...(CLASSES[cls]?.armorProf||[]),...valorBonusArmor,...valorShields,...(clericDomainHeavyArmor?["heavy"]:[]),...((char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")?["Medium","Shields"]:[]),...((char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2)?["Light"]:[])].map(x=>x.toLowerCase());
    const hasSpellcasting = !!(CLASSES[cls]?.spellcastingAbility||(char.spellsKnown||[]).length);
-   const valorBonusMartial=char.charClass==="Bard"&&char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3;
+   const valorBonusMartial=isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3;
    const hasMartialProf = valorBonusMartial||clericDomainMartial||(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")||(CLASSES[cls]?.weaponProf||[]).some(w=>w.toLowerCase().includes("martial"));
    const scoreOk = (ab, minVal) => (eff[ab]||10) >= minVal;
    if(p.includes("spellcasting")&&p.includes("pact magic")) return hasSpellcasting;
@@ -8038,7 +8056,7 @@ function App({onHome}) {
  if (pdkPersuasionExpertise||(char.skillExpertise||[]).includes(s.name)||(char.seExpertise&&char.seExpertise===s.name)||(char.bardExpertise||[]).includes(s.name)||(char.rogueExpertise||[]).includes(s.name)||rogueSubSkills.includes(s.name)) return b + pb*2 + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
  if (effSkillProfs.includes(s.name)) return b + pb + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
  // Jack of All Trades — Bard L2+ adds half PB to non-proficient checks
- const hasJoAT = char.charClass==="Bard" && (char.level||1)>=2;
+ const hasJoAT = isCls(char,"Bard") && clsLvl(char,"Bard")>=2;
  if (hasJoAT) return b + Math.floor(pb/2) + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
  return b + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
   };
@@ -8070,7 +8088,7 @@ function App({onHome}) {
  const racialSpellAbility = RACIAL_SPELL_ABILITY[char.species] || RACIAL_SPELL_ABILITY[char.subrace] || null;
  const isEK = (char.charClass==="Fighter" && char.martialArchetype==="Eldritch Knight (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3);
  const isPsiTelekineticMaster = char.charClass==="Fighter" && char.martialArchetype==="Psi Warrior (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=18;
- const activeSpellAbility = cls?.spellcastingAbility || racialSpellAbility || (isEK?"INT":null) || (isPsiTelekineticMaster?"INT":null);
+ const activeSpellAbility = sClsObj?.spellcastingAbility || racialSpellAbility || (isEK?"INT":null) || (isPsiTelekineticMaster?"INT":null);
  // hasSpells computed below after alwaysKnownSpells
  const spellMod = activeSpellAbility ? abilityMod(eff[activeSpellAbility])+pb : null;
  const spellDC  = spellMod!=null ? 8+spellMod : null;
@@ -8199,7 +8217,7 @@ function App({onHome}) {
  const passInvest = 10 + skBonus({name:"Investigation",ability:"INT"}) + (hasObservantFeat ? 5 : 0);
   // Build available spells, merging in domain spells if cleric with a domain chosen
  const availSpells = (() => {
- const base = isEK ? (()=>{const wiz=CLASSES.Wizard?.spells||{};const maxLvl=(SPELL_SLOTS_THIRD[char.level]||[]).length;const out={cantrips:(wiz.cantrips||[]).slice()};for(let l=1;l<=maxLvl;l++){if(wiz[l]) out[l]=wiz[l].slice();}return JSON.parse(JSON.stringify(out));})() : cls?.spells ? JSON.parse(JSON.stringify(cls.spells)) : {};
+ const base = isEK ? (()=>{const wiz=CLASSES.Wizard?.spells||{};const maxLvl=(SPELL_SLOTS_THIRD[char.level]||[]).length;const out={cantrips:(wiz.cantrips||[]).slice()};for(let l=1;l<=maxLvl;l++){if(wiz[l]) out[l]=wiz[l].slice();}return JSON.parse(JSON.stringify(out));})() : sClsObj?.spells ? JSON.parse(JSON.stringify(sClsObj.spells)) : {};
  if (char.charClass === "Cleric" && char.divineDomain) {
  const domEntry = libEntries.find(e => e.title === char.divineDomain);
  if (domEntry?.notes) {
@@ -8355,7 +8373,7 @@ function App({onHome}) {
   })();
  const maxSlot   = Math.min(9, Math.ceil((char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level)/2));
  const isEldritchKnightCaster = (char.charClass==="Fighter" && char.martialArchetype==="Eldritch Knight (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3);
- const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[char.level]||[]) : isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : (CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [];
+ const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLvl(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (isEldritchKnightCaster&&!mcSlotsFor(char) ? (SPELL_SLOTS_THIRD[clsLvl(char,char.charClass)]||[]) : (mcSlotsFor(char)||[])) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
  const slots = (char.charClass==="Sorcerer"&&Array.isArray(char.sorcCreatedSlots)&&char.sorcCreatedSlots.some(x=>x>0)) ? Array.from({length:9},(_,i)=>(slotsBase[i]||0)+(char.sorcCreatedSlots[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)||i<slotsBase.length) : slotsBase;
  const totalLvl  = char.level||1;
  const alwaysKnownSpells = (()=>{
@@ -8558,12 +8576,12 @@ function App({onHome}) {
    if(char.ssCantrip&&!result.find(r=>r.spell===char.ssCantrip)) result.push({spell:char.ssCantrip,source:"SS"});
  }
  // Bard Magical Secrets — spells from any class
- if(char.charClass==="Bard"){
+ if(isCls(char,"Bard")){
    [char.bardMS1,char.bardMS2,char.bardMS14a,char.bardMS14b,char.bardMS18a,char.bardMS18b,char.bardEMSa,char.bardEMSb].forEach(sp=>{
      if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"Class"});
    });
    // Glamour: Mantle of Majesty grants Command as a free-cast BA (no slot)
-   if(char.bardCollege==="College of Glamour (Bard)"&&(char.level||1)>=6){
+   if(char.bardCollege==="College of Glamour (Bard)"&&clsLvl(char,"Bard")>=6){
      if(!result.find(r=>r.spell==="Command")) result.push({spell:"Command",source:"Class"});
    }
  }
@@ -9592,7 +9610,7 @@ function App({onHome}) {
  const isFail = roll===1&&!hasFeral;
  setSkillRoll({label:hasFeral?((scoutAmbushInit&&!hasFeralBarb?"🏹 ":"🐾 ")+"Initiative (Adv)"):"Initiative",roll,bonus:initMod,total,isCrit,isFail,sides:20,r1,r2,isAdv:hasFeral,isDis:false,thiefReflexes:(rogueLvlC>=17&&char.rogueArchetype==="Thief (Rogue)")});
  setCharSaving(p=>{
-   const isSuperiorBard=p.charClass==="Bard"&&(p.level||1)>=20&&(p.bardInspirationUsed||0)>=(Math.max(1,Math.floor(((p.abilities?.CHA||10)-10)/2)));
+   const isSuperiorBard=isCls(p,"Bard")&&(p.level||1)>=20&&(p.bardInspirationUsed||0)>=(Math.max(1,Math.floor(((p.abilities?.CHA||10)-10)/2)));
    const bmLvl=p.multiClassLevel>0?p.classLevel:p.level||1;
    const isRelentless=p.charClass==="Fighter"&&p.martialArchetype==="Battle Master (Fighter)"&&bmLvl>=15&&(p.battleMasterDiceUsed||0)>0&&(()=>{const diceMax=bmLvl>=15?5:4;return (diceMax-(p.battleMasterDiceUsed||0))<=0;})();
    const samLvl=p.multiClassLevel>0?p.classLevel:p.level||1;
@@ -9650,7 +9668,7 @@ function App({onHome}) {
                   const eagleFlyActive = eagleAttuned&&char.rageActive;
                   const hasMobileFeat = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Mobile");
                   const hasSquatNimble = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Squat Nimbleness");
-                  const hasBladeFlourishSpeed=char.charClass==="Bard"&&char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3;
+                  const hasBladeFlourishSpeed=isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3;
                   const monkEquippedArmor=(char.armorItems||[]).filter(i=>typeof i==="object"&&i.equipped&&i.name);
                   const monkLvlForSpeed=char.multiClassLevel>0?char.classLevel:char.level||1;
                   const monkMoveActive=char.charClass==="Monk"&&monkEquippedArmor.length===0&&monkLvlForSpeed>=2;
@@ -11123,11 +11141,11 @@ function App({onHome}) {
                                 <div style={{marginTop:4,display:"flex",flexDirection:"column",gap:3}}>
                                   <div className="ft-feature-row ft-feature-row-info">
                                     <span className="feat-badge feat-badge-info">Weapons</span>
-                                    <span className="ft-feature-name">{[...(cls.weaponProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3?["Martial"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3?["Scimitar"]:[]),...subclassGrantedProf.w].join(", ")||"None"}</span>
+                                    <span className="ft-feature-name">{[...(cls.weaponProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3?["Martial"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3?["Scimitar"]:[]),...subclassGrantedProf.w].join(", ")||"None"}</span>
                                   </div>
                                   <div className="ft-feature-row ft-feature-row-info">
                                     <span className="feat-badge feat-badge-info">Armor</span>
-                                    <span className="ft-feature-name">{[...(cls.armorProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3?["Medium","Shields"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3?["Medium"]:[]),...subclassGrantedProf.a].filter((x,i,arr)=>arr.indexOf(x)===i).join(", ")||"None"}</span>
+                                    <span className="ft-feature-name">{[...(cls.armorProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3?["Medium","Shields"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3?["Medium"]:[]),...subclassGrantedProf.a].filter((x,i,arr)=>arr.indexOf(x)===i).join(", ")||"None"}</span>
                                   </div>
                                   <div className="ft-feature-row ft-feature-row-info">
                                     <span className="feat-badge feat-badge-info">Tools</span>
@@ -11469,7 +11487,7 @@ function App({onHome}) {
  const key = `clf-${idx}`;
  const isOpen = openTrait(key);
  const isPrimalPath = feat==="Primal Path" && isCls(char,"Barbarian");
- const isBardSubclass = feat==="Bard College" && char.charClass==="Bard";
+ const isBardSubclass = feat==="Bard College" && isCls(char,"Bard");
  const pathEntry = isPrimalPath&&char.primalPath ? libEntries.find(e=>e.title===char.primalPath) : null;
  const isDivineDomain = feat==="Divine Domain" && char.charClass==="Cleric";
  const bardCollegeEntry = isBardSubclass&&char.bardCollege ? libEntries.find(e=>e.title===char.bardCollege) : null;
@@ -11513,7 +11531,7 @@ function App({onHome}) {
                                     if(clsLvl<18) return null;
                                     return <span style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>18TH</span>;
                                   })()}
-                                  {feat.toLowerCase().startsWith("bardic inspiration")&&char.charClass==="Bard"&&(()=>{
+                                  {feat.toLowerCase().startsWith("bardic inspiration")&&isCls(char,"Bard")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const upgrades=[{l:5,die:"d8",ord:"5th"},{l:10,die:"d10",ord:"10th"},{l:15,die:"d12",ord:"15th"}].filter(x=>clsLvl>=x.l);
                                     return upgrades.map(x=>(
@@ -11553,7 +11571,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Bardic Versatility"&&char.charClass==="Bard"&&(()=>{
+                                  {feat==="Bardic Versatility"&&isCls(char,"Bard")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:8,ord:"8th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -13618,7 +13636,7 @@ function App({onHome}) {
                                   {/* ===== END ROGUE FEATURES ===== */}
                                   {/* ===== END RANGER FEATURES ===== */}
                                   {/* Bardic Inspiration — pip tracker + NoteTags pills */}
-                                  {feat.startsWith("Bardic Inspiration")&&char.charClass==="Bard"&&(()=>{
+                                  {feat.startsWith("Bardic Inspiration")&&isCls(char,"Bard")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const die=lvl>=15?"d12":lvl>=10?"d10":lvl>=5?"d8":"d6";
                                     const dieSides=parseInt(die.slice(1));
@@ -13671,7 +13689,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Expertise (Bard) */}
-                                  {feat.startsWith("Expertise")&&char.charClass==="Bard"&&(()=>{
+                                  {feat.startsWith("Expertise")&&isCls(char,"Bard")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const maxChoices=lvl>=10?4:2;
                                     const currentExpertise=char.bardExpertise||[];
@@ -13728,7 +13746,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Bard College — College picker */}
-                                  {feat==="Bard College"&&char.charClass==="Bard"&&(()=>{
+                                  {feat==="Bard College"&&isCls(char,"Bard")&&(()=>{
                                     const colleges=libEntries.filter(function(e){return e.category==="Subclass"&&(e.tags||"").toLowerCase().includes("bard");}).sort(function(a,b){return a.title.localeCompare(b.title);});
                                     const collegeEntry=char.bardCollege?libEntries.find(function(e){return e.title===char.bardCollege;}):null;
                                     return(
@@ -13766,7 +13784,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Jack of All Trades */}
-                                  {feat==="Jack of All Trades"&&char.charClass==="Bard"&&(()=>{
+                                  {feat==="Jack of All Trades"&&isCls(char,"Bard")&&(()=>{
                                     return(
                                       <div style={{marginTop:8,display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}>
                                         <span>✨</span><span>Automatically applied to all non-proficient skills on the Core tab.</span>
@@ -13774,7 +13792,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Song of Rest */}
-                                  {feat==="Song of Rest"&&char.charClass==="Bard"&&(()=>{
+                                  {feat==="Song of Rest"&&isCls(char,"Bard")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const die=lvl>=17?"d12":lvl>=13?"d10":lvl>=9?"d8":"d6";
                                     const dieSides=parseInt(die.slice(1));
@@ -13791,7 +13809,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Countercharm */}
-                                  {feat==="Countercharm"&&char.charClass==="Bard"&&(()=>{
+                                  {feat==="Countercharm"&&isCls(char,"Bard")&&(()=>{
                                     return(
                                       <div style={{marginTop:2,display:"flex",flexDirection:"column",gap:6}}>
                                         <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5}}>Use your action to begin a musical performance or words of power. Until the end of your next turn, you and friendly creatures within 30 ft have advantage on saving throws against being frightened or charmed.</div>
@@ -13801,7 +13819,7 @@ function App({onHome}) {
                                   })()}
                                   {/* Font of Inspiration */}
                                   {/* Magical Secrets — all in one card */}
-                                  {feat==="Magical Secrets"&&char.charClass==="Bard"&&(()=>{
+                                  {feat==="Magical Secrets"&&isCls(char,"Bard")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const slotLevels=[0,1,1,2,2,3,3,4,4,5,5,5,6,6,7,7,8,8,9,9,9];
                                     const maxSpellLvl=slotLevels[Math.min(lvl,20)]||1;
@@ -13851,7 +13869,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Superior Inspiration */}
-                                  {feat==="Superior Inspiration"&&char.charClass==="Bard"&&(()=>{
+                                  {feat==="Superior Inspiration"&&isCls(char,"Bard")&&(()=>{
                                     return(
                                       <div style={{marginTop:8,display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}>
                                         <span>✨</span><span>Level 20 capstone — ensures you always enter combat with at least one Bardic Inspiration die.</span>
@@ -13912,7 +13930,7 @@ function App({onHome}) {
                                     </div>
                                   )}
                                   {/* Magical Inspiration (TCE) — informational only, small TCE tag */}
-                                  {feat==="Magical Inspiration"&&char.charClass==="Bard"&&(
+                                  {feat==="Magical Inspiration"&&isCls(char,"Bard")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative",minHeight:16}}>
                                     </div>
                                   )}
@@ -13926,7 +13944,7 @@ function App({onHome}) {
                                       </div>
                                     </div>
                                   )}
-                                  {feat==="Bardic Versatility"&&char.charClass==="Bard"&&(
+                                  {feat==="Bardic Versatility"&&isCls(char,"Bard")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,position:"relative"}}>
                                       <div style={{display:"flex",flexDirection:"column",gap:4,paddingLeft:10}}>
                                         <div style={{display:"flex",gap:6,fontSize:11,color:"var(--muted)"}}><span>•</span><span>Replace one of the skills you chose for the Expertise feature with one of your other skill proficiencies that isn't benefiting from Expertise.</span></div>
@@ -28498,23 +28516,23 @@ const FC=({label,minLvl,headerBadge,children})=>{
                 Spells cannot be cast while raging.
               </div>
             )}
-            {!cls?.spellcastingAbility && !isEK && alwaysKnownSpells.length===0
+            {!sClsObj?.spellcastingAbility && !isEK && alwaysKnownSpells.length===0
               ? <Empty icon="*" msg={char.charClass?`${char.charClass}s don't use a spell list.`:"Select a spellcasting class in the header."}/>
               : (<>
                   {/* Stats bar */}
                   {activeSpellAbility&&(
                   <Card>
                     <div className="spell-stats">
-                      <div className="ss-cell"><div className="ss-val">{activeSpellAbility}{activeSpellAbility&&<span style={{fontSize:12,fontWeight:600,color:"var(--accent)",marginLeft:3}}>{(()=>{const m=abilityMod(eff[activeSpellAbility]);return(m>=0?"+":"")+m;})()}</span>}</div><div className="ss-lbl">{(cls?.spellcastingAbility||isEK)?"Ability":"Racial Ability"}</div></div>
+                      <div className="ss-cell"><div className="ss-val">{activeSpellAbility}{activeSpellAbility&&<span style={{fontSize:12,fontWeight:600,color:"var(--accent)",marginLeft:3}}>{(()=>{const m=abilityMod(eff[activeSpellAbility]);return(m>=0?"+":"")+m;})()}</span>}</div><div className="ss-lbl">{(sClsObj?.spellcastingAbility||isEK)?"Ability":"Racial Ability"}</div></div>
                       <div className="ss-divider"/>
                       <div className="ss-cell"><div className="ss-val">{fmt(spellMod)}</div><div className="ss-lbl">Atk Bonus</div></div>
                       <div className="ss-divider"/>
                       <div className="ss-cell"><div className="ss-val">{spellDC}</div><div className="ss-lbl">Save DC</div></div>
                       <div className="ss-divider"/>
                       <div className="ss-cell">{(()=>{
-                        const _skt=CLASSES[char.charClass]?.spellsKnownTable;
-                        const _sm=_skt?(_skt[Math.min(char.level,20)-1]||_skt[0]):null;
-                        const _sk=(char.spellsKnown||[]).filter(x=>!CLASSES[char.charClass]?.spells?.cantrips?.includes(x)).length;
+                        const _skt=CLASSES[sCls]?.spellsKnownTable;
+                        const _sm=_skt?(_skt[Math.min(sLvl,20)-1]||_skt[0]):null;
+                        const _sk=(char.spellsKnown||[]).filter(x=>!CLASSES[sCls]?.spells?.cantrips?.includes(x)).length;
                         const val=_sm?`${_sk}/${_sm}`:(Array.isArray(char.spellsKnown)?char.spellsKnown.length:0);
                         return<><div className="ss-val" style={{color:_sm&&_sk>=_sm?"#f87171":undefined}}>{val}</div><div className="ss-lbl">Known</div></>;
                       })()}</div>
@@ -28824,11 +28842,11 @@ const FC=({label,minLvl,headerBadge,children})=>{
 
                   {/* Spells Known card — all spellcasting classes */}
                   {(()=>{
-                    const _cp=CLASSES[char.charClass]?.cantripKnown;
-                    const _skt=CLASSES[char.charClass]?.spellsKnownTable;
-                    const _prepFormula=CLASSES[char.charClass]?.preparedFormula;
+                    const _cp=CLASSES[sCls]?.cantripKnown;
+                    const _skt=CLASSES[sCls]?.spellsKnownTable;
+                    const _prepFormula=CLASSES[sCls]?.preparedFormula;
                     if(!_cp&&!_skt&&!_prepFormula) return null;
-                    const cantrips=CLASSES[char.charClass]?.spells?.cantrips||[];
+                    const cantrips=CLASSES[sCls]?.spells?.cantrips||[];
                     const allKnown=(char.spellsKnown||[]).filter(n=>!(n==="Mage Hand"&&alwaysKnownSpells.some(a=>a.spell==="Mage Hand"))).slice().sort((a,b)=>{
                       const la=cantrips.includes(a)?0:(SPELL_DATA[a]?.level||99);
                       const lb=cantrips.includes(b)?0:(SPELL_DATA[b]?.level||99);
@@ -28836,18 +28854,18 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     });
                     if(allKnown.length===0) return null;
                     const _sm=(()=>{
-                      if(_skt) return _skt[Math.min(char.level,20)-1]||_skt[0];
+                      if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
                       if(_prepFormula){
                         const ablKey=_prepFormula.split("+")[0];
                         const ablScore=(char.abilities||{})[ablKey]||10;
                         const ablMod=Math.floor((ablScore-10)/2);
-                        const lvlPart=_prepFormula.includes("halfLevel")?Math.floor((char.level||1)/2):(char.level||1);
+                        const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;
                         return Math.max(1,ablMod+lvlPart);
                       }
                       return null;
                     })();
                     const _prepLabel=_prepFormula?(_prepFormula.includes("halfLevel")?_prepFormula.split("+")[0]+" mod + ½ level":_prepFormula.replace("+"," mod + ")+" level"):null;
-                    const _cm=_cp?(_cp[Math.min(char.level,20)-1]||_cp[0]):null;
+                    const _cm=_cp?(_cp[Math.min(sLvl,20)-1]||_cp[0]):null;
                     const knownCantrips=allKnown.filter(s=>cantrips.includes(s));
                     const knownSpells=allKnown.filter(s=>!cantrips.includes(s));
                     // Divine Domain spells are always prepared and don't count against the Cleric's prepared spell limit
@@ -28889,9 +28907,9 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                         <span><b style={{color:"var(--text)"}}>Components:</b> {sd3.comp}</span>
                                         <span><b style={{color:"var(--text)"}}>Duration:</b> {sd3.dur}{sd3.dur&&sd3.dur.toLowerCase().includes("concentration")&&<span style={{marginLeft:6,fontSize:9,fontWeight:800,color:"#f59e0b",background:"rgba(245,158,11,0.1)",border:"1px solid rgba(245,158,11,0.3)",borderRadius:3,padding:"1px 4px"}}>C</span>}</span>
                                       </div>
-                                      <div style={{color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sd3.desc}{warRepelNote(sd3)}{wizImprovedAbj(sd3)}</div>{sd3.level>0&&!sd3.dmg&&!sd3.dmgScale&&!((CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6)&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)"}}>{((slots[sd3.level-1]||0)-((char.spellSlotsUsed||[])[sd3.level-1]||0))} slots left</span><button onClick={e=>{e.stopPropagation();doUseSpell(s,sd3);}} style={{fontSize:11,fontWeight:700,padding:"2px 10px",borderRadius:5,background:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button></div>}{psionicCastBox(s,sd3)}{sd3.level>=6&&(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(124,58,237,0.07)",borderRadius:7,border:"1px solid rgba(124,58,237,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#7c3aed"}}>🔮 Mystic Arcanum</span><span style={{fontSize:10,color:"var(--muted)"}}>Level {sd3.level} • 1/Long Rest</span></div><button onClick={e=>{e.stopPropagation();const _lk="lvl"+sd3.level;const _ma={...(char.mysticArcanum||{})};if(!_ma[_lk]){_ma[_lk]=true;setCharSaving(p=>({...p,mysticArcanum:_ma}));setSpellPopup(null);}}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--input)":"rgba(124,58,237,0.15)",border:"1px solid "+((char.mysticArcanum||{})["lvl"+sd3.level]?"var(--border)":"rgba(124,58,237,0.4)"),color:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--muted)":"#7c3aed",cursor:(char.mysticArcanum||{})["lvl"+sd3.level]?"not-allowed":"pointer",opacity:(char.mysticArcanum||{})["lvl"+sd3.level]?0.5:1,fontFamily:"inherit"}}>{(char.mysticArcanum||{})["lvl"+sd3.level]?"Used (LR)":"Cast"}</button></div>}{s==="Guiding Bolt"&&char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&(()=>{const gbUsed=char.druidGuidingBoltUsed||0;const gbLeft=Math.max(0,pb-gbUsed);return(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(250,204,21,0.07)",borderRadius:7,border:"1px solid rgba(250,204,21,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#eab308"}}>✨ Star Map</span><span style={{fontSize:10,color:"var(--muted)"}}>Free cast, no slot · {gbLeft}/{pb} left · resets on Long Rest</span></div><button disabled={gbLeft<=0} onClick={e=>{e.stopPropagation();if(gbLeft<=0)return;setCharSaving(p=>({...p,druidGuidingBoltUsed:(p.druidGuidingBoltUsed||0)+1}));doSpellRoll(s,sd3,true);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:gbLeft>0?"rgba(250,204,21,0.15)":"var(--input)",border:"1px solid "+(gbLeft>0?"rgba(250,204,21,0.4)":"var(--border)"),color:gbLeft>0?"#eab308":"var(--muted)",cursor:gbLeft>0?"pointer":"not-allowed",opacity:gbLeft>0?1:0.5,fontFamily:"inherit"}}>{gbLeft>0?"🎲 Cast Free":"None left (LR)"}</button></div>);})()}<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:".06em",color:(SPELL_SRC[s]==="XGE")?"#0891b2":(SPELL_SRC[s]==="TCE")?"#7c3aed":"#b45309",background:(SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.1)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.1)":"rgba(180,83,9,0.1)",border:"1px solid "+((SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.3)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.3)":"rgba(180,83,9,0.3)"),borderRadius:4,padding:"1px 6px"}}>📖 {SPELL_SRC[s]||"PHB"}</span></div>
+                                      <div style={{color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sd3.desc}{warRepelNote(sd3)}{wizImprovedAbj(sd3)}</div>{sd3.level>0&&!sd3.dmg&&!sd3.dmgScale&&!((CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6)&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)"}}>{((slots[sd3.level-1]||0)-((char.spellSlotsUsed||[])[sd3.level-1]||0))} slots left</span><button onClick={e=>{e.stopPropagation();doUseSpell(s,sd3);}} style={{fontSize:11,fontWeight:700,padding:"2px 10px",borderRadius:5,background:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button></div>}{psionicCastBox(s,sd3)}{sd3.level>=6&&(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(124,58,237,0.07)",borderRadius:7,border:"1px solid rgba(124,58,237,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#7c3aed"}}>🔮 Mystic Arcanum</span><span style={{fontSize:10,color:"var(--muted)"}}>Level {sd3.level} • 1/Long Rest</span></div><button onClick={e=>{e.stopPropagation();const _lk="lvl"+sd3.level;const _ma={...(char.mysticArcanum||{})};if(!_ma[_lk]){_ma[_lk]=true;setCharSaving(p=>({...p,mysticArcanum:_ma}));setSpellPopup(null);}}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--input)":"rgba(124,58,237,0.15)",border:"1px solid "+((char.mysticArcanum||{})["lvl"+sd3.level]?"var(--border)":"rgba(124,58,237,0.4)"),color:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--muted)":"#7c3aed",cursor:(char.mysticArcanum||{})["lvl"+sd3.level]?"not-allowed":"pointer",opacity:(char.mysticArcanum||{})["lvl"+sd3.level]?0.5:1,fontFamily:"inherit"}}>{(char.mysticArcanum||{})["lvl"+sd3.level]?"Used (LR)":"Cast"}</button></div>}{s==="Guiding Bolt"&&char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&(()=>{const gbUsed=char.druidGuidingBoltUsed||0;const gbLeft=Math.max(0,pb-gbUsed);return(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(250,204,21,0.07)",borderRadius:7,border:"1px solid rgba(250,204,21,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#eab308"}}>✨ Star Map</span><span style={{fontSize:10,color:"var(--muted)"}}>Free cast, no slot · {gbLeft}/{pb} left · resets on Long Rest</span></div><button disabled={gbLeft<=0} onClick={e=>{e.stopPropagation();if(gbLeft<=0)return;setCharSaving(p=>({...p,druidGuidingBoltUsed:(p.druidGuidingBoltUsed||0)+1}));doSpellRoll(s,sd3,true);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:gbLeft>0?"rgba(250,204,21,0.15)":"var(--input)",border:"1px solid "+(gbLeft>0?"rgba(250,204,21,0.4)":"var(--border)"),color:gbLeft>0?"#eab308":"var(--muted)",cursor:gbLeft>0?"pointer":"not-allowed",opacity:gbLeft>0?1:0.5,fontFamily:"inherit"}}>{gbLeft>0?"🎲 Cast Free":"None left (LR)"}</button></div>);})()}<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:".06em",color:(SPELL_SRC[s]==="XGE")?"#0891b2":(SPELL_SRC[s]==="TCE")?"#7c3aed":"#b45309",background:(SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.1)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.1)":"rgba(180,83,9,0.1)",border:"1px solid "+((SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.3)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.3)":"rgba(180,83,9,0.3)"),borderRadius:4,padding:"1px 6px"}}>📖 {SPELL_SRC[s]||"PHB"}</span></div>
                                       {(sd3.atkType==="melee"||sd3.atkType==="ranged")&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>Attack</span><span style={{fontSize:12,color:"var(--muted)"}}>{sd3.atkType==="melee"?"Melee Spell Atk":"Ranged Spell Atk"}</span><button onClick={e=>{e.stopPropagation();doSpellAtk(s,spellMod);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲 d20</button></div>{spellAtkRoll[s]&&(<div style={{marginTop:6,display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:spellAtkRoll[s].crit?"rgba(34,197,94,0.1)":spellAtkRoll[s].miss?"rgba(239,68,68,0.08)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:23,fontWeight:900,color:spellAtkRoll[s].crit?"var(--green)":spellAtkRoll[s].miss?"var(--red)":"var(--accent)"}}>{spellAtkRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>d20:{spellAtkRoll[s].d20} + {spellMod||0}</span>{spellAtkRoll[s].crit&&<span style={{fontSize:11,fontWeight:800,color:"var(--green)"}}>CRIT!</span>}{spellAtkRoll[s].miss&&<span style={{fontSize:11,fontWeight:800,color:"var(--red)"}}>MISS</span>}</div>)}</div>)}
-                                      {sd3.dmg&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>{sd3.atkType==="heal"?"Heal":"Roll"}</span><span style={{fontFamily:"'DM Mono',monospace",fontSize:13,fontWeight:700,color:"var(--text)"}}>{sd3.cantripDie?(((char.level||1)>=17?4:(char.level||1)>=11?3:(char.level||1)>=5?2:1)+sd3.cantripDie):(sd3.dmgScale&&!sd3.cantripDie?getScaledDice(sd3.dmg,sd3.dmgScale,sd3.scaleBase,spellSlotSel[s]||(sd3.scaleBase||sd3.level||1),sd3.scaleStep):sd3.dmg)}{sd3.atkType==="heal"?"+"+((spellMod||0)+discipleOfLifeBonus(sd3,spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))):(cantripDisplayBonus(sd3)?"+"+cantripDisplayBonus(sd3):"")}</span><span style={{fontSize:11,color:"var(--muted)"}}>· {(char.wizAwakTypes||{})[s]&&wizScribeOn()?(char.wizAwakTypes[s]+" (Awakened Spellbook)"):sd3.dmgType}</span>{(()=>{if(!sd3.dmg||sd3.atkType==="heal"||!(sd3.level>=1)||!wizScribeOn())return null;const slA=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const opts=awTypesFor(s,slA);if(!opts.length)return null;return <select value={(char.wizAwakTypes||{})[s]||""} onClick={e=>e.stopPropagation()} onChange={e=>{const v=e.target.value;setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[s]:v}}));}} style={{padding:"1px 4px",borderRadius:6,background:"var(--card)",border:"1px solid rgba(var(--accent-rgb),0.4)",color:"var(--accent)",fontSize:11,cursor:"pointer",fontFamily:"inherit",maxWidth:130}}><option value="">Awakened Spellbook</option>{opts.map(t=><option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}</select>;})()}{sd3.atkType&&<span style={{fontSize:10,fontWeight:700,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.2)"),borderRadius:3,padding:"1px 4px"}}>{sd3.atkType==="ranged"?"Ranged Atk":sd3.atkType==="melee"?"Melee Atk":sd3.atkType==="save"?(sd3.saveAbl||"")+" Save":sd3.atkType==="heal"?"Healing":"Auto"}</span>}{(sd3.dmgScale&&!sd3.cantripDie)&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginBottom:4,marginTop:4,paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||1)&&lv<=(maxSlot||9)).map(lv=><button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>)}</div>)}<button onClick={e=>{e.stopPropagation();const _sli=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const _isMA=(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6;if(!_isMA&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[_sli-1]||0)>=(slots[_sli-1]||0))return;doSpellRoll(s,sd3);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:(!(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:(!(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.25)"),color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontFamily:"inherit"}}>🎲 Roll</button></div>{sd3.dmgScale&&!sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>+{sd3.dmgScale} per {sd3.scaleStep&&sd3.scaleStep>1?sd3.scaleStep+" slot levels":"level"} above {sd3.scaleBase||1}</div>}{sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>Scales with character level (5/11/17)</div>}{sd3.upcastNote&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>📦 {sd3.upcastNote}</div>}{sd3.upcastSlots&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginTop:6,marginBottom:2,alignItems:"center",paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||sd3.level||1)&&lv<=(maxSlot||9)).map(lv=>(<button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>))}<button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const si=sl-1;const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=sus[si]||0;if(us<(slots[si]||0)){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(slots[si]||0,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));wizWardRegen(sd3,sl);wizBenignRegen(sd3,sl);wizExpertDiv(sd3,sl);wizRaiseOffer(s,sd3,sl);setSpellPopup(null);}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",fontFamily:"inherit"}}>Cast</button></div>)}{spellRoll[s]&&<div style={{marginTop:6,display:"flex",flexDirection:"column",gap:4}}><div style={{display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:23,fontWeight:900,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)"}}>{sd3.atkType==="heal"?(spellRoll[s].total+(spellMod||0)):spellRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>{spellRoll[s].breakdown}{spellRoll[s].awType?" · "+spellRoll[s].awType+" (Awakened Spellbook)":""}{sd3.atkType==="heal"?" + "+(spellMod||0)+" (spell mod)":""}</span>{blessedHealerBonus(sd3,spellRoll[s]?.slot)>0&&<span style={{fontSize:11,color:"var(--green)",fontWeight:700,marginLeft:6}}>❤ +{blessedHealerBonus(sd3,spellRoll[s].slot)} to you (Blessed Healer)</span>}{spellRoll[s].dice&&spellRoll[s].dice!==sd3.dmg&&<span style={{fontSize:10,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontWeight:700,marginLeft:4}}>({spellRoll[s].dice} @ slot {spellRoll[s].slot})</span>}</div>{sd3.atkType==="save"&&!(sd3.saveAbl&&typeof spellDC!=="undefined"&&spellDC!=null)&&(sd3.desc||"").toLowerCase().includes("half")&&<div style={{display:"flex",gap:8,fontSize:11}}><span style={{color:"var(--muted)"}}>Fail: <b style={{color:"var(--accent)"}}>{spellRoll[s].total}</b></span><span style={{color:"var(--subtle)"}}>·</span><span style={{color:"var(--muted)"}}>Success (half): <b>{Math.floor(spellRoll[s].total/2)}</b></span></div>}</div>}{sd3.dmg2&&<div style={{display:"flex",alignItems:"center",gap:6,marginTop:6,paddingTop:6,borderTop:"1px solid var(--divider)",flexWrap:"wrap"}}><span style={{fontSize:10,fontWeight:700,color:"var(--muted)",flexShrink:0}}>{sd3.dmg2Label||"+"}</span><span style={{fontFamily:"'DM Mono',monospace",fontSize:12,fontWeight:700,color:"var(--accent)",flexShrink:0}}>{sd3.dmg2}</span><span style={{fontSize:10,color:"var(--muted)",flexShrink:0}}>· {sd3.dmg2Type}</span><button onClick={e=>{e.stopPropagation();const m=sd3.dmg2.match(/(\d+)d(\d+)/);if(!m)return;const rolls=Array.from({length:Number(m[1])},()=>Math.floor(Math.random()*Number(m[2]))+1);const total=rolls.reduce((a,r)=>a+r,0);setSpellRoll(p=>({...p,[s+"_dmg2"]:{total,breakdown:rolls.join("+")}}));}} style={{marginLeft:"auto",padding:"2px 8px",borderRadius:5,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲</button>{spellRoll[s+"_dmg2"]&&<span style={{fontFamily:"'DM Mono',monospace",fontSize:15,fontWeight:900,color:"var(--accent)"}}>={spellRoll[s+"_dmg2"].total}</span>}</div>}</div>)}
+                                      {sd3.dmg&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>{sd3.atkType==="heal"?"Heal":"Roll"}</span><span style={{fontFamily:"'DM Mono',monospace",fontSize:13,fontWeight:700,color:"var(--text)"}}>{sd3.cantripDie?(((char.level||1)>=17?4:(char.level||1)>=11?3:(char.level||1)>=5?2:1)+sd3.cantripDie):(sd3.dmgScale&&!sd3.cantripDie?getScaledDice(sd3.dmg,sd3.dmgScale,sd3.scaleBase,spellSlotSel[s]||(sd3.scaleBase||sd3.level||1),sd3.scaleStep):sd3.dmg)}{sd3.atkType==="heal"?"+"+((spellMod||0)+discipleOfLifeBonus(sd3,spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))):(cantripDisplayBonus(sd3)?"+"+cantripDisplayBonus(sd3):"")}</span><span style={{fontSize:11,color:"var(--muted)"}}>· {(char.wizAwakTypes||{})[s]&&wizScribeOn()?(char.wizAwakTypes[s]+" (Awakened Spellbook)"):sd3.dmgType}</span>{(()=>{if(!sd3.dmg||sd3.atkType==="heal"||!(sd3.level>=1)||!wizScribeOn())return null;const slA=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const opts=awTypesFor(s,slA);if(!opts.length)return null;return <select value={(char.wizAwakTypes||{})[s]||""} onClick={e=>e.stopPropagation()} onChange={e=>{const v=e.target.value;setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[s]:v}}));}} style={{padding:"1px 4px",borderRadius:6,background:"var(--card)",border:"1px solid rgba(var(--accent-rgb),0.4)",color:"var(--accent)",fontSize:11,cursor:"pointer",fontFamily:"inherit",maxWidth:130}}><option value="">Awakened Spellbook</option>{opts.map(t=><option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}</select>;})()}{sd3.atkType&&<span style={{fontSize:10,fontWeight:700,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.2)"),borderRadius:3,padding:"1px 4px"}}>{sd3.atkType==="ranged"?"Ranged Atk":sd3.atkType==="melee"?"Melee Atk":sd3.atkType==="save"?(sd3.saveAbl||"")+" Save":sd3.atkType==="heal"?"Healing":"Auto"}</span>}{(sd3.dmgScale&&!sd3.cantripDie)&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginBottom:4,marginTop:4,paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||1)&&lv<=(maxSlot||9)).map(lv=><button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>)}</div>)}<button onClick={e=>{e.stopPropagation();const _sli=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const _isMA=(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6;if(!_isMA&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[_sli-1]||0)>=(slots[_sli-1]||0))return;doSpellRoll(s,sd3);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:(!(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:(!(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.25)"),color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontFamily:"inherit"}}>🎲 Roll</button></div>{sd3.dmgScale&&!sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>+{sd3.dmgScale} per {sd3.scaleStep&&sd3.scaleStep>1?sd3.scaleStep+" slot levels":"level"} above {sd3.scaleBase||1}</div>}{sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>Scales with character level (5/11/17)</div>}{sd3.upcastNote&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>📦 {sd3.upcastNote}</div>}{sd3.upcastSlots&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginTop:6,marginBottom:2,alignItems:"center",paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||sd3.level||1)&&lv<=(maxSlot||9)).map(lv=>(<button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>))}<button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const si=sl-1;const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=sus[si]||0;if(us<(slots[si]||0)){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(slots[si]||0,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));wizWardRegen(sd3,sl);wizBenignRegen(sd3,sl);wizExpertDiv(sd3,sl);wizRaiseOffer(s,sd3,sl);setSpellPopup(null);}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",fontFamily:"inherit"}}>Cast</button></div>)}{spellRoll[s]&&<div style={{marginTop:6,display:"flex",flexDirection:"column",gap:4}}><div style={{display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:23,fontWeight:900,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)"}}>{sd3.atkType==="heal"?(spellRoll[s].total+(spellMod||0)):spellRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>{spellRoll[s].breakdown}{spellRoll[s].awType?" · "+spellRoll[s].awType+" (Awakened Spellbook)":""}{sd3.atkType==="heal"?" + "+(spellMod||0)+" (spell mod)":""}</span>{blessedHealerBonus(sd3,spellRoll[s]?.slot)>0&&<span style={{fontSize:11,color:"var(--green)",fontWeight:700,marginLeft:6}}>❤ +{blessedHealerBonus(sd3,spellRoll[s].slot)} to you (Blessed Healer)</span>}{spellRoll[s].dice&&spellRoll[s].dice!==sd3.dmg&&<span style={{fontSize:10,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontWeight:700,marginLeft:4}}>({spellRoll[s].dice} @ slot {spellRoll[s].slot})</span>}</div>{sd3.atkType==="save"&&!(sd3.saveAbl&&typeof spellDC!=="undefined"&&spellDC!=null)&&(sd3.desc||"").toLowerCase().includes("half")&&<div style={{display:"flex",gap:8,fontSize:11}}><span style={{color:"var(--muted)"}}>Fail: <b style={{color:"var(--accent)"}}>{spellRoll[s].total}</b></span><span style={{color:"var(--subtle)"}}>·</span><span style={{color:"var(--muted)"}}>Success (half): <b>{Math.floor(spellRoll[s].total/2)}</b></span></div>}</div>}{sd3.dmg2&&<div style={{display:"flex",alignItems:"center",gap:6,marginTop:6,paddingTop:6,borderTop:"1px solid var(--divider)",flexWrap:"wrap"}}><span style={{fontSize:10,fontWeight:700,color:"var(--muted)",flexShrink:0}}>{sd3.dmg2Label||"+"}</span><span style={{fontFamily:"'DM Mono',monospace",fontSize:12,fontWeight:700,color:"var(--accent)",flexShrink:0}}>{sd3.dmg2}</span><span style={{fontSize:10,color:"var(--muted)",flexShrink:0}}>· {sd3.dmg2Type}</span><button onClick={e=>{e.stopPropagation();const m=sd3.dmg2.match(/(\d+)d(\d+)/);if(!m)return;const rolls=Array.from({length:Number(m[1])},()=>Math.floor(Math.random()*Number(m[2]))+1);const total=rolls.reduce((a,r)=>a+r,0);setSpellRoll(p=>({...p,[s+"_dmg2"]:{total,breakdown:rolls.join("+")}}));}} style={{marginLeft:"auto",padding:"2px 8px",borderRadius:5,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲</button>{spellRoll[s+"_dmg2"]&&<span style={{fontFamily:"'DM Mono',monospace",fontSize:15,fontWeight:900,color:"var(--accent)"}}>={spellRoll[s+"_dmg2"].total}</span>}</div>}</div>)}
                                       {spSaveRow(sd3,s)}
                                       {(!sd3.dmg&&(sd3.dmgScale||sd3.upcastSlots))&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>Upcast</span>{sd3.atkType&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:3,padding:"1px 4px"}}>{sd3.atkType==="save"?(sd3.saveAbl||"")+" Save":"Auto"}</span>}</div><div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginTop:6,marginBottom:4,paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||1)&&lv<=(maxSlot||9)).map(lv=>(<button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>))}<button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const si=sl-1;const tot=(slots[si]||0);const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=(sus[si]||0);if(us<tot){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(tot,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));wizWardRegen(sd3,sl);wizBenignRegen(sd3,sl);wizExpertDiv(sd3,sl);wizRaiseOffer(s,sd3,sl);setSpellPopup(null);}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",fontFamily:"inherit"}}>Cast</button></div>{sd3.upcastNote?<div style={{fontSize:11,color:"var(--subtle)",marginTop:2}}>📦 {sd3.upcastNote}</div>:<div style={{fontSize:11,color:"var(--subtle)",marginTop:2}}>+{sd3.dmgScale} per {sd3.scaleStep&&sd3.scaleStep>1?sd3.scaleStep+" slot levels":"level"} above {sd3.scaleBase||1}{(spellSlotSel[s]&&spellSlotSel[s]>(sd3.scaleBase||1))&&<span style={{marginLeft:8,fontWeight:700,color:"var(--accent)"}}>{" → +"+(spellSlotSel[s]-(sd3.scaleBase||1))+" "+sd3.dmgScale+" (slot "+spellSlotSel[s]+")"}</span>}</div>}</div>)}
                                       {sd3.variants&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{fontSize:11,fontWeight:700,color:"var(--muted)",marginBottom:6,letterSpacing:".05em",textTransform:"uppercase"}}>Choose Effect</div><select value={enhanceAbilityOpt} onChange={e=>setEnhanceAbilityOpt(e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid var(--accent)",color:"var(--text)",fontSize:12,cursor:"pointer",fontFamily:"inherit",marginBottom:6}}><option value="">-- Select --</option>{sd3.variants.map((v,vi)=><option key={vi} value={v.name}>{v.name}</option>)}</select>{enhanceAbilityOpt&&(()=>{const v=sd3.variants.find(x=>x.name===enhanceAbilityOpt);if(!v)return null;return(<div style={{padding:"8px 10px",background:"rgba(var(--accent-rgb),0.06)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:8,display:"flex",flexDirection:"column",gap:6}}><div style={{fontSize:12,color:"var(--muted)"}}>{v.bonus}</div>{v.dmg&&<div style={{display:"flex",alignItems:"center",gap:6}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:13,fontWeight:700,color:"var(--green)"}}>{v.dmg}</span><span style={{fontSize:12,color:"var(--muted)"}}>· {v.dmgType}</span><button onClick={e=>{e.stopPropagation();const m=v.dmg.match(/(\d+)d(\d+)/);if(!m)return;const rolls=Array.from({length:Number(m[1])},()=>Math.floor(Math.random()*Number(m[2]))+1);const total=rolls.reduce((a,r)=>a+r,0);setSpellRoll(p=>({...p,[s]:{total,breakdown:rolls.join("+"),dice:v.dmg}}));if(sd3.level>0){const _si=(sd3.level)-1;const _sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const _us=_sus[_si]||0;if(_us<(slots[_si]||0)){const _nu=[..._sus];while(_nu.length<=_si)_nu.push(0);_nu[_si]=Math.min(slots[_si]||0,_us+1);setCharSaving(p=>({...p,spellSlotsUsed:_nu}));}}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}}>🎲 Roll</button></div>}{spellRoll[s]&&v.dmg&&<div style={{display:"flex",alignItems:"baseline",gap:6,padding:"5px 8px",background:"rgba(34,197,94,0.08)",borderRadius:6}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:21,fontWeight:900,color:"var(--green)"}}>{spellRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>{spellRoll[s].breakdown}{spellRoll[s].awType?" · "+spellRoll[s].awType+" (Awakened Spellbook)":""}</span><span style={{fontSize:11,color:"var(--green)",fontWeight:700}}>{v.dmgType}</span></div>}</div>);})()}</div>)}
@@ -28936,7 +28954,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                   )}
 
                   {/* Spell level tabs and available list — hide for non-casters */}
-                  {(cls?.spellcastingAbility||isEK)&&(<>
+                  {(sClsObj?.spellcastingAbility||isEK)&&(<>
                   {char.wizDeflectLock&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"6px 10px",marginBottom:8,borderRadius:8,border:"1px solid rgba(245,158,11,0.4)",background:"rgba(245,158,11,0.08)",fontSize:12,fontWeight:700,color:"var(--amber)"}}>
                     <span>Arcane Deflection — cantrips only until the end of your next turn</span>
                     <button onClick={()=>setCharSaving(p=>({...p,wizDeflect:"",wizDeflectLock:false}))} style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",padding:0,fontFamily:"inherit"}}>↺ End</button>
@@ -28992,16 +29010,16 @@ const FC=({label,minLvl,headerBadge,children})=>{
 
                   {(spellView==="cantrips"||spQ.trim())&&availSpells.cantrips&&(<>
 {(()=>{
-  const _cp=CLASSES[char.charClass]?.cantripKnown;
-  const _m=_cp?(_cp[Math.min(char.level,20)-1]||_cp[0]):null;
+  const _cp=CLASSES[sCls]?.cantripKnown;
+  const _m=_cp?(_cp[Math.min(sLvl,20)-1]||_cp[0]):null;
   if(!_m) return null;
   const _k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips.includes(x)).length;
   const _r=char.racialCantrip?1:0;
-  const _skt=CLASSES[char.charClass]?.spellsKnownTable;
-  const _prepFormula=CLASSES[char.charClass]?.preparedFormula;
+  const _skt=CLASSES[sCls]?.spellsKnownTable;
+  const _prepFormula=CLASSES[sCls]?.preparedFormula;
   const _sm=(()=>{
-    if(_skt) return _skt[Math.min(char.level,20)-1]||_skt[0];
-    if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor((char.level||1)/2):(char.level||1);return Math.max(1,ablMod+lvlPart);}
+    if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
+    if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;return Math.max(1,ablMod+lvlPart);}
     return null;
   })();
   const _sk=(char.spellsKnown||[]).filter(x=>!availSpells.cantrips?.includes(x)&&!((char.charClass==="Cleric"||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
@@ -29025,9 +29043,9 @@ const FC=({label,minLvl,headerBadge,children})=>{
  if(spFilter.range){if(spFilter.range==="ranged"){if(!sd2?.range||!/\d+\s*ft/i.test(sd2.range))return null;}else if(sd2?.range!==spFilter.range)return null;}
  if(spFilter.dmgType&&sd2?.dmgType!==spFilter.dmgType) return null;
  return (
-                          <div key={s} style={{position:"relative",opacity:(()=>{const _cp=CLASSES[char.charClass]?.cantripKnown,_m=_cp?(_cp[Math.min(char.level,20)-1]||_cp[0]):null,_k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips?.includes(x)).length,_r=char.racialCantrip?1:0;return(_m&&!isKnown&&!isRacial&&(_k-_r)>=_m)?0.35:1;})()}}
+                          <div key={s} style={{position:"relative",opacity:(()=>{const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_cp[Math.min(sLvl,20)-1]||_cp[0]):null,_k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips?.includes(x)).length,_r=char.racialCantrip?1:0;return(_m&&!isKnown&&!isRacial&&(_k-_r)>=_m)?0.35:1;})()}}
 data-school={sd2?.school||""} className={`sp-item ${isKnown?"sp-on":""} ${isRacial?"sp-item-racial":""}`}
-onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown,_m=_cp?(_cp[Math.min(char.level,20)-1]||_cp[0]):null,_k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips?.includes(x)).length,_r=char.racialCantrip?1:0;if(_m&&!isKnown&&!isRacial&&(_k-_r)>=_m)return;tog("spellsKnown",s);}}>
+onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_cp[Math.min(sLvl,20)-1]||_cp[0]):null,_k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips?.includes(x)).length,_r=char.racialCantrip?1:0;if(_m&&!isKnown&&!isRacial&&(_k-_r)>=_m)return;tog("spellsKnown",s);}}>
                             <div className={`sp-dot ${isRacial?"sp-dot-racial":""}`}/>
                             <FitText>{s}</FitText>
                             {isRacial&&<span className="sp-racial-tag">racial</span>}
@@ -29154,14 +29172,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                   {(spellView!=="cantrips"||spQ.trim())&&(()=>{
  const lvl = Number(spellView.replace("level",""));
  const spells = spQ.trim()?spellLvls.flatMap(l=>availSpells[l]||[]):(availSpells[lvl]||[]);
- const _skt=CLASSES[char.charClass]?.spellsKnownTable;
- const _prepFormula=CLASSES[char.charClass]?.preparedFormula;
+ const _skt=CLASSES[sCls]?.spellsKnownTable;
+ const _prepFormula=CLASSES[sCls]?.preparedFormula;
  const _sm=(()=>{
-   if(_skt) return _skt[Math.min(char.level,20)-1]||_skt[0];
-   if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor((char.level||1)/2):(char.level||1);return Math.max(1,ablMod+lvlPart);}
+   if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
+   if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;return Math.max(1,ablMod+lvlPart);}
    return null;
  })();
- const _sk=(char.spellsKnown||[]).filter(x=>!CLASSES[char.charClass]?.spells?.cantrips?.includes(x)&&!((char.charClass==="Cleric"||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
+ const _sk=(char.spellsKnown||[]).filter(x=>!CLASSES[sCls]?.spells?.cantrips?.includes(x)&&!((char.charClass==="Cleric"||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
  const _label=_prepFormula?"Prepared":_skt?"Known":null;
  return (
                       <>
@@ -29179,7 +29197,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const isKnown = (char.spellsKnown||[]).includes(s);
  const _wizB=char.charClass==="Wizard"&&!(CLASSES.Wizard?.spells?.cantrips||[]).includes(s); const _wBook=Array.isArray(char.wizSpellbook)?char.wizSpellbook:[]; const _wBM=_wizB; const _wIn=_wBook.includes(s); const _wBlocked=char.charClass==="Wizard"&&(Array.isArray(char.wizLostBook)?char.wizLostBook:[]).some(l=>l.n===s);
  const sd3=SPELL_DATA[s];
- const isMysticArcanum = (CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock") && sd3?.level>=6;
+ const isMysticArcanum = (CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock") && sd3?.level>=6;
  const maUsed = isMysticArcanum && (char.mysticArcanum||{})["lvl"+(sd3?.level||0)];
  if(spQ&&!s.toLowerCase().includes(spQ.trim().toLowerCase())) return null;
  if(spFilter.school&&sd3?.school!==spFilter.school) return null;
@@ -29215,7 +29233,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                       <span><b style={{color:"var(--text)"}}>Components:</b> {sd3.comp}</span>
                                       <span><b style={{color:"var(--text)"}}>Duration:</b> {sd3.dur}</span>
                                     </div>
-                                    <div style={{color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sd3.desc}{warRepelNote(sd3)}{wizImprovedAbj(sd3)}</div>{sd3.level>0&&!sd3.dmg&&!sd3.dmgScale&&!((CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6)&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)"}}>{((slots[sd3.level-1]||0)-((char.spellSlotsUsed||[])[sd3.level-1]||0))} slots left</span><button onClick={e=>{e.stopPropagation();doUseSpell(s,sd3);}} style={{fontSize:11,fontWeight:700,padding:"2px 10px",borderRadius:5,background:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button></div>}{psionicCastBox(s,sd3)}{sd3.level>=6&&(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(124,58,237,0.07)",borderRadius:7,border:"1px solid rgba(124,58,237,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#7c3aed"}}>🔮 Mystic Arcanum</span><span style={{fontSize:10,color:"var(--muted)"}}>Level {sd3.level} • 1/Long Rest</span></div><button onClick={e=>{e.stopPropagation();const _lk="lvl"+sd3.level;const _ma={...(char.mysticArcanum||{})};if(!_ma[_lk]){_ma[_lk]=true;setCharSaving(p=>({...p,mysticArcanum:_ma}));setSpellPopup(null);}}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--input)":"rgba(124,58,237,0.15)",border:"1px solid "+((char.mysticArcanum||{})["lvl"+sd3.level]?"var(--border)":"rgba(124,58,237,0.4)"),color:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--muted)":"#7c3aed",cursor:(char.mysticArcanum||{})["lvl"+sd3.level]?"not-allowed":"pointer",opacity:(char.mysticArcanum||{})["lvl"+sd3.level]?0.5:1,fontFamily:"inherit"}}>{(char.mysticArcanum||{})["lvl"+sd3.level]?"Used (LR)":"Cast"}</button></div>}{s==="Guiding Bolt"&&char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&(()=>{const gbUsed=char.druidGuidingBoltUsed||0;const gbLeft=Math.max(0,pb-gbUsed);return(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(250,204,21,0.07)",borderRadius:7,border:"1px solid rgba(250,204,21,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#eab308"}}>✨ Star Map</span><span style={{fontSize:10,color:"var(--muted)"}}>Free cast, no slot · {gbLeft}/{pb} left · resets on Long Rest</span></div><button disabled={gbLeft<=0} onClick={e=>{e.stopPropagation();if(gbLeft<=0)return;setCharSaving(p=>({...p,druidGuidingBoltUsed:(p.druidGuidingBoltUsed||0)+1}));doSpellRoll(s,sd3,true);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:gbLeft>0?"rgba(250,204,21,0.15)":"var(--input)",border:"1px solid "+(gbLeft>0?"rgba(250,204,21,0.4)":"var(--border)"),color:gbLeft>0?"#eab308":"var(--muted)",cursor:gbLeft>0?"pointer":"not-allowed",opacity:gbLeft>0?1:0.5,fontFamily:"inherit"}}>{gbLeft>0?"🎲 Cast Free":"None left (LR)"}</button></div>);})()}<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:".06em",color:(SPELL_SRC[s]==="XGE")?"#0891b2":(SPELL_SRC[s]==="TCE")?"#7c3aed":"#b45309",background:(SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.1)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.1)":"rgba(180,83,9,0.1)",border:"1px solid "+((SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.3)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.3)":"rgba(180,83,9,0.3)"),borderRadius:4,padding:"1px 6px"}}>📖 {SPELL_SRC[s]||"PHB"}</span></div>
+                                    <div style={{color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sd3.desc}{warRepelNote(sd3)}{wizImprovedAbj(sd3)}</div>{sd3.level>0&&!sd3.dmg&&!sd3.dmgScale&&!((CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6)&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)"}}>{((slots[sd3.level-1]||0)-((char.spellSlotsUsed||[])[sd3.level-1]||0))} slots left</span><button onClick={e=>{e.stopPropagation();doUseSpell(s,sd3);}} style={{fontSize:11,fontWeight:700,padding:"2px 10px",borderRadius:5,background:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button></div>}{psionicCastBox(s,sd3)}{sd3.level>=6&&(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(124,58,237,0.07)",borderRadius:7,border:"1px solid rgba(124,58,237,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#7c3aed"}}>🔮 Mystic Arcanum</span><span style={{fontSize:10,color:"var(--muted)"}}>Level {sd3.level} • 1/Long Rest</span></div><button onClick={e=>{e.stopPropagation();const _lk="lvl"+sd3.level;const _ma={...(char.mysticArcanum||{})};if(!_ma[_lk]){_ma[_lk]=true;setCharSaving(p=>({...p,mysticArcanum:_ma}));setSpellPopup(null);}}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--input)":"rgba(124,58,237,0.15)",border:"1px solid "+((char.mysticArcanum||{})["lvl"+sd3.level]?"var(--border)":"rgba(124,58,237,0.4)"),color:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--muted)":"#7c3aed",cursor:(char.mysticArcanum||{})["lvl"+sd3.level]?"not-allowed":"pointer",opacity:(char.mysticArcanum||{})["lvl"+sd3.level]?0.5:1,fontFamily:"inherit"}}>{(char.mysticArcanum||{})["lvl"+sd3.level]?"Used (LR)":"Cast"}</button></div>}{s==="Guiding Bolt"&&char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&(()=>{const gbUsed=char.druidGuidingBoltUsed||0;const gbLeft=Math.max(0,pb-gbUsed);return(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(250,204,21,0.07)",borderRadius:7,border:"1px solid rgba(250,204,21,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#eab308"}}>✨ Star Map</span><span style={{fontSize:10,color:"var(--muted)"}}>Free cast, no slot · {gbLeft}/{pb} left · resets on Long Rest</span></div><button disabled={gbLeft<=0} onClick={e=>{e.stopPropagation();if(gbLeft<=0)return;setCharSaving(p=>({...p,druidGuidingBoltUsed:(p.druidGuidingBoltUsed||0)+1}));doSpellRoll(s,sd3,true);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:gbLeft>0?"rgba(250,204,21,0.15)":"var(--input)",border:"1px solid "+(gbLeft>0?"rgba(250,204,21,0.4)":"var(--border)"),color:gbLeft>0?"#eab308":"var(--muted)",cursor:gbLeft>0?"pointer":"not-allowed",opacity:gbLeft>0?1:0.5,fontFamily:"inherit"}}>{gbLeft>0?"🎲 Cast Free":"None left (LR)"}</button></div>);})()}<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:".06em",color:(SPELL_SRC[s]==="XGE")?"#0891b2":(SPELL_SRC[s]==="TCE")?"#7c3aed":"#b45309",background:(SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.1)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.1)":"rgba(180,83,9,0.1)",border:"1px solid "+((SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.3)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.3)":"rgba(180,83,9,0.3)"),borderRadius:4,padding:"1px 6px"}}>📖 {SPELL_SRC[s]||"PHB"}</span></div>
                                 {(sd3.atkType==="melee"||sd3.atkType==="ranged")&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>Attack</span><span style={{fontSize:12,color:"var(--muted)"}}>{sd3.atkType==="melee"?"Melee Spell Atk":"Ranged Spell Atk"}</span><button onClick={e=>{e.stopPropagation();doSpellAtk(s,spellMod);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲 d20</button></div>{spellAtkRoll[s]&&(<div style={{marginTop:6,display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:spellAtkRoll[s].crit?"rgba(34,197,94,0.1)":spellAtkRoll[s].miss?"rgba(239,68,68,0.08)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:23,fontWeight:900,color:spellAtkRoll[s].crit?"var(--green)":spellAtkRoll[s].miss?"var(--red)":"var(--accent)"}}>{spellAtkRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>d20:{spellAtkRoll[s].d20} + {spellMod||0}</span>{spellAtkRoll[s].crit&&<span style={{fontSize:11,fontWeight:800,color:"var(--green)"}}>CRIT!</span>}{spellAtkRoll[s].miss&&<span style={{fontSize:11,fontWeight:800,color:"var(--red)"}}>MISS</span>}</div>)}</div>)}
                               {sd3.dmg&&(
                                 <div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}>
@@ -29227,7 +29245,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     {(()=>{if(!sd3.dmg||sd3.atkType==="heal"||!(sd3.level>=1)||!wizScribeOn())return null;const slA=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const opts=awTypesFor(s,slA);if(!opts.length)return null;return <select value={(char.wizAwakTypes||{})[s]||""} onClick={e=>e.stopPropagation()} onChange={e=>{const v=e.target.value;setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[s]:v}}));}} style={{padding:"1px 4px",borderRadius:6,background:"var(--card)",border:"1px solid rgba(var(--accent-rgb),0.4)",color:"var(--accent)",fontSize:11,cursor:"pointer",fontFamily:"inherit",maxWidth:130}}><option value="">Awakened Spellbook</option>{opts.map(t=><option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}</select>;})()}
                                     {sd3.atkType&&<span style={{fontSize:10,fontWeight:700,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.2)"),borderRadius:3,padding:"1px 4px"}}>{sd3.atkType==="ranged"?"Ranged Atk":sd3.atkType==="melee"?"Melee Atk":sd3.atkType==="save"?(sd3.saveAbl||"")+" Save":sd3.atkType==="heal"?"Healing":"Auto"}</span>}
                                     {(sd3.dmgScale&&!sd3.cantripDie)&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginBottom:4,marginTop:4,paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||1)&&lv<=(maxSlot||9)).map(lv=><button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>)}</div>)}
-                                    <button onClick={e=>{e.stopPropagation();const _sli=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const _isMA=(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6;if(!_isMA&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[_sli-1]||0)>=(slots[_sli-1]||0))return;doSpellRoll(s,sd3);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:(!(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:(!(CLASSES[char.charClass]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.25)"),color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontFamily:"inherit"}}>🎲 Roll</button>
+                                    <button onClick={e=>{e.stopPropagation();const _sli=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const _isMA=(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6;if(!_isMA&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[_sli-1]||0)>=(slots[_sli-1]||0))return;doSpellRoll(s,sd3);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:(!(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:(!(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.25)"),color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontFamily:"inherit"}}>🎲 Roll</button>
                                   </div>
                                   {sd3.dmgScale&&!sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>+{sd3.dmgScale} per {sd3.scaleStep&&sd3.scaleStep>1?sd3.scaleStep+" slot levels":"level"} above {sd3.scaleBase||1}</div>}{sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>Scales with character level (5/11/17)</div>}
                                   {spSaveRow(sd3,s)}
@@ -29462,11 +29480,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         if(hasLightlyArmoredFeat&&!armorProfList.some(p=>p.toLowerCase().includes("light"))) armorProfList.push("Light");
                         if(hasModeratelyArmoredFeat&&!armorProfList.some(p=>p.toLowerCase().includes("medium"))) armorProfList.push("Medium");
                         // College of Valor bonus armor proficiencies
-                        if(char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3){
+                        if(char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3){
                           if(!armorProfList.some(p=>p.toLowerCase().includes("medium"))) armorProfList.push("Medium");
                         }
                         // College of Swords bonus armor proficiency (medium only, no shields)
-                        if(char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3){
+                        if(char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3){
                           if(!armorProfList.some(p=>p.toLowerCase().includes("medium"))) armorProfList.push("Medium");
                         }
                         // Cleric Divine Domain bonus heavy armor proficiency (Life, Nature, Tempest, War, Forge, Order, Twilight)
@@ -29536,8 +29554,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const racialArmorProf = char.subrace==="Mountain Dwarf"?["Light","Medium"]:[];
  const featArmorProf = [...(hasHeavilyArmoredFeat?["heavy"]:[]),...(hasLightlyArmoredFeat?["light"]:[]),...(hasModeratelyArmoredFeat?["medium","shield"]:[])];
  const clericDomainHeavyArmor2 = char.charClass==="Cleric"&&["Life Domain (Cleric)","Nature Domain (Cleric)","Tempest Domain (Cleric)","War Domain (Cleric)","Forge Domain (Cleric)","Order Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain);
- const hasValorMediumArmor = char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3;
- const hasSwordsMediumArmor = char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3;
+ const hasValorMediumArmor = char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3;
+ const hasSwordsMediumArmor = char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3;
  const profList = [...(cls?.armorProf||[]),...racialArmorProf,...featArmorProf,...(clericDomainHeavyArmor2?["heavy"]:[]),...((hasValorMediumArmor||hasSwordsMediumArmor)?["medium"]:[])].map(p=>p.toLowerCase());
  const isProficient = !name || !arType ||
  profList.some(p=>p.includes(arType)||p.includes("all")||
@@ -29622,7 +29640,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         const hasModeratelyArmoredFeatS=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Moderately Armored");
                         const hasShieldProf=(cls?.armorProf||[]).some(p=>p.toLowerCase().includes("shield"))
                           || hasModeratelyArmoredFeatS
-                          || (char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3);
+                          || (char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3);
                         return hasShieldProf?(
                           <span style={{fontSize:10,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",fontWeight:600,whiteSpace:"nowrap"}}>
                             Prof: Shields
@@ -29649,7 +29667,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                       });
  const hasModArmoredFeatS=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Moderately Armored");
  const classHasShield=(cls?.armorProf||[]).some(p=>p.toLowerCase().includes("shield"));
- const hasValorShield=char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3;
+ const hasValorShield=char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3;
  const isProficient = classHasShield || hasModArmoredFeatS || hasValorShield;
  return (
                         <div key={idx} style={{display:"flex",gap:4,alignItems:"center"}}>
@@ -29742,7 +29760,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                     <div style={{display:"flex",alignItems:"center",gap:5,cursor:"pointer",flex:1,minWidth:0}} onClick={()=>setOpenGearWeapons(o=>!o)}>
                       <span style={{fontSize:13,flexShrink:0}}>⚔️</span>
                       <span style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",flexShrink:0}}>Weapons</span>
-                      {(cls?.weaponProf?.length>0||( char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3))&&(
+                      {(cls?.weaponProf?.length>0||( char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3))&&(
                         <span style={{fontSize:10,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",fontWeight:600,whiteSpace:"normal",overflow:"visible"}}>
                           Prof: {[...(cls?.weaponProf||[]),...(char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3&&!(cls?.weaponProf||[]).some(p=>p.toLowerCase().includes("martial"))?["Martial"]:[]),...(char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3?["Scimitar"]:[]),...(char.charClass==="Cleric"&&["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain)&&!(cls?.weaponProf||[]).some(p=>p.toLowerCase().includes("martial"))?["Martial"]:[])].join(", ")}
                         </span>
@@ -29810,8 +29828,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  ...(RACE_WEAPON_PROFS[char.species]||[]),
  ...(RACE_WEAPON_PROFS[char.subrace]||[]),
 ].map(w=>w.toLowerCase());
- const hasValorMartial=char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=3;
- const hasSwordsScimitar=char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3;
+ const hasValorMartial=char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=3;
+ const hasSwordsScimitar=char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3;
  const hasClericDomainMartial=char.charClass==="Cleric"&&["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(char.divineDomain);
  const isKenseiWeapon=char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&(char.monkKenseiWeapons||[]).some(kw=>kw&&kw.toLowerCase()===name?.toLowerCase());
  const isProficient = !name || isKenseiWeapon || (typeof item==="object"&&!!item.pact) || (cls?.weaponProf||[]).some(p=>{
@@ -30015,7 +30033,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const hasChargerFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Charger");
  const chargerBonus=(hasChargerFeat&&char.chargerChoice==="damage"&&!((wEntry?.tags||"").toLowerCase().includes("ranged")))?5:0;
  const sporeEligible=(char.druidSymbioticActive&&!((wEntry?.tags||"").toLowerCase().includes("ranged")));
- const hasDuelingStyle=char.classFightingStyle==="Dueling"||char.fiStyle==="Dueling"||char.championExtraStyle==="Dueling"||(char.charClass==="Bard"&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="dueling");
+ const hasDuelingStyle=char.classFightingStyle==="Dueling"||char.fiStyle==="Dueling"||char.championExtraStyle==="Dueling"||(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="dueling");
  const hasOffhandWeaponG=(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&i.hand==="LH"&&i.name!==name);
  const duelingBonus=(hasDuelingStyle&&!((wEntry?.tags||"").toLowerCase().includes("ranged"))&&!hasOffhandWeaponG)?2:0;
  const wpInfoKey="wpInfo_"+name;
@@ -32775,7 +32793,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                     autoInjectBA.push("⚡ Tempestuous Magic — Fly 10 ft");
                   }
                   // Battle Magic — Valor Bard L14+, spell as action
-                  if(char.charClass==="Bard"&&char.bardCollege==="College of Valor (Bard)"&&(char.level||1)>=14&&actHasSpell&&!alreadyIn("Battle Magic")){
+                  if(isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLvl(char,"Bard")>=14&&actHasSpell&&!alreadyIn("Battle Magic")){
                     autoInjectBA.push("⚡ Battle Magic — Weapon attack");
                   }
                   // War Magic — Eldritch Knight L7+, cantrip as action (any spell once Improved War Magic at 18th)
@@ -32844,8 +32862,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                     autoInjectBA.push("⚡ Shield Master — Shield Bash / Shove");
                   }
                   // College of Glamour: Mantle of Inspiration also auto-shows (BA, needs BI uses)
-                  if(char.charClass==="Bard"&&char.bardCollege==="College of Glamour (Bard)"&&(char.level||1)>=3){
-                    const glamLvl=char.level||1;
+                  if(isCls(char,"Bard")&&char.bardCollege==="College of Glamour (Bard)"&&clsLvl(char,"Bard")>=3){
+                    const glamLvl=clsLvl(char,"Bard");
                     const glamChaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                     const glamUsed=char.bardInspirationUsed||0;
                     const glamLeft=glamChaMod-glamUsed;
@@ -32859,7 +32877,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                     autoInjectBA.push("⚡ Tavern Brawler — Grapple");
                   }
                   // College of Creation — Dancing Item (active) — BA to command another action
-                  if(char.charClass==="Bard"&&char.bardCollege==="College of Creation (Bard)"&&char.bardDancingItemId&&(char.companions||[]).some(c=>c.id===char.bardDancingItemId)&&!alreadyIn("Dancing Item")){
+                  if(isCls(char,"Bard")&&char.bardCollege==="College of Creation (Bard)"&&char.bardDancingItemId&&(char.companions||[]).some(c=>c.id===char.bardDancingItemId)&&!alreadyIn("Dancing Item")){
                     autoInjectBA.push("⚡ Dancing Item — Command another action (Force-Empowered Slam or special)");
                   }
                   // Custom Library items — bonus-action activation, owned by the character
@@ -34105,7 +34123,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         </>));
                                       }
                                       if(nm.startsWith("Intimidating Presence")&&isCls(char,"Barbarian")) return wrapO(saveO("intimidatingPresence","The target isn't frightened and is immune to this for 24 hours.","The target is frightened of you for 1 minute.","WIS save DC "+(8+pb+abilityMod(eff.CHA||10))));
-                                      if(nm.startsWith("Enthralling Performance")&&char.charClass==="Bard"){
+                                      if(nm.startsWith("Enthralling Performance")&&isCls(char,"Bard")){
                                         const eu=!!char.bardEPUsed;
                                         return wrapO(<>
                                           {saveO("enthrallingPerformance","The creature has no hint you tried to charm it.","The creature is charmed by you for 1 hour.","WIS save DC "+(8+pb+abilityMod(eff.CHA||10)))}
@@ -34115,14 +34133,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           </>)}
                                         </>);
                                       }
-                                      if(nm.startsWith("Mantle of Majesty")&&char.charClass==="Bard"){
+                                      if(nm.startsWith("Mantle of Majesty")&&isCls(char,"Bard")){
                                         const mu=!!char.bardMMUsed;
                                         return wrapO(endO(<>
                                           <span style={{fontSize:11,color:mu?"var(--accent)":"var(--muted)",fontWeight:700}}>{mu?"Active — cast Command as a bonus action each turn, no slot":"Ready — 1 use per long rest"}</span>
                                           <button style={mu?oLink:oBtn} onClick={e=>{e.stopPropagation();setF("bardMMUsed",!mu);}}>{mu?"↺ End / Reset":"Activate"}</button>
                                         </>));
                                       }
-                                      if(nm.startsWith("Unbreakable Majesty")&&char.charClass==="Bard"){
+                                      if(nm.startsWith("Unbreakable Majesty")&&isCls(char,"Bard")){
                                         const uu=!!char.bardUMUsed;
                                         return wrapO(<>
                                           {saveO("unbreakableMajesty","The attacker can attack you normally.","The attacker must choose a new target or lose the attack.","CHA save DC "+(8+pb+abilityMod(eff.CHA||10)))}
@@ -34516,7 +34534,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         })()}
                                         {/* Cutting Words — reaction roller that deducts a BI use */}
                                         {isCuttingWords&&(()=>{
-                                          const cwLvl2=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const cwLvl2=clsLvl(char,"Bard");
                                           const cwDie2=cwLvl2>=15?"d12":cwLvl2>=10?"d10":cwLvl2>=5?"d8":"d6";
                                           const cwSides=parseInt(cwDie2.slice(1));
                                           const cwUsed2=char.bardInspirationUsed||0;
@@ -34543,7 +34561,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         })()}
                                         {/* Blade Flourish — reaction roller when selected from reaction picker */}
                                         {matchName.startsWith("Blade Flourish")&&(()=>{
-                                          const bfRxnLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const bfRxnLvl=clsLvl(char,"Bard");
                                           const bfDie=bfRxnLvl>=15?"d12":bfRxnLvl>=10?"d10":bfRxnLvl>=5?"d8":"d6";
                                           const bfSides=parseInt(bfDie.slice(1));
                                           const bfUsed=char.bardInspirationUsed||0;
@@ -34610,7 +34628,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         })()}
                                         {/* Unsettling Words — BA roller (Eloquence bard, deducts BI) */}
                                         {matchName.startsWith("Unsettling Words")&&(()=>{
-                                          const uwLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const uwLvl=clsLvl(char,"Bard");
                                           const uwDie=uwLvl>=15?"d12":uwLvl>=10?"d10":uwLvl>=5?"d8":"d6";
                                           const uwSides=parseInt(uwDie.slice(1));
                                           const uwUsed=char.bardInspirationUsed||0;
@@ -34631,7 +34649,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         })()}
                                         {/* Mantle of Inspiration — BA roller (Glamour bard, deducts BI, temp HP) */}
                                         {matchName.startsWith("Mantle of Inspiration")&&(()=>{
-                                          const miLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const miLvl=clsLvl(char,"Bard");
                                           const miTempHP=miLvl>=15?14:miLvl>=10?11:miLvl>=5?8:5;
                                           const miChaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                                           const miUsed=char.bardInspirationUsed||0;
@@ -34651,7 +34669,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         })()}
                                         {/* Peerless Skill — BA roller (Lore bard L14+, deducts BI) */}
                                         {matchName.startsWith("Peerless Skill")&&(()=>{
-                                          const psLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const psLvl=clsLvl(char,"Bard");
                                           const psDie=psLvl>=15?"d12":psLvl>=10?"d10":psLvl>=5?"d8":"d6";
                                           const psSides=parseInt(psDie.slice(1));
                                           const psUsed=char.bardInspirationUsed||0;
@@ -34933,7 +34951,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         })()}
                                         {isTWFAction&&(()=>{
                                           const lightWeps=(char.weaponItems||[]).filter(i=>typeof i==="object"&&i.equipped&&i.name&&(()=>{const e=libEntries.find(x=>x.title===i.name&&x.category==="Weapon");return e&&(e.tags||"").toLowerCase().includes("light");})()).map(i=>i.name);
-                                          const hasTWFStyleAction=char.classFightingStyle==="Two-Weapon Fighting"||char.fiStyle==="Two-Weapon Fighting"||char.championExtraStyle==="Two-Weapon Fighting"||(char.charClass==="Bard"&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="two-weapon");
+                                          const hasTWFStyleAction=char.classFightingStyle==="Two-Weapon Fighting"||char.fiStyle==="Two-Weapon Fighting"||char.championExtraStyle==="Two-Weapon Fighting"||(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="two-weapon");
                                           const mkSlot=(slotKey, label, applyMod)=>{
                                             const weapon=char[slotKey]||"";
                                             const entry=weapon?libEntries.find(e=>e.title===weapon&&e.category==="Weapon"):null;
@@ -36602,7 +36620,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     const m=libDmg.dice.match(/(\d+)d(\d+)([+-]\d+)?/);
                                     const diceFlatBonus=(m&&m[3])?Number(m[3]):0;
                                     // Dueling fighting style: +2 damage when wielding one melee weapon, no other weapon
-                                    const hasDuelingSwords=char.charClass==="Bard"&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="dueling";
+                                    const hasDuelingSwords=isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="dueling";
                                     const hasDuelingFighter=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dueling")||(["Fighter","Paladin","Ranger"].includes(char.charClass)&&(char.classFightingStyle==="Dueling"||char.fiStyle==="Dueling"||char.championExtraStyle==="Dueling"));
                                     const hasDueling=hasDuelingSwords||hasDuelingFighter;
                                     // Count all melee weapons across both weapon sources
@@ -36627,7 +36645,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     // Check if this weapon is the offhand (LH) weapon
                                     const equippedItem=(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.name===item.name);
                                     const isOffhand=equippedItem?.hand==="LH";
-                                    const hasTWFSwords=char.charClass==="Bard"&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="two-weapon";
+                                    const hasTWFSwords=isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="two-weapon";
                                     const hasTWFFighter=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Two-Weapon Fighting")||(["Fighter","Ranger"].includes(char.charClass)&&(char.classFightingStyle==="Two-Weapon Fighting"||char.fiStyle==="Two-Weapon Fighting"||char.championExtraStyle==="Two-Weapon Fighting"));
                                     const hasTWF=hasTWFSwords||hasTWFFighter;
                                     // Without TWF, offhand gets no mod; with TWF, it gets full mod (already in totalDmgBonus)
@@ -37220,8 +37238,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 }
                 if(lvl>=20&&!char.paladinExaltedChampionUsed&&char.sacredOath==="Oath of the Crown (Paladin)") actFeatures.push("Exalted Champion (1/LR)");
               }
-              if(char.charClass==="Bard"){
-                const lvl=char.level||1;
+              if(isCls(char,"Bard")){
+                const lvl=clsLvl(char,"Bard");
                 if(lvl>=6) actFeatures.push("Countercharm — Performance (30 ft adv vs frightened/charmed)");
                 // College of Valor and Swords get Extra Attack at 6th level
                 if((char.bardCollege==="College of Valor (Bard)"||char.bardCollege==="College of Swords (Bard)")&&lvl>=6){
@@ -37241,7 +37259,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 }
                 // College of Swords: Blade Flourish (rider on a melee weapon hit during the Attack action — NOT a reaction)
                 if(char.bardCollege==="College of Swords (Bard)"&&lvl>=3){
-                  const sfLvl=char.multiClassLevel>0?char.classLevel:lvl;
+                  const sfLvl=clsLvl(char,"Bard");
                   const sfDie=sfLvl>=15?"d12":sfLvl>=10?"d10":sfLvl>=5?"d8":"d6";
                   const sfUsed=char.bardInspirationUsed||0;
                   const sfMax=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
@@ -37573,8 +37591,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
               const actionHasPolearmAttack=actionItems.some(i=>{const polearmKeys=["glaive","halberd","quarterstaff","spear"];return polearmKeys.some(p=>i.name.toLowerCase().includes(p));});
               const actionHasUnarmed=actionItems.some(i=>i.name.toLowerCase().includes("unarmed")||i.name.toLowerCase().includes("improvised"));
               // Bard — replace auto-scanned Bardic Inspiration entries with a live-use-count entry
-              if(char.charClass==="Bard"){
-                const lvl=char.level||1;
+              if(isCls(char,"Bard")){
+                const lvl=clsLvl(char,"Bard");
                 const die=lvl>=15?"d12":lvl>=10?"d10":lvl>=5?"d8":"d6";
                 const chaMod=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                 const used=char.bardInspirationUsed||0;
@@ -38090,15 +38108,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 rxnFeatures.push("Sentinel — Attack (Ally Targeted)");
               }
               // Bard — College of Lore: Cutting Words (reaction, L3+)
-              if(char.charClass==="Bard"&&char.bardCollege==="College of Lore (Bard)"&&(char.level||1)>=3){
-                const cwLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+              if(isCls(char,"Bard")&&char.bardCollege==="College of Lore (Bard)"&&clsLvl(char,"Bard")>=3){
+                const cwLvl=clsLvl(char,"Bard");
                 const cwDie=cwLvl>=15?"d12":cwLvl>=10?"d10":cwLvl>=5?"d8":"d6";
                 const cwUsed=char.bardInspirationUsed||0;
                 const cwMax=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                 rxnFeatures.push("Cutting Words ("+cwDie+", "+(cwMax-cwUsed)+"/"+cwMax+" left)");
               }
               // Bard — College of Eloquence: Infectious Inspiration (reaction, L14+)
-              if(char.charClass==="Bard"&&char.bardCollege==="College of Eloquence (Bard)"&&(char.level||1)>=14){
+              if(isCls(char,"Bard")&&char.bardCollege==="College of Eloquence (Bard)"&&clsLvl(char,"Bard")>=14){
                 const iiMax2=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
                 const iiUsed2=char.bardIIUsed||0;
                 const iiLeft2=iiMax2-iiUsed2;
@@ -38163,7 +38181,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 if(wsLeft>0) rxnFeatures.push("Wrath of the Storm ("+wsLeft+"/"+wsMax+" left)");
               }
               // Bard — College of Whispers: Mantle of Whispers (reaction when humanoid dies within 30 ft)
-              if(char.charClass==="Bard"&&char.bardCollege==="College of Whispers (Bard)"&&(char.level||1)>=6){
+              if(isCls(char,"Bard")&&char.bardCollege==="College of Whispers (Bard)"&&clsLvl(char,"Bard")>=6){
                 if(char.bardMWActive){
                   rxnFeatures.push("⚡ Mantle of Whispers (Active) — Disguise in effect · end as BA");
                 } else {
@@ -38171,7 +38189,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 }
               }
               // Bard — College of Swords: Mobile Flourish's bonus reaction-move (Blade Flourish itself lives in the Action section — see below)
-              if(char.charClass==="Bard"&&char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3){
+              if(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3){
                 if((char.bardMFRoll||0)>0){
                   rxnFeatures.push("⚡ Mobile Flourish — Move up to 5 ft without OA (push was "+(5+(char.bardMFRoll||0))+" ft)");
                 }
@@ -38312,7 +38330,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const eagleAttunedR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAttunement==="Eagle";
  const eagleFlyRaging = eagleAttunedR&&char.rageActive;
  const hasSquatNimbleR=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Squat Nimbleness");
- const bladeFlourishSpeedBonus=(char.charClass==="Bard"&&char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3&&(char.actionItems||[]).some(i=>libEntries.find(e=>e.title===i.name&&e.category==="Weapon")))?10:0;
+ const bladeFlourishSpeedBonus=(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&clsLvl(char,"Bard")>=3&&(char.actionItems||[]).some(i=>libEntries.find(e=>e.title===i.name&&e.category==="Weapon")))?10:0;
  const monkEquippedArmorR=(char.armorItems||[]).filter(i=>typeof i==="object"&&i.equipped&&i.name);
  const monkLvlForSpeedR=char.multiClassLevel>0?char.classLevel:char.level||1;
  const monkMoveActiveR=char.charClass==="Monk"&&monkEquippedArmorR.length===0&&monkLvlForSpeedR>=2;
