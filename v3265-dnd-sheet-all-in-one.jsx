@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3264";
+const SHEET_VERSION = "v3265";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8587,6 +8587,38 @@ function App({onHome}) {
  }
  return result.sort((a,b)=>a.spell.localeCompare(b.spell));
  })();
+
+ // Mark spells already known/prepared with "!" in every spell dropdown (display only; option values untouched)
+ if(typeof window!=="undefined"){
+   window.__DND_KNOWN=[...(char.spellsKnown||[]),...(char.preparedSpells||[]),...(char.wizSpellbook||[]),...alwaysKnownSpells.map(x=>x&&x.spell)].filter(Boolean).map(x=>String(x).toLowerCase());
+   if(!window.__dndMarkInit){
+     window.__dndMarkInit=true;
+     const norm=t=>String(t||"").replace(/^[!\s]+/,"").replace(/^\d+\.\s*/,"").trim();
+     const mark=()=>{
+       try{
+         const known=new Set(window.__DND_KNOWN||[]);
+         const sd={}; Object.keys(SPELL_DATA).forEach(k=>{sd[k.toLowerCase()]=1;});
+         document.querySelectorAll("select").forEach(sel=>{
+           const opts=Array.from(sel.options);
+           const isSp=o=>{const n=norm(o.value&&o.value!==o.text?o.value:o.text).toLowerCase(); return !!sd[n]||!!sd[norm(o.text).toLowerCase()]||!!sd[norm(o.text).replace(/\s*[\(\[—–-].*$/,"").toLowerCase()];};
+           if(opts.filter(isSp).length<3) return;
+           opts.forEach(o=>{
+             const node=o.firstChild; if(!node||node.nodeType!==3) return;
+             const raw=node.nodeValue;
+             const nm=[o.value,norm(o.text),norm(o.text).replace(/\s*[\(\[—–-].*$/,"")].map(x=>norm(x).toLowerCase());
+             const isKnown=nm.some(n=>known.has(n)) && !o.selected && sel.value!==o.value;
+             const marked=raw.startsWith("! ");
+             if(isKnown&&!marked) node.nodeValue="! "+raw;
+             else if(!isKnown&&marked) node.nodeValue=raw.slice(2);
+           });
+         });
+       }catch(e){}
+     };
+     let pend=false; const sched=()=>{ if(pend) return; pend=true; requestAnimationFrame(()=>{pend=false;mark();}); };
+     new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
+     sched();
+   }
+ }
  // Show * on Spells tab whenever anything appears there
  const hasSpells = !!(cls?.spellcastingAbility || racialSpellAbility || isEK || alwaysKnownSpells.length || (char.spellsKnown||[]).length);
 
