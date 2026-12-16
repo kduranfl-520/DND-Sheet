@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3285";
+const SHEET_VERSION = "v3286";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -9672,9 +9672,9 @@ function App({onHome}) {
                     const hasBreakdown = equippedArmor.length>0 || isBarbUnarmored || isMonkUnarmored || char.shield || dwBonus>0 || plBonusHdr>0 || astralACBonusHdr>0 || agileParryACBonusHdr>0 || maDefBonusHdr>0 || wizBSAC()>0 || wizDMB()>0 || wizADAC()>0 || artEDAC()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHide&&!equippedArmor.length);
                     return(
                       <>
-                        <div className={hasBreakdown?"ab-mod-hover-wrap":""} style={{position:"relative"}}
+                        <div className={hasBreakdown?"ab-mod-hover-wrap":""} style={hasBreakdown?{position:"relative",display:"flex",flexDirection:"column",alignItems:"center"}:{position:"relative"}}
                           onClick={hasBreakdown?(ev=>{ev.stopPropagation();setWearingInfo(wearingInfo==="coreAC"?null:"coreAC");}):undefined}>
-                          <div className="cstat-label" style={hasBreakdown?{cursor:"default",display:"inline-block"}:{}}>
+                          <div className="cstat-label" style={hasBreakdown?{cursor:"default"}:{}}>
                             AC
                           </div>
                           {hasBreakdown&&(()=>{
