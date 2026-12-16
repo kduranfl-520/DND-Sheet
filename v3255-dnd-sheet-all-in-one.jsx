@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3254";
+const SHEET_VERSION = "v3255";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6552,6 +6552,7 @@ function App({onHome}) {
   };
  const [avatarLightbox, setAvatarLightbox] = useState(false);
  const [mediaLightbox, setMediaLightbox] = useState(null);
+ const [cardScan, setCardScan] = useState(null); // {srcs:[dataURL], i}
  const [showLibrary, setShowLibrary] = useState(false);
  const [showDice, setShowDice]    = useState(false);
  const DICE_COLOR_IDS=["blue","purple","red","green","black","gold","white","pink","teal","orange"];
@@ -32326,6 +32327,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
         {tab==="photos" && (
           <div className="panel">
 
+            {cardScan && cardScan.srcs[cardScan.i] && <CardScanModal key={cardScan.i+"-"+cardScan.srcs[cardScan.i].length} src={cardScan.srcs[cardScan.i]}
+              onClose={()=>setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null)}
+              onSaved={()=>{ setLibEntries(libLoad()); setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null); }}/>}
             {/* mediaLightbox pop-out */}
             {mediaLightbox&&(
               <div className="lightbox-backdrop" onClick={()=>setMediaLightbox(null)}>
@@ -32339,6 +32343,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                       {mediaLightbox.type==="pdf" ? "Use Prev / Next to page through the document" : "Scroll or pinch to zoom · Double-tap to reset"}
                     </span>
                     <div style={{display:"flex",gap:8}}>
+                      {mediaLightbox.section==="cards" && <button className="lightbox-btn lightbox-btn-ghost" onClick={()=>{ const src=mediaLightbox.src; setMediaLightbox(null); setCardScan({srcs:[src],i:0}); }}>📷 Scan to Library</button>}
                       <button className="lightbox-btn lightbox-btn-danger" onClick={()=>{
                         const {section,index}=mediaLightbox;
                         setCharSaving(p=>({...p,[section]:p[section].filter((_,j)=>j!==index)}));
@@ -32356,7 +32361,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
               Array.from(e.target.files).forEach(file=>{shrinkImage(file,1600,0.8).then(d=>{if(d)setCharSaving(p=>({...p,photos:[...(p.photos||[]),d]}));});});
             }}/>
             <input ref={cardsRef} type="file" accept="image/*" multiple style={{display:"none"}} onChange={e=>{
-              Array.from(e.target.files).forEach(file=>{shrinkImage(file,1600,0.8).then(d=>{if(d)setCharSaving(p=>({...p,cards:[...(p.cards||[]),d]}));});});
+              Promise.all(Array.from(e.target.files).map(file=>shrinkImage(file,1600,0.8))).then(ds=>{
+                const ok=ds.filter(Boolean); if(!ok.length) return;
+                setCharSaving(p=>({...p,cards:[...(p.cards||[]),...ok]}));
+                setCardScan({srcs:ok,i:0});
+              });
+              e.target.value="";
             }}/>
             <input ref={docsRef} type="file" accept="image/*,application/pdf" multiple style={{display:"none"}} onChange={e=>{
               Array.from(e.target.files).forEach(file=>{
@@ -39948,6 +39958,65 @@ function parseItemCardText(text){
   let desc=body.join(" ").replace(/(\w)- (\w)/g,"$1$2").replace(/\s+/g," ").trim();
   if(!attune && /requires attunement/i.test(desc)){ attune=true; desc=desc.replace(/\(?requires attunement[^)]*\)?\.?/i,"").trim(); }
   return {title,rarity,attune,desc};
+}
+
+// Scan a card image from the Photos tab and add it to the Library as an item (v3255)
+function CardScanModal({src, onClose, onSaved}){
+  const [st,setSt]=useState("Loading reader…");
+  const [err,setErr]=useState("");
+  const [f,setF]=useState({title:"",rarity:"",attune:false,desc:""});
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{
+    let dead=false;
+    (async()=>{
+      try{
+        const T=await loadTesseract(); if(dead) return;
+        setSt("Reading card… 0%");
+        const res=await T.recognize(src,"eng",{logger:m=>{ if(!dead&&m&&m.status==="recognizing text") setSt("Reading card… "+Math.round((m.progress||0)*100)+"%"); }});
+        if(dead) return;
+        const p=parseItemCardText(res&&res.data&&res.data.text||"");
+        if(!p.title&&!p.desc) setErr("Couldn't read any text from that photo. You can still type the details below.");
+        setF({title:p.title||"",rarity:p.rarity||"",attune:!!p.attune,desc:p.desc||""});
+        setReady(true);
+      }catch(e){ if(!dead){ setErr((e&&e.message)||"Scan failed"); setReady(true); } }
+    })();
+    return ()=>{dead=true;};
+  },[src]);
+  const save=()=>{
+    const title=(f.title||"").trim(); if(!title) return;
+    const id="c_"+Date.now();
+    const bits=[]; if(f.rarity) bits.push("Rarity: "+f.rarity); bits.push("Attune: "+(f.attune?"Yes":"No"));
+    const entry={id,title,category:"Magic Item",phb:false,tags:"",desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
+    try{ libSave([...libLoad(),entry]); libPhotoSet(id,src); }catch(e){ setErr("Could not save: "+((e&&e.message)||"storage full")); return; }
+    onSaved&&onSaved(entry);
+  };
+  const inp={width:"100%",boxSizing:"border-box",padding:"8px 10px",borderRadius:8,border:"1px solid var(--border)",background:"var(--input)",color:"var(--text)",fontFamily:"inherit",fontSize:14};
+  return (
+    <div style={{position:"fixed",inset:0,zIndex:100001,background:"rgba(0,0,0,.6)",display:"flex",alignItems:"center",justifyContent:"center",padding:12}} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{width:"min(94vw,520px)",maxHeight:"90vh",overflowY:"auto",background:"var(--card,#fff)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:14,padding:14,display:"flex",flexDirection:"column",gap:8}}>
+        <div style={{fontWeight:700,fontSize:15}}>📷 Add card to Library</div>
+        <img src={src} alt="Card" style={{maxHeight:160,objectFit:"contain",borderRadius:8,alignSelf:"center"}}/>
+        {!ready && <div style={{fontSize:12,color:"var(--muted)"}}>{st}</div>}
+        {err && <div style={{fontSize:12,color:"var(--red)"}}>{err}</div>}
+        {ready && (<>
+          <div style={{fontSize:11,color:"var(--muted)"}}>Check the details and fix any wrong words, then add it.</div>
+          <input style={inp} placeholder="Item name" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/>
+          <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+            <select style={{...inp,width:"auto",flex:1}} value={f.rarity} onChange={e=>setF({...f,rarity:e.target.value})}>
+              <option value="">No rarity</option>
+              {["Common","Uncommon","Rare","Very Rare","Legendary","Artifact"].map(r=><option key={r} value={r}>{r}</option>)}
+            </select>
+            <label style={{display:"flex",alignItems:"center",gap:6,fontSize:13,cursor:"pointer"}}><input type="checkbox" checked={f.attune} onChange={e=>setF({...f,attune:e.target.checked})}/>Requires attunement</label>
+          </div>
+          <textarea rows={6} style={{...inp,resize:"vertical"}} placeholder="Description" value={f.desc} onChange={e=>setF({...f,desc:e.target.value})}/>
+        </>)}
+        <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+          <button className="lp-btn" style={{padding:"8px 14px"}} onClick={onClose}>Cancel</button>
+          <button className="lp-btn" style={{padding:"8px 14px",fontWeight:700}} disabled={!ready||!(f.title||"").trim()} onClick={save}>Add to Library</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat }) {
