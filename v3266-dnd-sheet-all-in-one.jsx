@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3265";
+const SHEET_VERSION = "v3266";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5226,7 +5226,7 @@ const RGR_BM_ALLOWED=["Baboon","Badger","Bat","Blood Hawk","Boar","Cat","Crab","
 const FE_DISC_PICK=[["Breath of Winter",17,6],["Clench of the North Wind",6,3],["Eternal Mountain Defense",17,5],["Fangs of the Fire Snake",3,1],["Fist of Four Thunders",3,2],["Fist of Unbroken Air",3,2],["Flames of the Phoenix",11,4],["Gong of the Summit",6,3],["Mist Stance",11,4],["Ride the Wind",11,4],["River of Hungry Flame",17,5],["Rush of the Gale Spirits",6,2],["Shape the Flowing River",6,1],["Sweeping Cinder Strike",6,2],["Water Whip",6,2],["Wave of Rolling Earth",17,6]];
 const KENSEI_MELEE=["Battleaxe","Glaive","Greatsword","Halberd","Longsword","War Pick"];
 const KENSEI_RANGED=["Hand Crossbow","Heavy Crossbow","Longbow","Net","Shortbow"];
-const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSpells,slots,skillProfs,sorcMetaNames}) => {
+const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSpells,slots,skillProfs,sorcMetaNames,spellCls}) => {
   const n = char.lvlUpPending||0;
   const lvl = (char.level||1)-n+1;
   const mcValid = !!(char.multiClass && char.multiClass!==char.charClass && CLASSES[char.multiClass]);
@@ -5256,24 +5256,25 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
   const newClsLvl = isNewMc ? 1 : !mcValid ? lvl : (cls===char.charClass ? (char.classLevel||1)+1 : (char.multiClassLevel||0)+1);
   const asiLvls = LU_ASI[cls]||[4,8,12,16,19];
   const items = [];
-  const asiKey = "asi_lvl"+newClsLvl;
+  const isOwn = cls===char.charClass || (mcValid&&cls===char.multiClass);
+  const asiKey = (cls===char.charClass?"asi_lvl":"asi_mc_lvl")+newClsLvl;
   const asiHere = asiLvls.includes(newClsLvl);
   const asiDone = !!(char.asiChoices&&char.asiChoices[asiKey]&&char.asiChoices[asiKey].choice);
-  const asiCanPick = asiHere && cls===char.charClass && !asiDone;
+  const asiCanPick = asiHere && isOwn && !asiDone;
   const asiComplete = asiMode==="one" ? !!asiA1 : asiMode==="two" ? (!!asiA1&&!!asiA2&&asiA1!==asiA2) : asiMode==="feat" ? !!asiFeat : false;
   const asiVal = asiComplete ? (asiMode==="feat" ? {choice:"feat",feat:asiFeat,featAb:LU_FEAT_AB[asiFeat]||""} : asiMode==="one" ? {choice:"one",ab1:asiA1} : {choice:"two",ab1:asiA1,ab2:asiA2}) : null;
   if(asiHere) items.push({k:"asi",t:asiDone?"Ability Score Improvement — already chosen":"Ability Score Improvement or feat",tab:"features"});
   const subField = LU_SUBFIELD[cls];
   const subHere = LU_SUB[cls]===newClsLvl;
-  const subCanPick = subHere && subField && cls===char.charClass && !char[subField];
+  const subCanPick = subHere && subField && isOwn && !char[subField];
   const subOpts = subCanPick ? luSubOptions(cls,libEntries,char) : [];
-  if(subHere) items.push({k:"sub",t:(subHere&&subField&&cls===char.charClass&&char[subField])?"Subclass: "+char[subField]:"Choose your subclass",tab:"features"});
+  if(subHere) items.push({k:"sub",t:(subHere&&subField&&isOwn&&char[subField])?"Subclass: "+char[subField]:"Choose your subclass",tab:"features"});
   const scls = CLASSES[cls]||{};
   const subValEK = (subField&&char[subField])||subPick||"";
-  const isThird = cls===char.charClass && ((cls==="Fighter"&&subValEK==="Eldritch Knight (Fighter)")||(cls==="Rogue"&&subValEK==="Arcane Trickster (Rogue)")) && newClsLvl>=3;
+  const isThird = isOwn && ((cls==="Fighter"&&subValEK==="Eldritch Knight (Fighter)")||(cls==="Rogue"&&subValEK==="Arcane Trickster (Rogue)")) && newClsLvl>=3;
   const EKC=[0,0,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3], EKS=[0,0,3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,11,12,13];
   const thirdSp = isThird ? ((CLASSES.Wizard&&CLASSES.Wizard.spells)||{}) : null;
-  const spCan = isThird || (cls===char.charClass && !!availSpells);
+  const spCan = isThird || (cls===(spellCls||char.charClass) && isOwn && !!availSpells);
   const tblDelta = (tbl)=>tbl?Math.max(0,(tbl[Math.min(newClsLvl,20)-1]||0)-(tbl[Math.min(newClsLvl-1,20)-1]||0)):0;
   const cDelta = isThird ? tblDelta(EKC) : spCan ? tblDelta(scls.cantripKnown) : 0;
   const sDelta = isThird ? tblDelta(EKS) : spCan ? tblDelta(scls.spellsKnownTable) : 0;
@@ -5288,7 +5289,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
   const lvlN = newClsLvl;
   const filledN = a=>(Array.isArray(a)?a:[]).filter(Boolean).length;
   const sec = {};
-  if(cls===char.charClass){
+  if(isOwn){
     const knownSp = knownNow;
     if(cls==="Artificer"){
       const haveArt=new Set((Array.isArray(char.artInf)?char.artInf:[]).filter(Boolean));
@@ -5347,7 +5348,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
       if(sl>0) sec.man={title:"Maneuver",slots:sl,opts:BATTLE_MASTER_MANEUVERS.filter(x=>!have.has(x.n)).map(x=>({v:x.n,l:x.n}))};
     }
   }
-  if(cls===char.charClass){
+  if(isOwn){
     const subVal=(subField&&char[subField])||subPick||"";
     const simple=(k,title,field,list)=>{ if(!char[field]) sec[k]={title,slots:1,opts:list.map(x=>({v:x,l:x})),fields:[field]}; };
     if(subVal==="Path of the Totem Warrior (Barbarian)"){
@@ -5396,7 +5397,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
       sec.lore={title:"Lore skill",slots:3,opts:all.filter(x=>!(skillProfs||[]).includes(x)).map(x=>({v:x,l:x})),fields:["bardLoreSkill1","bardLoreSkill2","bardLoreSkill3"]};
     }
   }
-  if(cls===char.charClass){
+  if(isOwn){
     const subV=(subField&&char[subField])||subPick||"";
     const ordS=n=>n+(n===1?"st":n===6||n===10||n===14||n===18?"th":"th");
     const pickedElse=(prefix,self)=>Object.keys(sec).filter(k=>k.startsWith(prefix)&&k!==self).flatMap(k=>pk[k]||[]);
@@ -5463,7 +5464,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
       }
     }
   }
-  if(cls===char.charClass&&cls==="Wizard"){
+  if(isOwn&&cls==="Wizard"){
     const subW=(subField&&char[subField])||subPick||"";
     const wizSp=(CLASSES.Wizard&&CLASSES.Wizard.spells)||{};
     const ordW=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
@@ -9153,7 +9154,7 @@ function App({onHome}) {
         {levelUpMsg && (
           <div className="levelup-toast" onClick={()=>setLevelUpMsg("")}>{levelUpMsg}</div>
         )}
-        {(char.lvlUpPending>0) && <LevelUpChecklist onGoTab={setTab} key={(char.level||1)-(char.lvlUpPending||0)} char={char} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
+        {(char.lvlUpPending>0) && <LevelUpChecklist spellCls={sCls} onGoTab={setTab} key={(char.level||1)-(char.lvlUpPending||0)} char={char} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
         {arcRecOpen&&char.charClass==="Wizard"&&(()=>{
           const wl=char.multiClassLevel>0?char.classLevel:char.level||1;
           const budget=Math.ceil(wl/2);
@@ -14424,7 +14425,7 @@ function App({onHome}) {
  return (
                                       <div style={{marginTop:10,display:"flex",gap:8,flexWrap:"wrap"}}>
                                         {unlockedLevels.map(lvl=>{
- const asiKey = `asi_lvl${lvl}`;
+ const asiKey = `${char.__mcView?"asi_mc_lvl":"asi_lvl"}${lvl}`;
  const stored = (char.asiChoices||{})[asiKey]||{};
  const choice = stored.choice||"";
  const dim = (opt)=>choice&&choice!==opt;
