@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3261";
+const SHEET_VERSION = "v3262";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -9222,14 +9222,10 @@ function App({onHome}) {
  if (newLvl === p.level) return u;
  const split = p.multiClassLevel>0 && !!p.multiClass;
  if (split) {
-   // Multiclassed: keep each class's levels. Gains become pending level-ups (pick the class); drops trim the second class first.
-   u.level = newLvl;
-   if (newLvl > p.level) { u.lvlUpPending=(p.lvlUpPending||0)+(newLvl-p.level); }
-   else {
-     u.lvlUpPending=Math.max(0,(p.lvlUpPending||0)-(p.level-newLvl));
-     let over=(p.classLevel||1)+p.multiClassLevel-newLvl;
-     if(over>0){ const cut=Math.min(over,p.multiClassLevel); u.multiClassLevel=p.multiClassLevel-cut; over-=cut; if(u.multiClassLevel<=0){u.multiClassLevel=0;u.multiClass="";} if(over>0) u.classLevel=Math.max(1,(p.classLevel||1)-over); }
-   }
+   // Multiclassed: never touch class levels. XP can only raise the level above what the classes already add up to (extra levels become pending level-ups); lower XP never removes levels.
+   const sum=(p.classLevel||1)+(p.multiClassLevel||0);
+   if (newLvl > sum) { u.level=newLvl; u.lvlUpPending=newLvl-sum; }
+   else { u.level=sum; u.lvlUpPending=0; }
    return u;
  }
  u.level = newLvl;
