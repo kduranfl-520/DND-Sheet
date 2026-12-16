@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3275";
+const SHEET_VERSION = "v3276";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5607,7 +5607,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
                 <input type="checkbox" checked={!!done[it.k]} onChange={e=>setDone(d=>({...d,[it.k]:e.target.checked}))}/>
                 <span style={{flex:1,fontSize:12,color:done[it.k]?"var(--muted)":"var(--text)",textDecoration:done[it.k]?"line-through":"none"}}>{it.t}</span>
                 {it.k==="sub"&&subCanPick&&subOpts.length>0&&<select className="ri-sel" value={subPick} onChange={e=>{setSubPick(e.target.value);setDone(d=>({...d,sub:!!e.target.value}));}} style={{maxWidth:170,fontSize:12,borderColor:"rgba(var(--accent-rgb),0.4)",color:subPick?"var(--accent)":"var(--subtle)"}}><option value="">-- Choose --</option>{subOpts.map(o=><option key={o} value={o}>{o.replace(/ \([A-Za-z]+\)$/,"")}</option>)}</select>}
-                <button style={{...btn(false),padding:"3px 10px",fontSize:11}} onClick={()=>{ if(hpGain==null){ setNeedHp(true); return; } apply({tab:it.tab}); }}>Go →</button>
+                <button style={{...btn(false),padding:"3px 10px",fontSize:11}} onClick={()=>{ if(it.k!=="ft"){ setMini(true); onGoTab&&onGoTab(it.tab); return; } if(hpGain==null){ setNeedHp(true); return; } apply({tab:it.tab}); }}>Go →</button>
               </div>
               {it.sec&&sec[it.sec]&&(
                 <div style={{marginLeft:24,display:"flex",flexDirection:"column",gap:6,padding:"6px 8px",border:"1px solid var(--border)",borderRadius:8,background:"var(--input)"}}>
@@ -5668,7 +5668,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
               </React.Fragment>
             ))}
           </div>
-          <div style={{fontSize:10,color:(needHp&&hpGain==null)?"var(--red,#dc2626)":"var(--muted)",fontStyle:"italic",marginTop:6,fontWeight:(needHp&&hpGain==null)?700:400}}>{(needHp&&hpGain==null)?"Roll or choose your HP first — Go applies your HP and level, then takes you to the tab.":"Go applies your HP and level, then takes you to the right tab."}</div>
+          <div style={{fontSize:10,color:(needHp&&hpGain==null)?"var(--red,#dc2626)":"var(--muted)",fontStyle:"italic",marginTop:6,fontWeight:(needHp&&hpGain==null)?700:400}}>{(needHp&&hpGain==null)?"Roll or choose your HP first — then Go applies your level and opens the tab.":"Go on \"Review features\" applies your HP and level, then opens that tab. Other Go buttons just minimize this box — tap the pill at the bottom to come back."}</div>
         </div>
         <div style={{display:"flex",gap:8,marginTop:4}}>
           <button style={{...btn(true),flex:1,padding:"10px",opacity:hpGain==null?0.5:1}} disabled={hpGain==null} onClick={()=>apply(null)}>Update</button>
