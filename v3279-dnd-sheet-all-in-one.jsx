@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3278";
+const SHEET_VERSION = "v3279";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6830,7 +6830,7 @@ function App({onHome}) {
  // Shared equipped-weapon attack roller (weapon dropdown + attack/damage roll, optional extra-damage rider). Used by feature cards.
  // Divine Smite controls — shared by the Features tab and the Rounds tab
  const renderDivineSmite=()=>{
-                                    const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                    const lvl=clsLevelOf(char,"Paladin");
                                     const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const slotLvl=Math.max(1,Math.min(5,char.paladinSmiteSlotLvl||1));
                                     const isUndeadFiend=char.paladinSmiteVsUndead||false;
@@ -8129,7 +8129,7 @@ function App({onHome}) {
  const hideInPlainSightBonus = (char.charClass==="Ranger" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=10 && char.rangerHideActive && s.name==="Stealth") ? 10 : 0;
  // Otherworldly Glamour (Ranger: Fey Wanderer, 3rd) — bonus to Charisma checks equal to the WIS modifier (minimum +1)
  const feyGlamourBonus = 0; // Glamour applies to the flat CHA check only (Core tab ability title), not skills
- const emissaryOfPeaceBonus = (char.charClass==="Paladin" && char.sacredOath==="Oath of Redemption (Paladin)" && char.paladinEmissaryOfPeaceActive && s.name==="Persuasion") ? 5 : 0;
+ const emissaryOfPeaceBonus = (isCls(char,"Paladin") && char.sacredOath==="Oath of Redemption (Paladin)" && char.paladinEmissaryOfPeaceActive && s.name==="Persuasion") ? 5 : 0;
  // Elegant Courtier (Samurai, 7th) — add WIS mod on top of the normal CHA-based Persuasion check
  const elegantCourtierBonus = (isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&clsLevelOf(char,"Fighter")>=7&&s.name==="Persuasion") ? abilityMod(eff.WIS) : 0;
  // Royal Envoy (Purple Dragon Knight, 7th) — double proficiency bonus for Persuasion checks (expertise)
@@ -8145,7 +8145,7 @@ function App({onHome}) {
  const n=[]; const cl=(char.multiClassLevel>0?char.classLevel:char.level||1);
  if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"&&char.druidHearthActive&&(name==="Stealth"||name==="Perception")) n.push("+5 Hearth of Moonlight");
  if(char.charClass==="Ranger"&&cl>=10&&char.rangerHideActive&&name==="Stealth") n.push("+10 Hide in Plain Sight");
- if(char.charClass==="Paladin"&&char.sacredOath==="Oath of Redemption (Paladin)"&&char.paladinEmissaryOfPeaceActive&&name==="Persuasion") n.push("+5 Emissary of Peace");
+ if(isCls(char,"Paladin")&&char.sacredOath==="Oath of Redemption (Paladin)"&&char.paladinEmissaryOfPeaceActive&&name==="Persuasion") n.push("+5 Emissary of Peace");
  if(isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&cl>=7&&name==="Persuasion") n.push("+"+abilityMod(eff.WIS)+" Elegant Courtier");
  return n;
  };
@@ -8322,7 +8322,7 @@ function App({onHome}) {
         }
       }
     }
- if (char.charClass === "Paladin" && char.sacredOath) {
+ if (isCls(char,"Paladin") && char.sacredOath) {
  const oathEntry = libEntries.find(e => e.title === char.sacredOath);
  if (oathEntry?.notes) {
  const spellLvlToClsLvl = {"3rd":3,"5th":5,"9th":9,"13th":13,"17th":17};
@@ -8404,7 +8404,7 @@ function App({onHome}) {
     }
   }
  }
- if (char.charClass === "Paladin" && char.sacredOath) {
+ if (isCls(char,"Paladin") && char.sacredOath) {
  const oathEntry = libEntries.find(e => e.title === char.sacredOath);
  if (oathEntry?.notes) {
  const spellMatch = oathEntry.notes.match(/Oath Spells: (.+)/);
@@ -8604,7 +8604,7 @@ function App({onHome}) {
    [char.miCantrip1,char.miCantrip2,char.miSpell].forEach(sp=>{if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"MI"});});
  }
  // Blessed Warrior (Paladin Fighting Style) — two cleric cantrips, cast as Paladin spells
- if(char.charClass==="Paladin"&&char.classFightingStyle==="Blessed Warrior"){
+ if(isCls(char,"Paladin")&&char.classFightingStyle==="Blessed Warrior"){
    [char.paladinBWCantrip1,char.paladinBWCantrip2].forEach(sp=>{if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"BW"});});
  }
  // Druidic Warrior (Ranger Fighting Style, TCE) — two druid cantrips, cast as Ranger spells
@@ -9479,7 +9479,7 @@ function App({onHome}) {
                         const raBonus=hasRemarkableAthlete?Math.ceil(pb/2):0;
                         const glBonus=(k==="CHA"&&char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&raLvl>=3)?Math.max(1,abilityMod(eff.WIS)):0;
                         const hasGiantsMight=isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&k==="STR"&&char.runeKnightGiantActive;
-                        const hasLivingLegendAdv=k==="CHA"&&char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive;
+                        const hasLivingLegendAdv=k==="CHA"&&isCls(char,"Paladin")&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive;
                         return `Roll ${ABILITY_NAMES[k]} check (d20 + ${fmt(abilityMod(eff[k]))}${raBonus>0?" + "+raBonus+" Remarkable Athlete":""}${glBonus>0?" + "+glBonus+" Otherworldly Glamour":""}${(k==="CON"&&wizBSOn()&&char.concentrating)?" + "+wizBSAC()+" Bladesong":""})`+(hasGiantsMight?" — Giant's Might: advantage":"")+(hasLivingLegendAdv?" — Living Legend: advantage":"");
                       })()}
                       onClick={()=>{
@@ -9491,7 +9491,7 @@ function App({onHome}) {
                         rollCheck(`${ABILITY_NAMES[k]} Check`, mod+raBonus+glBonus+((k==="CON"&&wizBSOn()&&char.concentrating)?wizBSAC():0));
                       }}>
                       {ABILITY_NAMES[k]}
-                      {k==="CHA"&&char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🌟 ADV</span>}
+                      {k==="CHA"&&isCls(char,"Paladin")&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🌟 ADV</span>}
                       {k==="CON"&&char.charClass==="Warlock"&&!!char.concentrating&&warHas("Eldritch Mind")&&<span title="Eldritch Mind: advantage while concentrating" style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🧠 ADV</span>}
                     </div>
 
@@ -9568,7 +9568,7 @@ function App({onHome}) {
  style={isClass||isSubclassPick||isKnowledgeSkill?{background:"rgba(var(--accent-rgb),0.08)",borderRadius:5,outline:"1px solid rgba(var(--accent-rgb),0.2)"}:isDomainSkill?{background:"rgba(168,85,247,0.08)",borderRadius:5,outline:"1px solid rgba(168,85,247,0.25)"}:isBg?{background:"rgba(59,130,246,0.08)",borderRadius:5,outline:"1px solid rgba(59,130,246,0.2)"}:isRace?{background:"rgba(34,197,94,0.07)",borderRadius:5,outline:"1px solid rgba(34,197,94,0.25)"}:isVHuman?{background:"rgba(245,158,11,0.08)",borderRadius:5,outline:"1px solid rgba(245,158,11,0.25)"}:isSkilledFeat?{background:"rgba(20,184,166,0.07)",borderRadius:5,outline:"1px solid rgba(20,184,166,0.25)"}:isSkillExpertFeat?{background:"rgba(20,184,166,0.07)",borderRadius:5,outline:"1px solid rgba(20,184,166,0.25)"}:isProdigyFeat?{background:"rgba(20,184,166,0.07)",borderRadius:5,outline:"1px solid rgba(20,184,166,0.25)"}:isSquatFeat?{background:"rgba(20,184,166,0.07)",borderRadius:5,outline:"1px solid rgba(20,184,166,0.25)"}:{}}
  onClick={()=>rollCheck(sk.name, skBonus(sk))} title={hasStealthDisadv&&sk.name==="Stealth"?"! Armor imposes disadvantage on Stealth":(wizBSOn()&&sk.name==="Acrobatics")?"Bladesong":undefined}>
                                 <div className={`ab-sk-dot ${ie?"ab-sk-dot-ex":isRace?"ab-sk-dot-race":isBg?"ab-sk-dot-bg":(isClass||isSubclassPick||isKnowledgeSkill)?"ab-sk-dot-cls":isDomainSkill?"ab-sk-dot-cls":isVHuman?"ab-sk-dot-race":isSkilledFeat?"ab-sk-dot-p":isSkillExpertFeat?"ab-sk-dot-p":isProdigyFeat?"ab-sk-dot-p":isSquatFeat?"ab-sk-dot-p":ip?"ab-sk-dot-p":"ab-sk-dot-empty"}`} style={isDomainSkill?{background:"rgba(168,85,247,0.6)",borderColor:"#9333ea"}:undefined}/>
-                                <span className="ab-sk-name" style={isRace?{color:"var(--green)",fontWeight:700}:isBg?{color:"var(--mana)",fontWeight:700}:(isClass||isSubclassPick||isKnowledgeSkill)?{color:"var(--accent)",fontWeight:700}:isDomainSkill?{color:"#9333ea",fontWeight:700}:isVHuman?{color:"var(--amber)",fontWeight:700}:isSkilledFeat?{color:"#14b8a6",fontWeight:700}:isSkillExpertFeat?{color:"#14b8a6",fontWeight:700}:isProdigyFeat?{color:"#14b8a6",fontWeight:700}:isSquatFeat?{color:"#14b8a6",fontWeight:700}:{}}>{sk.name}{hasStealthDisadv&&sk.name==="Stealth"&&(()=>{const k="_sk_stealthdis";return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--red)",marginLeft:3,cursor:"pointer"}}>⚠</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Armor disadvantage"}/></>)}</span>;})()}{char.actorActive&&(sk.name==="Deception"||sk.name==="Performance")&&<span style={{fontSize:10,color:"#a855f7",marginLeft:3}}>🎭 ADV</span>}{isCls(char,"Monk")&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralVisageActive&&(sk.name==="Insight"||sk.name==="Intimidation")&&<span style={{fontSize:10,color:"#0891b2",marginLeft:3}}>👻 ADV</span>}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(sk.name==="Sleight of Hand"||sk.name==="Deception")&&(()=>{const cri=(char.runeKnightInscriptions||{})["Cloud Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=cri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===cri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===cri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===cri)));if(!eq) return null; const k="_sk_cloud"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Cloud Rune inscribed on "+cri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(sk.name==="Animal Handling"||sk.name==="Intimidation")&&(()=>{const fri=(char.runeKnightInscriptions||{})["Frost Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=fri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===fri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===fri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===fri)));if(!eq) return null; const k="_sk_frost"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Frost Rune inscribed on "+fri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&sk.name==="Insight"&&(()=>{const sri=(char.runeKnightInscriptions||{})["Stone Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=sri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===sri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===sri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===sri)));if(!eq) return null; const k="_sk_stone"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Stone Rune inscribed on "+sri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&sk.name==="Arcana"&&(()=>{const swi=(char.runeKnightInscriptions||{})["Storm Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=swi&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===swi)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===swi)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===swi)));if(!eq) return null; const k="_sk_storm"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Storm Rune inscribed on "+swi+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&clsLevelOf(char,"Fighter")>=7&&sk.name==="Persuasion"&&(()=>{const eck2="_ecPersuasion";const wisModEC=abilityMod(eff.WIS);return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===eck2?null:eck2);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>✨ +{wisModEC}</span>{wearingInfo===eck2&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Elegant Courtier (Samurai, 7th): adds your WIS modifier ("+(wisModEC>=0?"+":"")+wisModEC+") on top of your normal CHA-based Persuasion check."}/></>)}</span>;})()}{char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinPeerlessAthleteActive&&(sk.name==="Athletics"||sk.name==="Acrobatics")&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🏃 ADV</span>}</span>
+                                <span className="ab-sk-name" style={isRace?{color:"var(--green)",fontWeight:700}:isBg?{color:"var(--mana)",fontWeight:700}:(isClass||isSubclassPick||isKnowledgeSkill)?{color:"var(--accent)",fontWeight:700}:isDomainSkill?{color:"#9333ea",fontWeight:700}:isVHuman?{color:"var(--amber)",fontWeight:700}:isSkilledFeat?{color:"#14b8a6",fontWeight:700}:isSkillExpertFeat?{color:"#14b8a6",fontWeight:700}:isProdigyFeat?{color:"#14b8a6",fontWeight:700}:isSquatFeat?{color:"#14b8a6",fontWeight:700}:{}}>{sk.name}{hasStealthDisadv&&sk.name==="Stealth"&&(()=>{const k="_sk_stealthdis";return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--red)",marginLeft:3,cursor:"pointer"}}>⚠</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Armor disadvantage"}/></>)}</span>;})()}{char.actorActive&&(sk.name==="Deception"||sk.name==="Performance")&&<span style={{fontSize:10,color:"#a855f7",marginLeft:3}}>🎭 ADV</span>}{isCls(char,"Monk")&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralVisageActive&&(sk.name==="Insight"||sk.name==="Intimidation")&&<span style={{fontSize:10,color:"#0891b2",marginLeft:3}}>👻 ADV</span>}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(sk.name==="Sleight of Hand"||sk.name==="Deception")&&(()=>{const cri=(char.runeKnightInscriptions||{})["Cloud Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=cri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===cri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===cri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===cri)));if(!eq) return null; const k="_sk_cloud"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Cloud Rune inscribed on "+cri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(sk.name==="Animal Handling"||sk.name==="Intimidation")&&(()=>{const fri=(char.runeKnightInscriptions||{})["Frost Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=fri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===fri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===fri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===fri)));if(!eq) return null; const k="_sk_frost"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Frost Rune inscribed on "+fri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&sk.name==="Insight"&&(()=>{const sri=(char.runeKnightInscriptions||{})["Stone Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=sri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===sri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===sri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===sri)));if(!eq) return null; const k="_sk_stone"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Stone Rune inscribed on "+sri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&sk.name==="Arcana"&&(()=>{const swi=(char.runeKnightInscriptions||{})["Storm Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=swi&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===swi)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===swi)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===swi)));if(!eq) return null; const k="_sk_storm"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Storm Rune inscribed on "+swi+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&clsLevelOf(char,"Fighter")>=7&&sk.name==="Persuasion"&&(()=>{const eck2="_ecPersuasion";const wisModEC=abilityMod(eff.WIS);return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===eck2?null:eck2);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>✨ +{wisModEC}</span>{wearingInfo===eck2&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Elegant Courtier (Samurai, 7th): adds your WIS modifier ("+(wisModEC>=0?"+":"")+wisModEC+") on top of your normal CHA-based Persuasion check."}/></>)}</span>;})()}{isCls(char,"Paladin")&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinPeerlessAthleteActive&&(sk.name==="Athletics"||sk.name==="Acrobatics")&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🏃 ADV</span>}</span>
                                 {isRace&&<span className="ab-sk-race-tag">racial</span>}
                                 {(sk.name==="Perception"||sk.name==="Investigation")&&char.charClass==="Rogue"&&char.rogueArchetype==="Inquisitive (Rogue)"&&!!char.rogueSteadyEyeOn&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=9&&<span style={{fontSize:9,fontWeight:800,color:"var(--green)",marginLeft:3}}>👁 ADV</span>}
                                 {isClass&&<span className="ab-sk-cls-tag">class</span>}
@@ -9810,7 +9810,7 @@ function App({onHome}) {
                   const monkMoveActive=isCls(char,"Monk")&&monkEquippedArmor.length===0&&monkLvlForSpeed>=2;
                   const monkMoveBonus=monkMoveActive?(monkLvlForSpeed>=18?30:monkLvlForSpeed>=14?25:monkLvlForSpeed>=10?20:monkLvlForSpeed>=6?15:10):0;
                   const drunkenTechSpeedBonus=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Drunken Master (Monk)"&&char.monkDrunkenTechniqueActive)?10:0;
-                  const alacrityOn = char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7&&!hasHeavyArmor;
+                  const alacrityOn = isCls(char,"Paladin")&&char.sacredOath==="Oath of Glory (Paladin)"&&clsLevelOf(char,"Paladin")>=7&&!hasHeavyArmor;
                   const scoutMobilityOn = rogueLvlC>=9&&char.rogueArchetype==="Scout (Rogue)";
                   const bsSpeedOn = wizBSOn();
                   const stoneSpeedOn = (char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.wizStone==="Speed"&&!char.wizStoneGone);
@@ -9821,7 +9821,7 @@ function App({onHome}) {
 
                   const stormbornOn = isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17;
                   const dragonFlyOn = isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&clsLevelOf(char,"Druid")>=10;
-                  const avengingAngelOn = char.charClass==="Paladin"&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
+                  const avengingAngelOn = isCls(char,"Paladin")&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
                   const revOpts=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
                   const windSoulOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
                   const otherWingsOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
@@ -11630,7 +11630,7 @@ function App({onHome}) {
  const domainEntry2 = isDivineDomain&&char.divineDomain ? libEntries.find(e=>e.title===char.divineDomain) : null;
  const isDruidCircle = feat==="Druid Circle" && isCls(char,"Druid");
  const druidCircleEntry2 = isDruidCircle&&char.druidCircle ? libEntries.find(e=>e.title===char.druidCircle) : null;
- const isSacredOath = feat==="Sacred Oath" && char.charClass==="Paladin";
+ const isSacredOath = feat==="Sacred Oath" && isCls(char,"Paladin");
  const sacredOathEntry = isSacredOath&&char.sacredOath ? libEntries.find(e=>e.title===char.sacredOath) : null;
  const isRangerArchetype = feat==="Ranger Archetype" && char.charClass==="Ranger";
  const rangerArchetypeEntry = isRangerArchetype&&char.rangerArchetype ? libEntries.find(e=>e.title===char.rangerArchetype) : null;
@@ -11662,7 +11662,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {(feat==="Aura of Protection"||feat==="Aura of Courage")&&char.charClass==="Paladin"&&(()=>{
+                                  {(feat==="Aura of Protection"||feat==="Aura of Courage")&&isCls(char,"Paladin")&&(()=>{
                                     const clsLvl = char.multiClassLevel>0?char.classLevel:char.level||1;
                                     if(clsLvl<18) return null;
                                     return <span style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>18TH</span>;
@@ -11742,7 +11742,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Martial Versatility"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Martial Versatility"&&isCls(char,"Paladin")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:8,ord:"8th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -11756,7 +11756,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Harness Divine Power"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Harness Divine Power"&&isCls(char,"Paladin")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:7,ord:"7th"},{l:15,ord:"15th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -11775,7 +11775,7 @@ function App({onHome}) {
                               </div>
                               {isOpen&&(
                                 <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                  {feat!=="Wild Shape"&&feat!=="Rage"&&feat!=="Extra Attack"&&!feat.startsWith("Bardic Inspiration")&&feat!=="Song of Rest"&&feat!=="Countercharm"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Stunning Strike"&&feat!=="Slow Fall"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&!(feat==="Lay on Hands"&&char.charClass==="Paladin")&&!((feat==="Aura of Protection"||feat==="Aura of Courage")&&char.charClass==="Paladin")&&!(char.charClass==="Ranger"&&(feat==="Favored Enemy"||feat==="Natural Explorer"||feat==="Primeval Awareness"||feat==="Hide in Plain Sight"))&&libFeat?.desc&&<div className="ft-lib-desc">{libFeat.desc}</div>}
+                                  {feat!=="Wild Shape"&&feat!=="Rage"&&feat!=="Extra Attack"&&!feat.startsWith("Bardic Inspiration")&&feat!=="Song of Rest"&&feat!=="Countercharm"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Stunning Strike"&&feat!=="Slow Fall"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&!(feat==="Lay on Hands"&&isCls(char,"Paladin"))&&!((feat==="Aura of Protection"||feat==="Aura of Courage")&&isCls(char,"Paladin"))&&!(char.charClass==="Ranger"&&(feat==="Favored Enemy"||feat==="Natural Explorer"||feat==="Primeval Awareness"||feat==="Hide in Plain Sight"))&&libFeat?.desc&&<div className="ft-lib-desc">{libFeat.desc}</div>}
                                   {feat==="Extra Attack"&&libFeat?.desc&&(
                                     <div className="ft-lib-desc">{isCls(char,"Fighter")?libFeat.desc:libFeat.desc.replace(" Fighter is unique in scaling further, reaching three attacks at 11th level and four at 20th.","")}</div>
                                   )}
@@ -12207,7 +12207,7 @@ function App({onHome}) {
                                   })()}
                                   {/* Fighting Style picker — base class feature (Fighter, Paladin, Ranger) */}
                                   {feat==="Fighting Style"&&["Fighter","Paladin","Ranger"].includes(char.charClass)&&(()=>{
-                                    const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||char.charClass==="Paladin")&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(char.charClass==="Paladin"&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
+                                    const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
                                     const chosen=char.classFightingStyle||"";
                                     const chosenData=FIGHTING_STYLES.find(s=>s.n===chosen);
                                     return(
@@ -12751,7 +12751,7 @@ function App({onHome}) {
                                   {/* ===== END CLERIC FEATURES ===== */}
                                   {/* ===== PALADIN FEATURES ===== */}
                                   {/* Lay on Hands — pool tracker with variable heal amount + cure disease/poison */}
-                                  {feat==="Lay on Hands"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Lay on Hands"&&isCls(char,"Paladin")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const maxPool=lvl*5;
                                     const spent=char.paladinLOHSpent||0;
@@ -12788,9 +12788,9 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Divine Smite — expend a spell slot on a melee hit for bonus radiant damage, 2d8 base +1d8/slot lvl up to 5d8, +1d8 vs Undead/Fiend */}
-                                  {feat==="Divine Smite"&&char.charClass==="Paladin"&&renderDivineSmite()}
+                                  {feat==="Divine Smite"&&isCls(char,"Paladin")&&renderDivineSmite()}
                                   {/* Cleansing Touch — end a spell on self/willing creature, uses = CHA mod (min 1) per Long Rest */}
-                                  {feat==="Cleansing Touch"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Cleansing Touch"&&isCls(char,"Paladin")&&(()=>{
                                     const chaMod=Math.floor(((char.abilities?.CHA||10)-10)/2);
                                     const maxUses=Math.max(1,chaMod);
                                     const used=char.paladinCleansingTouchUsed||0;
@@ -12824,7 +12824,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Divine Sense — independent 1st-level feature, own pool (1+CHA mod), not tied to Channel Divinity */}
-                                  {feat==="Divine Sense"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Divine Sense"&&isCls(char,"Paladin")&&(()=>{
                                     const chaMod=Math.floor(((char.abilities?.CHA||10)-10)/2);
                                     const maxUses=Math.max(1,1+chaMod);
                                     const used=char.paladinDivineSenseUsed||0;
@@ -12862,7 +12862,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Aura of Protection — CHA mod to saves, radius scales at 18th */}
-                                  {feat==="Aura of Protection"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Aura of Protection"&&isCls(char,"Paladin")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const chaMod=Math.floor(((char.abilities?.CHA||10)-10)/2);
                                     const bonus=Math.max(1,chaMod);
@@ -12877,7 +12877,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Aura of Courage — frightened immunity, same radius as Aura of Protection */}
-                                  {feat==="Aura of Courage"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Aura of Courage"&&isCls(char,"Paladin")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const radius=lvl>=18?30:10;
                                     return(
@@ -12890,7 +12890,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Harness Divine Power (TCE) — separate pool from the Sacred Oath Channel Divinity pool, long-rest only */}
-                                  {feat==="Harness Divine Power"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Harness Divine Power"&&isCls(char,"Paladin")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const pbHDP=Math.ceil(1+(char.__tl||char.level||1)/4);
                                     const capLevel=Math.min(5,Math.ceil(pbHDP/2));
@@ -14175,7 +14175,7 @@ function App({onHome}) {
                                     </div>
                                   )}
                                   {/* Martial Versatility (TCE) — Paladin, informational only, small TCE tag */}
-                                  {feat==="Martial Versatility"&&char.charClass==="Paladin"&&(
+                                  {feat==="Martial Versatility"&&isCls(char,"Paladin")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative"}}>
                                     </div>
                                   )}
@@ -14352,7 +14352,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Sacred Oath — subclass selector */}
-                                  {feat==="Sacred Oath"&&char.charClass==="Paladin"&&(()=>{
+                                  {feat==="Sacred Oath"&&isCls(char,"Paladin")&&(()=>{
                                     const oaths = libEntries
                                       .filter(e=>e.category==="Subclass"&&(e.tags||"").toLowerCase().includes("paladin"))
                                       .map(e=>e.title)
@@ -15903,7 +15903,7 @@ function App({onHome}) {
                                                 );
                                               })}
                                               {lvl>=10&&(()=>{
-                                                const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||char.charClass==="Paladin")&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(char.charClass==="Paladin"&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n))).map(s=>s.n);
+                                                const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n))).map(s=>s.n);
                                                 return (
                                                   <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
                                                     <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase",marginBottom:4}}>Additional Fighting Style (10th)</div>
@@ -26996,7 +26996,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                           }
                                           const isFightingInitiateStyle=v.feat==="Fighting Initiate"&&i===0;
                                           if(isFightingInitiateStyle){
-                                            const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||char.charClass==="Paladin")&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(char.charClass==="Paladin"&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
+                                            const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
                                             const chosen=char.fiStyle||"";
                                             const chosenLevel=char.fiStyleLevel||0;
                                             const lvl=char.level||1;
@@ -32943,7 +32943,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     }
                   }
                   // Paladin — Inspiring Smite (Oath of Glory): available as a bonus action immediately after Divine Smite damages a creature
-                  if(char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&acts.some(i=>i.name.includes("Divine Smite"))&&!alreadyIn("Channel Divinity: Inspiring Smite")){
+                  if(isCls(char,"Paladin")&&char.sacredOath==="Oath of Glory (Paladin)"&&acts.some(i=>i.name.includes("Divine Smite"))&&!alreadyIn("Channel Divinity: Inspiring Smite")){
                     const paLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                     const paCdMax=paLvl>=11?3:2;
                     const paCdLeft=paCdMax-(char.paladinCDUsed||0);
@@ -33132,7 +33132,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     }
                   }
                   // Paladin — Oath of Vengeance: Soul of Vengeance (L15) pops up while a Vow of Enmity is active
-                  if(char.charClass==="Paladin"&&char.sacredOath==="Oath of Vengeance (Paladin)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15&&char.paladinVowActive&&!alreadyInRxn("Soul of Vengeance")){
+                  if(isCls(char,"Paladin")&&char.sacredOath==="Oath of Vengeance (Paladin)"&&clsLevelOf(char,"Paladin")>=15&&char.paladinVowActive&&!alreadyInRxn("Soul of Vengeance")){
                     autoInjectRxn.push("Soul of Vengeance — Attack the creature under your Vow");
                   }
                   // Fighter — Cavalier: Vigilant Defender (special extra reaction, opportunity attacks only, L18+, not usable if normal reaction already spent)
@@ -34305,9 +34305,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     {/* Ranger / Paladin Rounds controls — same state keys as the Features tab */}
                                     {(()=>{
                                       const nm=matchName;
-                                      const isRngR=char.charClass==="Ranger", isPalR=char.charClass==="Paladin", isRogR=char.charClass==="Rogue";
+                                      const isRngR=char.charClass==="Ranger", isPalR=isCls(char,"Paladin"), isRogR=char.charClass==="Rogue";
                                       if(!isRngR&&!isPalR&&!isRogR) return null;
-                                      const rLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                      const rLvl=isPalR?clsLevelOf(char,"Paladin"):isRngR?clsLevelOf(char,"Ranger"):clsLevelOf(char,"Rogue");
                                       const wisModX=abilityMod(eff.WIS||10);
                                       const chaModX=abilityMod(eff.CHA||10);
                                       const spDC=8+pb+wisModX;
@@ -37317,8 +37317,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(lvl>=3&&char.rangerArchetype==="Beast Master (Ranger)"&&(char.companions||[]).some(c=>c.id==="rangers-companion")) actFeatures.push("Command Beast Companion — Attack, Dash, Disengage, Dodge, or Help");
                 if(lvl>=11&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&!char.rangerFeyReinforcementsUsed) actFeatures.push("Fey Reinforcements — Cast Summon Fey (no slot)");
               }
-              if(char.charClass==="Paladin"){
-                const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+              if(isCls(char,"Paladin")){
+                const lvl=clsLevelOf(char,"Paladin");
                 const lohMax=lvl*5;
                 const lohLeft=Math.max(0,lohMax-(char.paladinLOHSpent||0));
                 if(lohLeft>0) actFeatures.push("Lay on Hands ("+lohLeft+"/"+lohMax+" pool)");
@@ -38016,8 +38016,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(lvl>=7&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.rangerWrithingTideUsed||0)<Math.ceil(1+(char.__tl||char.level||1)/4)) baFeatures.push("Writhing Tide — Gain 10 ft fly speed (hover) for 1 min");
                 if(lvl>=15&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&(char.rangerMistyWandererUsed||0)<Math.max(1,abilityMod(eff.WIS||10))) baFeatures.push("Misty Wanderer — Cast Misty Step (no slot)");
               }
-              if(char.charClass==="Paladin"){
-                const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+              if(isCls(char,"Paladin")){
+                const lvl=clsLevelOf(char,"Paladin");
                 const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
                 const hdpMax=lvl>=15?3:lvl>=7?2:1;
                 const hdpLeft=Math.max(0,hdpMax-(char.paladinHarnessUsed||0));
@@ -38124,7 +38124,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               if(char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) rxnFeatures.push("Song of Defense");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Illusion (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) rxnFeatures.push("Illusory Self");
               if(isCls(char,"Monk")&&char.monasticTradition==="Way of the Shadow (Monk)"&&clsLevelOf(char,"Monk")>=17) rxnFeatures.push("Opportunist");
-              if(char.charClass==="Paladin"&&char.sacredOath==="Oath of Vengeance (Paladin)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7) rxnFeatures.push("Relentless Avenger");
+              if(isCls(char,"Paladin")&&char.sacredOath==="Oath of Vengeance (Paladin)"&&clsLevelOf(char,"Paladin")>=7) rxnFeatures.push("Relentless Avenger");
               // Warlock — patron reactions
               if(char.charClass==="Warlock"){
                 const wlR=char.multiClassLevel>0?char.classLevel:char.level||1;
@@ -38402,8 +38402,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               if(char.charClass==="Ranger"&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15&&(char.rangerSwarmDispersalUsed||0)<Math.ceil(1+(char.__tl||char.level||1)/4)) rxnFeatures.push("Swarming Dispersal — Resist the damage and teleport 30 ft");
               if(char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7) rxnFeatures.push("Beguiling Twist — Force a WIS Save to Charm or Frighten");
               // Paladin — reaction Channel Divinity options and reaction-based oath features
-              if(char.charClass==="Paladin"){
-                const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+              if(isCls(char,"Paladin")){
+                const lvl=clsLevelOf(char,"Paladin");
                 if(lvl>=15&&char.sacredOath==="Oath of Glory (Paladin)"){
                   const gdUsed=char.paladinGloriousDefenseUsed||0;
                   const gdMax=Math.max(1,Math.floor(((char.abilities?.CHA||10)-10)/2));
@@ -38475,7 +38475,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  const monkMoveActiveR=isCls(char,"Monk")&&monkEquippedArmorR.length===0&&monkLvlForSpeedR>=2;
  const monkMoveBonusR=monkMoveActiveR?(monkLvlForSpeedR>=18?30:monkLvlForSpeedR>=14?25:monkLvlForSpeedR>=10?20:monkLvlForSpeedR>=6?15:10):0;
  const drunkenTechSpeedBonusR=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Drunken Master (Monk)"&&char.monkDrunkenTechniqueActive)?10:0;
- const alacrityOnR = char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7&&!hasHeavyArmorRounds;
+ const alacrityOnR = isCls(char,"Paladin")&&char.sacredOath==="Oath of Glory (Paladin)"&&clsLevelOf(char,"Paladin")>=7&&!hasHeavyArmorRounds;
  const scoutMobilityOnR = rogueLvlC>=9&&char.rogueArchetype==="Scout (Rogue)";
  const totalSpeed = (char.speed||30)+(wizBSOn()?10:0)+(char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.wizStone==="Speed"&&!char.wizStoneGone)*10+(scoutMobilityOnR?10:0)+(hasFastMovement&&!hasHeavyArmorRounds?10:0)+(elkRaging?15:0)+(elkAspectNotRaging?15:0)+(Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Mobile")?10:0)+(hasSquatNimbleR?5:0)+bladeFlourishSpeedBonus+monkMoveBonusR+drunkenTechSpeedBonusR+(alacrityOnR?10:0);
  const increments = [5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120];
@@ -38483,7 +38483,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
 
  const stormbornOnR = isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17;
  const dragonFlyOnR = isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&clsLevelOf(char,"Druid")>=10;
- const avengingAngelOnR = char.charClass==="Paladin"&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
+ const avengingAngelOnR = isCls(char,"Paladin")&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
  const revOptsR=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
  const windSoulOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
  const otherWingsOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
