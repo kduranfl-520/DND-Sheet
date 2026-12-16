@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3253";
+const SHEET_VERSION = "v3254";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39919,6 +39919,37 @@ function LibBody({entry}){
   );
 }
 
+// ---- Scan an item card photo (v3254): on-device OCR via Tesseract.js, loaded on demand ----
+let _tessLoad=null;
+function loadTesseract(){
+  if(typeof window==="undefined") return Promise.reject(new Error("no window"));
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(_tessLoad) return _tessLoad;
+  _tessLoad=new Promise((res,rej)=>{
+    const sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error("OCR library did not load"));
+    sc.onerror=()=>{_tessLoad=null;rej(new Error("Could not download the OCR library - check your internet connection"));};
+    document.head.appendChild(sc);
+  });
+  return _tessLoad;
+}
+function parseItemCardText(text){
+  const lines=(text||"").split(/\r?\n/).map(l=>l.replace(/[|_~=\u2014\u2013\u00a9\u00ae]+/g," ").replace(/\s+/g," ").trim()).filter(l=>(l.match(/[A-Za-z0-9]/g)||[]).length>=3);
+  let rarity="",attune=false; const body=[]; let title="";
+  const rRe=/\b(very\s*rare|uncommon|common|rare|legendary|artifact)\b/i;
+  lines.forEach(l=>{
+    if(!title && (l.match(/[A-Za-z]/g)||[]).length>=3 && l.length<=48 && !/^\(?requires/i.test(l) && !rRe.test(l)){ title=l.replace(/[^A-Za-z0-9'\- ,:]/g,"").trim(); return; }
+    const m=l.match(rRe);
+    if(m && l.length<=48 && !rarity){ rarity=m[1].replace(/\s+/," ").replace(/\b\w/g,c=>c.toUpperCase()); if(/attun/i.test(l)) attune=true; return; }
+    if(/^\(?requires attunement/i.test(l)){ attune=true; return; }
+    body.push(l);
+  });
+  let desc=body.join(" ").replace(/(\w)- (\w)/g,"$1$2").replace(/\s+/g," ").trim();
+  if(!attune && /requires attunement/i.test(desc)){ attune=true; desc=desc.replace(/\(?requires attunement[^)]*\)?\.?/i,"").trim(); }
+  return {title,rarity,attune,desc};
+}
+
 function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat }) {
  const [entries, setEntries]  = useState(libLoad);
  const [cat, setCat]      = useState("All");
@@ -39927,6 +39958,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  const [openCat, setOpenCat]  = useState(null);   // only one book open at a time
  const [expanded, setExpanded] = useState({});
  const [cardId, setCardId] = useState(null);
+ const [scan, setScan] = useState(null);
 
  const commit = updated => { setEntries(updated); libSave(updated); };
  const addNew = () => {
@@ -39936,6 +39968,32 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  setQ(""); setCat("All"); setOpenCat(nc); setEditing(id);
   };
  const upd = (id, k, v) => commit(entries.map(e => e.id===id ? {...e,[k]:v} : e));
+ const updMany = (id, patch) => commit(entries.map(e => e.id===id ? {...e,...patch} : e));
+ const scanCard = async (entry, file) => {
+   if(!file) return;
+   try{
+     setScan({id:entry.id,msg:"Loading reader…"});
+     const T = await loadTesseract();
+     setScan({id:entry.id,msg:"Reading card… 0%"});
+     const res = await T.recognize(file,"eng",{logger:m=>{ if(m&&m.status==="recognizing text") setScan({id:entry.id,msg:"Reading card… "+Math.round((m.progress||0)*100)+"%"}); }});
+     const text = res&&res.data&&res.data.text||"";
+     const p = parseItemCardText(text);
+     if(!p.title && !p.desc){ setScan({id:entry.id,err:"Couldn't read any text from that photo. Try a brighter, straight-on picture."}); return; }
+     const cur = entries.find(e=>e.id===entry.id)||entry;
+     const patch = {};
+     if(p.title && (!cur.title || cur.title==="New Entry")) patch.title=p.title;
+     if(p.desc) patch.desc = cur.desc ? cur.desc+" "+p.desc : p.desc;
+     if(p.rarity || p.attune){
+       const bits=[]; if(p.rarity) bits.push("Rarity: "+p.rarity); bits.push("Attune: "+(p.attune?"Yes":"No"));
+       patch.notes = (cur.notes?cur.notes+" ":"")+bits.join(". ")+".";
+       if(cur.category==="Other") patch.category="Magic Item";
+     }
+     updMany(entry.id, patch);
+     if(patch.category) setOpenCat(patch.category);
+     try{ const url=await shrinkImage(file,900,0.8); if(url) libPhotoSet(entry.id,url); }catch(_){}
+     setScan({id:entry.id,done:true});
+   }catch(err){ setScan({id:entry.id,err:(err&&err.message)||"Scan failed"}); }
+ };
  const del = id => { commit(entries.filter(e => e.id!==id)); if(editing===id) setEditing(null); };
 
  const pickBook = c => setOpenCat(prev => prev===c ? null : c);
@@ -40043,6 +40101,11 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                           <input className="lp-in lp-in-title" value={entry.title||""} placeholder="Title"
  onFocus={e=>{ if(e.target.value==="New Entry"){ const t=e.target; setTimeout(()=>{try{t.select();}catch(x){}},0); } }}
  onChange={e=>upd(entry.id,"title",e.target.value)}/>
+                          <label className="lp-btn" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6,cursor:"pointer",padding:"8px 10px"}}>
+                            📷 Scan item card photo
+                            <input type="file" accept="image/*" style={{display:"none"}} onChange={e=>{const f=e.target.files&&e.target.files[0]; e.target.value=""; scanCard(entry,f);}}/>
+                          </label>
+                          {scan&&scan.id===entry.id&&(scan.msg||scan.err||scan.done)&&<div style={{fontSize:12,lineHeight:1.4,color:scan.err?"var(--red)":scan.done?"var(--green)":"var(--muted)"}}>{scan.err||(scan.done?"Card read — check the details below and fix any wrong words.":scan.msg)}</div>}
                           <select className="lp-in" value={entry.category}
  onChange={e=>{upd(entry.id,"category",e.target.value); setOpenCat(e.target.value);}}>
                             {LIB_CATS.map(c=><option key={c} value={c}>{c}</option>)}
