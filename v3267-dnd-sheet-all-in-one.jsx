@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3266";
+const SHEET_VERSION = "v3267";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3904,12 +3904,13 @@ function mcSlotsFor(char){
   [char.charClass, (char.multiClassLevel>0?char.multiClass:"")].forEach(n=>{
     const l=clsLevelOf(char,n), c=n&&CLASSES[n]; if(!l||!c||c.warlockCaster) return;
     if(c.artCaster) parts.push({t:"art",l}); else if(c.halfCaster) parts.push({t:"half",l}); else if(c.spellcastingAbility) parts.push({t:"full",l});
+    else if(l>=3&&((n==="Fighter"&&char.martialArchetype==="Eldritch Knight (Fighter)")||(n==="Rogue"&&char.rogueArchetype==="Arcane Trickster (Rogue)"))) parts.push({t:"third",l});
   });
   if(!parts.length) return null;
   if(parts.length===1){
-    const p=parts[0]; return ((p.t==="art"?SPELL_SLOTS_ART:p.t==="half"?SPELL_SLOTS_HALF:SPELL_SLOTS)[p.l])||[];
+    const p=parts[0]; return ((p.t==="art"?SPELL_SLOTS_ART:p.t==="half"?SPELL_SLOTS_HALF:p.t==="third"?SPELL_SLOTS_THIRD:SPELL_SLOTS)[p.l])||[];
   }
-  const tot=parts.reduce((a,p)=>a+(p.t==="full"?p.l:p.t==="half"?Math.floor(p.l/2):Math.ceil(p.l/2)),0);
+  const tot=parts.reduce((a,p)=>a+(p.t==="full"?p.l:p.t==="half"?Math.floor(p.l/2):p.t==="third"?Math.floor(p.l/3):Math.ceil(p.l/2)),0);
   return SPELL_SLOTS[Math.min(20,tot)]||[];
 }
 function clsFor(char){
@@ -8374,7 +8375,7 @@ function App({onHome}) {
   })();
  const maxSlot   = Math.min(9, Math.ceil((char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level)/2));
  const isEldritchKnightCaster = (char.charClass==="Fighter" && char.martialArchetype==="Eldritch Knight (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3);
- const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (isEldritchKnightCaster&&!mcSlotsFor(char) ? (SPELL_SLOTS_THIRD[clsLevelOf(char,char.charClass)]||[]) : (mcSlotsFor(char)||[])) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
+ const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (mcSlotsFor(char)||[]) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
  const slots = (char.charClass==="Sorcerer"&&Array.isArray(char.sorcCreatedSlots)&&char.sorcCreatedSlots.some(x=>x>0)) ? Array.from({length:9},(_,i)=>(slotsBase[i]||0)+(char.sorcCreatedSlots[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)||i<slotsBase.length) : slotsBase;
  const totalLvl  = char.level||1;
  const alwaysKnownSpells = (()=>{
