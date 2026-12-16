@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3259";
+const SHEET_VERSION = "v3260";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6523,7 +6523,7 @@ function App({onHome}) {
  const rsBonus=radiantSoulBonus(sd);
  const modBonusBase0=(sd.cantripMod?(spellMod||0):potentCantripBonus(sd))+discipleOfLifeBonus(sd,sl);
  const modBonusBase=modBonusBase0+eaBonus+rsBonus+ebAgBonus+empB+psB;
- const wfSpiritActive = char.charClass==="Druid" && char.druidCircle==="Circle of Wildfire (Druid)" && char.druidWildfireSpiritActive;
+ const wfSpiritActive = isCls(char,"Druid") && char.druidCircle==="Circle of Wildfire (Druid)" && char.druidWildfireSpiritActive;
  const enhancedBondEligible = wfSpiritActive && (sd.dmgType==="fire" || sd.atkType==="heal");
  const enhancedBondRoll = enhancedBondEligible ? Math.floor(Math.random()*8)+1 : 0;
  const modBonus=modBonusBase+enhancedBondRoll;
@@ -8042,7 +8042,7 @@ function App({onHome}) {
  const skBonus = s => {
  const b = abilityMod(eff[s.ability]);
  // Hearth of Moonlight and Shadow (Druid: Circle of Dreams, 6th level) — +5 to Stealth and Perception while sphere is active
- const hearthBonus = (char.charClass==="Druid" && char.druidCircle==="Circle of Dreams (Druid)" && char.druidHearthActive && (s.name==="Stealth"||s.name==="Perception")) ? 5 : 0;
+ const hearthBonus = (isCls(char,"Druid") && char.druidCircle==="Circle of Dreams (Druid)" && char.druidHearthActive && (s.name==="Stealth"||s.name==="Perception")) ? 5 : 0;
  // Emissary of Peace (Paladin: Oath of Redemption, 3rd level) — +5 to Persuasion while active
  // Hide in Plain Sight (Ranger, 10th) — +10 to Stealth while camouflaged and motionless (toggled on the feature card)
  const hideInPlainSightBonus = (char.charClass==="Ranger" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=10 && char.rangerHideActive && s.name==="Stealth") ? 10 : 0;
@@ -8062,7 +8062,7 @@ function App({onHome}) {
   };
  const skBonusNotes = (name) => {
  const n=[]; const cl=(char.multiClassLevel>0?char.classLevel:char.level||1);
- if(char.charClass==="Druid"&&char.druidCircle==="Circle of Dreams (Druid)"&&char.druidHearthActive&&(name==="Stealth"||name==="Perception")) n.push("+5 Hearth of Moonlight");
+ if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"&&char.druidHearthActive&&(name==="Stealth"||name==="Perception")) n.push("+5 Hearth of Moonlight");
  if(char.charClass==="Ranger"&&cl>=10&&char.rangerHideActive&&name==="Stealth") n.push("+10 Hide in Plain Sight");
  if(char.charClass==="Paladin"&&char.sacredOath==="Oath of Redemption (Paladin)"&&char.paladinEmissaryOfPeaceActive&&name==="Persuasion") n.push("+5 Emissary of Peace");
  if(char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&cl>=7&&name==="Persuasion") n.push("+"+abilityMod(eff.WIS)+" Elegant Courtier");
@@ -8429,9 +8429,9 @@ function App({onHome}) {
    });
  }
  // Circle of the Land — Bonus Cantrip, doesn't count against cantrips known; Circle Spells for chosen terrain, always prepared
- if(char.charClass==="Druid"&&char.druidCircle==="Circle of the Land (Druid)"){
+ if(isCls(char,"Druid")&&char.druidCircle==="Circle of the Land (Druid)"){
    if(char.druidLandCantrip&&!result.find(r=>r.spell===char.druidLandCantrip)) result.push({spell:char.druidLandCantrip,source:"DOMAIN"});
-   const druidLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+   const druidLvl=clsLevelOf(char,"Druid");
    const LAND_SPELLS_AK = {
      "Arctic":{3:["Hold Person","Spike Growth"],5:["Sleet Storm","Slow"],7:["Freedom of Movement","Ice Storm"],9:["Commune with Nature","Cone of Cold"]},
      "Coast":{3:["Mirror Image","Misty Step"],5:["Water Breathing","Water Walk"],7:["Control Water","Freedom of Movement"],9:["Conjure Elemental","Scrying"]},
@@ -8450,8 +8450,8 @@ function App({onHome}) {
    }
  }
  // Circle of the Moon Thousand Forms (14th) — cast Alter Self at will, no slot needed
- if(char.charClass==="Druid"&&char.druidCircle==="Circle of the Moon (Druid)"){
-   const moonLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+ if(isCls(char,"Druid")&&char.druidCircle==="Circle of the Moon (Druid)"){
+   const moonLvl=clsLevelOf(char,"Druid");
    if(moonLvl>=14&&!result.find(r=>r.spell==="Alter Self")) result.push({spell:"Alter Self",source:"DOMAIN"});
  }
  // Psi Warrior Telekinetic Master (18th) — always know Telekinesis, INT-based, no components
@@ -8478,27 +8478,27 @@ function App({onHome}) {
    if(char.arcaneArcherCantrip&&!result.find(r=>r.spell===char.arcaneArcherCantrip)) result.push({spell:char.arcaneArcherCantrip,source:"DOMAIN"});
  }
  // Circle of Spores — Chill Touch bonus cantrip + circle spells at 3rd/5th/7th/9th
- if(char.charClass==="Druid"&&char.druidCircle==="Circle of Spores (Druid)"){
+ if(isCls(char,"Druid")&&char.druidCircle==="Circle of Spores (Druid)"){
    if(!result.find(r=>r.spell==="Chill Touch")) result.push({spell:"Chill Touch",source:"DOMAIN"});
-   const sporesLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+   const sporesLvl=clsLevelOf(char,"Druid");
    const SPORES_SPELLS={3:["Blindness/Deafness","Gentle Repose"],5:["Animate Dead","Gaseous Form"],7:["Blight","Confusion"],9:["Cloudkill","Contagion"]};
    [3,5,7,9].filter(t=>sporesLvl>=t).forEach(t=>{
      SPORES_SPELLS[t].forEach(sp=>{if(!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"DOMAIN"});});
    });
  }
  // Circle of Stars — Guidance cantrip + Guiding Bolt, always prepared
- if(char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"){
+ if(isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"){
    if(!result.find(r=>r.spell==="Guidance")) result.push({spell:"Guidance",source:"DOMAIN"});
    if(!result.find(r=>r.spell==="Guiding Bolt")) result.push({spell:"Guiding Bolt",source:"DOMAIN"});
  }
  // Circle of Dreams Walker in Dreams (14th) — chosen spell (Dream/Scrying/Teleportation Circle) always known/prepared; free cast (no slot/components) 1/short rest
- if(char.charClass==="Druid"&&char.druidCircle==="Circle of Dreams (Druid)"){
-   const walkerLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+ if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"){
+   const walkerLvl=clsLevelOf(char,"Druid");
    if(walkerLvl>=14&&char.druidWalkerSpell&&!result.find(r=>r.spell===char.druidWalkerSpell)) result.push({spell:char.druidWalkerSpell,source:"WALKER"});
  }
  // Circle of Wildfire — circle spells at 2nd/3rd/5th/7th/9th
- if(char.charClass==="Druid"&&char.druidCircle==="Circle of Wildfire (Druid)"){
-   const wildfireLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+ if(isCls(char,"Druid")&&char.druidCircle==="Circle of Wildfire (Druid)"){
+   const wildfireLvl=clsLevelOf(char,"Druid");
    const WILDFIRE_SPELLS={2:["Burning Hands","Cure Wounds"],3:["Flaming Sphere","Scorching Ray"],5:["Plant Growth","Revivify"],7:["Aura of Life","Fire Shield"],9:["Flame Strike","Mass Cure Wounds"]};
    [2,3,5,7,9].filter(t=>wildfireLvl>=t).forEach(t=>{
      WILDFIRE_SPELLS[t].forEach(sp=>{if(!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"DOMAIN"});});
@@ -8896,7 +8896,7 @@ function App({onHome}) {
             ])];
  const hasFeyTeleportFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Fey Teleportation");
  const feyTeleportLangs=hasFeyTeleportFeat&&!(char.languages||[]).includes("Sylvan")?["Sylvan"]:[];
- const isShepherdDruid=char.charClass==="Druid"&&char.druidCircle==="Circle of the Shepherd (Druid)";
+ const isShepherdDruid=isCls(char,"Druid")&&char.druidCircle==="Circle of the Shepherd (Druid)";
  const shepherdLangs=isShepherdDruid&&!(char.languages||[]).includes("Sylvan")&&!feyTeleportLangs.includes("Sylvan")?["Sylvan"]:[];
  const isRuneKnight=char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)";
  const runeKnightLangs=isRuneKnight&&!(char.languages||[]).includes("Giant")?["Giant"]:[];
@@ -9684,7 +9684,7 @@ function App({onHome}) {
                   const beastSpd=(char.speed||30)+(hasFM2&&!hasHeavyArmor?10:0)+(elkActive?15:0)+(elkAspectActive?15:0);
 
                   const stormbornOn = isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17;
-                  const dragonFlyOn = char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10;
+                  const dragonFlyOn = isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&clsLevelOf(char,"Druid")>=10;
                   const avengingAngelOn = char.charClass==="Paladin"&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
                   const revOpts=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
                   const windSoulOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
@@ -10120,13 +10120,13 @@ function App({onHome}) {
                   ? RAGE_RESISTANCES.filter(r=>!(char.resistances||[]).find(x=>x.toLowerCase()===r.toLowerCase()))
                   : [];
  // Full of Stars (Druid: Circle of Stars, 14th level) — resistance to nonmagical B/P/S while in Starry Form
- const fullOfStarsLvl = char.multiClassLevel>0?char.classLevel:char.level||1;
- const fullOfStarsResistances=(char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&fullOfStarsLvl>=14&&char.druidStarryFormActive)
+ const fullOfStarsLvl = clsLevelOf(char,"Druid");
+ const fullOfStarsResistances=(isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&fullOfStarsLvl>=14&&char.druidStarryFormActive)
                   ? RAGE_RESISTANCES.filter(r=>!(char.resistances||[]).find(x=>x.toLowerCase()===r.toLowerCase()))
                   : [];
  // Nature's Ward (Druid: Circle of the Land, 10th level) — immune to poison and disease, always on
- const natureWardLvl = char.multiClassLevel>0?char.classLevel:char.level||1;
- const hasNatureWard = char.charClass==="Druid"&&char.druidCircle==="Circle of the Land (Druid)"&&natureWardLvl>=10;
+ const natureWardLvl = clsLevelOf(char,"Druid");
+ const hasNatureWard = isCls(char,"Druid")&&char.druidCircle==="Circle of the Land (Druid)"&&natureWardLvl>=10;
  const natureWardImmunities = hasNatureWard
                   ? ["Poison","Disease"].filter(d=>!(char.immunities||[]).find(x=>x.toLowerCase()===d.toLowerCase()))
                   : [];
@@ -11492,7 +11492,7 @@ function App({onHome}) {
  const isDivineDomain = feat==="Divine Domain" && isCls(char,"Cleric");
  const bardCollegeEntry = isBardSubclass&&char.bardCollege ? libEntries.find(e=>e.title===char.bardCollege) : null;
  const domainEntry2 = isDivineDomain&&char.divineDomain ? libEntries.find(e=>e.title===char.divineDomain) : null;
- const isDruidCircle = feat==="Druid Circle" && char.charClass==="Druid";
+ const isDruidCircle = feat==="Druid Circle" && isCls(char,"Druid");
  const druidCircleEntry2 = isDruidCircle&&char.druidCircle ? libEntries.find(e=>e.title===char.druidCircle) : null;
  const isSacredOath = feat==="Sacred Oath" && char.charClass==="Paladin";
  const sacredOathEntry = isSacredOath&&char.sacredOath ? libEntries.find(e=>e.title===char.sacredOath) : null;
@@ -11557,7 +11557,7 @@ function App({onHome}) {
                                     if(clsLvl<20) return null;
                                     return <span style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>20th</span>;
                                   })()}
-                                  {feat==="Wild Shape"&&char.charClass==="Druid"&&(()=>{
+                                  {feat==="Wild Shape"&&isCls(char,"Druid")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:4,ord:"4th"},{l:8,ord:"8th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -11585,7 +11585,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Cantrip Versatility"&&char.charClass==="Druid"&&(()=>{
+                                  {feat==="Cantrip Versatility"&&isCls(char,"Druid")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:8,ord:"8th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -13998,7 +13998,7 @@ function App({onHome}) {
                                     </div>
                                   )}
                                   {/* Wild Companion (TCE) — informational only, small TCE tag */}
-                                  {feat==="Wild Companion"&&char.charClass==="Druid"&&(()=>{
+                                  {feat==="Wild Companion"&&isCls(char,"Druid")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const maxUsesWC=lvl>=20?Infinity:2;
                                     const usedWC=char.druidWildShapeUsed||0;
@@ -14025,7 +14025,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Cantrip Versatility (Druid, TCE) — informational only, small TCE tag */}
-                                  {feat==="Cantrip Versatility"&&char.charClass==="Druid"&&(
+                                  {feat==="Cantrip Versatility"&&isCls(char,"Druid")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative",minHeight:16}}>
                                     </div>
                                   )}
@@ -14083,7 +14083,7 @@ function App({onHome}) {
                                   })()}
                                   {/* ===== DRUID ===== */}
                                   {/* Wild Shape — pip tracker, 2 uses, CR/movement limit scales with level */}
-                                  {feat==="Wild Shape"&&char.charClass==="Druid"&&(()=>{
+                                  {feat==="Wild Shape"&&isCls(char,"Druid")&&(()=>{
                                     const lvl = char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const maxUses = lvl>=20?Infinity:2;
                                     const used = char.druidWildShapeUsed||0;
@@ -14270,7 +14270,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Druid Circle — subclass selector */}
-                                  {feat==="Druid Circle"&&char.charClass==="Druid"&&(()=>{
+                                  {feat==="Druid Circle"&&isCls(char,"Druid")&&(()=>{
                                     const circles = libEntries
                                       .filter(e=>e.category==="Subclass"&&(e.tags||"").toLowerCase().includes("druid")&&e.title.toLowerCase().includes("circle"))
                                       .map(e=>e.title)
@@ -28907,7 +28907,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                         <span><b style={{color:"var(--text)"}}>Components:</b> {sd3.comp}</span>
                                         <span><b style={{color:"var(--text)"}}>Duration:</b> {sd3.dur}{sd3.dur&&sd3.dur.toLowerCase().includes("concentration")&&<span style={{marginLeft:6,fontSize:9,fontWeight:800,color:"#f59e0b",background:"rgba(245,158,11,0.1)",border:"1px solid rgba(245,158,11,0.3)",borderRadius:3,padding:"1px 4px"}}>C</span>}</span>
                                       </div>
-                                      <div style={{color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sd3.desc}{warRepelNote(sd3)}{wizImprovedAbj(sd3)}</div>{sd3.level>0&&!sd3.dmg&&!sd3.dmgScale&&!((CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6)&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)"}}>{((slots[sd3.level-1]||0)-((char.spellSlotsUsed||[])[sd3.level-1]||0))} slots left</span><button onClick={e=>{e.stopPropagation();doUseSpell(s,sd3);}} style={{fontSize:11,fontWeight:700,padding:"2px 10px",borderRadius:5,background:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button></div>}{psionicCastBox(s,sd3)}{sd3.level>=6&&(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(124,58,237,0.07)",borderRadius:7,border:"1px solid rgba(124,58,237,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#7c3aed"}}>🔮 Mystic Arcanum</span><span style={{fontSize:10,color:"var(--muted)"}}>Level {sd3.level} • 1/Long Rest</span></div><button onClick={e=>{e.stopPropagation();const _lk="lvl"+sd3.level;const _ma={...(char.mysticArcanum||{})};if(!_ma[_lk]){_ma[_lk]=true;setCharSaving(p=>({...p,mysticArcanum:_ma}));setSpellPopup(null);}}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--input)":"rgba(124,58,237,0.15)",border:"1px solid "+((char.mysticArcanum||{})["lvl"+sd3.level]?"var(--border)":"rgba(124,58,237,0.4)"),color:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--muted)":"#7c3aed",cursor:(char.mysticArcanum||{})["lvl"+sd3.level]?"not-allowed":"pointer",opacity:(char.mysticArcanum||{})["lvl"+sd3.level]?0.5:1,fontFamily:"inherit"}}>{(char.mysticArcanum||{})["lvl"+sd3.level]?"Used (LR)":"Cast"}</button></div>}{s==="Guiding Bolt"&&char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&(()=>{const gbUsed=char.druidGuidingBoltUsed||0;const gbLeft=Math.max(0,pb-gbUsed);return(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(250,204,21,0.07)",borderRadius:7,border:"1px solid rgba(250,204,21,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#eab308"}}>✨ Star Map</span><span style={{fontSize:10,color:"var(--muted)"}}>Free cast, no slot · {gbLeft}/{pb} left · resets on Long Rest</span></div><button disabled={gbLeft<=0} onClick={e=>{e.stopPropagation();if(gbLeft<=0)return;setCharSaving(p=>({...p,druidGuidingBoltUsed:(p.druidGuidingBoltUsed||0)+1}));doSpellRoll(s,sd3,true);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:gbLeft>0?"rgba(250,204,21,0.15)":"var(--input)",border:"1px solid "+(gbLeft>0?"rgba(250,204,21,0.4)":"var(--border)"),color:gbLeft>0?"#eab308":"var(--muted)",cursor:gbLeft>0?"pointer":"not-allowed",opacity:gbLeft>0?1:0.5,fontFamily:"inherit"}}>{gbLeft>0?"🎲 Cast Free":"None left (LR)"}</button></div>);})()}<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:".06em",color:(SPELL_SRC[s]==="XGE")?"#0891b2":(SPELL_SRC[s]==="TCE")?"#7c3aed":"#b45309",background:(SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.1)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.1)":"rgba(180,83,9,0.1)",border:"1px solid "+((SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.3)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.3)":"rgba(180,83,9,0.3)"),borderRadius:4,padding:"1px 6px"}}>📖 {SPELL_SRC[s]||"PHB"}</span></div>
+                                      <div style={{color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sd3.desc}{warRepelNote(sd3)}{wizImprovedAbj(sd3)}</div>{sd3.level>0&&!sd3.dmg&&!sd3.dmgScale&&!((CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6)&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)"}}>{((slots[sd3.level-1]||0)-((char.spellSlotsUsed||[])[sd3.level-1]||0))} slots left</span><button onClick={e=>{e.stopPropagation();doUseSpell(s,sd3);}} style={{fontSize:11,fontWeight:700,padding:"2px 10px",borderRadius:5,background:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button></div>}{psionicCastBox(s,sd3)}{sd3.level>=6&&(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(124,58,237,0.07)",borderRadius:7,border:"1px solid rgba(124,58,237,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#7c3aed"}}>🔮 Mystic Arcanum</span><span style={{fontSize:10,color:"var(--muted)"}}>Level {sd3.level} • 1/Long Rest</span></div><button onClick={e=>{e.stopPropagation();const _lk="lvl"+sd3.level;const _ma={...(char.mysticArcanum||{})};if(!_ma[_lk]){_ma[_lk]=true;setCharSaving(p=>({...p,mysticArcanum:_ma}));setSpellPopup(null);}}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--input)":"rgba(124,58,237,0.15)",border:"1px solid "+((char.mysticArcanum||{})["lvl"+sd3.level]?"var(--border)":"rgba(124,58,237,0.4)"),color:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--muted)":"#7c3aed",cursor:(char.mysticArcanum||{})["lvl"+sd3.level]?"not-allowed":"pointer",opacity:(char.mysticArcanum||{})["lvl"+sd3.level]?0.5:1,fontFamily:"inherit"}}>{(char.mysticArcanum||{})["lvl"+sd3.level]?"Used (LR)":"Cast"}</button></div>}{s==="Guiding Bolt"&&isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&(()=>{const gbUsed=char.druidGuidingBoltUsed||0;const gbLeft=Math.max(0,pb-gbUsed);return(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(250,204,21,0.07)",borderRadius:7,border:"1px solid rgba(250,204,21,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#eab308"}}>✨ Star Map</span><span style={{fontSize:10,color:"var(--muted)"}}>Free cast, no slot · {gbLeft}/{pb} left · resets on Long Rest</span></div><button disabled={gbLeft<=0} onClick={e=>{e.stopPropagation();if(gbLeft<=0)return;setCharSaving(p=>({...p,druidGuidingBoltUsed:(p.druidGuidingBoltUsed||0)+1}));doSpellRoll(s,sd3,true);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:gbLeft>0?"rgba(250,204,21,0.15)":"var(--input)",border:"1px solid "+(gbLeft>0?"rgba(250,204,21,0.4)":"var(--border)"),color:gbLeft>0?"#eab308":"var(--muted)",cursor:gbLeft>0?"pointer":"not-allowed",opacity:gbLeft>0?1:0.5,fontFamily:"inherit"}}>{gbLeft>0?"🎲 Cast Free":"None left (LR)"}</button></div>);})()}<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:".06em",color:(SPELL_SRC[s]==="XGE")?"#0891b2":(SPELL_SRC[s]==="TCE")?"#7c3aed":"#b45309",background:(SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.1)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.1)":"rgba(180,83,9,0.1)",border:"1px solid "+((SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.3)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.3)":"rgba(180,83,9,0.3)"),borderRadius:4,padding:"1px 6px"}}>📖 {SPELL_SRC[s]||"PHB"}</span></div>
                                       {(sd3.atkType==="melee"||sd3.atkType==="ranged")&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>Attack</span><span style={{fontSize:12,color:"var(--muted)"}}>{sd3.atkType==="melee"?"Melee Spell Atk":"Ranged Spell Atk"}</span><button onClick={e=>{e.stopPropagation();doSpellAtk(s,spellMod);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲 d20</button></div>{spellAtkRoll[s]&&(<div style={{marginTop:6,display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:spellAtkRoll[s].crit?"rgba(34,197,94,0.1)":spellAtkRoll[s].miss?"rgba(239,68,68,0.08)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:23,fontWeight:900,color:spellAtkRoll[s].crit?"var(--green)":spellAtkRoll[s].miss?"var(--red)":"var(--accent)"}}>{spellAtkRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>d20:{spellAtkRoll[s].d20} + {spellMod||0}</span>{spellAtkRoll[s].crit&&<span style={{fontSize:11,fontWeight:800,color:"var(--green)"}}>CRIT!</span>}{spellAtkRoll[s].miss&&<span style={{fontSize:11,fontWeight:800,color:"var(--red)"}}>MISS</span>}</div>)}</div>)}
                                       {sd3.dmg&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>{sd3.atkType==="heal"?"Heal":"Roll"}</span><span style={{fontFamily:"'DM Mono',monospace",fontSize:13,fontWeight:700,color:"var(--text)"}}>{sd3.cantripDie?(((char.level||1)>=17?4:(char.level||1)>=11?3:(char.level||1)>=5?2:1)+sd3.cantripDie):(sd3.dmgScale&&!sd3.cantripDie?getScaledDice(sd3.dmg,sd3.dmgScale,sd3.scaleBase,spellSlotSel[s]||(sd3.scaleBase||sd3.level||1),sd3.scaleStep):sd3.dmg)}{sd3.atkType==="heal"?"+"+((spellMod||0)+discipleOfLifeBonus(sd3,spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))):(cantripDisplayBonus(sd3)?"+"+cantripDisplayBonus(sd3):"")}</span><span style={{fontSize:11,color:"var(--muted)"}}>· {(char.wizAwakTypes||{})[s]&&wizScribeOn()?(char.wizAwakTypes[s]+" (Awakened Spellbook)"):sd3.dmgType}</span>{(()=>{if(!sd3.dmg||sd3.atkType==="heal"||!(sd3.level>=1)||!wizScribeOn())return null;const slA=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const opts=awTypesFor(s,slA);if(!opts.length)return null;return <select value={(char.wizAwakTypes||{})[s]||""} onClick={e=>e.stopPropagation()} onChange={e=>{const v=e.target.value;setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[s]:v}}));}} style={{padding:"1px 4px",borderRadius:6,background:"var(--card)",border:"1px solid rgba(var(--accent-rgb),0.4)",color:"var(--accent)",fontSize:11,cursor:"pointer",fontFamily:"inherit",maxWidth:130}}><option value="">Awakened Spellbook</option>{opts.map(t=><option key={t} value={t}>{t.charAt(0).toUpperCase()+t.slice(1)}</option>)}</select>;})()}{sd3.atkType&&<span style={{fontSize:10,fontWeight:700,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.2)"),borderRadius:3,padding:"1px 4px"}}>{sd3.atkType==="ranged"?"Ranged Atk":sd3.atkType==="melee"?"Melee Atk":sd3.atkType==="save"?(sd3.saveAbl||"")+" Save":sd3.atkType==="heal"?"Healing":"Auto"}</span>}{(sd3.dmgScale&&!sd3.cantripDie)&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginBottom:4,marginTop:4,paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||1)&&lv<=(maxSlot||9)).map(lv=><button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>)}</div>)}<button onClick={e=>{e.stopPropagation();const _sli=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const _isMA=(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6;if(!_isMA&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[_sli-1]||0)>=(slots[_sli-1]||0))return;doSpellRoll(s,sd3);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:(!(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:(!(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")||sd3.level<6)&&sd3.level>0&&!sd3.cantripDie&&((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.1)",border:"1px solid "+(sd3.atkType==="heal"?"rgba(34,197,94,0.3)":"rgba(var(--accent-rgb),0.25)"),color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontFamily:"inherit"}}>🎲 Roll</button></div>{sd3.dmgScale&&!sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>+{sd3.dmgScale} per {sd3.scaleStep&&sd3.scaleStep>1?sd3.scaleStep+" slot levels":"level"} above {sd3.scaleBase||1}</div>}{sd3.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>Scales with character level (5/11/17)</div>}{sd3.upcastNote&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>📦 {sd3.upcastNote}</div>}{sd3.upcastSlots&&(<div style={{display:"flex",gap:2,flexWrap:"nowrap",overflowX:"auto",marginTop:6,marginBottom:2,alignItems:"center",paddingBottom:2}}>{[1,2,3,4,5,6,7,8,9].filter(lv=>lv>=(sd3.scaleBase||sd3.level||1)&&lv<=(maxSlot||9)).map(lv=>(<button key={lv} onClick={e=>{e.stopPropagation();setSpellSlotSel(p=>({...p,[s]:lv}));}} style={{padding:"1px 4px",borderRadius:4,fontSize:11,fontWeight:700,cursor:"pointer",fontFamily:"inherit",flexShrink:0,minWidth:18,textAlign:"center",background:(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"rgba(var(--accent-rgb),0.15)":"var(--input)",border:"1px solid "+((spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"var(--accent)":"var(--border)"),color:(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))===lv?"var(--accent)":"var(--muted)"}}>{lv}</button>))}<button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[s]||(sd3.scaleBase||sd3.level||1);const si=sl-1;const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=sus[si]||0;if(us<(slots[si]||0)){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(slots[si]||0,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));wizWardRegen(sd3,sl);wizBenignRegen(sd3,sl);wizExpertDiv(sd3,sl);wizRaiseOffer(s,sd3,sl);setSpellPopup(null);}}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,opacity:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?0.4:1,cursor:((char.spellSlotsUsed||[])[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)>=(slots[(spellSlotSel[s]||(sd3.scaleBase||sd3.level||1))-1]||0)?"not-allowed":"pointer",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",fontFamily:"inherit"}}>Cast</button></div>)}{spellRoll[s]&&<div style={{marginTop:6,display:"flex",flexDirection:"column",gap:4}}><div style={{display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:sd3.atkType==="heal"?"rgba(34,197,94,0.1)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:23,fontWeight:900,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)"}}>{sd3.atkType==="heal"?(spellRoll[s].total+(spellMod||0)):spellRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>{spellRoll[s].breakdown}{spellRoll[s].awType?" · "+spellRoll[s].awType+" (Awakened Spellbook)":""}{sd3.atkType==="heal"?" + "+(spellMod||0)+" (spell mod)":""}</span>{blessedHealerBonus(sd3,spellRoll[s]?.slot)>0&&<span style={{fontSize:11,color:"var(--green)",fontWeight:700,marginLeft:6}}>❤ +{blessedHealerBonus(sd3,spellRoll[s].slot)} to you (Blessed Healer)</span>}{spellRoll[s].dice&&spellRoll[s].dice!==sd3.dmg&&<span style={{fontSize:10,color:sd3.atkType==="heal"?"var(--green)":"var(--accent)",fontWeight:700,marginLeft:4}}>({spellRoll[s].dice} @ slot {spellRoll[s].slot})</span>}</div>{sd3.atkType==="save"&&!(sd3.saveAbl&&typeof spellDC!=="undefined"&&spellDC!=null)&&(sd3.desc||"").toLowerCase().includes("half")&&<div style={{display:"flex",gap:8,fontSize:11}}><span style={{color:"var(--muted)"}}>Fail: <b style={{color:"var(--accent)"}}>{spellRoll[s].total}</b></span><span style={{color:"var(--subtle)"}}>·</span><span style={{color:"var(--muted)"}}>Success (half): <b>{Math.floor(spellRoll[s].total/2)}</b></span></div>}</div>}{sd3.dmg2&&<div style={{display:"flex",alignItems:"center",gap:6,marginTop:6,paddingTop:6,borderTop:"1px solid var(--divider)",flexWrap:"wrap"}}><span style={{fontSize:10,fontWeight:700,color:"var(--muted)",flexShrink:0}}>{sd3.dmg2Label||"+"}</span><span style={{fontFamily:"'DM Mono',monospace",fontSize:12,fontWeight:700,color:"var(--accent)",flexShrink:0}}>{sd3.dmg2}</span><span style={{fontSize:10,color:"var(--muted)",flexShrink:0}}>· {sd3.dmg2Type}</span><button onClick={e=>{e.stopPropagation();const m=sd3.dmg2.match(/(\d+)d(\d+)/);if(!m)return;const rolls=Array.from({length:Number(m[1])},()=>Math.floor(Math.random()*Number(m[2]))+1);const total=rolls.reduce((a,r)=>a+r,0);setSpellRoll(p=>({...p,[s+"_dmg2"]:{total,breakdown:rolls.join("+")}}));}} style={{marginLeft:"auto",padding:"2px 8px",borderRadius:5,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲</button>{spellRoll[s+"_dmg2"]&&<span style={{fontFamily:"'DM Mono',monospace",fontSize:15,fontWeight:900,color:"var(--accent)"}}>={spellRoll[s+"_dmg2"].total}</span>}</div>}</div>)}
                                       {spSaveRow(sd3,s)}
@@ -29233,7 +29233,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                       <span><b style={{color:"var(--text)"}}>Components:</b> {sd3.comp}</span>
                                       <span><b style={{color:"var(--text)"}}>Duration:</b> {sd3.dur}</span>
                                     </div>
-                                    <div style={{color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sd3.desc}{warRepelNote(sd3)}{wizImprovedAbj(sd3)}</div>{sd3.level>0&&!sd3.dmg&&!sd3.dmgScale&&!((CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6)&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)"}}>{((slots[sd3.level-1]||0)-((char.spellSlotsUsed||[])[sd3.level-1]||0))} slots left</span><button onClick={e=>{e.stopPropagation();doUseSpell(s,sd3);}} style={{fontSize:11,fontWeight:700,padding:"2px 10px",borderRadius:5,background:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button></div>}{psionicCastBox(s,sd3)}{sd3.level>=6&&(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(124,58,237,0.07)",borderRadius:7,border:"1px solid rgba(124,58,237,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#7c3aed"}}>🔮 Mystic Arcanum</span><span style={{fontSize:10,color:"var(--muted)"}}>Level {sd3.level} • 1/Long Rest</span></div><button onClick={e=>{e.stopPropagation();const _lk="lvl"+sd3.level;const _ma={...(char.mysticArcanum||{})};if(!_ma[_lk]){_ma[_lk]=true;setCharSaving(p=>({...p,mysticArcanum:_ma}));setSpellPopup(null);}}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--input)":"rgba(124,58,237,0.15)",border:"1px solid "+((char.mysticArcanum||{})["lvl"+sd3.level]?"var(--border)":"rgba(124,58,237,0.4)"),color:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--muted)":"#7c3aed",cursor:(char.mysticArcanum||{})["lvl"+sd3.level]?"not-allowed":"pointer",opacity:(char.mysticArcanum||{})["lvl"+sd3.level]?0.5:1,fontFamily:"inherit"}}>{(char.mysticArcanum||{})["lvl"+sd3.level]?"Used (LR)":"Cast"}</button></div>}{s==="Guiding Bolt"&&char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&(()=>{const gbUsed=char.druidGuidingBoltUsed||0;const gbLeft=Math.max(0,pb-gbUsed);return(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(250,204,21,0.07)",borderRadius:7,border:"1px solid rgba(250,204,21,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#eab308"}}>✨ Star Map</span><span style={{fontSize:10,color:"var(--muted)"}}>Free cast, no slot · {gbLeft}/{pb} left · resets on Long Rest</span></div><button disabled={gbLeft<=0} onClick={e=>{e.stopPropagation();if(gbLeft<=0)return;setCharSaving(p=>({...p,druidGuidingBoltUsed:(p.druidGuidingBoltUsed||0)+1}));doSpellRoll(s,sd3,true);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:gbLeft>0?"rgba(250,204,21,0.15)":"var(--input)",border:"1px solid "+(gbLeft>0?"rgba(250,204,21,0.4)":"var(--border)"),color:gbLeft>0?"#eab308":"var(--muted)",cursor:gbLeft>0?"pointer":"not-allowed",opacity:gbLeft>0?1:0.5,fontFamily:"inherit"}}>{gbLeft>0?"🎲 Cast Free":"None left (LR)"}</button></div>);})()}<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:".06em",color:(SPELL_SRC[s]==="XGE")?"#0891b2":(SPELL_SRC[s]==="TCE")?"#7c3aed":"#b45309",background:(SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.1)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.1)":"rgba(180,83,9,0.1)",border:"1px solid "+((SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.3)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.3)":"rgba(180,83,9,0.3)"),borderRadius:4,padding:"1px 6px"}}>📖 {SPELL_SRC[s]||"PHB"}</span></div>
+                                    <div style={{color:"var(--text)",lineHeight:1.5,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sd3.desc}{warRepelNote(sd3)}{wizImprovedAbj(sd3)}</div>{sd3.level>0&&!sd3.dmg&&!sd3.dmgScale&&!((CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&sd3.level>=6)&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:11,color:"var(--muted)"}}>{((slots[sd3.level-1]||0)-((char.spellSlotsUsed||[])[sd3.level-1]||0))} slots left</span><button onClick={e=>{e.stopPropagation();doUseSpell(s,sd3);}} style={{fontSize:11,fontWeight:700,padding:"2px 10px",borderRadius:5,background:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd3.level-1]||0)>((char.spellSlotsUsed||[])[sd3.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button></div>}{psionicCastBox(s,sd3)}{sd3.level>=6&&(CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock")&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(124,58,237,0.07)",borderRadius:7,border:"1px solid rgba(124,58,237,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#7c3aed"}}>🔮 Mystic Arcanum</span><span style={{fontSize:10,color:"var(--muted)"}}>Level {sd3.level} • 1/Long Rest</span></div><button onClick={e=>{e.stopPropagation();const _lk="lvl"+sd3.level;const _ma={...(char.mysticArcanum||{})};if(!_ma[_lk]){_ma[_lk]=true;setCharSaving(p=>({...p,mysticArcanum:_ma}));setSpellPopup(null);}}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--input)":"rgba(124,58,237,0.15)",border:"1px solid "+((char.mysticArcanum||{})["lvl"+sd3.level]?"var(--border)":"rgba(124,58,237,0.4)"),color:(char.mysticArcanum||{})["lvl"+sd3.level]?"var(--muted)":"#7c3aed",cursor:(char.mysticArcanum||{})["lvl"+sd3.level]?"not-allowed":"pointer",opacity:(char.mysticArcanum||{})["lvl"+sd3.level]?0.5:1,fontFamily:"inherit"}}>{(char.mysticArcanum||{})["lvl"+sd3.level]?"Used (LR)":"Cast"}</button></div>}{s==="Guiding Bolt"&&isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&(()=>{const gbUsed=char.druidGuidingBoltUsed||0;const gbLeft=Math.max(0,pb-gbUsed);return(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:6,padding:"6px 8px",background:"rgba(250,204,21,0.07)",borderRadius:7,border:"1px solid rgba(250,204,21,0.2)"}}><div style={{display:"flex",flexDirection:"column",gap:2}}><span style={{fontSize:11,fontWeight:700,color:"#eab308"}}>✨ Star Map</span><span style={{fontSize:10,color:"var(--muted)"}}>Free cast, no slot · {gbLeft}/{pb} left · resets on Long Rest</span></div><button disabled={gbLeft<=0} onClick={e=>{e.stopPropagation();if(gbLeft<=0)return;setCharSaving(p=>({...p,druidGuidingBoltUsed:(p.druidGuidingBoltUsed||0)+1}));doSpellRoll(s,sd3,true);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:5,background:gbLeft>0?"rgba(250,204,21,0.15)":"var(--input)",border:"1px solid "+(gbLeft>0?"rgba(250,204,21,0.4)":"var(--border)"),color:gbLeft>0?"#eab308":"var(--muted)",cursor:gbLeft>0?"pointer":"not-allowed",opacity:gbLeft>0?1:0.5,fontFamily:"inherit"}}>{gbLeft>0?"🎲 Cast Free":"None left (LR)"}</button></div>);})()}<div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:".06em",color:(SPELL_SRC[s]==="XGE")?"#0891b2":(SPELL_SRC[s]==="TCE")?"#7c3aed":"#b45309",background:(SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.1)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.1)":"rgba(180,83,9,0.1)",border:"1px solid "+((SPELL_SRC[s]==="XGE")?"rgba(8,145,178,0.3)":(SPELL_SRC[s]==="TCE")?"rgba(124,58,237,0.3)":"rgba(180,83,9,0.3)"),borderRadius:4,padding:"1px 6px"}}>📖 {SPELL_SRC[s]||"PHB"}</span></div>
                                 {(sd3.atkType==="melee"||sd3.atkType==="ranged")&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}><div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>Attack</span><span style={{fontSize:12,color:"var(--muted)"}}>{sd3.atkType==="melee"?"Melee Spell Atk":"Ranged Spell Atk"}</span><button onClick={e=>{e.stopPropagation();doSpellAtk(s,spellMod);}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲 d20</button></div>{spellAtkRoll[s]&&(<div style={{marginTop:6,display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:spellAtkRoll[s].crit?"rgba(34,197,94,0.1)":spellAtkRoll[s].miss?"rgba(239,68,68,0.08)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}><span style={{fontFamily:"'DM Mono',monospace",fontSize:23,fontWeight:900,color:spellAtkRoll[s].crit?"var(--green)":spellAtkRoll[s].miss?"var(--red)":"var(--accent)"}}>{spellAtkRoll[s].total}</span><span style={{fontSize:11,color:"var(--subtle)"}}>d20:{spellAtkRoll[s].d20} + {spellMod||0}</span>{spellAtkRoll[s].crit&&<span style={{fontSize:11,fontWeight:800,color:"var(--green)"}}>CRIT!</span>}{spellAtkRoll[s].miss&&<span style={{fontSize:11,fontWeight:800,color:"var(--red)"}}>MISS</span>}</div>)}</div>)}
                               {sd3.dmg&&(
                                 <div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}>
@@ -32772,11 +32772,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 const autoInjectBA=[];
                 if(key==="bonusActionUsed"){
                   // Druid — Wild Shape revert to normal form (always a bonus action)
-                  if(char.charClass==="Druid"&&char.druidWildShapeActive){
+                  if(isCls(char,"Druid")&&char.druidWildShapeActive){
                     autoInjectBA.push("Wild Shape — Revert to Normal Form");
                   }
                   // Druid — Circle of Spores: Spreading Spores (bonus action, only while Symbiotic Entity is active)
-                  if(char.charClass==="Druid"&&char.druidCircle==="Circle of Spores (Druid)"&&(char.level||1)>=10&&char.druidSymbioticActive&&!char.druidSpreadingSporesActive){
+                  if(isCls(char,"Druid")&&char.druidCircle==="Circle of Spores (Druid)"&&clsLevelOf(char,"Druid")>=10&&char.druidSymbioticActive&&!char.druidSpreadingSporesActive){
                     autoInjectBA.push("Spreading Spores — Hurl Spore Cube");
                   }
                   const acts=char.actionItems||[];
@@ -32936,11 +32936,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                     }
                   }
                   // Druid — Circle of Spores: Halo of Spores (reaction, L2+, not disabled by Spreading Spores)
-                  if(char.charClass==="Druid"&&char.druidCircle==="Circle of Spores (Druid)"&&(char.level||1)>=2&&!char.druidSpreadingSporesActive&&!alreadyInRxn("Halo of Spores")){
+                  if(isCls(char,"Druid")&&char.druidCircle==="Circle of Spores (Druid)"&&clsLevelOf(char,"Druid")>=2&&!char.druidSpreadingSporesActive&&!alreadyInRxn("Halo of Spores")){
                     autoInjectRxn.push("Halo of Spores (necrotic dmg reaction)");
                   }
                   // Druid — Circle of Stars: Cosmic Omen (reaction, L6+, only once the omen is rolled)
-                  if(char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&(char.level||1)>=6&&char.druidCosmicOmen){
+                  if(isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&clsLevelOf(char,"Druid")>=6&&char.druidCosmicOmen){
                     const comMax=profBonus(char.level||1);
                     const comUsed=char.druidCosmicOmenUsed||0;
                     const comLeft=Math.max(0,comMax-comUsed);
@@ -34004,7 +34004,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                         </>);
                                       }
                                       if(nm==="Sentinel at Death's Door"&&isCls(char,"Cleric")) return wrapO(pipsO("clericSentinelDeathUsed",wisO));
-                                      if(nm.startsWith("Hidden Paths")&&char.charClass==="Druid") return wrapO(pipsO("druidHiddenPathsUsed",wisO));
+                                      if(nm.startsWith("Hidden Paths")&&isCls(char,"Druid")) return wrapO(pipsO("druidHiddenPathsUsed",wisO));
                                       if(nm==="Wholeness of Body"&&char.charClass==="Monk"){
                                         const used=!!char.monkWholenessOfBodyUsed, heal=3*oLvl, col=dmgTypeColor("healing");
                                         return wrapO(endO(<>
@@ -34076,7 +34076,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           {kiRow(tk,"🎲 "+(tk*2)+"d10 necrotic · "+tk+" ki",()=>dmgRoll("Touch of the Long Death","necrotic",10,tk*2,0,tk))}
                                         </>);
                                       }
-                                      if(nm==="Halo of Spores"&&char.charClass==="Druid"){
+                                      if(nm==="Halo of Spores"&&isCls(char,"Druid")){
                                         const hd=oLvl>=14?10:oLvl>=10?8:oLvl>=6?6:4, dd=char.druidSymbioticActive?2:1;
                                         return wrapO(<>
                                           {saveO("haloOfSpores","The creature takes no damage.","The creature takes the necrotic damage.","CON save DC "+(8+pb+abilityMod(eff.WIS||10)))}
@@ -35726,7 +35726,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           );
                                         })()}
                                         {isWildShapeTransform&&(()=>{
-                                          const wsLvl=char.level||1;
+                                          const wsLvl=clsLevelOf(char,"Druid");
                                           const wsMax=wsLvl>=20?Infinity:2;
                                           const wsUsed=char.druidWildShapeUsed||0;
                                           return(
@@ -35740,7 +35740,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           );
                                         })()}
                                         {isSymbioticTransform&&(()=>{
-                                          const wsLvl=char.level||1;
+                                          const wsLvl=clsLevelOf(char,"Druid");
                                           const wsMax=wsLvl>=20?Infinity:2;
                                           const wsUsed=char.druidWildShapeUsed||0;
                                           return(
@@ -35754,7 +35754,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           );
                                         })()}
                                         {isWildfireSpiritSummon&&(()=>{
-                                          const wsLvl=char.level||1;
+                                          const wsLvl=clsLevelOf(char,"Druid");
                                           const wsMax=wsLvl>=20?Infinity:2;
                                           const wsUsed=char.druidWildShapeUsed||0;
                                           const pbW=Math.ceil(1+(char.__tl||char.level||1)/4);
@@ -35809,7 +35809,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                                           );
                                         })()}
                                         {isStarryFormActivate&&(()=>{
-                                          const wsLvl=char.level||1;
+                                          const wsLvl=clsLevelOf(char,"Druid");
                                           const wsMax=wsLvl>=20?Infinity:2;
                                           const wsUsed=char.druidWildShapeUsed||0;
                                           return(
@@ -37053,7 +37053,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               actFeatures.push("Two-Weapon Fighting");
               // Open Hand / Dreams — actions
               if(char.charClass==="Monk"&&char.monasticTradition==="Way of the Open Hand (Monk)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) actFeatures.push("Wholeness of Body");
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of Dreams (Druid)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) actFeatures.push("Hidden Paths — Teleport Ally");
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"&&clsLevelOf(char,"Druid")>=10) actFeatures.push("Hidden Paths — Teleport Ally");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Conjuration (Wizard)"){ const wcL=char.multiClassLevel>0?char.classLevel:char.level||1; if(wcL>=2) actFeatures.push("Minor Conjuration"); if(wcL>=6) actFeatures.push("Benign Transposition"); }
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Necromancy (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14) actFeatures.push("Command Undead");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"){ const wtL=char.multiClassLevel>0?char.classLevel:char.level||1; if(wtL>=10) actFeatures.push("Shapechanger"); if(wtL>=14) actFeatures.push("Master Transmuter"); }
@@ -37335,8 +37335,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 }
               }
               // Druid — Wild Shape (Action to transform into beast form)
-              if(char.charClass==="Druid"){
-                const wsLvl=char.level||1;
+              if(isCls(char,"Druid")){
+                const wsLvl=clsLevelOf(char,"Druid");
                 const wsMax=wsLvl>=20?Infinity:2;
                 const wsUsed=char.druidWildShapeUsed||0;
                 const wsLeft=wsMax-wsUsed;
@@ -37511,8 +37511,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 baFeatures.length=0; baFeatures.push(...removeWS);
               }
               // Druid — Circle of the Moon: Combat Wild Shape (2nd) — Wild Shape itself as a bonus action
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of the Moon (Druid)"){
-                const cwsLvl=char.level||1;
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of the Moon (Druid)"){
+                const cwsLvl=clsLevelOf(char,"Druid");
                 const cwsMax=cwsLvl>=20?Infinity:2;
                 const cwsUsed=char.druidWildShapeUsed||0;
                 const cwsLeft=cwsMax-cwsUsed;
@@ -37524,8 +37524,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 }
               }
               // Druid — Circle of Stars: Starry Form (2nd) + Luminous Arrow (Archer constellation, while active)
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"){
-                const sfLvl2=char.level||1;
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"){
+                const sfLvl2=clsLevelOf(char,"Druid");
                 const sfMax2=sfLvl2>=20?Infinity:2;
                 const sfUsed2=char.druidWildShapeUsed||0;
                 const sfLeft2=sfMax2-sfUsed2;
@@ -37537,8 +37537,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 }
               }
               // Druid — Circle of Dreams: Balm of the Summer Court (2nd)
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of Dreams (Druid)"){
-                const balmLvl2=char.level||1;
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"){
+                const balmLvl2=clsLevelOf(char,"Druid");
                 const balmMax2=balmLvl2;
                 const balmUsed2=char.druidBalmUsed||0;
                 const balmLeft2=balmMax2-balmUsed2;
@@ -37546,7 +37546,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
               }
               // Shadow Step / Hidden Paths — bonus actions
               if(char.charClass==="Monk"&&char.monasticTradition==="Way of the Shadow (Monk)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6) baFeatures.push("Shadow Step");
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of Dreams (Druid)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) baFeatures.push("Hidden Paths — Teleport Self");
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"&&clsLevelOf(char,"Druid")>=10) baFeatures.push("Hidden Paths — Teleport Self");
               // Warlock — patron bonus actions
               if(char.charClass==="Warlock"){
                 const wlB=char.multiClassLevel>0?char.classLevel:char.level||1;
@@ -38123,22 +38123,22 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
                 if(iiLeft2>0) rxnFeatures.push("Infectious Inspiration ("+iiLeft2+"/"+iiMax2+" left) — Free BI die on success");
               }
               // Druid — Circle of Spores: Halo of Spores (reaction, L2+)
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of Spores (Druid)"&&(char.level||1)>=2&&!char.druidSpreadingSporesActive){
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of Spores (Druid)"&&clsLevelOf(char,"Druid")>=2&&!char.druidSpreadingSporesActive){
                 rxnFeatures.push("Halo of Spores (necrotic dmg reaction)");
               }
               // Druid — Circle of Spores: Fungal Infestation (reaction, L6+)
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of Spores (Druid)"&&(char.level||1)>=6){
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of Spores (Druid)"&&clsLevelOf(char,"Druid")>=6){
                 rxnFeatures.push("Fungal Infestation (animate as zombie)");
               }
               // Druid — Circle of Wildfire: Cauterizing Flames (reaction, L10+)
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of Wildfire (Druid)"&&(char.level||1)>=10){
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of Wildfire (Druid)"&&clsLevelOf(char,"Druid")>=10){
                 const cfPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                 const cfUsed=char.druidCauterizingUsed||0;
                 const cfLeft=cfPb-cfUsed;
                 if(cfLeft>0) rxnFeatures.push("Cauterizing Flames ("+cfLeft+"/"+cfPb+" left)");
               }
               // Druid — Circle of Stars: Cosmic Omen (reaction, L6+, only once the omen is rolled)
-              if(char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&(char.level||1)>=6&&char.druidCosmicOmen){
+              if(isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&clsLevelOf(char,"Druid")>=6&&char.druidCosmicOmen){
                 const comMax=profBonus(char.level||1);
                 const comUsed=char.druidCosmicOmenUsed||0;
                 const comLeft=Math.max(0,comMax-comUsed);
@@ -38343,7 +38343,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  const moveUsed = char.moveUsed||0;
 
  const stormbornOnR = isCls(char,"Cleric")&&char.divineDomain==="Tempest Domain (Cleric)"&&clsLevelOf(char,"Cleric")>=17;
- const dragonFlyOnR = char.charClass==="Druid"&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10;
+ const dragonFlyOnR = isCls(char,"Druid")&&char.druidCircle==="Circle of Stars (Druid)"&&char.druidStarryFormActive&&char.druidConstellation==="Dragon"&&clsLevelOf(char,"Druid")>=10;
  const avengingAngelOnR = char.charClass==="Paladin"&&char.sacredOath==="Oath of Vengeance (Paladin)"&&!!char.paladinAvengingAngelActive;
  const revOptsR=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&char.sorcRevOn)?(char.sorcRevOpts||[]):[];
  const windSoulOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
@@ -38618,8 +38618,8 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
         {/* COMPANION */}
         {tab==="companion" && (()=>{
           const companions=char.companions||[];
-          const shepherdLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-          const mightySummonerActive=char.charClass==="Druid"&&char.druidCircle==="Circle of the Shepherd (Druid)"&&shepherdLvl>=6;
+          const shepherdLvl=clsLevelOf(char,"Druid");
+          const mightySummonerActive=isCls(char,"Druid")&&char.druidCircle==="Circle of the Shepherd (Druid)"&&shepherdLvl>=6;
           const addCompanion=()=>{
             const id=Date.now();
             setCharSaving(p=>({...p,companions:[...(p.companions||[]),{id,name:"",type:"",ac:"",hp:"",hpCurrent:"",speed:"",STR:10,DEX:10,CON:10,INT:10,WIS:10,CHA:10,attacks:[{name:"",atkType:"",reach:"",atk:"",dmg:"",atk2:"",dmg2:""}],notes:""}]}));
