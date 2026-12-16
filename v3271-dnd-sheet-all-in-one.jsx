@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3270";
+const SHEET_VERSION = "v3271";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4742,6 +4742,60 @@ const MC_PROFS_GAINED = {
   Warlock: "Light armor, simple weapons",
   Wizard: "-",
 };
+
+// Info popover for the Spell Slots card — explains how slots are worked out for the chosen class(es)
+function SlotsInfo({ char, slots }) {
+ const [show, setShow] = useState(false);
+ const rows=[];
+ [char.charClass,(char.multiClassLevel>0?char.multiClass:"")].forEach(n=>{
+   const l=clsLevelOf(char,n), c=n&&CLASSES[n]; if(!l||!c) return;
+   let type="", contrib=0;
+   if(c.warlockCaster) type="pact";
+   else if(c.artCaster){type="art";contrib=Math.ceil(l/2);}
+   else if(c.halfCaster){type="half";contrib=Math.floor(l/2);}
+   else if(c.spellcastingAbility){type="full";contrib=l;}
+   else if(l>=3&&((n==="Fighter"&&char.martialArchetype==="Eldritch Knight (Fighter)")||(n==="Rogue"&&char.rogueArchetype==="Arcane Trickster (Rogue)"))){type="third";contrib=Math.floor(l/3);}
+   rows.push({n,l,type,contrib});
+ });
+ const casters=rows.filter(r=>r.type&&r.type!=="pact");
+ const pact=rows.find(r=>r.type==="pact");
+ const label={full:"full caster — all levels count",half:"half caster — half your levels (rounded down)",art:"half caster — half your levels (rounded up)",third:"third caster — one third of your levels (rounded down)",pact:"Pact Magic — separate slots",undefined:""};
+ const total=casters.reduce((a,r)=>a+r.contrib,0);
+ return (
+    <span style={{position:"relative",display:"inline-flex"}} onClick={e=>e.stopPropagation()}>
+      <button className="mc-info-btn" onClick={()=>setShow(s=>!s)} title="How spell slots work">ℹ</button>
+      {show && (
+        <>
+          <div className="mc-info-backdrop" onClick={()=>setShow(false)}/>
+          <div className="mc-info-panel">
+            <div className="mc-info-title">How your spell slots work</div>
+            <div className="mc-info-section">
+              <div className="mc-info-head">Your classes</div>
+              {rows.map(r=><div key={r.n} className="mc-info-body"><b>{r.n} {r.l}</b>: {r.type?label[r.type]:"no spellcasting"}{r.type&&r.type!=="pact"?" → counts as "+r.contrib:""}</div>)}
+            </div>
+            {casters.length===1&&<div className="mc-info-section">
+              <div className="mc-info-head">Slots</div>
+              <div className="mc-info-body">You have one spellcasting class, so your slots come straight from the <em>{casters[0].n}</em> table at <em>{casters[0].n}</em> level {casters[0].l}{rows.length>1?" (your other class doesn't change it)":""}.</div>
+            </div>}
+            {casters.length>1&&<div className="mc-info-section">
+              <div className="mc-info-head">Slots (multiclass)</div>
+              <div className="mc-info-body">Add up the levels each class counts for: {casters.map(r=>r.n+" "+r.contrib).join(" + ")} = <b>caster level {total}</b>. Your slots come from the Multiclass Spellcaster table at that level, not from either class's own table.</div>
+            </div>}
+            {pact&&<div className="mc-info-section">
+              <div className="mc-info-head">Pact Magic</div>
+              <div className="mc-info-body">Warlock slots are separate from your other slots. They are all the same slot level and come back on a short or long rest. You can spend either kind of slot on any spell you know or have prepared, from any of your classes.</div>
+            </div>}
+            <div className="mc-info-section">
+              <div className="mc-info-head">Using slots</div>
+              <div className="mc-info-body">Each class knows or prepares its own spells, but all spell slots are shared. Cast any spell you have with a slot of its level or higher. Slots come back on a long rest.</div>
+              {slots&&slots.length>0&&<div className="mc-info-body" style={{marginTop:4}}>Your slots now: {slots.map((t,i)=>t+" × L"+(i+1)).join(", ")}.</div>}
+            </div>
+          </div>
+        </>
+      )}
+    </span>
+  );
+}
 
 // Info popover shown next to the MULTICLASS label
 function MulticlassInfo({ primaryClass, abilities }) {
@@ -29004,7 +29058,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                           ? <SecHead icon="o" title="Spell Slots"/>
                           : <span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".06em",textTransform:"uppercase"}}>Spell Slots</span>
                         }
-                        <span style={{fontSize:11,color:"var(--muted)",paddingRight:2,transition:"transform .2s",transform:slotsOpen?"rotate(0)":"rotate(-90deg)"}}>{slotsOpen?"▾":"▾"}</span>
+                        <span style={{display:"inline-flex",alignItems:"center",gap:8}}><SlotsInfo char={char} slots={slots}/><span style={{fontSize:11,color:"var(--muted)",paddingRight:2,transition:"transform .2s",transform:slotsOpen?"rotate(0)":"rotate(-90deg)",display:"inline-block"}}>{slotsOpen?"▾":"▾"}</span></span>
                       </div>
                       {slotsOpen&&<div className="slot-levels">
                         {slots.map((total,i)=>(
