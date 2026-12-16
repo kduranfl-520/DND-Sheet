@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3276";
+const SHEET_VERSION = "v3277";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3926,8 +3926,8 @@ function critThreshold(char){
   return (char&&char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn)?Math.min(t,19):t;
 }
 function critThresholdBase(char){
-  if(char&&char.charClass==="Fighter"&&char.martialArchetype==="Champion (Fighter)"){
-    const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+  if(char&&isCls(char,"Fighter")&&char.martialArchetype==="Champion (Fighter)"){
+    const lvl=clsLevelOf(char,"Fighter");
     if(lvl>=15) return 18;
     if(lvl>=3) return 19;
   }
@@ -6187,7 +6187,7 @@ function App({onHome}) {
    };
    const btn={fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,cursor:"pointer",fontFamily:"inherit"};
    const hiSlot=(()=>{let h=0;(slots||[]).forEach((c,i)=>{if(c>0)h=i+1;});return h;})();
-   const clsSp=(char.charClass==="Fighter"||char.charClass==="Rogue")?(CLASSES.Wizard?.spells||{}):(CLASSES[char.charClass]?.spells||{});
+   const clsSp=(isCls(char,"Fighter")||char.charClass==="Rogue")?(CLASSES.Wizard?.spells||{}):(CLASSES[char.charClass]?.spells||{});
    const onList=Object.values(clsSp).some(a=>Array.isArray(a)&&a.includes(name));
    const sc=o.scroll;
    const col=dmgTypeColor(sd.dmgType||"");
@@ -8088,7 +8088,7 @@ function App({onHome}) {
   const tigerSkills = (char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAspect==="Tiger") ? [char.tigerSkill1,char.tigerSkill2].filter(Boolean) : [];
  const arcanaDomainSkill = (isCls(char,"Cleric")&&char.divineDomain==="Arcana Domain (Cleric)")?["Arcana"]:[];
  const bladesingSkill = (char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=2)?["Performance"]:[];
- const pdkLvl = char.charClass==="Fighter"&&char.martialArchetype==="Purple Dragon Knight (Fighter)"?(char.multiClassLevel>0?char.classLevel:char.level||1):0;
+ const pdkLvl = isCls(char,"Fighter")&&char.martialArchetype==="Purple Dragon Knight (Fighter)"?clsLevelOf(char,"Fighter"):0;
  const mercySkills = (char.charClass==="Monk"&&char.monasticTradition==="Way of Mercy (Monk)")?["Insight","Medicine"]:[];
  const drunkenSkills = (char.charClass==="Monk"&&char.monasticTradition==="Way of the Drunken Master (Monk)")?["Performance"]:[];
  // Otherworldly Glamour (Ranger: Fey Wanderer, 3rd) — proficiency in Deception, Performance, or Persuasion (chosen on the feature card)
@@ -8105,7 +8105,7 @@ function App({onHome}) {
      if(["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"].includes(d)) w.push("Martial");
      if(d==="Forge Domain (Cleric)") t.push("Smith's tools");
    }
-   if(char.charClass==="Fighter"&&L>=3&&char.martialArchetype==="Rune Knight (Fighter)") t.push("Smith's tools");
+   if(isCls(char,"Fighter")&&L>=3&&char.martialArchetype==="Rune Knight (Fighter)") t.push("Smith's tools");
    if(char.charClass==="Monk"&&L>=3){
      const m=char.monasticTradition;
      if(m==="Way of Mercy (Monk)") t.push("Herbalism kit");
@@ -8131,7 +8131,7 @@ function App({onHome}) {
  const feyGlamourBonus = 0; // Glamour applies to the flat CHA check only (Core tab ability title), not skills
  const emissaryOfPeaceBonus = (char.charClass==="Paladin" && char.sacredOath==="Oath of Redemption (Paladin)" && char.paladinEmissaryOfPeaceActive && s.name==="Persuasion") ? 5 : 0;
  // Elegant Courtier (Samurai, 7th) — add WIS mod on top of the normal CHA-based Persuasion check
- const elegantCourtierBonus = (char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7&&s.name==="Persuasion") ? abilityMod(eff.WIS) : 0;
+ const elegantCourtierBonus = (isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&clsLevelOf(char,"Fighter")>=7&&s.name==="Persuasion") ? abilityMod(eff.WIS) : 0;
  // Royal Envoy (Purple Dragon Knight, 7th) — double proficiency bonus for Persuasion checks (expertise)
  const pdkPersuasionExpertise = pdkLvl>=7 && s.name==="Persuasion";
  if (pdkPersuasionExpertise||(char.skillExpertise||[]).includes(s.name)||(char.seExpertise&&char.seExpertise===s.name)||(char.bardExpertise||[]).includes(s.name)||(char.rogueExpertise||[]).includes(s.name)||rogueSubSkills.includes(s.name)) return b + pb*2 + hearthBonus + emissaryOfPeaceBonus + elegantCourtierBonus + hideInPlainSightBonus + feyGlamourBonus;
@@ -8146,13 +8146,13 @@ function App({onHome}) {
  if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"&&char.druidHearthActive&&(name==="Stealth"||name==="Perception")) n.push("+5 Hearth of Moonlight");
  if(char.charClass==="Ranger"&&cl>=10&&char.rangerHideActive&&name==="Stealth") n.push("+10 Hide in Plain Sight");
  if(char.charClass==="Paladin"&&char.sacredOath==="Oath of Redemption (Paladin)"&&char.paladinEmissaryOfPeaceActive&&name==="Persuasion") n.push("+5 Emissary of Peace");
- if(char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&cl>=7&&name==="Persuasion") n.push("+"+abilityMod(eff.WIS)+" Elegant Courtier");
+ if(isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&cl>=7&&name==="Persuasion") n.push("+"+abilityMod(eff.WIS)+" Elegant Courtier");
  return n;
  };
  const resilientAbilities = new Set(Object.values(char.asiChoices||{}).filter(v=>v.choice==="feat"&&v.feat==="Resilient"&&v.featAb).map(v=>v.featAb));
  const _ecBase = (()=>{
-   const ecLvl2=char.multiClassLevel>0?char.classLevel:char.level||1;
-   const isSamuraiEC=char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&ecLvl2>=7;
+   const ecLvl2=clsLevelOf(char,"Fighter");
+   const isSamuraiEC=isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&ecLvl2>=7;
    const isIronMind=char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&ecLvl2>=7;
    if(char.charClass==="Rogue"&&ecLvl2>=15) return (cls?.savingThrows?.includes("WIS")||resilientAbilities.has("WIS"))?new Set():new Set(["WIS"]);
    if(!isSamuraiEC&&!isIronMind) return new Set();
@@ -8167,8 +8167,8 @@ function App({onHome}) {
  const svBonus = k => wizDMB() + abilityMod(eff[k]) + ((cls?.savingThrows?.includes(k)||(resilientAbilities.has(k)&&!cls?.savingThrows?.includes(k))||(elegantCourtierAbilities.has(k)&&!cls?.savingThrows?.includes(k)&&!resilientAbilities.has(k))) ? pb : 0);
 
  const racialSpellAbility = RACIAL_SPELL_ABILITY[char.species] || RACIAL_SPELL_ABILITY[char.subrace] || null;
- const isEK = (char.charClass==="Fighter" && char.martialArchetype==="Eldritch Knight (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3);
- const isPsiTelekineticMaster = char.charClass==="Fighter" && char.martialArchetype==="Psi Warrior (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=18;
+ const isEK = (isCls(char,"Fighter") && char.martialArchetype==="Eldritch Knight (Fighter)" && clsLevelOf(char,"Fighter")>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && clsLevelOf(char,"Fighter")>=3);
+ const isPsiTelekineticMaster = isCls(char,"Fighter") && char.martialArchetype==="Psi Warrior (Fighter)" && clsLevelOf(char,"Fighter")>=18;
  const activeSpellAbility = sClsObj?.spellcastingAbility || racialSpellAbility || (isEK?"INT":null) || (isPsiTelekineticMaster?"INT":null);
  // hasSpells computed below after alwaysKnownSpells
  const spellMod = activeSpellAbility ? abilityMod(eff[activeSpellAbility])+pb : null;
@@ -8264,7 +8264,7 @@ function App({onHome}) {
   const hasEyesOfNight=isCls(char,"Cleric")&&char.divineDomain==="Twilight Domain (Cleric)"&&eonLvl>=1;
   const eyesOfNightDV=hasEyesOfNight?300:0;
   const WEARING_SLOTS_DV=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];
-  const stoneRuneItemDV=(char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)")?(char.runeKnightInscriptions||{})["Stone Rune"]:null;
+  const stoneRuneItemDV=(isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)")?(char.runeKnightInscriptions||{})["Stone Rune"]:null;
   const stoneRuneEquippedDV=stoneRuneItemDV&&(
     (char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===stoneRuneItemDV)||
     (char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===stoneRuneItemDV)||
@@ -8454,7 +8454,7 @@ function App({onHome}) {
  return spells;
   })();
  const maxSlot   = Math.min(9, Math.ceil((char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level)/2));
- const isEldritchKnightCaster = (char.charClass==="Fighter" && char.martialArchetype==="Eldritch Knight (Fighter)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=3);
+ const isEldritchKnightCaster = (isCls(char,"Fighter") && char.martialArchetype==="Eldritch Knight (Fighter)" && clsLevelOf(char,"Fighter")>=3) || (char.charClass==="Rogue" && char.rogueArchetype==="Arcane Trickster (Rogue)" && clsLevelOf(char,"Fighter")>=3);
  const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (mcSlotsFor(char)||[]) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
  const slots = (char.charClass==="Sorcerer"&&Array.isArray(char.sorcCreatedSlots)&&char.sorcCreatedSlots.some(x=>x>0)) ? Array.from({length:9},(_,i)=>(slotsBase[i]||0)+(char.sorcCreatedSlots[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)||i<slotsBase.length) : slotsBase;
  const totalLvl  = char.level||1;
@@ -8537,8 +8537,8 @@ function App({onHome}) {
    if(moonLvl>=14&&!result.find(r=>r.spell==="Alter Self")) result.push({spell:"Alter Self",source:"DOMAIN"});
  }
  // Psi Warrior Telekinetic Master (18th) — always know Telekinesis, INT-based, no components
- if(char.charClass==="Fighter"&&char.martialArchetype==="Psi Warrior (Fighter)"){
-   const psiLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+ if(isCls(char,"Fighter")&&char.martialArchetype==="Psi Warrior (Fighter)"){
+   const psiLvl=clsLevelOf(char,"Fighter");
    if(psiLvl>=18&&!result.find(r=>r.spell==="Telekinesis")) result.push({spell:"Telekinesis",source:"DOMAIN"});
  }
  // Monk Empty Body (18th) — always know Astral Projection, cast by spending 8 ki instead of a spell slot or material components
@@ -8556,7 +8556,7 @@ function App({onHome}) {
    }
  }
  // Arcane Archer Lore (3rd) — always know your chosen cantrip (Prestidigitation or Druidcraft)
- if(char.charClass==="Fighter"&&char.martialArchetype==="Arcane Archer (Fighter)"){
+ if(isCls(char,"Fighter")&&char.martialArchetype==="Arcane Archer (Fighter)"){
    if(char.arcaneArcherCantrip&&!result.find(r=>r.spell===char.arcaneArcherCantrip)) result.push({spell:char.arcaneArcherCantrip,source:"DOMAIN"});
  }
  // Circle of Spores — Chill Touch bonus cantrip + circle spells at 3rd/5th/7th/9th
@@ -8807,7 +8807,7 @@ function App({onHome}) {
  const isStrCheck = ["Athletics","STR","Strength"].some(s=>label.startsWith(s));
  const rageAdv = char.rageActive && isStrCheck;
  const actorAdv = char.actorActive&&(label==="Deception"||label==="Performance");
- const cloudRuneItem = (char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Cloud Rune"] : null;
+ const cloudRuneItem = (isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Cloud Rune"] : null;
  const WEARING_SLOTS_RC=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];
  const cloudRuneEquipped = cloudRuneItem && (
    (char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===cloudRuneItem) ||
@@ -8815,7 +8815,7 @@ function App({onHome}) {
    WEARING_SLOTS_RC.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===cloudRuneItem))
  );
  const cloudRuneAdv = cloudRuneEquipped && (label==="Sleight of Hand"||label==="Deception");
- const frostRuneItem = (char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Frost Rune"] : null;
+ const frostRuneItem = (isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Frost Rune"] : null;
  const frostRuneEquipped = frostRuneItem && (
    (char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===frostRuneItem) ||
    (char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===frostRuneItem) ||
@@ -8823,7 +8823,7 @@ function App({onHome}) {
  );
  const frostRuneAdv = frostRuneEquipped && (label==="Animal Handling"||label==="Intimidation");
  const isStrOrConRoll = ["Athletics","STR","Strength","CON","Constitution"].some(s=>label.startsWith(s));
- const stoneRuneItem = (char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Stone Rune"] : null;
+ const stoneRuneItem = (isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Stone Rune"] : null;
  const stoneRuneEquipped = stoneRuneItem && (
    (char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===stoneRuneItem) ||
    (char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===stoneRuneItem) ||
@@ -8831,7 +8831,7 @@ function App({onHome}) {
  );
  const frostRuneBonus = (char.frostRuneBuffActive && isStrOrConRoll) ? 2 : 0;
  const stoneRuneAdv = stoneRuneEquipped && label==="Insight";
- const stormRuneItem = (char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Storm Rune"] : null;
+ const stormRuneItem = (isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Storm Rune"] : null;
  const stormRuneEquipped = stormRuneItem && (
    (char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===stormRuneItem) ||
    (char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===stormRuneItem) ||
@@ -9012,7 +9012,7 @@ function App({onHome}) {
  const feyTeleportLangs=hasFeyTeleportFeat&&!(char.languages||[]).includes("Sylvan")?["Sylvan"]:[];
  const isShepherdDruid=isCls(char,"Druid")&&char.druidCircle==="Circle of the Shepherd (Druid)";
  const shepherdLangs=isShepherdDruid&&!(char.languages||[]).includes("Sylvan")&&!feyTeleportLangs.includes("Sylvan")?["Sylvan"]:[];
- const isRuneKnight=char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)";
+ const isRuneKnight=isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)";
  const runeKnightLangs=isRuneKnight&&!(char.languages||[]).includes("Giant")?["Giant"]:[];
  const racialChosenLang = (char.languages||[])[0]||"";
  const manualLangs = (char.languages||[]).slice(1).filter(l=>!feyTeleportLangs.includes(l)&&!shepherdLangs.includes(l)&&!runeKnightLangs.includes(l)); // skip [0] which is the racial choice
@@ -9477,18 +9477,18 @@ function App({onHome}) {
                     {/* Full ability name centered at top — click to roll ability check */}
                     <div className="ab-stat-title" style={{cursor:"pointer",userSelect:"none",position:"relative"}}
                       title={(()=>{
-                        const raLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                        const hasRemarkableAthlete=char.charClass==="Fighter"&&char.martialArchetype==="Champion (Fighter)"&&raLvl>=7&&["STR","DEX","CON"].includes(k);
+                        const raLvl=clsLevelOf(char,"Fighter");
+                        const hasRemarkableAthlete=isCls(char,"Fighter")&&char.martialArchetype==="Champion (Fighter)"&&raLvl>=7&&["STR","DEX","CON"].includes(k);
                         const raBonus=hasRemarkableAthlete?Math.ceil(pb/2):0;
                         const glBonus=(k==="CHA"&&char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&raLvl>=3)?Math.max(1,abilityMod(eff.WIS)):0;
-                        const hasGiantsMight=char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&k==="STR"&&char.runeKnightGiantActive;
+                        const hasGiantsMight=isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&k==="STR"&&char.runeKnightGiantActive;
                         const hasLivingLegendAdv=k==="CHA"&&char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive;
                         return `Roll ${ABILITY_NAMES[k]} check (d20 + ${fmt(abilityMod(eff[k]))}${raBonus>0?" + "+raBonus+" Remarkable Athlete":""}${glBonus>0?" + "+glBonus+" Otherworldly Glamour":""}${(k==="CON"&&wizBSOn()&&char.concentrating)?" + "+wizBSAC()+" Bladesong":""})`+(hasGiantsMight?" — Giant's Might: advantage":"")+(hasLivingLegendAdv?" — Living Legend: advantage":"");
                       })()}
                       onClick={()=>{
                         const mod = abilityMod(eff[k]);
-                        const raLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                        const hasRemarkableAthlete=char.charClass==="Fighter"&&char.martialArchetype==="Champion (Fighter)"&&raLvl>=7&&["STR","DEX","CON"].includes(k);
+                        const raLvl=clsLevelOf(char,"Fighter");
+                        const hasRemarkableAthlete=isCls(char,"Fighter")&&char.martialArchetype==="Champion (Fighter)"&&raLvl>=7&&["STR","DEX","CON"].includes(k);
                         const raBonus=hasRemarkableAthlete?Math.ceil(pb/2):0;
                         const glBonus=(k==="CHA"&&char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&raLvl>=3)?Math.max(1,abilityMod(eff.WIS)):0;
                         rollCheck(`${ABILITY_NAMES[k]} Check`, mod+raBonus+glBonus+((k==="CON"&&wizBSOn()&&char.concentrating)?wizBSAC():0));
@@ -9571,7 +9571,7 @@ function App({onHome}) {
  style={isClass||isSubclassPick||isKnowledgeSkill?{background:"rgba(var(--accent-rgb),0.08)",borderRadius:5,outline:"1px solid rgba(var(--accent-rgb),0.2)"}:isDomainSkill?{background:"rgba(168,85,247,0.08)",borderRadius:5,outline:"1px solid rgba(168,85,247,0.25)"}:isBg?{background:"rgba(59,130,246,0.08)",borderRadius:5,outline:"1px solid rgba(59,130,246,0.2)"}:isRace?{background:"rgba(34,197,94,0.07)",borderRadius:5,outline:"1px solid rgba(34,197,94,0.25)"}:isVHuman?{background:"rgba(245,158,11,0.08)",borderRadius:5,outline:"1px solid rgba(245,158,11,0.25)"}:isSkilledFeat?{background:"rgba(20,184,166,0.07)",borderRadius:5,outline:"1px solid rgba(20,184,166,0.25)"}:isSkillExpertFeat?{background:"rgba(20,184,166,0.07)",borderRadius:5,outline:"1px solid rgba(20,184,166,0.25)"}:isProdigyFeat?{background:"rgba(20,184,166,0.07)",borderRadius:5,outline:"1px solid rgba(20,184,166,0.25)"}:isSquatFeat?{background:"rgba(20,184,166,0.07)",borderRadius:5,outline:"1px solid rgba(20,184,166,0.25)"}:{}}
  onClick={()=>rollCheck(sk.name, skBonus(sk))} title={hasStealthDisadv&&sk.name==="Stealth"?"! Armor imposes disadvantage on Stealth":(wizBSOn()&&sk.name==="Acrobatics")?"Bladesong":undefined}>
                                 <div className={`ab-sk-dot ${ie?"ab-sk-dot-ex":isRace?"ab-sk-dot-race":isBg?"ab-sk-dot-bg":(isClass||isSubclassPick||isKnowledgeSkill)?"ab-sk-dot-cls":isDomainSkill?"ab-sk-dot-cls":isVHuman?"ab-sk-dot-race":isSkilledFeat?"ab-sk-dot-p":isSkillExpertFeat?"ab-sk-dot-p":isProdigyFeat?"ab-sk-dot-p":isSquatFeat?"ab-sk-dot-p":ip?"ab-sk-dot-p":"ab-sk-dot-empty"}`} style={isDomainSkill?{background:"rgba(168,85,247,0.6)",borderColor:"#9333ea"}:undefined}/>
-                                <span className="ab-sk-name" style={isRace?{color:"var(--green)",fontWeight:700}:isBg?{color:"var(--mana)",fontWeight:700}:(isClass||isSubclassPick||isKnowledgeSkill)?{color:"var(--accent)",fontWeight:700}:isDomainSkill?{color:"#9333ea",fontWeight:700}:isVHuman?{color:"var(--amber)",fontWeight:700}:isSkilledFeat?{color:"#14b8a6",fontWeight:700}:isSkillExpertFeat?{color:"#14b8a6",fontWeight:700}:isProdigyFeat?{color:"#14b8a6",fontWeight:700}:isSquatFeat?{color:"#14b8a6",fontWeight:700}:{}}>{sk.name}{hasStealthDisadv&&sk.name==="Stealth"&&(()=>{const k="_sk_stealthdis";return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--red)",marginLeft:3,cursor:"pointer"}}>⚠</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Armor disadvantage"}/></>)}</span>;})()}{char.actorActive&&(sk.name==="Deception"||sk.name==="Performance")&&<span style={{fontSize:10,color:"#a855f7",marginLeft:3}}>🎭 ADV</span>}{char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralVisageActive&&(sk.name==="Insight"||sk.name==="Intimidation")&&<span style={{fontSize:10,color:"#0891b2",marginLeft:3}}>👻 ADV</span>}{char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(sk.name==="Sleight of Hand"||sk.name==="Deception")&&(()=>{const cri=(char.runeKnightInscriptions||{})["Cloud Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=cri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===cri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===cri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===cri)));if(!eq) return null; const k="_sk_cloud"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Cloud Rune inscribed on "+cri+" (equipped)"}/></>)}</span>;})()}{char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(sk.name==="Animal Handling"||sk.name==="Intimidation")&&(()=>{const fri=(char.runeKnightInscriptions||{})["Frost Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=fri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===fri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===fri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===fri)));if(!eq) return null; const k="_sk_frost"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Frost Rune inscribed on "+fri+" (equipped)"}/></>)}</span>;})()}{char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&sk.name==="Insight"&&(()=>{const sri=(char.runeKnightInscriptions||{})["Stone Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=sri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===sri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===sri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===sri)));if(!eq) return null; const k="_sk_stone"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Stone Rune inscribed on "+sri+" (equipped)"}/></>)}</span>;})()}{char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&sk.name==="Arcana"&&(()=>{const swi=(char.runeKnightInscriptions||{})["Storm Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=swi&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===swi)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===swi)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===swi)));if(!eq) return null; const k="_sk_storm"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Storm Rune inscribed on "+swi+" (equipped)"}/></>)}</span>;})()}{char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7&&sk.name==="Persuasion"&&(()=>{const eck2="_ecPersuasion";const wisModEC=abilityMod(eff.WIS);return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===eck2?null:eck2);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>✨ +{wisModEC}</span>{wearingInfo===eck2&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Elegant Courtier (Samurai, 7th): adds your WIS modifier ("+(wisModEC>=0?"+":"")+wisModEC+") on top of your normal CHA-based Persuasion check."}/></>)}</span>;})()}{char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinPeerlessAthleteActive&&(sk.name==="Athletics"||sk.name==="Acrobatics")&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🏃 ADV</span>}</span>
+                                <span className="ab-sk-name" style={isRace?{color:"var(--green)",fontWeight:700}:isBg?{color:"var(--mana)",fontWeight:700}:(isClass||isSubclassPick||isKnowledgeSkill)?{color:"var(--accent)",fontWeight:700}:isDomainSkill?{color:"#9333ea",fontWeight:700}:isVHuman?{color:"var(--amber)",fontWeight:700}:isSkilledFeat?{color:"#14b8a6",fontWeight:700}:isSkillExpertFeat?{color:"#14b8a6",fontWeight:700}:isProdigyFeat?{color:"#14b8a6",fontWeight:700}:isSquatFeat?{color:"#14b8a6",fontWeight:700}:{}}>{sk.name}{hasStealthDisadv&&sk.name==="Stealth"&&(()=>{const k="_sk_stealthdis";return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--red)",marginLeft:3,cursor:"pointer"}}>⚠</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Armor disadvantage"}/></>)}</span>;})()}{char.actorActive&&(sk.name==="Deception"||sk.name==="Performance")&&<span style={{fontSize:10,color:"#a855f7",marginLeft:3}}>🎭 ADV</span>}{char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralVisageActive&&(sk.name==="Insight"||sk.name==="Intimidation")&&<span style={{fontSize:10,color:"#0891b2",marginLeft:3}}>👻 ADV</span>}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(sk.name==="Sleight of Hand"||sk.name==="Deception")&&(()=>{const cri=(char.runeKnightInscriptions||{})["Cloud Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=cri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===cri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===cri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===cri)));if(!eq) return null; const k="_sk_cloud"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Cloud Rune inscribed on "+cri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(sk.name==="Animal Handling"||sk.name==="Intimidation")&&(()=>{const fri=(char.runeKnightInscriptions||{})["Frost Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=fri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===fri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===fri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===fri)));if(!eq) return null; const k="_sk_frost"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Frost Rune inscribed on "+fri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&sk.name==="Insight"&&(()=>{const sri=(char.runeKnightInscriptions||{})["Stone Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=sri&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===sri)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===sri)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===sri)));if(!eq) return null; const k="_sk_stone"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Stone Rune inscribed on "+sri+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&sk.name==="Arcana"&&(()=>{const swi=(char.runeKnightInscriptions||{})["Storm Rune"];const wSlots=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];const eq=swi&&((char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===swi)||(char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===swi)||wSlots.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===swi)));if(!eq) return null; const k="_sk_storm"; return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>🔯 ADV</span>{wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Storm Rune inscribed on "+swi+" (equipped)"}/></>)}</span>;})()}{isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&clsLevelOf(char,"Fighter")>=7&&sk.name==="Persuasion"&&(()=>{const eck2="_ecPersuasion";const wisModEC=abilityMod(eff.WIS);return <span style={{position:"relative",display:"inline-block"}}><span onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===eck2?null:eck2);}} style={{fontSize:10,color:"var(--accent)",marginLeft:3,cursor:"pointer"}}>✨ +{wisModEC}</span>{wearingInfo===eck2&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={"Elegant Courtier (Samurai, 7th): adds your WIS modifier ("+(wisModEC>=0?"+":"")+wisModEC+") on top of your normal CHA-based Persuasion check."}/></>)}</span>;})()}{char.charClass==="Paladin"&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinPeerlessAthleteActive&&(sk.name==="Athletics"||sk.name==="Acrobatics")&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🏃 ADV</span>}</span>
                                 {isRace&&<span className="ab-sk-race-tag">racial</span>}
                                 {(sk.name==="Perception"||sk.name==="Investigation")&&char.charClass==="Rogue"&&char.rogueArchetype==="Inquisitive (Rogue)"&&!!char.rogueSteadyEyeOn&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=9&&<span style={{fontSize:9,fontWeight:800,color:"var(--green)",marginLeft:3}}>👁 ADV</span>}
                                 {isClass&&<span className="ab-sk-cls-tag">class</span>}
@@ -9601,7 +9601,7 @@ function App({onHome}) {
                     {(() => {
  const isClassSave = !!(cls?.savingThrows?.includes(k));
  const isECSave = elegantCourtierAbilities.has(k)&&!isClassSave&&!resilientAbilities.has(k);
- const hasGiantsMightSave=char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&k==="STR"&&char.runeKnightGiantActive;
+ const hasGiantsMightSave=isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&k==="STR"&&char.runeKnightGiantActive;
  return (
                         <div className={`ab-save-row ${(isClassSave||(resilientAbilities.has(k)&&!isClassSave)||isECSave)?"ab-save-prof":""}`}
  onClick={()=>rollCheck(`${ABILITY_NAMES[k]} Save${wizDMB()?" (+"+wizDMB()+" Durable Magic)":""}`, svBonus(k))}
@@ -9751,11 +9751,11 @@ function App({onHome}) {
  setCharSaving(p=>{
    const isSuperiorBard=isCls(p,"Bard")&&(p.level||1)>=20&&(p.bardInspirationUsed||0)>=(Math.max(1,Math.floor(((p.abilities?.CHA||10)-10)/2)));
    const bmLvl=p.multiClassLevel>0?p.classLevel:p.level||1;
-   const isRelentless=p.charClass==="Fighter"&&p.martialArchetype==="Battle Master (Fighter)"&&bmLvl>=15&&(p.battleMasterDiceUsed||0)>0&&(()=>{const diceMax=bmLvl>=15?5:4;return (diceMax-(p.battleMasterDiceUsed||0))<=0;})();
+   const isRelentless=isCls(p,"Fighter")&&p.martialArchetype==="Battle Master (Fighter)"&&bmLvl>=15&&(p.battleMasterDiceUsed||0)>0&&(()=>{const diceMax=bmLvl>=15?5:4;return (diceMax-(p.battleMasterDiceUsed||0))<=0;})();
    const samLvl=p.multiClassLevel>0?p.classLevel:p.level||1;
-   const isTirelessSpirit=p.charClass==="Fighter"&&p.martialArchetype==="Samurai (Fighter)"&&samLvl>=10&&(p.samuraiFightingSpiritUsed||0)>=3;
+   const isTirelessSpirit=isCls(p,"Fighter")&&p.martialArchetype==="Samurai (Fighter)"&&samLvl>=10&&(p.samuraiFightingSpiritUsed||0)>=3;
    const aaLvl=p.multiClassLevel>0?p.classLevel:p.level||1;
-   const isEverReady=p.charClass==="Fighter"&&p.martialArchetype==="Arcane Archer (Fighter)"&&aaLvl>=15&&(p.arcaneArcherShotUsed||0)>=2;
+   const isEverReady=isCls(p,"Fighter")&&p.martialArchetype==="Arcane Archer (Fighter)"&&aaLvl>=15&&(p.arcaneArcherShotUsed||0)>=2;
    const monkLvlPS=p.multiClassLevel>0?p.classLevel:p.level||1;
    const isPerfectSelf=p.charClass==="Monk"&&monkLvlPS>=20&&(p.monkKiUsed||0)>=monkLvlPS;
    return {
@@ -10276,12 +10276,12 @@ function App({onHome}) {
                   ? ["Poison","Disease"].filter(d=>!(char.immunities||[]).find(x=>x.toLowerCase()===d.toLowerCase()))
                   : [];
  // Guarded Mind (Fighter: Psi Warrior, 10th level) — resistance to psychic damage, always on
- const guardedMindLvl = char.multiClassLevel>0?char.classLevel:char.level||1;
- const hasGuardedMind = char.charClass==="Fighter"&&char.martialArchetype==="Psi Warrior (Fighter)"&&guardedMindLvl>=10
+ const guardedMindLvl = clsLevelOf(char,"Fighter");
+ const hasGuardedMind = isCls(char,"Fighter")&&char.martialArchetype==="Psi Warrior (Fighter)"&&guardedMindLvl>=10
                   && !(char.resistances||[]).find(x=>x.toLowerCase()==="psychic");
  // Hill Rune (Fighter: Rune Knight) — poison resistance while the inscribed item is equipped; bludgeoning/piercing/slashing resistance while invoked
  const WEARING_SLOTS_HR=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];
- const hillRuneItem = (char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Hill Rune"] : null;
+ const hillRuneItem = (isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)") ? (char.runeKnightInscriptions||{})["Hill Rune"] : null;
  const hillRuneEquipped = hillRuneItem && (
    (char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===hillRuneItem) ||
    (char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===hillRuneItem) ||
@@ -11645,7 +11645,7 @@ function App({onHome}) {
  const wizTraditionEntry = isWizTradition&&char.wizTradition ? libEntries.find(e=>e.title===char.wizTradition) : null;
  const isWarPatron = feat==="Otherworldly Patron" && char.charClass==="Warlock";
  const warPatronEntry = isWarPatron&&char.warPatron ? libEntries.find(e=>e.title===char.warPatron) : null;
- const isMartialArchetype = feat==="Martial Archetype" && char.charClass==="Fighter";
+ const isMartialArchetype = feat==="Martial Archetype" && isCls(char,"Fighter");
  const archetypeEntry = isMartialArchetype&&char.martialArchetype ? libEntries.find(e=>e.title===char.martialArchetype) : null;
  const isMonasticTradition = feat==="Monastic Tradition" && char.charClass==="Monk";
  const monasticTraditionEntry = isMonasticTradition&&char.monasticTradition ? libEntries.find(e=>e.title===char.monasticTradition) : null;
@@ -11660,7 +11660,7 @@ function App({onHome}) {
                                   {levelLabel&&!feat.toLowerCase().startsWith("bardic inspiration")&&<span style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{levelLabel}</span>}
                                   {feat==="Ability Score Increase"&&(()=>{
  const clsLvl = char.multiClassLevel>0?char.classLevel:char.level;
- const extraLevels = (char.charClass==="Fighter"?[{l:6,ord:"6th"},{l:8,ord:"8th"},{l:12,ord:"12th"},{l:14,ord:"14th"},{l:16,ord:"16th"},{l:19,ord:"19th"}]:char.charClass==="Rogue"?[{l:8,ord:"8th"},{l:10,ord:"10th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}]:[{l:8,ord:"8th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}]).filter(x=>clsLvl>=x.l);
+ const extraLevels = (isCls(char,"Fighter")?[{l:6,ord:"6th"},{l:8,ord:"8th"},{l:12,ord:"12th"},{l:14,ord:"14th"},{l:16,ord:"16th"},{l:19,ord:"19th"}]:char.charClass==="Rogue"?[{l:8,ord:"8th"},{l:10,ord:"10th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}]:[{l:8,ord:"8th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}]).filter(x=>clsLvl>=x.l);
  return extraLevels.map(x=>(
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
@@ -11677,14 +11677,14 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Extra Attack"&&char.charClass==="Fighter"&&(()=>{
+                                  {feat==="Extra Attack"&&isCls(char,"Fighter")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:11,ord:"11th"},{l:20,ord:"20th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Indomitable"&&char.charClass==="Fighter"&&(()=>{
+                                  {feat==="Indomitable"&&isCls(char,"Fighter")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:13,ord:"13th"},{l:17,ord:"17th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -11738,7 +11738,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Martial Versatility"&&char.charClass==="Fighter"&&(()=>{
+                                  {feat==="Martial Versatility"&&isCls(char,"Fighter")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:6,ord:"6th"},{l:8,ord:"8th"},{l:12,ord:"12th"},{l:14,ord:"14th"},{l:16,ord:"16th"},{l:19,ord:"19th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -11780,7 +11780,7 @@ function App({onHome}) {
                                 <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
                                   {feat!=="Wild Shape"&&feat!=="Rage"&&feat!=="Extra Attack"&&!feat.startsWith("Bardic Inspiration")&&feat!=="Song of Rest"&&feat!=="Countercharm"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Stunning Strike"&&feat!=="Slow Fall"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&!(feat==="Timeless Body"&&char.charClass==="Monk")&&feat!=="Perfect Self"&&!(feat==="Lay on Hands"&&char.charClass==="Paladin")&&!((feat==="Aura of Protection"||feat==="Aura of Courage")&&char.charClass==="Paladin")&&!(char.charClass==="Ranger"&&(feat==="Favored Enemy"||feat==="Natural Explorer"||feat==="Primeval Awareness"||feat==="Hide in Plain Sight"))&&libFeat?.desc&&<div className="ft-lib-desc">{libFeat.desc}</div>}
                                   {feat==="Extra Attack"&&libFeat?.desc&&(
-                                    <div className="ft-lib-desc">{char.charClass==="Fighter"?libFeat.desc:libFeat.desc.replace(" Fighter is unique in scaling further, reaching three attacks at 11th level and four at 20th.","")}</div>
+                                    <div className="ft-lib-desc">{isCls(char,"Fighter")?libFeat.desc:libFeat.desc.replace(" Fighter is unique in scaling further, reaching three attacks at 11th level and four at 20th.","")}</div>
                                   )}
                                   {feat==="Rage"&&isCls(char,"Barbarian")&&libFeat?.desc&&(
                                     <div className="ft-lib-desc">
@@ -12324,7 +12324,7 @@ function App({onHome}) {
                                   })()}
                                   {/* Indomitable — Fighter, reroll a failed save, uses scale at 13th/17th */}
                                   {/* Extra Attack — Fighter, highlight current attack count (scales at 5th/11th/20th) */}
-                                  {feat==="Extra Attack"&&char.charClass==="Fighter"&&(()=>{
+                                  {feat==="Extra Attack"&&isCls(char,"Fighter")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const attacks=lvl>=20?4:lvl>=11?3:2;
                                     return (
@@ -12337,7 +12337,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Second Wind — Fighter, HP recovery */}
-                                  {feat==="Second Wind"&&char.charClass==="Fighter"&&(()=>{
+                                  {feat==="Second Wind"&&isCls(char,"Fighter")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const used=char.fighterSecondWindUsed||false;
                                     const doRoll=()=>{
@@ -12348,7 +12348,7 @@ function App({onHome}) {
                                     };
                                     return(
                                       <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:6}}>
-                                        {char.charClass==="Fighter"&&char.martialArchetype==="Purple Dragon Knight (Fighter)"&&lvl>=3&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>Rallying Cry: up to 3 allies within 60 ft who can see/hear you also regain HP equal to your fighter level ({lvl}).</span></div>}
+                                        {isCls(char,"Fighter")&&char.martialArchetype==="Purple Dragon Knight (Fighter)"&&lvl>=3&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>Rallying Cry: up to 3 allies within 60 ft who can see/hear you also regain HP equal to your fighter level ({lvl}).</span></div>}
                                         <div style={{display:"flex",justifyContent:"flex-end"}}>
                                           <button disabled={used} onClick={doRoll}
                                             style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+dmgTypeColor("healing").border,background:used?"var(--input)":dmgTypeColor("healing").bg,color:used?"var(--muted)":dmgTypeColor("healing").fg,cursor:used?"not-allowed":"pointer",fontFamily:"inherit"}}>
@@ -12362,14 +12362,14 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Action Surge — Fighter, extra action; uses scale at 17th */}
-                                  {feat==="Action Surge"&&char.charClass==="Fighter"&&(()=>{
+                                  {feat==="Action Surge"&&isCls(char,"Fighter")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const max=lvl>=17?2:1;
                                     const used=char.fighterActionSurgeUsed||0;
                                     const left=Math.max(0,max-used);
                                     return(
                                       <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:6}}>
-                                        {char.charClass==="Fighter"&&char.martialArchetype==="Purple Dragon Knight (Fighter)"&&lvl>=10&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>Inspiring Surge: one ally within 60 ft who can see/hear you can use its reaction to make one weapon attack.</span></div>}
+                                        {isCls(char,"Fighter")&&char.martialArchetype==="Purple Dragon Knight (Fighter)"&&lvl>=10&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>Inspiring Surge: one ally within 60 ft who can see/hear you can use its reaction to make one weapon attack.</span></div>}
                                         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
                                           <div style={{display:"flex",alignItems:"center",gap:8}}>
                                             <div style={{display:"flex",gap:4}}>
@@ -12391,14 +12391,14 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat.startsWith("Indomitable")&&char.charClass==="Fighter"&&(()=>{
+                                  {feat.startsWith("Indomitable")&&isCls(char,"Fighter")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const max=lvl>=17?3:lvl>=13?2:1;
                                     const used=char.fighterIndomitableUsed||0;
                                     const left=Math.max(0,max-used);
                                     return(
                                       <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:6}}>
-                                        {char.charClass==="Fighter"&&char.martialArchetype==="Purple Dragon Knight (Fighter)"&&lvl>=15&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>Bulwark: if this is an INT, WIS, or CHA save, one ally within 60 ft who also failed it can reroll too, using your roll.</span></div>}
+                                        {isCls(char,"Fighter")&&char.martialArchetype==="Purple Dragon Knight (Fighter)"&&lvl>=15&&<div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10}}><span>✨</span><span>Bulwark: if this is an INT, WIS, or CHA save, one ally within 60 ft who also failed it can reroll too, using your roll.</span></div>}
                                         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
                                           <div style={{display:"flex",alignItems:"center",gap:8}}>
                                             <div style={{display:"flex",gap:4}}>
@@ -12421,7 +12421,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Martial Archetype picker for Fighter */}
-                                  {feat==="Martial Archetype"&&char.charClass==="Fighter"&&(()=>{
+                                  {feat==="Martial Archetype"&&isCls(char,"Fighter")&&(()=>{
                                     const archetypes = libEntries
                                       .filter(e=>e.category==="Subclass"&&(e.tags||"").toLowerCase().includes("fighter"))
                                       .sort((a,b)=>a.title.localeCompare(b.title));
@@ -14169,7 +14169,7 @@ function App({onHome}) {
                                     </div>
                                   )}
                                   {/* Martial Versatility (TCE) — informational only, small TCE tag */}
-                                  {feat==="Martial Versatility"&&char.charClass==="Fighter"&&(
+                                  {feat==="Martial Versatility"&&isCls(char,"Fighter")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative"}}>
                                       <div style={{display:"flex",flexDirection:"column",gap:4,paddingLeft:10,marginBottom:6}}>
                                         <div style={{display:"flex",gap:6,fontSize:11,color:"var(--muted)"}}><span>•</span><span>Replace one Fighting Style you know with another Fighting Style available to fighters.</span></div>
@@ -14519,7 +14519,7 @@ function App({onHome}) {
  // Build feat list filtered by prerequisites
  const featNames = libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort();
  // ASI levels common to most classes; filter to those the character has reached
- const ASI_LEVELS = char.charClass==="Fighter"?[4,6,8,12,14,16,19]:char.charClass==="Rogue"?[4,8,10,12,16,19]:[4,8,12,16,19];
+ const ASI_LEVELS = isCls(char,"Fighter")?[4,6,8,12,14,16,19]:char.charClass==="Rogue"?[4,8,10,12,16,19]:[4,8,12,16,19];
  const clsLvl = char.multiClassLevel>0?char.classLevel:char.level;
  const unlockedLevels = ASI_LEVELS.filter(l=>clsLvl>=l);
  if(!unlockedLevels.length) return <div style={{fontSize:12,color:"var(--subtle)",fontStyle:"italic",marginTop:6}}>Unlocks at 4th level.</div>;
@@ -29720,7 +29720,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 {name&&hasModeratelyArmoredFeat&&arType==="medium"&&!(cls?.armorProf||[]).some(p=>p.toLowerCase().includes("medium"))&&<span style={{fontSize:10,fontWeight:700,color:"#14b8a6",background:"rgba(20,184,166,0.1)",border:"1px solid rgba(20,184,166,0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Moderately Armored</span>}
                                 {name&&clericDomainHeavyArmor2&&arType==="heavy"&&!(cls?.armorProf||[]).some(p=>p.toLowerCase().includes("heavy"))&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Bonus Proficiency</span>}
                           {name&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
-                          {name&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
                             if(!runeName) return null;
@@ -29847,7 +29847,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
                           {name&&hasModArmoredFeatS&&!classHasShield&&<span style={{fontSize:10,fontWeight:700,color:"#14b8a6",background:"rgba(20,184,166,0.1)",border:"1px solid rgba(20,184,166,0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Moderately Armored</span>}
                           {name&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
-                          {name&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
                             if(!runeName) return null;
@@ -29924,8 +29924,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       </span>
                     )}
                     {(["Barbarian","Fighter","Monk","Paladin","Ranger"].some(n=>clsLevelOf(char,n)>=5))&&(()=>{
-                      const eaLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
-                      const atkCount=char.charClass==="Fighter"?(eaLvl>=20?3:eaLvl>=11?2:1)+1:2;
+                      const eaLvl=clsLevelOf(char,"Fighter");
+                      const atkCount=eaLvl>=5?(eaLvl>=20?3:eaLvl>=11?2:1)+1:2;
                       return (
                       <span title={"Extra Attack — you attack "+atkCount+" times per Attack action"}
                         style={{fontSize:10,fontWeight:700,padding:"2px 6px",borderRadius:5,flexShrink:0,
@@ -30239,7 +30239,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             })()}
                             {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
                             {name&&!isAmmo&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
-                            {name&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                            {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                               const inscriptions=char.runeKnightInscriptions||{};
                               const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
                               if(!runeName) return null;
@@ -30385,7 +30385,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />}
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -30493,7 +30493,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />}
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -30601,7 +30601,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />}
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -30709,7 +30709,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />}
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -30816,7 +30816,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -30935,7 +30935,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />}
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -31054,7 +31054,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />}
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -31162,7 +31162,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />}
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -31270,7 +31270,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             value={item.notes||""}
                             onChange={e=>updateItem({notes:e.target.value})}
                           />}
-                          {itemName&&char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
+                          {itemName&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===itemName);
                             if(!runeName) return null;
@@ -32939,8 +32939,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     autoInjectBA.push("⚡ Battle Magic — Weapon attack");
                   }
                   // War Magic — Eldritch Knight L7+, cantrip as action (any spell once Improved War Magic at 18th)
-                  if(char.charClass==="Fighter"&&char.martialArchetype==="Eldritch Knight (Fighter)"&&!alreadyIn("War Magic")){
-                    const ekWmLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                  if(isCls(char,"Fighter")&&char.martialArchetype==="Eldritch Knight (Fighter)"&&!alreadyIn("War Magic")){
+                    const ekWmLvl=clsLevelOf(char,"Fighter");
                     if((ekWmLvl>=18&&actHasSpell)||(ekWmLvl>=7&&ekWmLvl<18&&actHasCantrip)){
                       autoInjectBA.push("⚡ War Magic");
                     }
@@ -32953,7 +32953,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     if(paLvl>=3&&paCdLeft>0) autoInjectBA.push("⚡ Channel Divinity: Inspiring Smite ("+paCdLeft+"/"+paCdMax+" left)");
                   }
                   // Telekinetic Master — Psi Warrior L18+, weapon attack while concentrating on Telekinesis
-                  if(char.charClass==="Fighter"&&char.martialArchetype==="Psi Warrior (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=18&&!alreadyIn("Telekinetic Master")){
+                  if(isCls(char,"Fighter")&&char.martialArchetype==="Psi Warrior (Fighter)"&&clsLevelOf(char,"Fighter")>=18&&!alreadyIn("Telekinetic Master")){
                     const actHasTelekinesis=acts.some(i=>i.name==="Telekinesis");
                     if(actHasTelekinesis){
                       autoInjectBA.push("⚡ Telekinetic Master");
@@ -33127,7 +33127,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     }
                   }
                   // Fighter — Cavalier: Warding Maneuver (reaction, CON mod uses min 1, L7+)
-                  if(char.charClass==="Fighter"&&char.martialArchetype==="Cavalier (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7){
+                  if(isCls(char,"Fighter")&&char.martialArchetype==="Cavalier (Fighter)"&&clsLevelOf(char,"Fighter")>=7){
                     const conModWM=Math.max(1,Math.floor(((char.abilities?.CON||10)-10)/2));
                     const wmLeft=Math.max(0,conModWM-(char.cavalierWardingUsed||0));
                     if(wmLeft>0&&!alreadyInRxn("Warding Maneuver")){
@@ -33139,11 +33139,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     autoInjectRxn.push("Soul of Vengeance — Attack the creature under your Vow");
                   }
                   // Fighter — Cavalier: Vigilant Defender (special extra reaction, opportunity attacks only, L18+, not usable if normal reaction already spent)
-                  if(char.charClass==="Fighter"&&char.martialArchetype==="Cavalier (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=18&&!alreadyInRxn("Vigilant Defender")){
+                  if(isCls(char,"Fighter")&&char.martialArchetype==="Cavalier (Fighter)"&&clsLevelOf(char,"Fighter")>=18&&!alreadyInRxn("Vigilant Defender")){
                     autoInjectRxn.push("Vigilant Defender — Opportunity Attack");
                   }
                   // Fighter — Samurai: Strength Before Death (reaction, only when reduced to 0 HP, once/long rest)
-                  if(char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=18&&(char.hp?.current||0)<=0&&!char.samuraiSBDUsed&&!alreadyInRxn("Strength Before Death")){
+                  if(isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&clsLevelOf(char,"Fighter")>=18&&(char.hp?.current||0)<=0&&!char.samuraiSBDUsed&&!alreadyInRxn("Strength Before Death")){
                     autoInjectRxn.push("Strength Before Death");
                   }
                   // Wizard — Song of Defense pops up while Bladesong is active; One with the Word while Manifest Mind is out
@@ -33458,7 +33458,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                         const hasPolearmMasterF=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Polearm Master");
                                         if(hasSentinelF) parts.push("🛡 Sentinel: When you hit a creature with an opportunity attack, its speed drops to 0 for the rest of the turn. You can also make an OA when a creature within your reach makes an attack against a target other than you.");
                                         if(hasPolearmMasterF) parts.push("🪝 Polearm Master: While wielding a glaive, halberd, quarterstaff, or spear, you can also make an OA when a creature enters your reach.");
-                                        if(char.charClass==="Fighter"&&char.martialArchetype==="Cavalier (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) parts.push("🐴 Hold the Line: Any creature that moves 5 ft or more while within your reach provokes this OA, not just ones leaving your reach — and a hit drops the target's speed to 0 until the end of the current turn.");
+                                        if(isCls(char,"Fighter")&&char.martialArchetype==="Cavalier (Fighter)"&&clsLevelOf(char,"Fighter")>=10) parts.push("🐴 Hold the Line: Any creature that moves 5 ft or more while within your reach provokes this OA, not just ones leaving your reach — and a hit drops the target's speed to 0 until the end of the current turn.");
                                         return parts.join(" ");
                                       })(),
                                       "Two-Weapon Fighting — Offhand Attack":"After taking the Attack action with a light weapon, use your bonus action to make one attack with a different light weapon you're holding. Don't add your ability modifier to the bonus attack's damage unless it's negative.",
@@ -33609,7 +33609,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     const isFightingSpiritBA=matchName.startsWith("Fighting Spirit");
                                     const isStrengthBeforeDeathRxn=matchName==="Strength Before Death";
                                     const isOppAttack=matchName==="Opportunity Attack";
-                                    const isSecondWind=matchName.startsWith("Second Wind")&&char.charClass==="Fighter";
+                                    const isSecondWind=matchName.startsWith("Second Wind")&&isCls(char,"Fighter");
                                     const isFadeAway=matchName==="Fade Away";
                                     const isFlamesPhlWreaths=matchName==="Flames of Phlegethos — Wreathing Flames";
                                     const isHealerKit=matchName==="Healer — Use Healer's Kit";
@@ -34225,8 +34225,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           {endO(<button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+dmgTypeColor("necrotic").border,background:dmgTypeColor("necrotic").bg,color:dmgTypeColor("necrotic").fg,cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();const rolls=Array.from({length:dd},()=>Math.floor(Math.random()*hd)+1);const total=rolls.reduce((a,b)=>a+b,0);setSkillRoll({label:"Halo of Spores ("+dd+"d"+hd+" necrotic)",roll:rolls[0],bonus:0,total,isCrit:false,isFail:false,sides:hd,r1:rolls[0],r2:rolls[1]||null,isAdv:false,isDis:false,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:0,dmgType:"necrotic",dmgDice:dd+"d"+hd,diceSides:hd,baseDiceCount:dd,saveDC:null,saveType:null,spiritShield:false});}}>🍄 Roll {dd}d{hd} necrotic</button>)}
                                         </>);
                                       }
-                                      if(nm==="Action Surge"&&char.charClass==="Fighter"){
-                                        const max=oLvl>=17?2:1, used=Math.min(max,char.fighterActionSurgeUsed||0), left=max-used;
+                                      if(nm==="Action Surge"&&isCls(char,"Fighter")){
+                                        const max=clsLevelOf(char,"Fighter")>=17?2:1, used=Math.min(max,char.fighterActionSurgeUsed||0), left=max-used;
                                         return wrapO(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
                                           <PipRow label={"Uses ("+left+"/"+max+")"} count={max} used={used} color="fail" onSet={v=>setF("fighterActionSurgeUsed",v)}/>
                                           <span style={{display:"inline-flex",alignItems:"center",gap:8}}>
@@ -35154,7 +35154,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                         {isManeuver&&(()=>{
                                           const maneuverName=matchName.replace("Maneuver: ","");
                                           const maneuverData=BATTLE_MASTER_MANEUVERS.find(m=>m.n===maneuverName);
-                                          const bmLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const bmLvl=clsLevelOf(char,"Fighter");
                                           const dieSizeM=bmLvl>=18?12:bmLvl>=10?10:8;
                                           const diceMaxM=bmLvl>=15?5:4;
                                           const diceUsedM=char.battleMasterDiceUsed||0;
@@ -35260,7 +35260,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           const chosenShot=char[shotKey]||"";
                                           const shotData=ARCANE_SHOTS.find(s=>s.n===chosenShot);
                                           const knownShots=(char.arcaneArcherShots||[]).filter(Boolean);
-                                          const aaLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const aaLvl=clsLevelOf(char,"Fighter");
                                           const pbAA=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const intModAA=Math.floor(((char.abilities?.INT||10)-10)/2);
                                           const shotSaveDC=8+pbAA+intModAA;
@@ -35695,7 +35695,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           );
                                         })()}
                                         {isCloudRuneR&&(()=>{
-                                          const cri=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const cri=clsLevelOf(char,"Fighter");
                                           const crPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const crMax=crPb>=15?2:1; // placeholder fallback if not 15th scaling
                                           const crLvl=cri;
@@ -35716,7 +35716,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           );
                                         })()}
                                         {isFireRuneR&&(()=>{
-                                          const frrLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const frrLvl=clsLevelOf(char,"Fighter");
                                           const frrPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const frrConMod=Math.floor(((char.abilities?.CON||10)-10)/2);
                                           const frrDC=8+frrPb+frrConMod;
@@ -35758,7 +35758,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           );
                                         })()}
                                         {isFrostRuneR&&(()=>{
-                                          const frstLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const frstLvl=clsLevelOf(char,"Fighter");
                                           const frstInvMax=frstLvl>=15?2:1;
                                           const frstInvUsed=(char.runeKnightInvokeUsed||{})["Frost Rune"]||0;
                                           const frstInvLeft=Math.max(0,frstInvMax-frstInvUsed);
@@ -35779,7 +35779,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           );
                                         })()}
                                         {isStoneRuneR&&(()=>{
-                                          const strLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const strLvl=clsLevelOf(char,"Fighter");
                                           const strPb=Math.ceil(1+(char.__tl||char.level||1)/4);
                                           const strConMod=Math.floor(((char.abilities?.CON||10)-10)/2);
                                           const strDC=8+strPb+strConMod;
@@ -35810,7 +35810,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           );
                                         })()}
                                         {isHillRuneR&&(()=>{
-                                          const hlrLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const hlrLvl=clsLevelOf(char,"Fighter");
                                           const hlrInvMax=hlrLvl>=15?2:1;
                                           const hlrInvUsed=(char.runeKnightInvokeUsed||{})["Hill Rune"]||0;
                                           const hlrInvLeft=Math.max(0,hlrInvMax-hlrInvUsed);
@@ -35831,7 +35831,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           );
                                         })()}
                                         {isStormRuneR&&(()=>{
-                                          const stmLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const stmLvl=clsLevelOf(char,"Fighter");
                                           const stmInvMax=stmLvl>=15?2:1;
                                           const stmInvUsed=(char.runeKnightInvokeUsed||{})["Storm Rune"]||0;
                                           const stmInvLeft=Math.max(0,stmInvMax-stmInvUsed);
@@ -35849,7 +35849,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           );
                                         })()}
                                         {isSecondWind&&(()=>{
-                                          const swLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                                          const swLvl=clsLevelOf(char,"Fighter");
                                           const swUsed=char.fighterSecondWindUsed||false;
                                           return (
                                             <div style={{marginTop:6,display:"flex",flexDirection:"column",gap:6}}>
@@ -37212,32 +37212,32 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(wp==="The Great Old One (Warlock)"&&wlA>=14) actFeatures.push("Create Thrall");
               }
               // Battle Master maneuvers — "on a hit" / attached-to-attack maneuvers go in Action
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Battle Master (Fighter)"){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Battle Master (Fighter)"){
                 const ON_HIT_MANEUVERS=["Disarming Attack","Distracting Strike","Evasive Footwork","Goading Attack","Lunging Attack","Maneuvering Attack","Menacing Attack","Precision Attack","Pushing Attack","Sweeping Attack","Trip Attack","Ambush","Bait and Switch","Commanding Presence","Tactical Assessment"];
                 (char.battleMasterManeuvers||[]).forEach(m=>{if(ON_HIT_MANEUVERS.includes(m)) actFeatures.push("Maneuver: "+m);});
               }
               // Arcane Archer — Arcane Shot, attached to a ranged weapon attack
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Arcane Archer (Fighter)"&&(char.arcaneArcherShots||[]).filter(Boolean).length>0){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Arcane Archer (Fighter)"&&(char.arcaneArcherShots||[]).filter(Boolean).length>0){
                 actFeatures.push("Arcane Shot");
               }
               // Psi Warrior — Action-section powers (Telekinetic Movement is a full action; Psionic Strike and Guarded Mind have no separate action cost, so they're manually addable here)
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Psi Warrior (Fighter)"){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Psi Warrior (Fighter)"){
                 actFeatures.push("Telekinetic Movement");
                 actFeatures.push("Psionic Strike");
-                const pwLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+                const pwLvl=clsLevelOf(char,"Fighter");
                 if(pwLvl>=10) actFeatures.push("Guarded Mind");
                 if(pwLvl>=18) actFeatures.push("Telekinetic Master");
               }
               // Rune Knight — Fire Rune has no separate action cost (attached to a weapon hit)
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"&&(char.runeKnightRunes||[]).includes("Fire Rune")){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(char.runeKnightRunes||[]).includes("Fire Rune")){
                 actFeatures.push("Fire Rune");
               }
               // Cavalier — Unwavering Mark has no separate action cost (attached to a melee weapon hit)
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Cavalier (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Cavalier (Fighter)"&&clsLevelOf(char,"Fighter")>=3){
                 actFeatures.push("Unwavering Mark");
               }
               // Samurai — Rapid Strike has no separate action cost (forgo advantage on an attack you're already making)
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&clsLevelOf(char,"Fighter")>=15){
                 actFeatures.push("Rapid Strike");
               }
               // Cleric class features — Actions
@@ -37606,22 +37606,22 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               const cls=clsFor(char);
               if(cls?.features){levelGatedFeatures(cls.features,char.multiClassLevel>0?char.classLevel:char.level||1).forEach(f=>{const fl=f.toLowerCase();if(fl.includes("bonus action")||fl.includes("bardic inspiration")||fl.includes("healing word")||fl.includes("wild shape")||fl.includes("second wind")||fl.includes("cunning action")||fl.includes("flurry")||fl.includes("patient defense")||fl.includes("step of the wind"))baFeatures.push(f);});}
               // Battle Master maneuvers — bonus-action maneuvers
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Battle Master (Fighter)"){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Battle Master (Fighter)"){
                 const BA_MANEUVERS=["Commander's Strike","Feinting Attack","Rally","Grappling Strike","Quick Toss"];
                 (char.battleMasterManeuvers||[]).forEach(m=>{if(BA_MANEUVERS.includes(m)) baFeatures.push("Maneuver: "+m);});
               }
               // Eldritch Knight — War Magic: bonus-action weapon attack after casting a cantrip
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Eldritch Knight (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Eldritch Knight (Fighter)"&&clsLevelOf(char,"Fighter")>=7){
                 baFeatures.push("War Magic");
               }
               // Psi Warrior — Bonus Action powers
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Psi Warrior (Fighter)"){
-                const pwBaLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Psi Warrior (Fighter)"){
+                const pwBaLvl=clsLevelOf(char,"Fighter");
                 if(pwBaLvl>=7) baFeatures.push("Psi-Powered Leap");
                 if(pwBaLvl>=15) baFeatures.push("Bulwark of Force");
               }
               // Rune Knight — Bonus Action powers
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"){
                 baFeatures.push("Giant's Might");
                 const knownRunesBA=char.runeKnightRunes||[];
                 if(knownRunesBA.includes("Frost Rune")) baFeatures.push("Frost Rune");
@@ -37629,18 +37629,18 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(knownRunesBA.includes("Storm Rune")) baFeatures.push("Storm Rune");
               }
               // Arcane Archer — Curving Shot (7th+)
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Arcane Archer (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Arcane Archer (Fighter)"&&clsLevelOf(char,"Fighter")>=7){
                 baFeatures.push("Curving Shot");
               }
               // Cavalier — Unwavering Mark retaliation attack (bonus action, uses = STR mod, min 1)
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Cavalier (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Cavalier (Fighter)"&&clsLevelOf(char,"Fighter")>=3){
                 const umStrModBA=Math.floor(((char.abilities?.STR||10)-10)/2);
                 const umMaxBA=Math.max(1,umStrModBA);
                 const umLeftBA=Math.max(0,umMaxBA-(char.cavalierMarkUsed||0));
                 if(umLeftBA>0) baFeatures.push("Unwavering Mark — Retaliation Attack ("+umLeftBA+"/"+umMaxBA+" left)");
               }
               // Samurai — Fighting Spirit (bonus action, 3 uses/long rest, temp HP scaling by level)
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Samurai (Fighter)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&clsLevelOf(char,"Fighter")>=3){
                 const fsMax=3;
                 const fsLeft=Math.max(0,fsMax-(char.samuraiFightingSpiritUsed||0));
                 if(fsLeft>0) baFeatures.push("Fighting Spirit ("+fsLeft+"/"+fsMax+" left)");
@@ -38145,7 +38145,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               const cls=clsFor(char);
               if(cls?.features){levelGatedFeatures(cls.features,char.multiClassLevel>0?char.classLevel:char.level||1).forEach(f=>{const fl=f.toLowerCase();if(fl.includes("reaction")||fl.includes("uncanny dodge")||fl.includes("deflect")||fl.includes("slow fall")||fl.includes("sentinel")||fl.includes("riposte")||fl.includes("parry")||fl.includes("opportunity"))rxnFeatures.push(f);});}
               // Battle Master maneuvers — reaction maneuvers
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Battle Master (Fighter)"){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Battle Master (Fighter)"){
                 const RXN_MANEUVERS=["Parry","Riposte","Brace"];
                 (char.battleMasterManeuvers||[]).forEach(m=>{if(RXN_MANEUVERS.includes(m)) rxnFeatures.push("Maneuver: "+m);});
               }
@@ -38154,13 +38154,13 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 rxnFeatures.push("Interception");
               }
               // Psi Warrior — Protective Field (reaction)
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Psi Warrior (Fighter)"){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Psi Warrior (Fighter)"){
                 rxnFeatures.push("Protective Field");
               }
               // Rune Knight — Reaction powers
-              if(char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)"){
+              if(isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"){
                 const knownRunesRxn=char.runeKnightRunes||[];
-                const rkLvlRxn=char.multiClassLevel>0?char.classLevel:char.level||1;
+                const rkLvlRxn=clsLevelOf(char,"Fighter");
                 if(knownRunesRxn.includes("Cloud Rune")) rxnFeatures.push("Cloud Rune");
                 if(knownRunesRxn.includes("Stone Rune")) rxnFeatures.push("Stone Rune");
                 if(rkLvlRxn>=7) rxnFeatures.push("Runic Shield");
@@ -38508,7 +38508,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  const hasEyesOfNightR=isCls(char,"Cleric")&&char.divineDomain==="Twilight Domain (Cleric)"&&eonLvlR>=1;
  const eyesOfNightDVR=hasEyesOfNightR?300:0;
  const WEARING_SLOTS_DVR=["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"];
- const stoneRuneItemDVR=(char.charClass==="Fighter"&&char.martialArchetype==="Rune Knight (Fighter)")?(char.runeKnightInscriptions||{})["Stone Rune"]:null;
+ const stoneRuneItemDVR=(isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)")?(char.runeKnightInscriptions||{})["Stone Rune"]:null;
  const stoneRuneEquippedDVR=stoneRuneItemDVR&&(
    (char.weaponItems||[]).some(w=>typeof w==="object"&&w.equipped&&w.name===stoneRuneItemDVR)||
    (char.armorItems||[]).some(a=>typeof a==="object"&&a.equipped&&a.name===stoneRuneItemDVR)||
