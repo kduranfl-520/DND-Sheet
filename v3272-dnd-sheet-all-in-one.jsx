@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3271";
+const SHEET_VERSION = "v3272";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4767,7 +4767,7 @@ function SlotsInfo({ char, slots }) {
       {show && (
         <>
           <div className="mc-info-backdrop" onClick={()=>setShow(false)}/>
-          <div className="mc-info-panel">
+          <div className="mc-info-panel" style={{position:"fixed",top:"50%",left:"50%",right:"auto",transform:"translate(-50%,-50%)",width:"min(320px,90vw)",maxHeight:"75vh"}}>
             <div className="mc-info-title">How your spell slots work</div>
             <div className="mc-info-section">
               <div className="mc-info-head">Your classes</div>
@@ -29054,11 +29054,14 @@ const FC=({label,minLvl,headerBadge,children})=>{
                   {activeSpellAbility&&slots.length>0&&(
                     <Card style={{padding:slotsOpen?"10px 12px":"2px 10px"}}>
                       <div onClick={()=>setSlotsOpen(o=>!o)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer",userSelect:"none",minHeight:slotsOpen?24:18}}>
+                        <span style={{display:"inline-flex",alignItems:"center",gap:6}}>
                         {slotsOpen
                           ? <SecHead icon="o" title="Spell Slots"/>
                           : <span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".06em",textTransform:"uppercase"}}>Spell Slots</span>
                         }
-                        <span style={{display:"inline-flex",alignItems:"center",gap:8}}><SlotsInfo char={char} slots={slots}/><span style={{fontSize:11,color:"var(--muted)",paddingRight:2,transition:"transform .2s",transform:slotsOpen?"rotate(0)":"rotate(-90deg)",display:"inline-block"}}>{slotsOpen?"▾":"▾"}</span></span>
+                        <SlotsInfo char={char} slots={slots}/>
+                        </span>
+                        <span style={{fontSize:11,color:"var(--muted)",paddingRight:2,transition:"transform .2s",transform:slotsOpen?"rotate(0)":"rotate(-90deg)",display:"inline-block"}}>{slotsOpen?"▾":"▾"}</span>
                       </div>
                       {slotsOpen&&<div className="slot-levels">
                         {slots.map((total,i)=>(
