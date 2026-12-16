@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3279";
+const SHEET_VERSION = "v3280";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8093,7 +8093,7 @@ function App({onHome}) {
  const drunkenSkills = (isCls(char,"Monk")&&char.monasticTradition==="Way of the Drunken Master (Monk)")?["Performance"]:[];
  // Otherworldly Glamour (Ranger: Fey Wanderer, 3rd) — proficiency in Deception, Performance, or Persuasion (chosen on the feature card)
  const warInvSkills = (char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Beguiling Influence"))?["Deception","Persuasion"]:[];
- const feyGlamourSkills = (char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3&&["Deception","Performance","Persuasion"].includes(char.feyGlamourSkill))?[char.feyGlamourSkill]:[];
+ const feyGlamourSkills = (isCls(char,"Ranger")&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&clsLevelOf(char,"Ranger")>=3&&["Deception","Performance","Persuasion"].includes(char.feyGlamourSkill))?[char.feyGlamourSkill]:[];
  const rogueLvlC = char.charClass==="Rogue" ? (char.multiClassLevel>0?char.classLevel:char.level||1) : 0;
  const rogueSubSkills = (rogueLvlC>=3&&char.rogueArchetype==="Scout (Rogue)") ? ["Nature","Survival"] : [];
  const roguePhantomSkill = (rogueLvlC>=3&&char.rogueArchetype==="Phantom (Rogue)"&&char.roguePhantomProf&&Object.values(SKILLS_BY_ABILITY||{}).flatMap(a=>a.map(sk=>sk.name)).includes(char.roguePhantomProf)) ? [char.roguePhantomProf] : [];
@@ -8126,7 +8126,7 @@ function App({onHome}) {
  const hearthBonus = (isCls(char,"Druid") && char.druidCircle==="Circle of Dreams (Druid)" && char.druidHearthActive && (s.name==="Stealth"||s.name==="Perception")) ? 5 : 0;
  // Emissary of Peace (Paladin: Oath of Redemption, 3rd level) — +5 to Persuasion while active
  // Hide in Plain Sight (Ranger, 10th) — +10 to Stealth while camouflaged and motionless (toggled on the feature card)
- const hideInPlainSightBonus = (char.charClass==="Ranger" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=10 && char.rangerHideActive && s.name==="Stealth") ? 10 : 0;
+ const hideInPlainSightBonus = (isCls(char,"Ranger") && clsLevelOf(char,"Ranger")>=10 && char.rangerHideActive && s.name==="Stealth") ? 10 : 0;
  // Otherworldly Glamour (Ranger: Fey Wanderer, 3rd) — bonus to Charisma checks equal to the WIS modifier (minimum +1)
  const feyGlamourBonus = 0; // Glamour applies to the flat CHA check only (Core tab ability title), not skills
  const emissaryOfPeaceBonus = (isCls(char,"Paladin") && char.sacredOath==="Oath of Redemption (Paladin)" && char.paladinEmissaryOfPeaceActive && s.name==="Persuasion") ? 5 : 0;
@@ -8144,7 +8144,7 @@ function App({onHome}) {
  const skBonusNotes = (name) => {
  const n=[]; const cl=(char.multiClassLevel>0?char.classLevel:char.level||1);
  if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"&&char.druidHearthActive&&(name==="Stealth"||name==="Perception")) n.push("+5 Hearth of Moonlight");
- if(char.charClass==="Ranger"&&cl>=10&&char.rangerHideActive&&name==="Stealth") n.push("+10 Hide in Plain Sight");
+ if(isCls(char,"Ranger")&&cl>=10&&char.rangerHideActive&&name==="Stealth") n.push("+10 Hide in Plain Sight");
  if(isCls(char,"Paladin")&&char.sacredOath==="Oath of Redemption (Paladin)"&&char.paladinEmissaryOfPeaceActive&&name==="Persuasion") n.push("+5 Emissary of Peace");
  if(isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&cl>=7&&name==="Persuasion") n.push("+"+abilityMod(eff.WIS)+" Elegant Courtier");
  return n;
@@ -8153,7 +8153,7 @@ function App({onHome}) {
  const _ecBase = (()=>{
    const ecLvl2=clsLevelOf(char,"Fighter");
    const isSamuraiEC=isCls(char,"Fighter")&&char.martialArchetype==="Samurai (Fighter)"&&ecLvl2>=7;
-   const isIronMind=char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&ecLvl2>=7;
+   const isIronMind=isCls(char,"Ranger")&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&ecLvl2>=7;
    if(char.charClass==="Rogue"&&ecLvl2>=15) return (cls?.savingThrows?.includes("WIS")||resilientAbilities.has("WIS"))?new Set():new Set(["WIS"]);
    if(!isSamuraiEC&&!isIronMind) return new Set();
    const alreadyWisProf=cls?.savingThrows?.includes("WIS")||resilientAbilities.has("WIS");
@@ -8271,7 +8271,7 @@ function App({onHome}) {
     WEARING_SLOTS_DV.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===stoneRuneItemDV))
   );
   const stoneRuneDV=stoneRuneEquippedDV?120:0;
-  const umbralSightDV=(char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&eonLvl>=3)?(racialDV>0?racialDV+30:60):0;
+  const umbralSightDV=(isCls(char,"Ranger")&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&eonLvl>=3)?(racialDV>0?racialDV+30:60):0;
   const shadowDV=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
   const hasEAFeatDV=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Eldritch Adept");
   const devilsSightDV=((isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Devil's Sight"))||(hasEAFeatDV&&char.eaInvocation==="Devil's Sight"))?120:0;
@@ -8345,23 +8345,23 @@ function App({onHome}) {
         }
       }
     }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Fey Wanderer (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Fey Wanderer (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    FEY_WANDERER_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Swarmkeeper (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Swarmkeeper (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    SWARMKEEPER_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Gloom Stalker (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Gloom Stalker (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    GLOOM_STALKER_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Horizon Walker (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Horizon Walker (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    HORIZON_WALKER_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Monster Slayer (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Monster Slayer (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    MONSTER_SLAYER_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
@@ -8421,23 +8421,23 @@ function App({onHome}) {
     }
   }
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Fey Wanderer (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Fey Wanderer (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
    FEY_WANDERER_SPELLS.forEach(({lvl,spell})=>{ if(clsLvlNow>=lvl) spells.add(spell); });
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Swarmkeeper (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Swarmkeeper (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
    SWARMKEEPER_SPELLS.forEach(({lvl,spell})=>{ if(clsLvlNow>=lvl) spells.add(spell); });
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Gloom Stalker (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Gloom Stalker (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
    GLOOM_STALKER_SPELLS.forEach(({lvl,spell})=>{ if(clsLvlNow>=lvl) spells.add(spell); });
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Horizon Walker (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Horizon Walker (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
    HORIZON_WALKER_SPELLS.forEach(({lvl,spell})=>{ if(clsLvlNow>=lvl) spells.add(spell); });
  }
- if (char.charClass === "Ranger" && char.rangerArchetype === "Monster Slayer (Ranger)") {
+ if (isCls(char,"Ranger") && char.rangerArchetype === "Monster Slayer (Ranger)") {
    const clsLvlNow = char.multiClassLevel > 0 ? char.classLevel : char.level;
    MONSTER_SLAYER_SPELLS.forEach(({lvl,spell})=>{ if(clsLvlNow>=lvl) spells.add(spell); });
  }
@@ -8475,7 +8475,7 @@ function App({onHome}) {
  // Light Domain Bonus Cantrip — always know Light, doesn't count against cantrips known
  if(isCls(char,"Cleric")&&char.divineDomain==="Light Domain (Cleric)"&&!result.find(r=>r.spell==="Light")) result.push({spell:"Light",source:"DOMAIN"});
  // Swarmkeeper Magic (Ranger 3rd) — always know Mage Hand, doesn't count against anything
- if(char.charClass==="Ranger"&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3&&!result.find(r=>r.spell==="Mage Hand")) result.push({spell:"Mage Hand",source:"DOMAIN"});
+ if(isCls(char,"Ranger")&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&clsLevelOf(char,"Ranger")>=3&&!result.find(r=>r.spell==="Mage Hand")) result.push({spell:"Mage Hand",source:"DOMAIN"});
  // Arcane Trickster (Rogue 3rd) — always know Mage Hand
  if(char.charClass==="Rogue"&&char.rogueArchetype==="Arcane Trickster (Rogue)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3&&!result.find(r=>r.spell==="Mage Hand")) result.push({spell:"Mage Hand",source:"DOMAIN"});
  // Nature Domain Acolyte of Nature — always know the chosen druid cantrip, doesn't count against cantrips known
@@ -8608,7 +8608,7 @@ function App({onHome}) {
    [char.paladinBWCantrip1,char.paladinBWCantrip2].forEach(sp=>{if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"BW"});});
  }
  // Druidic Warrior (Ranger Fighting Style, TCE) — two druid cantrips, cast as Ranger spells
- if(char.charClass==="Ranger"&&char.classFightingStyle==="Druidic Warrior"){
+ if(isCls(char,"Ranger")&&char.classFightingStyle==="Druidic Warrior"){
    [char.rangerDWCantrip1,char.rangerDWCantrip2].forEach(sp=>{if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"DW"});});
  }
  // Ritual Caster feat — two ritual spells
@@ -9477,7 +9477,7 @@ function App({onHome}) {
                         const raLvl=clsLevelOf(char,"Fighter");
                         const hasRemarkableAthlete=isCls(char,"Fighter")&&char.martialArchetype==="Champion (Fighter)"&&raLvl>=7&&["STR","DEX","CON"].includes(k);
                         const raBonus=hasRemarkableAthlete?Math.ceil(pb/2):0;
-                        const glBonus=(k==="CHA"&&char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&raLvl>=3)?Math.max(1,abilityMod(eff.WIS)):0;
+                        const glBonus=(k==="CHA"&&isCls(char,"Ranger")&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&raLvl>=3)?Math.max(1,abilityMod(eff.WIS)):0;
                         const hasGiantsMight=isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&k==="STR"&&char.runeKnightGiantActive;
                         const hasLivingLegendAdv=k==="CHA"&&isCls(char,"Paladin")&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive;
                         return `Roll ${ABILITY_NAMES[k]} check (d20 + ${fmt(abilityMod(eff[k]))}${raBonus>0?" + "+raBonus+" Remarkable Athlete":""}${glBonus>0?" + "+glBonus+" Otherworldly Glamour":""}${(k==="CON"&&wizBSOn()&&char.concentrating)?" + "+wizBSAC()+" Bladesong":""})`+(hasGiantsMight?" — Giant's Might: advantage":"")+(hasLivingLegendAdv?" — Living Legend: advantage":"");
@@ -9487,7 +9487,7 @@ function App({onHome}) {
                         const raLvl=clsLevelOf(char,"Fighter");
                         const hasRemarkableAthlete=isCls(char,"Fighter")&&char.martialArchetype==="Champion (Fighter)"&&raLvl>=7&&["STR","DEX","CON"].includes(k);
                         const raBonus=hasRemarkableAthlete?Math.ceil(pb/2):0;
-                        const glBonus=(k==="CHA"&&char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&raLvl>=3)?Math.max(1,abilityMod(eff.WIS)):0;
+                        const glBonus=(k==="CHA"&&isCls(char,"Ranger")&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&raLvl>=3)?Math.max(1,abilityMod(eff.WIS)):0;
                         rollCheck(`${ABILITY_NAMES[k]} Check`, mod+raBonus+glBonus+((k==="CON"&&wizBSOn()&&char.concentrating)?wizBSAC():0));
                       }}>
                       {ABILITY_NAMES[k]}
@@ -9611,7 +9611,7 @@ function App({onHome}) {
                             <span style={{position:"relative",display:"inline-block"}}>
                               <span className="ab-save-class-tag" style={{color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",cursor:"pointer"}}
                                 onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===eck?null:eck);}}>subclass</span>
-                              {wearingInfo===eck&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={(stoneConSave&&k==="CON")?"Transmuter's Stone (Transmutation Wizard, 6th): grants proficiency in Constitution saving throws.":char.charClass==="Rogue"?"Slippery Mind (Rogue, 15th): grants proficiency in Wisdom saving throws.":char.charClass==="Ranger"?"Iron Mind (Gloom Stalker, 7th): grants proficiency in this saving throw.":"Elegant Courtier (Samurai, 7th): grants proficiency in this saving throw."}/></>)}
+                              {wearingInfo===eck&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={(stoneConSave&&k==="CON")?"Transmuter's Stone (Transmutation Wizard, 6th): grants proficiency in Constitution saving throws.":char.charClass==="Rogue"?"Slippery Mind (Rogue, 15th): grants proficiency in Wisdom saving throws.":isCls(char,"Ranger")?"Iron Mind (Gloom Stalker, 7th): grants proficiency in this saving throw.":"Elegant Courtier (Samurai, 7th): grants proficiency in this saving throw."}/></>)}
                             </span>
                           );})()}
                           <span className="sv-bonus">{fmt(svBonus(k))}</span>
@@ -9647,7 +9647,7 @@ function App({onHome}) {
                     const plBonus=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
                     const astralACBonus=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                     const agileParryACBonus=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
-                    const maDefBonus=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
+                    const maDefBonus=(isCls(char,"Ranger")&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
                     // Figure out which armor (if any) is equipped and contributing
                     const equippedArmor=(char.armorItems||[]).filter(i=>typeof i==="object"&&i.equipped&&i.name);
                     const dexModAC=abilityMod(eff.DEX);
@@ -9665,7 +9665,7 @@ function App({onHome}) {
                     const plBonusHdr=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
                     const astralACBonusHdr=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                     const agileParryACBonusHdr=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
-                    const maDefBonusHdr=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
+                    const maDefBonusHdr=(isCls(char,"Ranger")&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
                     const hasBreakdown = equippedArmor.length>0 || isBarbUnarmored || isMonkUnarmored || char.shield || dwBonus>0 || plBonusHdr>0 || astralACBonusHdr>0 || agileParryACBonusHdr>0 || maDefBonusHdr>0 || wizBSAC()>0 || wizDMB()>0 || wizADAC()>0 || artEDAC()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHide&&!equippedArmor.length);
                     return(
                       <>
@@ -9732,7 +9732,7 @@ function App({onHome}) {
                   const hasFeral = hasFeralBarb||scoutAmbushInit;
                   const rakishInit = (rogueLvlC>=3&&char.rogueArchetype==="Swashbuckler (Rogue)") ? abilityMod(eff.CHA) : 0;
                   const hasAlertFeat = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Alert");
-                  const initBonus = hasAlertFeat?5:0;                  const dreadAmbusherInit = (char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=3)?abilityMod(eff.WIS):0;
+                  const initBonus = hasAlertFeat?5:0;                  const dreadAmbusherInit = (isCls(char,"Ranger")&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&clsLevelOf(char,"Ranger")>=3)?abilityMod(eff.WIS):0;
                   const twInit = wizTWInit();
                   const initMod = abilityMod(eff.DEX)+initBonus+dreadAmbusherInit+rakishInit+twInit;
                   const initColor = hasFeral?"var(--green)":initBonus>0?"var(--amber)":"var(--accent)";
@@ -11632,7 +11632,7 @@ function App({onHome}) {
  const druidCircleEntry2 = isDruidCircle&&char.druidCircle ? libEntries.find(e=>e.title===char.druidCircle) : null;
  const isSacredOath = feat==="Sacred Oath" && isCls(char,"Paladin");
  const sacredOathEntry = isSacredOath&&char.sacredOath ? libEntries.find(e=>e.title===char.sacredOath) : null;
- const isRangerArchetype = feat==="Ranger Archetype" && char.charClass==="Ranger";
+ const isRangerArchetype = feat==="Ranger Archetype" && isCls(char,"Ranger");
  const rangerArchetypeEntry = isRangerArchetype&&char.rangerArchetype ? libEntries.find(e=>e.title===char.rangerArchetype) : null;
  const isRogueArchetype = feat==="Roguish Archetype" && char.charClass==="Rogue";
  const rogueArchetypeEntry = isRogueArchetype&&char.rogueArchetype ? libEntries.find(e=>e.title===char.rogueArchetype) : null;
@@ -11749,7 +11749,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Martial Versatility"&&char.charClass==="Ranger"&&(()=>{
+                                  {feat==="Martial Versatility"&&isCls(char,"Ranger")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:8,ord:"8th"},{l:12,ord:"12th"},{l:16,ord:"16th"},{l:19,ord:"19th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -11763,7 +11763,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {(feat==="Favored Enemy"||feat==="Natural Explorer")&&char.charClass==="Ranger"&&(()=>{
+                                  {(feat==="Favored Enemy"||feat==="Natural Explorer")&&isCls(char,"Ranger")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=(feat==="Favored Enemy"?[{l:6,ord:"6th"},{l:14,ord:"14th"}]:[{l:6,ord:"6th"},{l:10,ord:"10th"}]).filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -11775,7 +11775,7 @@ function App({onHome}) {
                               </div>
                               {isOpen&&(
                                 <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                  {feat!=="Wild Shape"&&feat!=="Rage"&&feat!=="Extra Attack"&&!feat.startsWith("Bardic Inspiration")&&feat!=="Song of Rest"&&feat!=="Countercharm"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Stunning Strike"&&feat!=="Slow Fall"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&!(feat==="Lay on Hands"&&isCls(char,"Paladin"))&&!((feat==="Aura of Protection"||feat==="Aura of Courage")&&isCls(char,"Paladin"))&&!(char.charClass==="Ranger"&&(feat==="Favored Enemy"||feat==="Natural Explorer"||feat==="Primeval Awareness"||feat==="Hide in Plain Sight"))&&libFeat?.desc&&<div className="ft-lib-desc">{libFeat.desc}</div>}
+                                  {feat!=="Wild Shape"&&feat!=="Rage"&&feat!=="Extra Attack"&&!feat.startsWith("Bardic Inspiration")&&feat!=="Song of Rest"&&feat!=="Countercharm"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Stunning Strike"&&feat!=="Slow Fall"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&!(feat==="Lay on Hands"&&isCls(char,"Paladin"))&&!((feat==="Aura of Protection"||feat==="Aura of Courage")&&isCls(char,"Paladin"))&&!(isCls(char,"Ranger")&&(feat==="Favored Enemy"||feat==="Natural Explorer"||feat==="Primeval Awareness"||feat==="Hide in Plain Sight"))&&libFeat?.desc&&<div className="ft-lib-desc">{libFeat.desc}</div>}
                                   {feat==="Extra Attack"&&libFeat?.desc&&(
                                     <div className="ft-lib-desc">{isCls(char,"Fighter")?libFeat.desc:libFeat.desc.replace(" Fighter is unique in scaling further, reaching three attacks at 11th level and four at 20th.","")}</div>
                                   )}
@@ -12207,7 +12207,7 @@ function App({onHome}) {
                                   })()}
                                   {/* Fighting Style picker — base class feature (Fighter, Paladin, Ranger) */}
                                   {feat==="Fighting Style"&&["Fighter","Paladin","Ranger"].includes(char.charClass)&&(()=>{
-                                    const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
+                                    const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||isCls(char,"Ranger"))&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(isCls(char,"Ranger")&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
                                     const chosen=char.classFightingStyle||"";
                                     const chosenData=FIGHTING_STYLES.find(s=>s.n===chosen);
                                     return(
@@ -12644,7 +12644,7 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {!(char.charClass==="Ranger"&&(feat==="Hide in Plain Sight"||feat==="Land's Stride"||feat==="Vanish"||feat==="Feral Senses"||feat==="Foe Slayer"))&&feat!=="Ability Score Increase"&&feat!=="Wild Shape"&&feat!=="Druid Circle"&&feat!=="Fighting Style"&&feat!=="Second Wind"&&feat!=="Action Surge"&&feat!=="Relentless Rage"&&feat!=="Divine Domain"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Slow Fall"&&feat!=="Stunning Strike"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&feat!=="Unarmored Movement"&&feat!=="Ki-Empowered Strikes"&&feat!=="Evasion"&&feat!=="Stillness of Mind"&&feat!=="Purity of Body"&&feat!=="Tongue of the Sun and Moon"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&feat!=="Monastic Tradition"&&feat!=="Martial Archetype"&&feat!=="Lay on Hands"&&feat!=="Divine Smite"&&feat!=="Aura of Protection"&&feat!=="Aura of Courage"&&feat!=="Divine Sense"&&feat!=="Cleansing Touch"&&feat!=="Improved Divine Smite"&&feat!=="Harness Divine Power"&&libFeat?.notes&&<NoteTags notes={libFeat.notes} traits={[]} exclude={feat.startsWith("Channel Divinity")?["Domain Spells","Domains","Activation","Uses","Benefit","Effect","Notes"]:["Domain Spells","Domains"]}/>}
+                                  {!(isCls(char,"Ranger")&&(feat==="Hide in Plain Sight"||feat==="Land's Stride"||feat==="Vanish"||feat==="Feral Senses"||feat==="Foe Slayer"))&&feat!=="Ability Score Increase"&&feat!=="Wild Shape"&&feat!=="Druid Circle"&&feat!=="Fighting Style"&&feat!=="Second Wind"&&feat!=="Action Surge"&&feat!=="Relentless Rage"&&feat!=="Divine Domain"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Slow Fall"&&feat!=="Stunning Strike"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&feat!=="Unarmored Movement"&&feat!=="Ki-Empowered Strikes"&&feat!=="Evasion"&&feat!=="Stillness of Mind"&&feat!=="Purity of Body"&&feat!=="Tongue of the Sun and Moon"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&feat!=="Monastic Tradition"&&feat!=="Martial Archetype"&&feat!=="Lay on Hands"&&feat!=="Divine Smite"&&feat!=="Aura of Protection"&&feat!=="Aura of Courage"&&feat!=="Divine Sense"&&feat!=="Cleansing Touch"&&feat!=="Improved Divine Smite"&&feat!=="Harness Divine Power"&&libFeat?.notes&&<NoteTags notes={libFeat.notes} traits={[]} exclude={feat.startsWith("Channel Divinity")?["Domain Spells","Domains","Activation","Uses","Benefit","Effect","Notes"]:["Domain Spells","Domains"]}/>}
                                   {feat!=="Ability Score Increase"&&!libFeat&&det&&<div className="ft-lib-desc">{det}</div>}
                                   {/* ===== CLERIC FEATURES ===== */}
                                   {/* Channel Divinity — pip tracker + effect picker (Turn Undead or domain option) */}
@@ -12935,7 +12935,7 @@ function App({onHome}) {
                                   {/* ===== END PALADIN FEATURES ===== */}
                                   {/* ===== RANGER FEATURES (PHB) ===== */}
                                   {/* Favored Enemy — enemy-type + language pickers for the 1st / 6th / 14th level choices. The language auto-fills from the enemy type (or humanoid race) when it isn't already known. */}
-                                  {feat==="Favored Enemy"&&char.charClass==="Ranger"&&(()=>{
+                                  {feat==="Favored Enemy"&&isCls(char,"Ranger")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const slotLvls=[1,6,14].filter(l=>lvl>=l);
                                     const ENEMY_TYPES=["Aberrations","Beasts","Celestials","Constructs","Dragons","Elementals","Fey","Fiends","Giants","Monstrosities","Oozes","Plants","Undead"];
@@ -13026,7 +13026,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Natural Explorer — favored terrain pickers (1st / 6th / 10th), with a WIS-or-INT picker under 1st, a skill picker under 6th, and a doubled-proficiency roller under 10th */}
-                                  {feat==="Natural Explorer"&&char.charClass==="Ranger"&&(()=>{
+                                  {feat==="Natural Explorer"&&isCls(char,"Ranger")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const slotLvls=[1,6,10];
                                     const TERRAINS=["Arctic","Coast","Desert","Forest","Grassland","Mountain","Swamp","Underdark"];
@@ -13100,7 +13100,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Primeval Awareness — spend a ranger spell slot (duration = 1 minute per slot level, so the badge is a static info tag) */}
-                                  {feat==="Primeval Awareness"&&char.charClass==="Ranger"&&(()=>{
+                                  {feat==="Primeval Awareness"&&isCls(char,"Ranger")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const slotsTotal=SPELL_SLOTS_HALF[Math.min(lvl,20)]||[];
                                     const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];
@@ -13140,7 +13140,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Hide in Plain Sight — camouflage toggle; while active, +10 is added to Stealth in skBonus (Core tab display and roll) */}
-                                  {feat==="Hide in Plain Sight"&&char.charClass==="Ranger"&&(()=>{
+                                  {feat==="Hide in Plain Sight"&&isCls(char,"Ranger")&&(()=>{
                                     const active=!!char.rangerHideActive;
                                     return (
                                       <div style={{display:"flex",flexDirection:"column",gap:8}}>
@@ -13163,14 +13163,14 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Foe Slayer — computed WIS bonus reminder */}
-                                  {feat==="Foe Slayer"&&char.charClass==="Ranger"&&(()=>{
+                                  {feat==="Foe Slayer"&&isCls(char,"Ranger")&&(()=>{
                                     const wisMod=Math.floor(((char.abilities?.WIS||10)-10)/2);
                                     return (
                                       <div style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,marginTop:4}}><span>✨</span><span>Your current bonus: {wisMod>=0?"+":""}{wisMod} (WIS modifier).</span></div>
                                     );
                                   })()}
                                   {/* Ranger Archetype — subclass picker (dropdown + short note only; the archetype's own card is the sibling block at the end of the per-feat loop) */}
-                                  {feat==="Ranger Archetype"&&char.charClass==="Ranger"&&(()=>{
+                                  {feat==="Ranger Archetype"&&isCls(char,"Ranger")&&(()=>{
                                     const archetypes=libEntries
                                       .filter(e=>e.category==="Subclass"&&(e.tags||"").toLowerCase().includes("ranger")&&/\(Ranger\)\s*$/.test(e.title))
                                       .map(e=>e.title)
@@ -14180,7 +14180,7 @@ function App({onHome}) {
                                     </div>
                                   )}
                                   {/* Martial Versatility (TCE) — Ranger, informational only, small TCE tag */}
-                                  {feat==="Martial Versatility"&&char.charClass==="Ranger"&&(
+                                  {feat==="Martial Versatility"&&isCls(char,"Ranger")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative"}}>
                                     </div>
                                   )}
@@ -15903,7 +15903,7 @@ function App({onHome}) {
                                                 );
                                               })}
                                               {lvl>=10&&(()=>{
-                                                const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n))).map(s=>s.n);
+                                                const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||isCls(char,"Ranger"))&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(isCls(char,"Ranger")&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n))).map(s=>s.n);
                                                 return (
                                                   <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
                                                     <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase",marginBottom:4}}>Additional Fighting Style (10th)</div>
@@ -26996,7 +26996,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                           }
                                           const isFightingInitiateStyle=v.feat==="Fighting Initiate"&&i===0;
                                           if(isFightingInitiateStyle){
-                                            const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
+                                            const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||isCls(char,"Ranger"))&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(isCls(char,"Ranger")&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
                                             const chosen=char.fiStyle||"";
                                             const chosenLevel=char.fiStyleLevel||0;
                                             const lvl=char.level||1;
@@ -29005,7 +29005,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     const knownCantrips=allKnown.filter(s=>cantrips.includes(s));
                     const knownSpells=allKnown.filter(s=>!cantrips.includes(s));
                     // Divine Domain spells are always prepared and don't count against the Cleric's prepared spell limit
-                    const countedKnownSpells=(isCls(char,"Cleric")||char.charClass==="Ranger")?knownSpells.filter(s=>!domainSpellSet.has(s)):knownSpells;
+                    const countedKnownSpells=(isCls(char,"Cleric")||isCls(char,"Ranger"))?knownSpells.filter(s=>!domainSpellSet.has(s)):knownSpells;
                     return(
                       <Card>
                         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
@@ -29161,7 +29161,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
     if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;return Math.max(1,ablMod+lvlPart);}
     return null;
   })();
-  const _sk=(char.spellsKnown||[]).filter(x=>!availSpells.cantrips?.includes(x)&&!((isCls(char,"Cleric")||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
+  const _sk=(char.spellsKnown||[]).filter(x=>!availSpells.cantrips?.includes(x)&&!((isCls(char,"Cleric")||isCls(char,"Ranger"))&&domainSpellSet.has(x))).length;
   const _label=_prepFormula?"Prepared":_skt?"Known":null;
   return(
     <div style={{display:"flex",justifyContent:"center",gap:16,padding:"4px 0 6px",fontSize:13,fontWeight:600}}>
@@ -29318,7 +29318,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
    if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;return Math.max(1,ablMod+lvlPart);}
    return null;
  })();
- const _sk=(char.spellsKnown||[]).filter(x=>!(spCaps?availSpells.cantrips:CLASSES[sCls]?.spells?.cantrips)?.includes(x)&&!((isCls(char,"Cleric")||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
+ const _sk=(char.spellsKnown||[]).filter(x=>!(spCaps?availSpells.cantrips:CLASSES[sCls]?.spells?.cantrips)?.includes(x)&&!((isCls(char,"Cleric")||isCls(char,"Ranger"))&&domainSpellSet.has(x))).length;
  const _label=_prepFormula?"Prepared":_skt?"Known":null;
  return (
                       <>
@@ -32683,7 +32683,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   const plBonusR=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
                   const astralACBonusR=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                   const agileParryACBonusR=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
-                  const maDefBonusR=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
+                  const maDefBonusR=(isCls(char,"Ranger")&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
                   const displayACR=(arACR!=null?(arACR+(char.shield?2:0)+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+((arACR!=null&&hasDefenseFightingStyle)?1:0)):dhACR!=null?(dhACR+(char.shield?2:0)):char.ac)+dwBonusR+plBonusR+astralACBonusR+agileParryACBonusR+maDefBonusR+wizBSAC()+wizDMB()+wizADAC()+artEDAC();
                   const hasBreakdownR = equippedArmorR.length>0 || isBarbUnarmoredR || isMonkUnarmoredR || char.shield || dwBonusR>0 || plBonusR>0 || astralACBonusR>0 || agileParryACBonusR>0 || maDefBonusR>0 || wizBSAC()>0 || wizDMB()>0 || wizADAC()>0 || artEDAC()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHideR&&!equippedArmorR.length);
                   return(
@@ -34305,7 +34305,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     {/* Ranger / Paladin Rounds controls — same state keys as the Features tab */}
                                     {(()=>{
                                       const nm=matchName;
-                                      const isRngR=char.charClass==="Ranger", isPalR=isCls(char,"Paladin"), isRogR=char.charClass==="Rogue";
+                                      const isRngR=isCls(char,"Ranger"), isPalR=isCls(char,"Paladin"), isRogR=char.charClass==="Rogue";
                                       if(!isRngR&&!isPalR&&!isRogR) return null;
                                       const rLvl=isPalR?clsLevelOf(char,"Paladin"):isRngR?clsLevelOf(char,"Ranger"):clsLevelOf(char,"Rogue");
                                       const wisModX=abilityMod(eff.WIS||10);
@@ -37304,8 +37304,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(lvl>=13&&arch==="Soulknife (Rogue)"&&(!char.rogueSoulVeilUsed||soulLeftA>0)) actFeatures.push("Psychic Veil — Invisibility");
                 if(lvl>=9&&arch==="Phantom (Rogue)"&&trinketsA>0) actFeatures.push("Tokens of the Departed — Destroy a Trinket and Ask a Question");
               }
-              if(char.charClass==="Ranger"){
-                const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+              if(isCls(char,"Ranger")){
+                const lvl=clsLevelOf(char,"Ranger");
                 const rngSlots=SPELL_SLOTS_HALF[Math.min(lvl,20)]||[];
                 const rngUsed=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];
                 const rngHasSlot=rngSlots.some((t,i)=>t-(rngUsed[i]||0)>0);
@@ -38003,8 +38003,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(lvl>=3&&arch==="Soulknife (Rogue)"&&soulUsedB>0&&!char.rogueSoulRegainUsed) baFeatures.push("Psionic Energy — Regain One Die");
                 if(lvl>=9&&arch==="Soulknife (Rogue)"&&soulUsedB<rPbB*2) baFeatures.push("Psychic Teleportation — Throw a Blade and Teleport");
               }
-              if(char.charClass==="Ranger"){
-                const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
+              if(isCls(char,"Ranger")){
+                const lvl=clsLevelOf(char,"Ranger");
                 if(lvl>=14) baFeatures.push("Vanish — Hide as a Bonus Action");
                 if(lvl>=7&&char.rangerArchetype==="Beast Master (Ranger)"&&(char.companions||[]).some(c=>c.id==="rangers-companion")) baFeatures.push("Exceptional Training — Command Beast to Dash, Disengage, Dodge, or Help");
                 if(lvl>=3&&char.rangerArchetype==="Monster Slayer (Ranger)"&&(char.rangerHuntersSenseUsed||0)<Math.max(1,abilityMod(eff.WIS||10))) actFeatures.push("Hunter's Sense — Learn a creature's immunities, resistances and vulnerabilities");
@@ -38388,19 +38388,19 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(lvl>=9&&arch==="Phantom (Rogue)"&&Math.min(rPbR,char.roguePhantomTrinkets||0)<rPbR) rxnFeatures.push("Tokens of the Departed — Create a Soul Trinket");
               }
               // Ranger (Hunter) — reaction features
-              if(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"){
+              if(isCls(char,"Ranger")&&char.rangerArchetype==="Hunter (Ranger)"){
                 const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                 if(lvl>=3&&char.rangerHuntersPrey==="Giant Killer") rxnFeatures.push("Giant Killer — Attack a Large+ Creature After Its Attack");
                 if(lvl>=15&&char.rangerSuperiorDefense==="Stand Against the Tide") rxnFeatures.push("Stand Against the Tide — Redirect a Missed Melee Attack");
                 if(lvl>=15&&char.rangerSuperiorDefense==="Uncanny Dodge") rxnFeatures.push("Uncanny Dodge — Halve the Damage of a Hit");
               }
               // Ranger (Fey Wanderer) — reaction features
-              if(char.charClass==="Ranger"&&char.rangerArchetype==="Monster Slayer (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=11&&!char.rangerNemesisUsed) rxnFeatures.push("Magic-User's Nemesis — Foil a spell or teleport within 60 ft (WIS save)");
-              if(char.charClass==="Ranger"&&char.rangerArchetype==="Monster Slayer (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15&&char.rangerSlayersPreyOn) rxnFeatures.push("Slayer's Counter — Attack your prey before a save forced by it");
-              if(char.charClass==="Ranger"&&char.rangerArchetype==="Horizon Walker (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15) rxnFeatures.push("Spectral Defense — Resistance to an attack's damage this turn");
-              if(char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15) rxnFeatures.push("Shadowy Dodge — Impose disadvantage on an attack against you");
-              if(char.charClass==="Ranger"&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=15&&(char.rangerSwarmDispersalUsed||0)<Math.ceil(1+(char.__tl||char.level||1)/4)) rxnFeatures.push("Swarming Dispersal — Resist the damage and teleport 30 ft");
-              if(char.charClass==="Ranger"&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=7) rxnFeatures.push("Beguiling Twist — Force a WIS Save to Charm or Frighten");
+              if(isCls(char,"Ranger")&&char.rangerArchetype==="Monster Slayer (Ranger)"&&clsLevelOf(char,"Ranger")>=11&&!char.rangerNemesisUsed) rxnFeatures.push("Magic-User's Nemesis — Foil a spell or teleport within 60 ft (WIS save)");
+              if(isCls(char,"Ranger")&&char.rangerArchetype==="Monster Slayer (Ranger)"&&clsLevelOf(char,"Ranger")>=15&&char.rangerSlayersPreyOn) rxnFeatures.push("Slayer's Counter — Attack your prey before a save forced by it");
+              if(isCls(char,"Ranger")&&char.rangerArchetype==="Horizon Walker (Ranger)"&&clsLevelOf(char,"Ranger")>=15) rxnFeatures.push("Spectral Defense — Resistance to an attack's damage this turn");
+              if(isCls(char,"Ranger")&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&clsLevelOf(char,"Ranger")>=15) rxnFeatures.push("Shadowy Dodge — Impose disadvantage on an attack against you");
+              if(isCls(char,"Ranger")&&char.rangerArchetype==="Swarmkeeper (Ranger)"&&clsLevelOf(char,"Ranger")>=15&&(char.rangerSwarmDispersalUsed||0)<Math.ceil(1+(char.__tl||char.level||1)/4)) rxnFeatures.push("Swarming Dispersal — Resist the damage and teleport 30 ft");
+              if(isCls(char,"Ranger")&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&clsLevelOf(char,"Ranger")>=7) rxnFeatures.push("Beguiling Twist — Force a WIS Save to Charm or Frighten");
               // Paladin — reaction Channel Divinity options and reaction-based oath features
               if(isCls(char,"Paladin")){
                 const lvl=clsLevelOf(char,"Paladin");
@@ -38512,7 +38512,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
    WEARING_SLOTS_DVR.some(slot=>(Array.isArray(char[slot])?char[slot]:[]).some(w=>typeof w==="object"&&w.eq&&w.name===stoneRuneItemDVR))
  );
  const stoneRuneDVR=stoneRuneEquippedDVR?120:0;
- const umbralSightDVR=(char.charClass==="Ranger"&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&eonLvlR>=3)?(racialDVR>0?racialDVR+30:60):0;
+ const umbralSightDVR=(isCls(char,"Ranger")&&char.rangerArchetype==="Gloom Stalker (Ranger)"&&eonLvlR>=3)?(racialDVR>0?racialDVR+30:60):0;
  const shadowDVR=(char.charClass==="Sorcerer"&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
  const darkvisionRangeR=Math.max(racialDVR,eyesOfNightDVR,stoneRuneDVR,umbralSightDVR,shadowDVR);
 
