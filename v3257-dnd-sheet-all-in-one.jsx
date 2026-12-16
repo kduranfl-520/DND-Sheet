@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3256";
+const SHEET_VERSION = "v3257";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3885,6 +3885,19 @@ function parseCompanionStatsFromNotes(notes){
 // Returns the minimum d20 roll that counts as a critical hit for this character —
 // widened by Champion's Improved Critical (19-20 at 3rd) and Superior Critical (18-20 at 15th).
 // Class data with patron-granted proficiencies applied (Hexblade: Hex Warrior gives medium armor, shields and martial weapons)
+// Level in a given class for the primary class or the multiclass (0 if the character has no levels in it)
+function clsLvl(c,name){
+  if(!c||!name) return 0;
+  if(c.charClass===name) return (c.multiClassLevel>0?c.classLevel:c.level)||1;
+  if(c.multiClass===name && c.multiClassLevel>0) return c.multiClassLevel;
+  return 0;
+}
+function isCls(c,name){ return clsLvl(c,name)>0; }
+// A copy of the character as if the multiclass were its only class (used to render the second class's Features cards)
+function mcView(c){
+  if(!c||!(c.multiClass&&c.multiClassLevel>0&&c.multiClass!==c.charClass)) return null;
+  return {...c, charClass:c.multiClass, level:c.multiClassLevel, classLevel:c.multiClassLevel, multiClassLevel:0, multiClass:"", __mcView:true};
+}
 function clsFor(char){
   const c=CLASSES[char.charClass];
   if(c&&char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)") return {...c,armorProf:[...(c.armorProf||[]),"Medium","Shields"],weaponProf:[...(c.weaponProf||[]),"Martial"]};
@@ -6211,7 +6224,7 @@ function App({onHome}) {
    const remainder = Math.max(0, dmg-temp);
    const curBefore = char.hp?.current||0;
    const curAfter = Math.max(0, curBefore-remainder);
-   const hasRelentless = (char.multiClassLevel>0?(char.charClass==="Barbarian"?char.classLevel:char.multiClass==="Barbarian"?char.multiClassLevel:0):(char.charClass==="Barbarian"?(char.level||1):0))>=11 && char.rageActive;
+   const hasRelentless = clsLvl(char,"Barbarian")>=11 && char.rageActive;
    if(curAfter===0&&curBefore>0&&hasRelentless){
      // Auto-roll Relentless Rage CON save
      const dc = char.relentlessRageDC||10;
@@ -6241,7 +6254,7 @@ function App({onHome}) {
  // Returns true if it already handled the update itself (Relentless Rage triggered), false if the caller should proceed normally.
  const checkRelentless = (newHp) => {
    const curBefore = char.hp?.current||0;
-   const hasRelentless = (char.multiClassLevel>0?(char.charClass==="Barbarian"?char.classLevel:char.multiClass==="Barbarian"?char.multiClassLevel:0):(char.charClass==="Barbarian"?(char.level||1):0))>=11 && char.rageActive;
+   const hasRelentless = clsLvl(char,"Barbarian")>=11 && char.rageActive;
    if(newHp===0&&curBefore>0&&hasRelentless){
      const dc = char.relentlessRageDC||10;
      const conMod = Math.floor(((char.abilities?.CON||10)-10)/2);
@@ -6462,7 +6475,7 @@ function App({onHome}) {
  }catch(e){}
   };
   const doSpellRoll = (key, sd, free) => {
- if(char.rageActive && char.charClass==="Barbarian"){
+ if(char.rageActive && isCls(char,"Barbarian")){
  setSkillRoll({label:"Cannot cast spells while raging 🔥",roll:null,bonus:0,total:0,isCrit:false,isFail:false,sides:20,r1:null,r2:null,isAdv:false,isDis:false,isRageBlock:true});
  return;
  }
@@ -7900,7 +7913,7 @@ function App({onHome}) {
 
  // Primal Champion (Barbarian, 20th) — +4 STR/CON, raises the max to 24 instead of the normal 20
  {
-   const pcLvl = char.multiClassLevel>0?(char.charClass==="Barbarian"?char.classLevel:0):(char.charClass==="Barbarian"?(char.level||1):0);
+   const pcLvl = clsLvl(char,"Barbarian");
    if(pcLvl>=20){
      eff["STR"] = Math.min(24,(eff["STR"]||10)+4);
      eff["CON"] = Math.min(24,(eff["CON"]||10)+4);
@@ -8134,7 +8147,7 @@ function App({onHome}) {
      const ab=strMod>=dexMod?"STR":"DEX";
      return {dc:8+pb+Math.max(strMod,dexMod),label:"Martial Adept",ab};
    }
-   if(char.charClass==="Barbarian"){
+   if(isCls(char,"Barbarian")){
      return {dc:8+pb+abilityMod(eff.CHA),label:"Intimidating Presence",ab:"CHA"};
    }
    return null;
@@ -8474,15 +8487,15 @@ function App({onHome}) {
    });
  }
  // Spirit Seeker (Totem Warrior L3+) — ritual spells only
- if(char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&(char.level||1)>=3){
+ if(isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&clsLvl(char,"Barbarian")>=3){
  ["Beast Sense","Speak with Animals"].forEach(s=>{if(!result.find(r=>r.spell===s)) result.push({spell:s,source:"R"});});
  }
  // Spirit Walker (Totem Warrior L10+) — Commune with Nature as ritual
- if(char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&(char.level||1)>=10){
+ if(isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&clsLvl(char,"Barbarian")>=10){
  if(!result.find(r=>r.spell==="Commune with Nature")) result.push({spell:"Commune with Nature",source:"R"});
  }
  // Consult the Spirits (Ancestral Guardians L10+) — Augury or Clairvoyance, 1/SR, no slot, WIS
- if(char.charClass==="Barbarian"&&char.primalPath==="Path of Ancestral Guardians (Barbarian)"&&(char.level||1)>=10){
+ if(isCls(char,"Barbarian")&&char.primalPath==="Path of Ancestral Guardians (Barbarian)"&&clsLvl(char,"Barbarian")>=10){
  if(!result.find(r=>r.spell==="Augury")) result.push({spell:"Augury",source:"WIS"});
  if(!result.find(r=>r.spell==="Clairvoyance")) result.push({spell:"Clairvoyance",source:"WIS"});
  }
@@ -8564,7 +8577,8 @@ function App({onHome}) {
  const equipped = (armorItems||[]).filter(i=>(typeof i==="object"?i.equipped&&i.name:false));
  if(!equipped.length){
  // Barbarian Unarmored Defense: 10 + DEX mod + CON mod
- if(charClass==="Barbarian"){
+ const _cc = typeof charClass==="object"&&charClass ? charClass : {charClass};
+ if(isCls(_cc,"Barbarian")){
  const dex = abilityMod(abilities?.DEX||10);
  const con = abilityMod(abilities?.CON||10);
  return 10 + dex + con;
@@ -9339,7 +9353,7 @@ function App({onHome}) {
                           const seAbilEntry=(char.seAbil===k)?[{feat:"Skill Expert"}]:[];
                           const allFeatEntries=[...featEntries,...seAbilEntry];
                           const featBonus = featEntries.length;
-                          const pcLvlAb = char.multiClassLevel>0?(char.charClass==="Barbarian"?char.classLevel:0):(char.charClass==="Barbarian"?(char.level||1):0);
+                          const pcLvlAb = clsLvl(char,"Barbarian");
                           const hasPrimalChampionAb = pcLvlAb>=20 && (k==="STR"||k==="CON");
                           // ASI (one/two choice) bonus, computed independently of the racial bonus
                           let asiOnly = 0;
@@ -9476,7 +9490,7 @@ function App({onHome}) {
                     };
                     const dualWielding=hasDualWielder&&rhWeapon&&lhWeapon&&isMeleeNonTwoHanded(rhWeapon.name)&&isMeleeNonTwoHanded(lhWeapon.name)&&!char.shield;
                     const dwBonus=dualWielding?1:0;
-                    const plBonus=(char.charClass==="Barbarian"&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
+                    const plBonus=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
                     const astralACBonus=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                     const agileParryACBonus=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
                     const maDefBonus=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
@@ -9492,9 +9506,9 @@ function App({onHome}) {
                       else label+=" — "+(parseInt(acStr)||10)+" flat";
                       return label;
                     });
-                    const isBarbUnarmored=char.charClass==="Barbarian"&&equippedArmor.length===0;
+                    const isBarbUnarmored=isCls(char,"Barbarian")&&equippedArmor.length===0;
                     const isMonkUnarmored=char.charClass==="Monk"&&equippedArmor.length===0;
-                    const plBonusHdr=(char.charClass==="Barbarian"&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
+                    const plBonusHdr=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
                     const astralACBonusHdr=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                     const agileParryACBonusHdr=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
                     const maDefBonusHdr=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
@@ -9542,7 +9556,7 @@ function App({onHome}) {
                           })()}
                         </div>
                         {(()=>{
-                          const arAC=computeArmorAC(char.armorItems,eff,libEntries,char.charClass);
+                          const arAC=computeArmorAC(char.armorItems,eff,libEntries,char);
                           const shieldBonus=char.shield?2:0;
                           const dhAC=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;
                           const defenseBonus=(arAC!=null&&hasDefenseFightingStyle)?1:0;
@@ -9559,7 +9573,7 @@ function App({onHome}) {
                 </div>
                 {/* Initiative - click to roll d20 + DEX mod */}
                 {(()=>{
-                  const hasFeralBarb = char.charClass==="Barbarian"&&(char.level||1)>=7;
+                  const hasFeralBarb = isCls(char,"Barbarian")&&clsLvl(char,"Barbarian")>=7;
                   const scoutAmbushInit = rogueLvlC>=13&&char.rogueArchetype==="Scout (Rogue)";
                   const hasFeral = hasFeralBarb||scoutAmbushInit;
                   const rakishInit = (rogueLvlC>=3&&char.rogueArchetype==="Swashbuckler (Rogue)") ? abilityMod(eff.CHA) : 0;
@@ -9622,7 +9636,7 @@ function App({onHome}) {
                 })()}
                 {/* SPEED + FLY/SWIM/CLIMB + DARKVISION — one combined single-line row, shrinks font/padding as more cells are active */}
                 {(()=>{
-                  const barbLvlSpeed = char.multiClassLevel>0?(char.charClass==="Barbarian"?char.classLevel:char.multiClass==="Barbarian"?char.multiClassLevel:0):(char.charClass==="Barbarian"?(char.level||1):0);
+                  const barbLvlSpeed = clsLvl(char,"Barbarian");
                   const hasFastMovement = barbLvlSpeed>=5;
                   const hasHeavyArmor = (char.armorItems||[]).some(i=>{
                     if(typeof i!=="object"||!i.equipped||!i.name) return false;
@@ -9630,9 +9644,9 @@ function App({onHome}) {
                     return (entry?.notes||"").toLowerCase().includes("type: heavy")||(entry?.tags||"").toLowerCase().includes("heavy");
                   });
                   const fmActive = hasFastMovement&&!hasHeavyArmor;
-                  const elkActive = char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemSpirit==="Elk"&&char.rageActive;
-                  const elkAspectActive = char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAspect==="Elk"&&!char.rageActive;
-                  const eagleAttuned = char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAttunement==="Eagle";
+                  const elkActive = isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemSpirit==="Elk"&&char.rageActive;
+                  const elkAspectActive = isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAspect==="Elk"&&!char.rageActive;
+                  const eagleAttuned = isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAttunement==="Eagle";
                   const eagleFlyActive = eagleAttuned&&char.rageActive;
                   const hasMobileFeat = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Mobile");
                   const hasSquatNimble = Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Squat Nimbleness");
@@ -9658,9 +9672,9 @@ function App({onHome}) {
                   const windSoulOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
                   const otherWingsOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
                   const dragonWingsOn = char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14&&!!char.sorcDragonWingsActive;
-                  const swimBeastOn = char.charClass==="Barbarian"&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&(char.level||1)>=6;
-                  const stormSwimOn = char.charClass==="Barbarian"&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&(char.level||1)>=6;
-                  const climbBeastOn = char.charClass==="Barbarian"&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&(char.level||1)>=6;
+                  const swimBeastOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&clsLvl(char,"Barbarian")>=6;
+                  const stormSwimOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&clsLvl(char,"Barbarian")>=6;
+                  const climbBeastOn = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&clsLvl(char,"Barbarian")>=6;
 
 
                   const extraCells=[];
@@ -10065,11 +10079,11 @@ function App({onHome}) {
  return results;
                 })();
  const RAGE_RESISTANCES = ["Bludgeoning","Piercing","Slashing"];
- const rageResistances = (char.rageActive && char.charClass==="Barbarian")
+ const rageResistances = (char.rageActive && isCls(char,"Barbarian"))
                   ? RAGE_RESISTANCES.filter(r=>!(char.resistances||[]).find(x=>x.toLowerCase()===r.toLowerCase()))
                   : [];
  // Storm Soul auto-resistances
- const stormSoulResist = (char.charClass==="Barbarian"&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&(char.level||1)>=6&&char.stormEnvironment)
+ const stormSoulResist = (isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&clsLvl(char,"Barbarian")>=6&&char.stormEnvironment)
                   ? (char.stormEnvironment==="Desert"?"Fire":char.stormEnvironment==="Sea"?"Lightning":char.stormEnvironment==="Tundra"?"Cold":null)
                   : null;
  const hasInfernalConstitution=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Infernal Constitution");
@@ -10493,40 +10507,40 @@ function App({onHome}) {
  const isGreen=isApplied||menacingApplied||racialSkillGrant||isActorBenefits;
  return (()=>{
                         const isActivation = item.toLowerCase().startsWith("activation:");
-                        const isRageActivation = isActivation && char.charClass==="Barbarian" && (plain.some(p=>p.toLowerCase().startsWith("while raging:"))||plain.some(p=>p.toLowerCase().startsWith("uses per long rest")));
-                        const isRecklessActivation = isActivation && char.charClass==="Barbarian" && plain.some(p=>p.toLowerCase().startsWith("drawback:"));
+                        const isRageActivation = isActivation && isCls(char,"Barbarian") && (plain.some(p=>p.toLowerCase().startsWith("while raging:"))||plain.some(p=>p.toLowerCase().startsWith("uses per long rest")));
+                        const isRecklessActivation = isActivation && isCls(char,"Barbarian") && plain.some(p=>p.toLowerCase().startsWith("drawback:"));
                         const rageOn = char.rageActive;
-                        const isRageDuration = item.toLowerCase().startsWith("duration:") && char.charClass==="Barbarian" && (plain.some(p=>p.toLowerCase().startsWith("while raging:"))||plain.some(p=>p.toLowerCase().startsWith("uses per long rest")));
+                        const isRageDuration = item.toLowerCase().startsWith("duration:") && isCls(char,"Barbarian") && (plain.some(p=>p.toLowerCase().startsWith("while raging:"))||plain.some(p=>p.toLowerCase().startsWith("uses per long rest")));
                         if(isRageDuration) return null;
-                        const isFastMovementBonus = item.toLowerCase().startsWith("bonus:") && char.charClass==="Barbarian" && (char.level||1)>=5;
+                        const isFastMovementBonus = item.toLowerCase().startsWith("bonus:") && isCls(char,"Barbarian") && clsLvl(char,"Barbarian")>=5;
                         // Brutal Critical — Trigger/Effect pills suppressed; already fully implemented on the Gear tab's crit damage roller
-                        const isBrutalCriticalPill = char.charClass==="Barbarian" && (item.toLowerCase().startsWith("trigger:")||item.toLowerCase().startsWith("effect:")) && plain.some(p=>p.toLowerCase().includes("critical hit with a melee attack"));
+                        const isBrutalCriticalPill = isCls(char,"Barbarian") && (item.toLowerCase().startsWith("trigger:")||item.toLowerCase().startsWith("effect:")) && plain.some(p=>p.toLowerCase().includes("critical hit with a melee attack"));
                         if(isBrutalCriticalPill) return null;
                         // Brutal Critical — small note instead of the Notes pill
-                        const isBrutalCriticalNote = char.charClass==="Barbarian" && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("must be raging");
+                        const isBrutalCriticalNote = isCls(char,"Barbarian") && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("must be raging");
                         if(isBrutalCriticalNote){
                           const bcNote=item.slice(item.indexOf(":")+1).trim();
                           return <div key={i} style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,width:"100%"}}><span>✨</span><span>{bcNote}</span></div>;
                         }
                         // Persistent Rage — Benefit pill suppressed; its specific detail is now folded into the card's own summary text
-                        const isPersistentRagePill = char.charClass==="Barbarian" && item.toLowerCase().startsWith("benefit:") && item.toLowerCase().includes("rage no longer ends");
+                        const isPersistentRagePill = isCls(char,"Barbarian") && item.toLowerCase().startsWith("benefit:") && item.toLowerCase().includes("rage no longer ends");
                         if(isPersistentRagePill){
                           const prBenefit=item.slice(item.indexOf(":")+1).trim();
                           return <div key={i} style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,width:"100%"}}><span>✨</span><span>{prBenefit}.</span></div>;
                         }
                         // Persistent Rage — suppress the separate "Ideal for longer encounters" Notes pill; not mechanically useful on its own
-                        if(char.charClass==="Barbarian" && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("ideal for longer encounters")) return null;
+                        if(isCls(char,"Barbarian") && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("ideal for longer encounters")) return null;
                         // Primal Champion — Notes pill suppressed; its detail is now folded into the card's own summary text
-                        const isPrimalChampionPill = char.charClass==="Barbarian" && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("str checks never roll below");
+                        const isPrimalChampionPill = isCls(char,"Barbarian") && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("str checks never roll below");
                         if(isPrimalChampionPill){
                           const strScorePC = eff?.STR||char.abilities?.STR||10;
                           return <div key={i} style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,width:"100%"}}><span>✨</span><span>Combined with Indomitable Might, a STR of {strScorePC} means STR checks never roll below {strScorePC}.</span></div>;
                         }
                         // Danger Sense — Notes pill suppressed; its detail is now folded into the small note above the DEX save roller
-                        const isDangerSensePill = char.charClass==="Barbarian" && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("evasion");
+                        const isDangerSensePill = isCls(char,"Barbarian") && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("evasion");
                         if(isDangerSensePill) return null;
                         // Primal Path — small note instead of the Notes pill
-                        const isPrimalPathNote = char.charClass==="Barbarian" && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("levels 6, 10, and 14");
+                        const isPrimalPathNote = isCls(char,"Barbarian") && item.toLowerCase().startsWith("notes:") && item.toLowerCase().includes("levels 6, 10, and 14");
                         if(isPrimalPathNote){
                           const ppNote=item.slice(item.indexOf(":")+1).trim();
                           return <div key={i} style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,width:"100%"}}><span>✨</span><span>{ppNote}</span></div>;
@@ -10588,8 +10602,8 @@ function App({onHome}) {
                         }
                         // Uses per Long Rest chip — render as pip tracker for Barbarian Rage
                         const isUsesChip = item.toLowerCase().startsWith("uses per long rest");
-                        if(isUsesChip && char.charClass==="Barbarian"){
-                          const lvl = char.level||1;
+                        if(isUsesChip && isCls(char,"Barbarian")){
+                          const lvl = clsLvl(char,"Barbarian");
                           const maxUses = lvl>=20?Infinity:lvl>=17?6:lvl>=12?5:lvl>=6?4:lvl>=3?3:2;
                           const usedCount = char.rageUsed||0;
                           const isUnlimited = maxUses===Infinity;
@@ -10638,7 +10652,7 @@ function App({onHome}) {
                           return null;
                         }
                         // While Raging — button moved inline with the Uses tracker above; suppress this slot
-                        if(item.toLowerCase().startsWith("while raging:") && char.charClass==="Barbarian"){
+                        if(item.toLowerCase().startsWith("while raging:") && isCls(char,"Barbarian")){
                           return null;
                         }
                         // Fast Movement — small note instead of a pill; the bonus also shows on the Core tab's SPEED hover tooltip
@@ -10648,7 +10662,7 @@ function App({onHome}) {
                           return fmNote?<div key={i} style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,width:"100%"}}><span>✨</span><span>{fmNote}</span></div>:null;
                         }
                         // Fast Movement — suppress the separate Notes pill; its text now lives in the small note above
-                        if(item.toLowerCase().startsWith("notes:") && char.charClass==="Barbarian" && item.toLowerCase().includes("climbing")) return null;
+                        if(item.toLowerCase().startsWith("notes:") && isCls(char,"Barbarian") && item.toLowerCase().includes("climbing")) return null;
                         if(isRecklessActivation){
                           const recklessOn = char.recklessActive;
                           const drawbackItem = plain.find(p=>p.toLowerCase().startsWith("drawback:"));
@@ -10667,7 +10681,7 @@ function App({onHome}) {
                           );
                         }
                         // Reckless Attack — suppress the separate Drawback pill; its text now lives in the small note above
-                        if(item.toLowerCase().startsWith("drawback:") && char.charClass==="Barbarian") return null;
+                        if(item.toLowerCase().startsWith("drawback:") && isCls(char,"Barbarian")) return null;
                         // Extra Attack — small note instead of a pill
                         if(item.toLowerCase().startsWith("note:") && item.toLowerCase().includes("bonus action attacks")){
                           const eaNote=item.slice(item.indexOf(":")+1).trim();
@@ -10710,17 +10724,17 @@ function App({onHome}) {
                           );
                         }
                         // Feral Instinct — small note instead of the pill; the advantage itself already shows on the Core tab's initiative roller
-                        if(item.toLowerCase().startsWith("benefit 1:") && char.charClass==="Barbarian" && item.toLowerCase().includes("initiative")){
+                        if(item.toLowerCase().startsWith("benefit 1:") && isCls(char,"Barbarian") && item.toLowerCase().includes("initiative")){
                           const fiNoteItem=plain.find(p=>p.toLowerCase().startsWith("notes:")&&p.toLowerCase().includes("stacks naturally"));
                           const fiNote=fiNoteItem?fiNoteItem.slice(fiNoteItem.indexOf(":")+1).trim():"";
                           return fiNote?<div key={i} style={{display:"flex",gap:5,fontSize:10,color:"var(--accent)",fontStyle:"italic",paddingLeft:10,width:"100%"}}><span>✨</span><span>{fiNote}</span></div>:null;
                         }
                         // Feral Instinct — suppress the separate Notes pill; its detail now lives in the small note above
-                        if(item.toLowerCase().startsWith("notes:") && char.charClass==="Barbarian" && item.toLowerCase().includes("stacks naturally")) return null;
+                        if(item.toLowerCase().startsWith("notes:") && isCls(char,"Barbarian") && item.toLowerCase().includes("stacks naturally")) return null;
                         // Indomitable Might — suppress the "Example:" pill; replaced by dedicated rollers below
-                        if(item.toLowerCase().startsWith("example:") && char.charClass==="Barbarian" && item.toLowerCase().includes("str")) return null;
+                        if(item.toLowerCase().startsWith("example:") && isCls(char,"Barbarian") && item.toLowerCase().includes("str")) return null;
                         // Indomitable Might — suppress the separate Notes pill; its text now lives in the small note above the rollers
-                        if(item.toLowerCase().startsWith("notes:") && char.charClass==="Barbarian" && item.toLowerCase().includes("str saving throws")) return null;
+                        if(item.toLowerCase().startsWith("notes:") && isCls(char,"Barbarian") && item.toLowerCase().includes("str saving throws")) return null;
                         return <span key={i} className={"ft-note-tag"+(isGreen?" ft-note-tag-asi-on":"")}>{item}</span>;
                       })();
                     })}
@@ -11057,15 +11071,16 @@ function App({onHome}) {
                     );
                   })()}
 
+                  {(()=>{ const renderClsBlock=(char,cls,sfx)=>(<React.Fragment key={"clsblk"+sfx}>
                   {/* Class features card */}
                   {cls&&cls.features&&(()=>{
- const isOpen = openTrait("class");
+ const isOpen = openTrait("class"+sfx);
  const libCls = libEntries.find(e=>e.category==="Class"&&e.title===char.charClass);
  return (
                       <div className="ft-card ft-card-race ft-card-class">
                         <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
- onClick={()=>setOpenTrait("class")}>
-                          <span>Class Features — {char.charClass} {char.multiClassLevel > 0 ? char.classLevel : char.level}</span>
+ onClick={()=>setOpenTrait("class"+sfx)}>
+                          <span>{sfx?"Multiclass — ":"Class Features — "}{char.charClass} {char.multiClassLevel > 0 ? char.classLevel : char.level}</span>
                           <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
                         </div>
                         {isOpen&&(
@@ -11076,7 +11091,7 @@ function App({onHome}) {
                               {cls.hitDie&&<span className="ft-cls-stat-tag">Hit Die: d{cls.hitDie}</span>}
                               {cls.savingThrows?.length>0&&<span className="ft-cls-stat-tag">Saves: {cls.savingThrows.join(", ")}</span>}
                               {(()=>{
-                                if(char.charClass==="Barbarian"){
+                                if(isCls(char,"Barbarian")){
                                   const noArmor=!char.armor&&!(char.armorItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name);
                                   const dex=abilityMod(eff.DEX||10);
                                   const con=abilityMod(eff.CON||10);
@@ -11453,7 +11468,7 @@ function App({onHome}) {
  const levelLabel = featLevel&&Number(featLevel)>1 ? ordinals[Number(featLevel)]||featLevel+"th" : null;
  const key = `clf-${idx}`;
  const isOpen = openTrait(key);
- const isPrimalPath = feat==="Primal Path" && char.charClass==="Barbarian";
+ const isPrimalPath = feat==="Primal Path" && isCls(char,"Barbarian");
  const isBardSubclass = feat==="Bard College" && char.charClass==="Bard";
  const pathEntry = isPrimalPath&&char.primalPath ? libEntries.find(e=>e.title===char.primalPath) : null;
  const isDivineDomain = feat==="Divine Domain" && char.charClass==="Cleric";
@@ -11477,7 +11492,7 @@ function App({onHome}) {
  const archetypeEntry = isMartialArchetype&&char.martialArchetype ? libEntries.find(e=>e.title===char.martialArchetype) : null;
  const isMonasticTradition = feat==="Monastic Tradition" && char.charClass==="Monk";
  const monasticTraditionEntry = isMonasticTradition&&char.monasticTradition ? libEntries.find(e=>e.title===char.monasticTradition) : null;
- const subclassOpen = openTrait("subclass");
+ const subclassOpen = openTrait("subclass"+sfx);
  return (
                             <React.Fragment key={key}>
                               <div className="ft-card ft-card-race ft-card-class" data-book={bookOf(libFeat)||undefined} style={{borderRadius:14,borderLeft:"3px solid rgba(var(--accent-rgb),0.3)"}}>
@@ -11531,7 +11546,7 @@ function App({onHome}) {
                                       <span key={x.l} style={{fontSize:9,fontWeight:700,letterSpacing:".06em",color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"1px 5px",textTransform:"uppercase",flexShrink:0}}>{x.ord}</span>
                                     ));
                                   })()}
-                                  {feat==="Primal Knowledge"&&char.charClass==="Barbarian"&&(()=>{
+                                  {feat==="Primal Knowledge"&&isCls(char,"Barbarian")&&(()=>{
                                     const clsLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const extraLevels=[{l:10,ord:"10th"}].filter(x=>clsLvl>=x.l);
                                     return extraLevels.map(x=>(
@@ -11610,7 +11625,7 @@ function App({onHome}) {
                                   {feat==="Extra Attack"&&libFeat?.desc&&(
                                     <div className="ft-lib-desc">{char.charClass==="Fighter"?libFeat.desc:libFeat.desc.replace(" Fighter is unique in scaling further, reaching three attacks at 11th level and four at 20th.","")}</div>
                                   )}
-                                  {feat==="Rage"&&char.charClass==="Barbarian"&&libFeat?.desc&&(
+                                  {feat==="Rage"&&isCls(char,"Barbarian")&&libFeat?.desc&&(
                                     <div className="ft-lib-desc">
                                       <span style={{float:"right",marginLeft:8,marginBottom:4}}>
                                         <DurationBadge id="rage-duration" short="1 min" total={1} unit="min" openFeat={openFeat} setOpenFeat={setOpenFeat} char={char} setF={setF}/>
@@ -12280,7 +12295,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Primal Path picker for Barbarian */}
-                                  {feat==="Primal Path"&&char.charClass==="Barbarian"&&(()=>{
+                                  {feat==="Primal Path"&&isCls(char,"Barbarian")&&(()=>{
  const paths = libEntries
                                       .filter(e=>{
                                         if(e.category!=="Subclass") return false;
@@ -13844,7 +13859,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Relentless Rage — save-vs-DC layout, auto-rolled */}
-                                  {feat==="Relentless Rage"&&char.charClass==="Barbarian"&&(()=>{
+                                  {feat==="Relentless Rage"&&isCls(char,"Barbarian")&&(()=>{
                                     const dc = char.relentlessRageDC||10;
                                     const rr = char.relentlessRageResult||null;
                                     return (
@@ -13860,7 +13875,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Primal Knowledge (TCE) — skill picker(s) for 3rd and 10th level grants */}
-                                  {feat==="Primal Knowledge"&&char.charClass==="Barbarian"&&(()=>{
+                                  {feat==="Primal Knowledge"&&isCls(char,"Barbarian")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                     const skillOpts=CLASSES.Barbarian.skillChoices;
                                     const chosen1=char.primalKnowledgeSkill1||"";
@@ -13892,7 +13907,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {/* Instinctive Pounce (TCE) — informational only, small TCE tag */}
-                                  {feat==="Instinctive Pounce"&&char.charClass==="Barbarian"&&(
+                                  {feat==="Instinctive Pounce"&&isCls(char,"Barbarian")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative",minHeight:16}}>
                                     </div>
                                   )}
@@ -14016,7 +14031,7 @@ function App({onHome}) {
                                     </div>
                                   )}
                                   {/* Indomitable Might — STR check and Athletics rollers, using STR score as a floor */}
-                                  {feat==="Indomitable Might"&&char.charClass==="Barbarian"&&(()=>{
+                                  {feat==="Indomitable Might"&&isCls(char,"Barbarian")&&(()=>{
                                     const strScoreIM = eff?.STR||char.abilities?.STR||10;
                                     const strModIM = abilityMod(strScoreIM);
                                     const pbIM = profBonus(char.multiClassLevel>0?char.classLevel:char.level||1);
@@ -14434,7 +14449,7 @@ function App({onHome}) {
                                 <div style={{marginLeft:16,display:"flex",flexDirection:"column",gap:6}}>
                                   <div className="ft-card ft-card-race ft-card-class" data-book={bookOf(libEntries.find(e=>e.category==="Subclass"&&e.title===char.primalPath))||undefined} style={{borderRadius:14,borderLeft:"3px solid rgba(var(--accent-rgb),0.3)"}}>
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(subclassOpen?"":" ft-lib-section-hdr-collapsed")}
- onClick={e=>{e.stopPropagation();setOpenTrait("subclass");}}>
+ onClick={e=>{e.stopPropagation();setOpenTrait("subclass"+sfx);}}>
                                       <span>Primal Path — {char.primalPath}</span>
                                       <span className="ft-hdr-chev">{subclassOpen?"^":"v"}</span>
                                     </div>
@@ -14484,7 +14499,7 @@ function App({onHome}) {
                                                       const fStrMod=abilityMod((eff?.STR)||10);
                                                       const fDexMod=abilityMod((eff?.DEX)||10);
                                                       const fMod=(isFinesse&&fDexMod>fStrMod)?fDexMod:fStrMod;
-                                                      const fRageBonus=char.rageActive?((char.level||1)>=16?4:(char.level||1)>=9?3:2):0;
+                                                      const fRageBonus=char.rageActive?(clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2):0;
                                                       const fAtkBonus=fMod+pb;
                                                       const fTotalDmgBonus=fMod+fRageBonus;
                                                       return(
@@ -14560,7 +14575,7 @@ function App({onHome}) {
                                                       const rtStrMod=abilityMod((eff?.STR)||10);
                                                       const rtDexMod=abilityMod((eff?.DEX)||10);
                                                       const rtMod=(isFinesseRt&&rtDexMod>rtStrMod)?rtDexMod:rtStrMod;
-                                                      const rtRageBonus=char.rageActive?((char.level||1)>=16?4:(char.level||1)>=9?3:2):0;
+                                                      const rtRageBonus=char.rageActive?(clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2):0;
                                                       const rtAtkBonus=rtMod+pb;
                                                       const rtTotalDmgBonus=rtMod+rtRageBonus;
                                                       return(
@@ -14737,7 +14752,7 @@ function App({onHome}) {
                                                   const wtStrMod=abilityMod((eff?.STR)||10);
                                                   const wtDexMod=abilityMod((eff?.DEX)||10);
                                                   const wtMod=(isFinesseWt&&wtDexMod>wtStrMod)?wtDexMod:wtStrMod;
-                                                  const wtRageBonus=(char.level||1)>=16?4:(char.level||1)>=9?3:2;
+                                                  const wtRageBonus=clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2;
                                                   const wtAtkBonus=wtMod+pb;
                                                   const wtTotalDmgBonus=wtMod+wtRageBonus;
                                                   return(
@@ -15704,7 +15719,7 @@ function App({onHome}) {
                                 <div style={{marginLeft:16,display:"flex",flexDirection:"column",gap:6}}>
                                   <div className="ft-card ft-card-race ft-card-class" data-book={bookOf(libEntries.find(e=>e.category==="Subclass"&&e.title===char.martialArchetype))||undefined} style={{borderRadius:14,borderLeft:"3px solid rgba(var(--accent-rgb),0.3)"}}>
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(subclassOpen?"":" ft-lib-section-hdr-collapsed")}
-                                      onClick={e=>{e.stopPropagation();setOpenTrait("subclass");}}>
+                                      onClick={e=>{e.stopPropagation();setOpenTrait("subclass"+sfx);}}>
                                       <span>Martial Archetype — {char.martialArchetype}</span>
                                       <span className="ft-hdr-chev">{subclassOpen?"^":"v"}</span>
                                     </div>
@@ -18803,7 +18818,7 @@ function App({onHome}) {
                                               const bff=char.bardBFFlourish||"";
                                               const dfRoll=char.bardDFRoll||0;
                                               // Compute current AC inline
-                                              const arACBF=computeArmorAC(char.armorItems,eff,libEntries,char.charClass);
+                                              const arACBF=computeArmorAC(char.armorItems,eff,libEntries,char);
                                               const baseDFAC=(arACBF!=null?(arACBF+(char.shield?2:0)):(char.ac||10));
                                               const newDFAC=baseDFAC+(dfRoll||0);
                                               const sfRoll=char.bardSFRoll||0;
@@ -26162,11 +26177,11 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     if(!allFeatEntries.length) return null;
                     return allFeatEntries.map(([k,v])=>{
                       const featEntry = libEntries.find(e=>e.title===v.feat&&e.category==="Feat");
-                      const isOpen = openTrait("feat-"+k);
+                      const isOpen = openTrait("feat-"+sfx+k);
                       return (
                         <div key={k} className="ft-card ft-card-race ft-card-feat" data-book={bookOf(featEntry)||undefined}>
                           <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
-                            onClick={()=>setOpenTrait("feat-"+k)}>
+                            onClick={()=>setOpenTrait("feat-"+sfx+k)}>
                             <span>Feat — {v.feat}</span>
                             <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
                           </div>
@@ -27798,9 +27813,14 @@ const FC=({label,minLvl,headerBadge,children})=>{
                       );
                     });
                   })()}
+                  </React.Fragment>);
+                  const _mv = mcView(char);
+                  const _mvCls = _mv && !["Artificer","Mystic"].includes(_mv.charClass) ? clsFor(_mv) : null;
+                  return (<>{renderClsBlock(char,cls,"")}{_mvCls&&_mvCls.features?renderClsBlock(_mv,_mvCls,"mc"):null}</>);
+                  })()}
 
                   {/* Multiclass card */}
-                  {char.multiClass&&char.multiClassLevel>0&&CLASSES[char.multiClass]&&(()=>{
+                  {char.multiClass&&char.multiClassLevel>0&&CLASSES[char.multiClass]&&!(CLASSES[char.multiClass].features&&!["Artificer","Mystic"].includes(char.multiClass))&&(()=>{
  const isOpen = openTrait("mc");
  const libMc = libEntries.find(e=>e.category==="Class"&&e.title===char.multiClass);
  return (
@@ -28472,7 +28492,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
         {/* ATTACKS */}
         {tab==="spells" && (
           <div className="panel">
-            {char.rageActive&&char.charClass==="Barbarian"&&(
+            {char.rageActive&&isCls(char,"Barbarian")&&(
               <div style={{background:"rgba(239,68,68,0.1)",border:"1px solid rgba(239,68,68,0.35)",borderRadius:10,padding:"8px 12px",marginBottom:8,display:"flex",alignItems:"center",gap:8,fontSize:12,fontWeight:700,color:"var(--red)"}}>
                 <span style={{fontSize:19}}>🔥</span>
                 Spells cannot be cast while raging.
@@ -29432,7 +29452,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                     <div style={{display:"flex",alignItems:"center",gap:5,cursor:"pointer",flex:1,minWidth:0}} onClick={()=>setOpenArmor(o=>!o)}>
                       <span style={{fontSize:13,flexShrink:0}}>🥋</span>
                       <span style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",flexShrink:0}}>Armor</span>
-                      {(()=>{const arAC=computeArmorAC(char.armorItems,eff,libEntries,char.charClass);const shieldBonus=char.shield?2:0;const dhACG=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;const defenseBonusG=(arAC!=null&&hasDefenseFightingStyle)?1:0;const plBonusG=(char.charClass==="Barbarian"&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;const totalAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonusG):dhACG!=null?(dhACG+shieldBonus):char.ac)+plBonusG;return <span style={{fontSize:11,fontWeight:800,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"0 5px",flexShrink:0}}>AC {totalAC}</span>;})()}
+                      {(()=>{const arAC=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonus=char.shield?2:0;const dhACG=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;const defenseBonusG=(arAC!=null&&hasDefenseFightingStyle)?1:0;const plBonusG=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;const totalAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonusG):dhACG!=null?(dhACG+shieldBonus):char.ac)+plBonusG;return <span style={{fontSize:11,fontWeight:800,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"0 5px",flexShrink:0}}>AC {totalAC}</span>;})()}
                       {(()=>{
                         const hasHeavilyArmoredFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Heavily Armored");
                         const hasLightlyArmoredFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Lightly Armored");
@@ -29733,7 +29753,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         </span>
                       )}
                     </div>
-                    {char.charClass==="Barbarian"&&(char.level||1)>=2&&(
+                    {isCls(char,"Barbarian")&&clsLvl(char,"Barbarian")>=2&&(
                       <span title={char.recklessActive?"Reckless Attack active — click to deactivate":"Click to activate Reckless Attack"}
                         onClick={e=>{e.stopPropagation();setF("recklessActive",!char.recklessActive);}}
                         style={{fontSize:10,fontWeight:700,padding:"2px 6px",borderRadius:5,cursor:"pointer",flexShrink:0,
@@ -29743,7 +29763,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         ⚡ Reckless{char.recklessActive?" ✓":""}
                       </span>
                     )}
-                    {(["Barbarian","Fighter","Monk","Paladin","Ranger"].includes(char.charClass))&&(char.level||1)>=5&&(()=>{
+                    {(["Barbarian","Fighter","Monk","Paladin","Ranger"].some(n=>clsLvl(char,n)>=5))&&(()=>{
                       const eaLvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                       const atkCount=char.charClass==="Fighter"?(eaLvl>=20?3:eaLvl>=11?2:1)+1:2;
                       return (
@@ -29988,7 +30008,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const rageBonus = (char.rageActive
    && (wAbil==="STR"||(wAbil==="DEX/STR"&&abilityMod(eff.STR||10)>=abilityMod(eff.DEX||10)))
    && !((wEntry?.tags||"").toLowerCase().includes("ranged")))
-   ? ((char.level||1)>=16?4:(char.level||1)>=9?3:2) : 0;
+   ? (clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2) : 0;
  const bsVicB=(wizBSOn()&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14&&!((wEntry?.tags||"").toLowerCase().includes("ranged")))?wizBSAC():0;
  const hasThrownWeaponStyle=char.classFightingStyle==="Thrown Weapon Fighting"||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting";
  const thrownWeaponBonus=(hasThrownWeaponStyle&&char.thrownWeaponFightingWeapon===name)?2:0;
@@ -30022,8 +30042,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         const finalHit=useAdv?Math.max(hitRoll,hitRoll2):hitRoll;
                                         const isCrit = finalHit>=critThreshold(c);
                                         // Brutal Critical extra dice for Barbarian — melee only, uses Barbarian class level
-                                        const barbLevel = c.charClass==="Barbarian" ? (c.multiClassLevel>0?c.classLevel:c.level)||1 : 0;
-                                        const brutalDice = (isCrit&&isMelee&&c.charClass==="Barbarian")
+                                        const barbLevel = clsLvl(c,"Barbarian");
+                                        const brutalDice = (isCrit&&isMelee&&isCls(c,"Barbarian"))
                                           ? (barbLevel>=17?3:barbLevel>=13?2:barbLevel>=9?1:0) : 0;
                                         // On crit: double dice + brutal dice; otherwise normal
                                         const totalDiceCount = isCrit ? diceCount*2+brutalDice : diceCount;
@@ -32498,12 +32518,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                     else label+=" — "+(parseInt(acStr)||10)+" flat";
                     return label;
                   });
-                  const isBarbUnarmoredR=char.charClass==="Barbarian"&&equippedArmorR.length===0;
+                  const isBarbUnarmoredR=isCls(char,"Barbarian")&&equippedArmorR.length===0;
                   const isMonkUnarmoredR=char.charClass==="Monk"&&equippedArmorR.length===0;
                   const hasDragonHideR=hasDraconicRes||Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dragon Hide");
-                  const arACR=computeArmorAC(char.armorItems,eff,libEntries,char.charClass);
+                  const arACR=computeArmorAC(char.armorItems,eff,libEntries,char);
                   const dhACR=hasDragonHideR&&arACR==null?(13+abilityMod(eff.DEX)):null;
-                  const plBonusR=(char.charClass==="Barbarian"&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
+                  const plBonusR=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;
                   const astralACBonusR=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                   const agileParryACBonusR=(char.charClass==="Monk"&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
                   const maDefBonusR=(char.charClass==="Ranger"&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
@@ -32604,12 +32624,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 <div style={{position:"absolute",top:4,right:4,width:16,height:16,borderRadius:4,background:"var(--input)",border:"1px solid var(--border)",display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}>
                   <span style={{fontSize:11,fontWeight:700,color:"var(--muted)",lineHeight:1}}>+</span>
                 </div>
-                {(char.conditions||[]).length>0||char.rageActive||(char.charClass==="Barbarian")
+                {(char.conditions||[]).length>0||char.rageActive||(isCls(char,"Barbarian"))
                   ? <div style={{display:"flex",flexWrap:"wrap",gap:3}}>
-                      {char.charClass==="Barbarian"&&(
+                      {isCls(char,"Barbarian")&&(
                         <span onClick={()=>{
                           const newActive = !char.rageActive;
-                          const maxUses = (char.level||1)>=20?Infinity:(char.level||1)>=17?6:(char.level||1)>=12?5:(char.level||1)>=6?4:(char.level||1)>=3?3:2;
+                          const maxUses = clsLvl(char,"Barbarian")>=20?Infinity:clsLvl(char,"Barbarian")>=17?6:clsLvl(char,"Barbarian")>=12?5:clsLvl(char,"Barbarian")>=6?4:clsLvl(char,"Barbarian")>=3?3:2;
                           const used = char.rageUsed||0;
                           // Only consume a use when activating (not deactivating)
                           if(newActive && used < maxUses){
@@ -32865,8 +32885,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                   const alreadyInRxn=name=>storedItems.some(i=>i.name.startsWith(name));
                   // Warlock — Guardian Coil appears while the tentacle is out
                   if(char.charClass==="Warlock"&&char.warPatron==="The Fathomless (Warlock)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.warTentOn&&!alreadyInRxn("Guardian Coil")) autoInjectRxn.push("Guardian Coil");
-                  if(char.charClass==="Barbarian"){
-                    const rlvl=char.level||1;
+                  if(isCls(char,"Barbarian")){
+                    const rlvl=clsLvl(char,"Barbarian");
                     const rpb=Math.ceil(1+rlvl/4);
                     // Retaliation (Berserker L14+)
                     if(char.primalPath==="Path of the Berserker (Barbarian)"&&rlvl>=14&&!alreadyInRxn("Retaliation")){
@@ -33111,15 +33131,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                         if(hasChargerF) parts.push("⚡ Charger: After Dashing 10+ ft in a straight line, use a bonus action to make a melee weapon attack (+5 dmg) or shove a creature.");
                                         if(char.charClass==="Rogue"&&(char.level||1)>=2) parts.push("🗡 Cunning Action: You can also Dash as a bonus action.");
                                         if(char.charClass==="Monk"&&(char.level||1)>=2) parts.push("💨 Step of the Wind: Spend 1 ki point to Dash as a bonus action.");
-                                        if(char.charClass==="Barbarian"&&char.primalPath==="Path of the Battlerager (Barbarian)") parts.push("🪖 Battlerager Charge: While raging, you can Dash as a bonus action.");
-                                        if(char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAttunement==="Eagle") parts.push("🦅 Eagle Totem: While raging, you can Dash as a bonus action and opportunity attacks against you have disadvantage.");
+                                        if(isCls(char,"Barbarian")&&char.primalPath==="Path of the Battlerager (Barbarian)") parts.push("🪖 Battlerager Charge: While raging, you can Dash as a bonus action.");
+                                        if(isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAttunement==="Eagle") parts.push("🦅 Eagle Totem: While raging, you can Dash as a bonus action and opportunity attacks against you have disadvantage.");
                                         return parts.join(" ");
                                       })(),
                                       "Charger — Melee Attack (+5 damage)":"After Dashing at least 10 feet in a straight line, make one melee weapon attack as a bonus action with +5 bonus to damage.",
                                       "Charger — Shove (push 10 feet)":"After Dashing at least 10 feet in a straight line, attempt to shove a creature as a bonus action. Make an Athletics check vs target's Athletics or Acrobatics to push them up to 10 feet away.",
                                       "Charger — Melee Attack or Shove":"After Dashing at least 10 feet in a straight line, make one melee weapon attack (+5 damage) or shove a creature (push 10 feet) as a bonus action.",
                                       "Crossbow Expert — Hand Crossbow Attack":"After attacking with your equipped one-handed weapon this turn, use a bonus action to make one attack with your equipped hand crossbow.",
-                                      ["Defensive Duelist (AC "+((()=>{const arACN=computeArmorAC(char.armorItems,eff,libEntries,char.charClass);const shieldBonusN=char.shield?2:0;const hasDWN=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");const rhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;const lhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;const meleeOkN=(name)=>{if(!name)return false;const entry=libEntries.find(e=>e.title===name&&e.category==="Weapon");const tL=(entry?.tags||"").toLowerCase();const nL=(entry?.notes||"").toLowerCase();return !tL.includes("ranged")&&!nL.includes("two-handed");};const dwOnN=hasDWN&&rhN&&lhN&&meleeOkN(rhN.name)&&meleeOkN(lhN.name)&&!char.shield;return (arACN!=null?(arACN+shieldBonusN+medArmorMasterBonus):(char.ac||10))+(dwOnN?1:0);})())+" \u2192 "+((()=>{const arACN=computeArmorAC(char.armorItems,eff,libEntries,char.charClass);const shieldBonusN=char.shield?2:0;const hasDWN=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");const rhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;const lhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;const meleeOkN=(name)=>{if(!name)return false;const entry=libEntries.find(e=>e.title===name&&e.category==="Weapon");const tL=(entry?.tags||"").toLowerCase();const nL=(entry?.notes||"").toLowerCase();return !tL.includes("ranged")&&!nL.includes("two-handed");};const dwOnN=hasDWN&&rhN&&lhN&&meleeOkN(rhN.name)&&meleeOkN(lhN.name)&&!char.shield;return (arACN!=null?(arACN+shieldBonusN+medArmorMasterBonus):(char.ac||10))+(dwOnN?1:0)+pbR;})())+")"]:"When a creature hits you with a melee attack while you are wielding a finesse weapon, use your reaction to add your proficiency bonus to your AC for that attack — potentially causing the attack to miss.",
+                                      ["Defensive Duelist (AC "+((()=>{const arACN=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonusN=char.shield?2:0;const hasDWN=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");const rhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;const lhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;const meleeOkN=(name)=>{if(!name)return false;const entry=libEntries.find(e=>e.title===name&&e.category==="Weapon");const tL=(entry?.tags||"").toLowerCase();const nL=(entry?.notes||"").toLowerCase();return !tL.includes("ranged")&&!nL.includes("two-handed");};const dwOnN=hasDWN&&rhN&&lhN&&meleeOkN(rhN.name)&&meleeOkN(lhN.name)&&!char.shield;return (arACN!=null?(arACN+shieldBonusN+medArmorMasterBonus):(char.ac||10))+(dwOnN?1:0);})())+" \u2192 "+((()=>{const arACN=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonusN=char.shield?2:0;const hasDWN=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");const rhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;const lhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;const meleeOkN=(name)=>{if(!name)return false;const entry=libEntries.find(e=>e.title===name&&e.category==="Weapon");const tL=(entry?.tags||"").toLowerCase();const nL=(entry?.notes||"").toLowerCase();return !tL.includes("ranged")&&!nL.includes("two-handed");};const dwOnN=hasDWN&&rhN&&lhN&&meleeOkN(rhN.name)&&meleeOkN(lhN.name)&&!char.shield;return (arACN!=null?(arACN+shieldBonusN+medArmorMasterBonus):(char.ac||10))+(dwOnN?1:0)+pbR;})())+")"]:"When a creature hits you with a melee attack while you are wielding a finesse weapon, use your reaction to add your proficiency bonus to your AC for that attack — potentially causing the attack to miss.",
                                       "Reckless Attack":"Declare before your first attack. You have advantage on melee weapon attack rolls using STR this turn. Attack rolls against you also have advantage until your next turn.",
                                       ["Intimidating Presence (DC "+ipDC+")"]:"Choose one creature you can see within 30 feet. It must make a WIS saving throw (DC "+ipDC+") or be frightened until the end of your next turn. On a success, it is immune for 24 hours.",
                                       "Frenzy":"Make one melee weapon attack as a bonus action. When your rage ends, you suffer one level of exhaustion.",
@@ -34077,14 +34097,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           {kiRow(ex,"🎲 "+dice+"d6 radiant"+(ex>0?" · "+ex+" ki":""),()=>dmgRoll("Searing Sunburst","radiant",6,dice,0,ex))}
                                         </>);
                                       }
-                                      if(nm.startsWith("Zealous Presence")&&char.charClass==="Barbarian"){
+                                      if(nm.startsWith("Zealous Presence")&&isCls(char,"Barbarian")){
                                         const sp=(char.zealousPresenceUsed||0)>=1;
                                         return wrapO(endO(<>
                                           <span style={{fontSize:11,color:sp?"var(--muted)":"var(--accent)",fontWeight:700}}>{sp?"Used — recharges on a Long Rest":"Ready — 1 use per long rest"}</span>
                                           <button style={sp?oLink:oBtn} onClick={e=>{e.stopPropagation();setF("zealousPresenceUsed",sp?0:1);}}>{sp?"↺ Reset":"Use"}</button>
                                         </>));
                                       }
-                                      if(nm.startsWith("Intimidating Presence")&&char.charClass==="Barbarian") return wrapO(saveO("intimidatingPresence","The target isn't frightened and is immune to this for 24 hours.","The target is frightened of you for 1 minute.","WIS save DC "+(8+pb+abilityMod(eff.CHA||10))));
+                                      if(nm.startsWith("Intimidating Presence")&&isCls(char,"Barbarian")) return wrapO(saveO("intimidatingPresence","The target isn't frightened and is immune to this for 24 hours.","The target is frightened of you for 1 minute.","WIS save DC "+(8+pb+abilityMod(eff.CHA||10))));
                                       if(nm.startsWith("Enthralling Performance")&&char.charClass==="Bard"){
                                         const eu=!!char.bardEPUsed;
                                         return wrapO(<>
@@ -34112,11 +34132,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           </>)}
                                         </>);
                                       }
-                                      if(nm.startsWith("Spiked Retribution")&&char.charClass==="Barbarian"){
+                                      if(nm.startsWith("Spiked Retribution")&&isCls(char,"Barbarian")){
                                         const col=dmgTypeColor("piercing");
                                         return wrapO(endO(<button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+col.border,background:col.bg,color:col.fg,cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();setSkillRoll({label:"Spiked Retribution (3 piercing)",roll:3,bonus:0,total:3,isCrit:false,isFail:false,isSpellDmg:true,dmgTotal:3,allDmgRolls:[3],dmgRolls:[3],dmgBonus:0,dmgType:"piercing",dmgDice:"3",diceSides:0,baseDiceCount:0,saveDC:null,saveType:null,spiritShield:false,sides:0});}}>Deal 3 piercing</button>));
                                       }
-                                      if(nm==="Reckless Attack"&&char.charClass==="Barbarian"){
+                                      if(nm==="Reckless Attack"&&isCls(char,"Barbarian")){
                                         const ra=!!char.recklessActive;
                                         return wrapO(endO(<>
                                           <span style={{fontSize:11,color:ra?"var(--amber)":"var(--muted)",fontWeight:700}}>{ra?"Reckless this turn — advantage on STR attacks, attackers have advantage":"Not reckless"}</span>
@@ -34671,7 +34691,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                           const fStrMod=abilityMod((eff?.STR)||10);
                                           const fDexMod=abilityMod((eff?.DEX)||10);
                                           const fMod=(isFinesse&&fDexMod>fStrMod)?fDexMod:fStrMod;
-                                          const fRageBonus=char.rageActive?((char.level||1)>=16?4:(char.level||1)>=9?3:2):0;
+                                          const fRageBonus=char.rageActive?(clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2):0;
                                           const fAtkBonus=fMod+pb;
                                           const fTotalDmgBonus=fMod+fRageBonus;
                                           return(
@@ -36574,7 +36594,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                     const magicBR=ipwB((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.pact&&i.equipped&&i.name===item.name))+(Number(((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.equipped&&(!i.pact||i.bonded)&&i.name===item.name)||{}).magicBonus)||0)+(isRanged?Math.max(0,...(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&libEntries.some(e=>e.title===i.name&&e.category==="Equipment"&&(e.tags||"").toLowerCase().includes("ammunition"))&&(!i.parentWeapon||i.parentWeapon===item.name)).map(i=>Number(i.magicBonus)||0)):0);
                                     const atkBonusNum=(typeof atkBonus==="string"?parseInt(atkBonus)||0:atkBonus||0)+blessedWeaponBonus+archeryBonusR+magicBR;
                                     const rageBonus=(char.rageActive&&!isRanged&&(!isFinesse||strMod>=dexMod))
-                                      ?((char.level||1)>=16?4:(char.level||1)>=9?3:2):0;
+                                      ?(clsLvl(char,"Barbarian")>=16?4:clsLvl(char,"Barbarian")>=9?3:2):0;
                                     const bsVicR=(wizBSOn()&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=14&&!isRanged)?wizBSAC():0;
                                     const hasChargerFeatR=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Charger");
                                     const chargerBonusR=(hasChargerFeatR&&char.chargerChoice==="damage"&&!isRanged)?5:0;
@@ -36682,7 +36702,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                                             const isCrit=d20>=critThreshold(char);
                                             const isMiss=d20===1&&!recklessAdv;
                                             const hitTotal=d20+atkBonusNum;
-                                            const barbLevel=char.charClass==="Barbarian"?(char.level||1):0;
+                                            const barbLevel=isCls(char,"Barbarian")?clsLvl(char,"Barbarian"):0;
                                             const brutalDice=isCrit&&!isRanged&&barbLevel>=9?(barbLevel>=17?3:barbLevel>=13?2:1):0;
                                             const baseCount=Number(m[1]);
                                             const dieSize=Number(m[2]);
@@ -37245,8 +37265,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 }
               }
               // Barbarian class features — Actions
-              if(char.charClass==="Barbarian"){
-                const lvl = char.level||1;
+              if(isCls(char,"Barbarian")){
+                const lvl = clsLvl(char,"Barbarian");
                 const pb=Math.ceil(1+lvl/4);
                 if(lvl>=2) actFeatures.push("Reckless Attack");
                 // Berserker
@@ -37607,8 +37627,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 // it costs no action at all, triggering freely whenever you make an ability check.
               }
               // Barbarian class features — Bonus Actions
-              if(char.charClass==="Barbarian"){
-                const lvl = char.level||1;
+              if(isCls(char,"Barbarian")){
+                const lvl = clsLvl(char,"Barbarian");
                 const maxUses=lvl>=20?Infinity:lvl>=17?6:lvl>=12?5:lvl>=6?4:lvl>=3?3:2;
                 const usedCount=char.rageUsed||0;
                 const hasUses=maxUses===Infinity||usedCount<maxUses;
@@ -37896,7 +37916,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                         {opts.map(name=>(
                           <button key={name} onClick={()=>{
                             if(name.startsWith("Rage 🔥")){
-                              const maxUses=(char.level||1)>=20?Infinity:(char.level||1)>=17?6:(char.level||1)>=12?5:(char.level||1)>=6?4:(char.level||1)>=3?3:2;
+                              const maxUses=clsLvl(char,"Barbarian")>=20?Infinity:clsLvl(char,"Barbarian")>=17?6:clsLvl(char,"Barbarian")>=12?5:clsLvl(char,"Barbarian")>=6?4:clsLvl(char,"Barbarian")>=3?3:2;
                               const used=char.rageUsed||0;
                           if(maxUses===Infinity||used<maxUses){
                             setCharSaving(p=>({...p,rageActive:true,rageUsed:(p.rageUsed||0)+1,bonusActionUsed:true,unstableBacklashTriggered:false,controlledSurgeTriggered:false}));
@@ -37986,8 +38006,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                 if(rkLvlRxn>=7) rxnFeatures.push("Runic Shield");
               }
               // Barbarian class features — Reactions
-              if(char.charClass==="Barbarian"){
-                const lvl = char.level||1;
+              if(isCls(char,"Barbarian")){
+                const lvl = clsLvl(char,"Barbarian");
                 const pb=Math.ceil(1+lvl/4);
                 // Retaliation (Berserker L14+)
                 if(char.primalPath==="Path of the Berserker (Barbarian)"&&lvl>=14){
@@ -38037,7 +38057,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
                   if(equippedFinesseWeapon){
                     const pbDD=Math.ceil(1+(char.level||1)/4);
                     // Compute current AC the same way the core/rounds tabs do (armor + shield + Dual Wielder)
-                    const arACDD=computeArmorAC(char.armorItems,eff,libEntries,char.charClass);
+                    const arACDD=computeArmorAC(char.armorItems,eff,libEntries,char);
                     const shieldBonusDD=char.shield?2:0;
                     const hasDualWielderDD=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");
                     const rhWeaponDD=hasDualWielderDD?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;
@@ -38280,16 +38300,16 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
 
             {/* Movement row */}
             {(()=>{
- const barbLvlSpeedR = char.multiClassLevel>0?(char.charClass==="Barbarian"?char.classLevel:char.multiClass==="Barbarian"?char.multiClassLevel:0):(char.charClass==="Barbarian"?(char.level||1):0);
+ const barbLvlSpeedR = clsLvl(char,"Barbarian");
  const hasFastMovement = barbLvlSpeedR>=5;
  const hasHeavyArmorRounds = (char.armorItems||[]).some(i=>{
  if(typeof i!=="object"||!i.equipped||!i.name) return false;
  const entry = libEntries.find(e=>e.title===i.name&&e.category==="Armor");
  return (entry?.notes||"").toLowerCase().includes("type: heavy")||(entry?.tags||"").toLowerCase().includes("heavy");
  });
- const elkRaging = char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemSpirit==="Elk"&&char.rageActive;
- const elkAspectNotRaging = char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAspect==="Elk"&&!char.rageActive;
- const eagleAttunedR = char.charClass==="Barbarian"&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAttunement==="Eagle";
+ const elkRaging = isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemSpirit==="Elk"&&char.rageActive;
+ const elkAspectNotRaging = isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAspect==="Elk"&&!char.rageActive;
+ const eagleAttunedR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Totem Warrior (Barbarian)"&&char.totemAttunement==="Eagle";
  const eagleFlyRaging = eagleAttunedR&&char.rageActive;
  const hasSquatNimbleR=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Squat Nimbleness");
  const bladeFlourishSpeedBonus=(char.charClass==="Bard"&&char.bardCollege==="College of Swords (Bard)"&&(char.level||1)>=3&&(char.actionItems||[]).some(i=>libEntries.find(e=>e.title===i.name&&e.category==="Weapon")))?10:0;
@@ -38311,9 +38331,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[char.charClass]?.cantripKnown
  const windSoulOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18;
  const otherWingsOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Divine Soul (Sorcerer)"&&sorcLvl>=14&&!!char.sorcOtherWingsActive;
  const dragonWingsOnR = char.charClass==="Sorcerer"&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)"&&sorcLvl>=14&&!!char.sorcDragonWingsActive;
- const swimBeastOnR = char.charClass==="Barbarian"&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&(char.level||1)>=6;
- const stormSwimOnR = char.charClass==="Barbarian"&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&(char.level||1)>=6;
- const climbBeastOnR = char.charClass==="Barbarian"&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&(char.level||1)>=6;
+ const swimBeastOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Swimming"&&clsLvl(char,"Barbarian")>=6;
+ const stormSwimOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Storm Herald (Barbarian)"&&char.stormEnvironment==="Sea"&&clsLvl(char,"Barbarian")>=6;
+ const climbBeastOnR = isCls(char,"Barbarian")&&char.primalPath==="Path of the Beast (Barbarian)"&&char.beastSoul==="Climbing"&&clsLvl(char,"Barbarian")>=6;
  const beastSpdR=(char.speed||30)+(hasFastMovement&&!hasHeavyArmorRounds?10:0)+(elkRaging?15:0)+(elkAspectNotRaging?15:0);
 
  const raceEntryDVR = char.species?libEntries.find(e=>e.title===char.species&&e.category==="Race"):null;
@@ -39110,8 +39130,8 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
                         const finalHit=skillRoll.isAdv?Math.max(hitRoll,hitRoll2):hitRoll;
                         const newIsCrit = finalHit>=(skillRoll.isWeaponRoll?critThreshold(c):20);
                         const base = skillRoll.baseDiceCount||1;
-                        const barbLvl = c.charClass==="Barbarian"?(c.multiClassLevel>0?c.classLevel:c.level)||1:0;
-                        const brutal = (newIsCrit&&c.charClass==="Barbarian"&&skillRoll.isMelee!==false)
+                        const barbLvl = clsLvl(c,"Barbarian");
+                        const brutal = (newIsCrit&&isCls(c,"Barbarian")&&skillRoll.isMelee!==false)
                           ? (barbLvl>=17?3:barbLvl>=13?2:barbLvl>=9?1:0) : 0;
                         const rerollCount = newIsCrit ? base*2+brutal : base;
                         const sides = skillRoll.diceSides||6;
