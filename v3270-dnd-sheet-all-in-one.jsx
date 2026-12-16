@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3269";
+const SHEET_VERSION = "v3270";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5490,7 +5490,11 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
     const todos=[]; const tag=" ("+cls+" "+newClsLvl+")";
     if(asiHere&&!asiDone&&!(asiCanPick&&asiVal)) todos.push({id:"asi"+asiKey,kind:"asi",key:asiKey,label:"Ability Score Improvement or feat"+tag,tab:"features"});
     if(subHere&&subField&&!char[subField]&&!subPick) todos.push({id:"sub"+subField,kind:"sub",key:subField,label:"Choose your subclass"+tag,tab:"features"});
-    if((LU_CASTERS.includes(cls)||isThird)&&spellsPick&&(cPicks.filter(Boolean).length<cDelta||sPicks.filter(Boolean).length<sDelta)) todos.push({id:"spl"+cls+newClsLvl,kind:"other",label:"Learn new cantrips/spells"+tag,tab:"spells"});
+    if((LU_CASTERS.includes(cls)||isThird)&&isOwn){
+      const cT=isThird?tblDelta(EKC):tblDelta(scls.cantripKnown), sT=isThird?tblDelta(EKS):tblDelta(scls.spellsKnownTable);
+      const cGot=spCan?cPicks.filter(Boolean).length:0, sGot=spCan?sPicks.filter(Boolean).length:0;
+      if(cGot<cT||sGot<sT) todos.push({id:"spl"+cls+newClsLvl,kind:"other",label:"Learn "+[cT-cGot>0?(cT-cGot)+" new cantrip"+(cT-cGot>1?"s":""):"",sT-sGot>0?(sT-sGot)+" new spell"+(sT-sGot>1?"s":""):""].filter(Boolean).join(" and ")+tag,tab:"spells"});
+    }
     Object.keys(sec).forEach(k=>{ const have=(pk[k]||[]).filter(Boolean).length; if(sec[k].slots>0&&have<sec[k].slots) todos.push({id:"pk"+k+cls+newClsLvl,kind:"other",label:"Choose "+sec[k].title.toLowerCase()+tag,tab:"features"}); });
     onApply(cls,newClsLvl,hpGain,after,(subCanPick&&subPick)?{field:subField,value:subPick}:null,(asiCanPick&&asiVal)?{key:asiKey,value:asiVal}:null,[...cPicks,...sPicks,...Object.keys(sec).filter(k=>sec[k].spell).flatMap(k=>pk[k]||[])].filter(Boolean),{...pk,_cls:cls,_fields:Object.fromEntries(Object.keys(sec).filter(k=>sec[k].fields).map(k=>[k,sec[k].fields]))},todos); };
   return (
