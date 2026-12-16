@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3274";
+const SHEET_VERSION = "v3275";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3913,6 +3913,7 @@ function mcSlotsFor(char){
   const tot=parts.reduce((a,p)=>a+(p.t==="full"?p.l:p.t==="half"?Math.floor(p.l/2):p.t==="third"?Math.floor(p.l/3):Math.ceil(p.l/2)),0);
   return SPELL_SLOTS[Math.min(20,tot)]||[];
 }
+function mergeSpellLists(a,b){ const out={}; [a||{},b||{}].forEach(src=>Object.keys(src).forEach(k=>{ if(!Array.isArray(src[k])) return; out[k]=[...new Set([...(out[k]||[]),...src[k]])]; })); return out; }
 function clsFor(char){
   const c=CLASSES[char.charClass];
   if(c&&char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)") return {...c,armorProf:[...(c.armorProf||[]),"Medium","Shields"],weaponProf:[...(c.weaponProf||[]),"Martial"]};
@@ -5281,7 +5282,7 @@ const RGR_BM_ALLOWED=["Baboon","Badger","Bat","Blood Hawk","Boar","Cat","Crab","
 const FE_DISC_PICK=[["Breath of Winter",17,6],["Clench of the North Wind",6,3],["Eternal Mountain Defense",17,5],["Fangs of the Fire Snake",3,1],["Fist of Four Thunders",3,2],["Fist of Unbroken Air",3,2],["Flames of the Phoenix",11,4],["Gong of the Summit",6,3],["Mist Stance",11,4],["Ride the Wind",11,4],["River of Hungry Flame",17,5],["Rush of the Gale Spirits",6,2],["Shape the Flowing River",6,1],["Sweeping Cinder Strike",6,2],["Water Whip",6,2],["Wave of Rolling Earth",17,6]];
 const KENSEI_MELEE=["Battleaxe","Glaive","Greatsword","Halberd","Longsword","War Pick"];
 const KENSEI_RANGED=["Hand Crossbow","Heavy Crossbow","Longbow","Net","Shortbow"];
-const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSpells,slots,skillProfs,sorcMetaNames,spellCls}) => {
+const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSpells,slots,skillProfs,sorcMetaNames,spellCls,dualCasters}) => {
   const n = char.lvlUpPending||0;
   const lvl = (char.level||1)-n+1;
   const mcValid = !!(char.multiClass && char.multiClass!==char.charClass && CLASSES[char.multiClass]);
@@ -5330,13 +5331,13 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
   const isThird = isOwn && ((cls==="Fighter"&&subValEK==="Eldritch Knight (Fighter)")||(cls==="Rogue"&&subValEK==="Arcane Trickster (Rogue)")) && newClsLvl>=3;
   const EKC=[0,0,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3], EKS=[0,0,3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,11,12,13];
   const thirdSp = isThird ? ((CLASSES.Wizard&&CLASSES.Wizard.spells)||{}) : null;
-  const spCan = isThird || (cls===(spellCls||char.charClass) && isOwn && !!availSpells);
+  const spCan = isThird || (isOwn && (dualCasters||cls===(spellCls||char.charClass)) && !!availSpells);
   const tblDelta = (tbl)=>tbl?Math.max(0,(tbl[Math.min(newClsLvl,20)-1]||0)-(tbl[Math.min(newClsLvl-1,20)-1]||0)):0;
   const cDelta = isThird ? tblDelta(EKC) : spCan ? tblDelta(scls.cantripKnown) : 0;
   const sDelta = isThird ? tblDelta(EKS) : spCan ? tblDelta(scls.spellsKnownTable) : 0;
   const maxSpl = isThird ? (SPELL_SLOTS_THIRD[Math.min(20,newClsLvl)]||[]).length : (()=>{ let m=0; (Array.isArray(slots)?slots:[]).forEach((x,i)=>{ if(x>0) m=i+1; }); return m; })();
   const knownNow = new Set([...(char.spellsKnown||[]),...cPicks,...sPicks]);
-  const srcSp = isThird ? thirdSp : availSpells;
+  const srcSp = isThird ? thirdSp : (dualCasters&&CLASSES[cls]&&CLASSES[cls].spells ? CLASSES[cls].spells : availSpells);
   const cantOpts = (spCan&&srcSp&&srcSp.cantrips) ? srcSp.cantrips.filter(x=>!knownNow.has(x)).slice().sort() : [];
   const spellOpts = spCan&&srcSp ? [1,2,3,4,5,6,7,8,9].filter(l=>l<=maxSpl&&Array.isArray(srcSp[l])).map(l=>[l,srcSp[l].filter(x=>!knownNow.has(x)).slice().sort()]).filter(g=>g[1].length) : [];
   const spellsPick = cDelta>0||sDelta>0;
@@ -6814,6 +6815,17 @@ function App({onHome}) {
  const sCls = (cls&&(cls.spellcastingAbility||cls.warlockCaster)) ? char.charClass : ((_mvC&&!["Artificer","Mystic"].includes(_mvC.charClass)&&CLASSES[_mvC.charClass]&&(CLASSES[_mvC.charClass].spellcastingAbility||CLASSES[_mvC.charClass].warlockCaster))?_mvC.charClass:char.charClass);
  const sClsObj = sCls===char.charClass ? cls : clsFor(_mvC);
  const sLvl = clsLevelOf(char,sCls)||char.level||1;
+ // Two spellcasting classes: spell list is the union; cantrip/known/prepared limits add up
+ const spCaps = (()=>{
+   const names=[char.charClass,(char.multiClassLevel>0?char.multiClass:"")].filter(n=>n&&CLASSES[n]&&CLASSES[n].spellcastingAbility&&!["Artificer","Mystic"].includes(n));
+   if(names.length<2||names[0]===names[1]) return null;
+   let c=0,sp=0,anySp=false;
+   names.forEach(n=>{ const k=CLASSES[n],l=Math.min(20,clsLevelOf(char,n)||1);
+     if(k.cantripKnown) c+=(k.cantripKnown[l-1]||k.cantripKnown[0]||0);
+     if(k.spellsKnownTable){ sp+=(k.spellsKnownTable[l-1]||k.spellsKnownTable[0]||0); anySp=true; }
+     else if(k.preparedFormula){ const ab=k.preparedFormula.split("+")[0]; const m=Math.floor((((char.abilities||{})[ab]||10)-10)/2); sp+=Math.max(1,m+(k.preparedFormula.includes("halfLevel")?Math.floor(l/2):l)); anySp=true; } });
+   return {a:names[0],b:names[1],c,s:anySp?sp:null};
+ })();
  const pb  = profBonus(char.level);
  // Shared equipped-weapon attack roller (weapon dropdown + attack/damage roll, optional extra-damage rider). Used by feature cards.
  // Divine Smite controls — shared by the Features tab and the Rounds tab
@@ -8287,7 +8299,7 @@ function App({onHome}) {
  const passInvest = 10 + skBonus({name:"Investigation",ability:"INT"}) + (hasObservantFeat ? 5 : 0);
   // Build available spells, merging in domain spells if cleric with a domain chosen
  const availSpells = (() => {
- const base = isEK ? (()=>{const wiz=CLASSES.Wizard?.spells||{};const maxLvl=(SPELL_SLOTS_THIRD[char.level]||[]).length;const out={cantrips:(wiz.cantrips||[]).slice()};for(let l=1;l<=maxLvl;l++){if(wiz[l]) out[l]=wiz[l].slice();}return JSON.parse(JSON.stringify(out));})() : sClsObj?.spells ? JSON.parse(JSON.stringify(sClsObj.spells)) : {};
+ const base = isEK ? (()=>{const wiz=CLASSES.Wizard?.spells||{};const maxLvl=(SPELL_SLOTS_THIRD[char.level]||[]).length;const out={cantrips:(wiz.cantrips||[]).slice()};for(let l=1;l<=maxLvl;l++){if(wiz[l]) out[l]=wiz[l].slice();}return JSON.parse(JSON.stringify(out));})() : sClsObj?.spells ? JSON.parse(JSON.stringify(spCaps?mergeSpellLists(CLASSES[spCaps.a].spells,CLASSES[spCaps.b].spells):sClsObj.spells)) : {};
  if (isCls(char,"Cleric") && char.divineDomain) {
  const domEntry = libEntries.find(e => e.title === char.divineDomain);
  if (domEntry?.notes) {
@@ -9223,7 +9235,7 @@ function App({onHome}) {
         {levelUpMsg && (
           <div className="levelup-toast" onClick={()=>setLevelUpMsg("")}>{levelUpMsg}</div>
         )}
-        {(char.lvlUpPending>0) && <LevelUpChecklist spellCls={sCls} onGoTab={setTab} key={(char.level||1)-(char.lvlUpPending||0)} char={char} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
+        {(char.lvlUpPending>0) && <LevelUpChecklist spellCls={sCls} dualCasters={!!spCaps} onGoTab={setTab} key={(char.level||1)-(char.lvlUpPending||0)} char={char} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
         {arcRecOpen&&char.charClass==="Wizard"&&(()=>{
           const wl=char.multiClassLevel>0?char.classLevel:char.level||1;
           const budget=Math.ceil(wl/2);
@@ -28659,7 +28671,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                       <div className="ss-cell">{(()=>{
                         const _skt=CLASSES[sCls]?.spellsKnownTable;
                         const _sm=_skt?(_skt[Math.min(sLvl,20)-1]||_skt[0]):null;
-                        const _sk=(char.spellsKnown||[]).filter(x=>!CLASSES[sCls]?.spells?.cantrips?.includes(x)).length;
+                        const _sk=(char.spellsKnown||[]).filter(x=>!(spCaps?availSpells.cantrips:CLASSES[sCls]?.spells?.cantrips)?.includes(x)).length;
                         const val=_sm?`${_sk}/${_sm}`:(Array.isArray(char.spellsKnown)?char.spellsKnown.length:0);
                         return<><div className="ss-val" style={{color:_sm&&_sk>=_sm?"#f87171":undefined}}>{val}</div><div className="ss-lbl">Known</div></>;
                       })()}</div>
@@ -28973,7 +28985,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     const _skt=CLASSES[sCls]?.spellsKnownTable;
                     const _prepFormula=CLASSES[sCls]?.preparedFormula;
                     if(!_cp&&!_skt&&!_prepFormula) return null;
-                    const cantrips=CLASSES[sCls]?.spells?.cantrips||[];
+                    const cantrips=spCaps?(availSpells.cantrips||[]):(CLASSES[sCls]?.spells?.cantrips||[]);
                     const allKnown=(char.spellsKnown||[]).filter(n=>!(n==="Mage Hand"&&alwaysKnownSpells.some(a=>a.spell==="Mage Hand"))).slice().sort((a,b)=>{
                       const la=cantrips.includes(a)?0:(SPELL_DATA[a]?.level||99);
                       const lb=cantrips.includes(b)?0:(SPELL_DATA[b]?.level||99);
@@ -28981,7 +28993,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     });
                     if(allKnown.length===0) return null;
                     const _sm=(()=>{
-                      if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
+                      if(spCaps&&spCaps.s!=null) return spCaps.s; if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
                       if(_prepFormula){
                         const ablKey=_prepFormula.split("+")[0];
                         const ablScore=(char.abilities||{})[ablKey]||10;
@@ -28992,7 +29004,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                       return null;
                     })();
                     const _prepLabel=_prepFormula?(_prepFormula.includes("halfLevel")?_prepFormula.split("+")[0]+" mod + ½ level":_prepFormula.replace("+"," mod + ")+" level"):null;
-                    const _cm=_cp?(_cp[Math.min(sLvl,20)-1]||_cp[0]):null;
+                    const _cm=_cp?(spCaps?spCaps.c:(_cp[Math.min(sLvl,20)-1]||_cp[0])):null;
                     const knownCantrips=allKnown.filter(s=>cantrips.includes(s));
                     const knownSpells=allKnown.filter(s=>!cantrips.includes(s));
                     // Divine Domain spells are always prepared and don't count against the Cleric's prepared spell limit
@@ -29141,14 +29153,14 @@ const FC=({label,minLvl,headerBadge,children})=>{
                   {(spellView==="cantrips"||spQ.trim())&&availSpells.cantrips&&(<>
 {(()=>{
   const _cp=CLASSES[sCls]?.cantripKnown;
-  const _m=_cp?(_cp[Math.min(sLvl,20)-1]||_cp[0]):null;
+  const _m=_cp?(spCaps?spCaps.c:(_cp[Math.min(sLvl,20)-1]||_cp[0])):null;
   if(!_m) return null;
   const _k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips.includes(x)).length;
   const _r=char.racialCantrip?1:0;
   const _skt=CLASSES[sCls]?.spellsKnownTable;
   const _prepFormula=CLASSES[sCls]?.preparedFormula;
   const _sm=(()=>{
-    if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
+    if(spCaps&&spCaps.s!=null) return spCaps.s; if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
     if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;return Math.max(1,ablMod+lvlPart);}
     return null;
   })();
@@ -29173,9 +29185,9 @@ const FC=({label,minLvl,headerBadge,children})=>{
  if(spFilter.range){if(spFilter.range==="ranged"){if(!sd2?.range||!/\d+\s*ft/i.test(sd2.range))return null;}else if(sd2?.range!==spFilter.range)return null;}
  if(spFilter.dmgType&&sd2?.dmgType!==spFilter.dmgType) return null;
  return (
-                          <div key={s} style={{position:"relative",opacity:(()=>{const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_cp[Math.min(sLvl,20)-1]||_cp[0]):null,_k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips?.includes(x)).length,_r=char.racialCantrip?1:0;return(_m&&!isKnown&&!isRacial&&(_k-_r)>=_m)?0.35:1;})()}}
+                          <div key={s} style={{position:"relative",opacity:(()=>{const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(spCaps?spCaps.c:(_cp[Math.min(sLvl,20)-1]||_cp[0])):null,_k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips?.includes(x)).length,_r=char.racialCantrip?1:0;return(_m&&!isKnown&&!isRacial&&(_k-_r)>=_m)?0.35:1;})()}}
 data-school={sd2?.school||""} className={`sp-item ${isKnown?"sp-on":""} ${isRacial?"sp-item-racial":""}`}
-onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_cp[Math.min(sLvl,20)-1]||_cp[0]):null,_k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips?.includes(x)).length,_r=char.racialCantrip?1:0;if(_m&&!isKnown&&!isRacial&&(_k-_r)>=_m)return;tog("spellsKnown",s);}}>
+onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(spCaps?spCaps.c:(_cp[Math.min(sLvl,20)-1]||_cp[0])):null,_k=(char.spellsKnown||[]).filter(x=>availSpells.cantrips?.includes(x)).length,_r=char.racialCantrip?1:0;if(_m&&!isKnown&&!isRacial&&(_k-_r)>=_m)return;tog("spellsKnown",s);}}>
                             <div className={`sp-dot ${isRacial?"sp-dot-racial":""}`}/>
                             <FitText>{s}</FitText>
                             {isRacial&&<span className="sp-racial-tag">racial</span>}
@@ -29305,11 +29317,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(_
  const _skt=CLASSES[sCls]?.spellsKnownTable;
  const _prepFormula=CLASSES[sCls]?.preparedFormula;
  const _sm=(()=>{
-   if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
+   if(spCaps&&spCaps.s!=null) return spCaps.s; if(_skt) return _skt[Math.min(sLvl,20)-1]||_skt[0];
    if(_prepFormula){const ablKey=_prepFormula.split("+")[0];const ablScore=(char.abilities||{})[ablKey]||10;const ablMod=Math.floor((ablScore-10)/2);const lvlPart=_prepFormula.includes("halfLevel")?Math.floor(sLvl/2):sLvl;return Math.max(1,ablMod+lvlPart);}
    return null;
  })();
- const _sk=(char.spellsKnown||[]).filter(x=>!CLASSES[sCls]?.spells?.cantrips?.includes(x)&&!((isCls(char,"Cleric")||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
+ const _sk=(char.spellsKnown||[]).filter(x=>!(spCaps?availSpells.cantrips:CLASSES[sCls]?.spells?.cantrips)?.includes(x)&&!((isCls(char,"Cleric")||char.charClass==="Ranger")&&domainSpellSet.has(x))).length;
  const _label=_prepFormula?"Prepared":_skt?"Known":null;
  return (
                       <>
