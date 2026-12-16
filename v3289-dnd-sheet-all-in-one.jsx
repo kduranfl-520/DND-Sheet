@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3288";
+const SHEET_VERSION = "v3289";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4785,7 +4785,7 @@ function SlotsInfo({ char, slots }) {
             </div>}
             {pact&&<div className="mc-info-section">
               <div className="mc-info-head">Pact Magic</div>
-              <div className="mc-info-body">Warlock slots are separate from your other slots. They are all the same slot level and come back on a short or long rest. You can spend either kind of slot on any spell you know or have prepared, from any of your classes.</div>
+              <div className="mc-info-body">Warlock (Pact) slots are all the same slot level and come back on a short or long rest. On this sheet they are added to your other slots of that level, and Pact slots count as spent first. A short rest gives back your spent Pact slots (never more than you have); a long rest gives back everything. You can spend either kind of slot on any spell you know or have prepared, from any of your classes.</div>
             </div>}
             <div className="mc-info-section">
               <div className="mc-info-head">Using slots</div>
@@ -7402,14 +7402,16 @@ function App({onHome}) {
   };
   const warInvOk = (i)=>warInvFailed(i).length===0;
   const warPactPips = ()=>{
-    const a=Array.isArray(slots)?slots:[];
+    const _mcPact=char.multiClassLevel>0;
+    const a=_mcPact?(SPELL_SLOTS_WARLOCK[clsLevelOf(char,"Warlock")]||[]):(Array.isArray(slots)?slots:[]);
     const li=a.findIndex(x=>x>0);
     if(li<0) return null;
     const total=a[li];
     const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];
+    // Multiclass: Pact slots are pooled with your other slots of that level and counted as spent first
     const used=Math.min(total,sus[li]||0);
     const left=total-used;
-    const setUsed=(n)=>setCharSaving(p=>{const s=Array.from({length:9},(_,k)=>(Array.isArray(p.spellSlotsUsed)?p.spellSlotsUsed:[])[k]||0);s[li]=Math.max(0,Math.min(total,n));return {...p,spellSlotsUsed:s};});
+    const setUsed=(n)=>setCharSaving(p=>{const s=Array.from({length:9},(_,k)=>(Array.isArray(p.spellSlotsUsed)?p.spellSlotsUsed:[])[k]||0);const oldP=Math.min(total,s[li]||0);s[li]=Math.max(0,(s[li]||0)-oldP+Math.max(0,Math.min(total,n)));return {...p,spellSlotsUsed:s};});
     return(
       <div style={{marginTop:6}} onClick={e=>e.stopPropagation()}>
         <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
