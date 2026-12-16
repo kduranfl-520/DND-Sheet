@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3287";
+const SHEET_VERSION = "v3288";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5382,8 +5382,8 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
         }
       });
     }
-    const styleList=FIGHTING_STYLES_LIST.filter(x=>(x.n!=="Blessed Warrior"||cls==="Paladin")&&(x.n!=="Druidic Warrior"||cls==="Ranger")&&!(cls==="Paladin"&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(x.n))&&!(cls==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(x.n))).map(x=>({v:x.n,l:x.n}));
-    if(!char.classFightingStyle&&(cls==="Fighter"||((cls==="Paladin"||cls==="Ranger")&&lvlN>=2))) sec.style={title:"Fighting Style",slots:1,opts:styleList};
+    const styleList=FIGHTING_STYLES_LIST.filter(x=>x.n!==char[cls!==char.charClass?"classFightingStyle":"classFightingStyleMc"]).filter(x=>(x.n!=="Blessed Warrior"||cls==="Paladin")&&(x.n!=="Druidic Warrior"||cls==="Ranger")&&!(cls==="Paladin"&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(x.n))&&!(cls==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(x.n))).map(x=>({v:x.n,l:x.n}));
+    if(!char[cls!==char.charClass?"classFightingStyleMc":"classFightingStyle"]&&(cls==="Fighter"||((cls==="Paladin"||cls==="Ranger")&&lvlN>=2))) sec.style={title:"Fighting Style",slots:1,opts:styleList};
     if(cls==="Fighter"&&char.martialArchetype==="Champion (Fighter)"&&lvlN>=10&&!char.championExtraStyle) sec.champ={title:"Additional Fighting Style",slots:1,opts:styleList};
     if(cls==="Rogue"||cls==="Bard"){
       const key=cls==="Rogue"?"rogueExpertise":"bardExpertise";
@@ -6738,7 +6738,7 @@ function App({onHome}) {
    if(g("boon")[0]) u.warBoon=g("boon")[0];
    if(g("artinf").length) u.artInf=[...(Array.isArray(p.artInf)?p.artInf:[]).filter(Boolean),...g("artinf")].slice(0,12);
    if(g("inv").length) u.warInv=[...(Array.isArray(p.warInv)?p.warInv:[]).filter(Boolean),...g("inv")].slice(0,8);
-   if(g("style")[0]) u.classFightingStyle=g("style")[0];
+   if(g("style")[0]) u[chosenClass!==p.charClass?"classFightingStyleMc":"classFightingStyle"]=g("style")[0];
    if(g("champ")[0]) u.championExtraStyle=g("champ")[0];
    if(g("exp").length) { const key=pk._cls==="Rogue"?"rogueExpertise":"bardExpertise"; u[key]=[...(p[key]||[]),...g("exp")]; }
    if(g("meta").length){ const a=Array.from({length:4},(_,k)=>(Array.isArray(p.sorcMeta)?p.sorcMeta:[])[k]||""); g("meta").forEach(m=>{const i=a.findIndex(x=>!x); if(i>=0) a[i]=m;}); u.sorcMeta=a; }
@@ -6962,7 +6962,7 @@ function App({onHome}) {
                                              const wItem=(char.weaponItems||[]).find(w=>typeof w==="object"&&w.name===sel);
                                              const wAbil=(wItem&&wItem.abilityMod)||(isRanged?"DEX":tags.includes("finesse")?"DEX/STR":"STR");
                                              const abMod=wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
-                                             const archery=(isRanged&&(char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
+                                             const archery=(isRanged&&((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
                                              const atk=abMod+pb+archery;
                                              const doRoll=()=>{
                                                const d20a=Math.floor(Math.random()*20)+1;
@@ -8612,11 +8612,11 @@ function App({onHome}) {
    [char.miCantrip1,char.miCantrip2,char.miSpell].forEach(sp=>{if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"MI"});});
  }
  // Blessed Warrior (Paladin Fighting Style) — two cleric cantrips, cast as Paladin spells
- if(isCls(char,"Paladin")&&char.classFightingStyle==="Blessed Warrior"){
+ if(isCls(char,"Paladin")&&(char.classFightingStyle==="Blessed Warrior"||char.classFightingStyleMc==="Blessed Warrior")){
    [char.paladinBWCantrip1,char.paladinBWCantrip2].forEach(sp=>{if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"BW"});});
  }
  // Druidic Warrior (Ranger Fighting Style, TCE) — two druid cantrips, cast as Ranger spells
- if(isCls(char,"Ranger")&&char.classFightingStyle==="Druidic Warrior"){
+ if(isCls(char,"Ranger")&&(char.classFightingStyle==="Druidic Warrior"||char.classFightingStyleMc==="Druidic Warrior")){
    [char.rangerDWCantrip1,char.rangerDWCantrip2].forEach(sp=>{if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"DW"});});
  }
  // Ritual Caster feat — two ritual spells
@@ -8762,7 +8762,7 @@ function App({onHome}) {
  const hasDraconicRes=isCls(char,"Sorcerer")&&char.sorcOrigin==="Draconic Bloodline (Sorcerer)";
  const hasDragonHide=hasDraconicRes||Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dragon Hide");
  const medArmorMasterBonus = (mamWearingMedium && mamDEXMod>=3) ? 1 : 0;
- const hasDefenseFightingStyle = char.classFightingStyle==="Defense"||char.fiStyle==="Defense"||char.championExtraStyle==="Defense";
+ const hasDefenseFightingStyle = (char.classFightingStyle==="Defense"||char.classFightingStyleMc==="Defense")||char.fiStyle==="Defense"||char.championExtraStyle==="Defense";
  const wearingHeavyArmor = (char.armorItems||[]).some(i=>{if(typeof i!=="object"||!i.equipped||!i.name) return false;const entry=libEntries.find(e=>e.title===i.name&&e.category==="Armor");return entry?.notes?.match(/Type: (\w+)/)?.[1]?.toLowerCase()==="heavy";});
  const soulOfForgeLvl = clsLevelOf(char,"Cleric");
  const hasSoulOfForge = isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&soulOfForgeLvl>=6;
@@ -12215,15 +12215,15 @@ function App({onHome}) {
                                   })()}
                                   {/* Fighting Style picker — base class feature (Fighter, Paladin, Ranger) */}
                                   {feat==="Fighting Style"&&["Fighter","Paladin","Ranger"].includes(char.charClass)&&(()=>{
-                                    const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||isCls(char,"Paladin"))&&(s.n!=="Druidic Warrior"||isCls(char,"Ranger"))&&!(isCls(char,"Paladin")&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(isCls(char,"Ranger")&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
-                                    const chosen=char.classFightingStyle||"";
+                                    const FIGHTING_STYLES=FIGHTING_STYLES_LIST.filter(s=>(s.n!=="Blessed Warrior"||char.charClass==="Paladin")&&(s.n!=="Druidic Warrior"||char.charClass==="Ranger")&&!(char.charClass==="Paladin"&&["Archery","Superior Technique","Thrown Weapon Fighting","Two-Weapon Fighting","Unarmed Fighting"].includes(s.n))&&!(char.charClass==="Ranger"&&["Great Weapon Fighting","Interception","Protection","Superior Technique","Unarmed Fighting"].includes(s.n)));
+                                    const _fsK=char.__mcView?"classFightingStyleMc":"classFightingStyle"; const _fsOther=char[char.__mcView?"classFightingStyle":"classFightingStyleMc"]||""; const chosen=char[_fsK]||"";
                                     const chosenData=FIGHTING_STYLES.find(s=>s.n===chosen);
                                     return(
                                       <div style={{marginTop:8}}>
                                         <div style={{fontSize:13,fontWeight:600,color:"var(--text)",marginBottom:4}}>Choose Fighting Style</div>
-                                        <select className="ri-sel" value={chosen} onChange={e=>setCharSaving(p=>({...p,classFightingStyle:e.target.value}))}>
+                                        <select className="ri-sel" value={chosen} onChange={e=>setCharSaving(p=>({...p,[_fsK]:e.target.value}))}>
                                           <option value="">-- Select fighting style --</option>
-                                          {FIGHTING_STYLES.map(s=><option key={s.n} value={s.n}>{s.n}</option>)}
+                                          {FIGHTING_STYLES.filter(s=>s.n!==_fsOther).map(s=><option key={s.n} value={s.n}>{s.n}</option>)}
                                         </select>
                                         {chosenData&&<div style={{fontSize:12,color:"var(--muted)",background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,padding:"8px 10px",lineHeight:1.5,marginTop:6}}>
                                           <b style={{color:"var(--accent)"}}>{chosenData.n}</b>
@@ -15918,7 +15918,7 @@ function App({onHome}) {
                                                     <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>Choose a second option from the Fighting Style feature.</div>
                                                     <select className="ri-sel" value={char.championExtraStyle||""} onChange={e=>setCharSaving(p=>({...p,championExtraStyle:e.target.value}))}>
                                                       <option value="">-- Select a second style --</option>
-                                                      {FIGHTING_STYLES.filter(s=>s!==char.classFightingStyle).map(s=><option key={s} value={s}>{s}</option>)}
+                                                      {FIGHTING_STYLES.filter(s=>s!==char.classFightingStyle&&s!==char.classFightingStyleMc).map(s=><option key={s} value={s}>{s}</option>)}
                                                     </select>
                                                   </div>
                                                 );
@@ -22316,7 +22316,7 @@ function App({onHome}) {
                                             const wItem=(char.weaponItems||[]).find(w=>typeof w==="object"&&w.name===sel);
                                             const wAbil=(wItem&&wItem.abilityMod)||(isRanged?"DEX":"STR");
                                             const abMod=wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
-                                            const archery=(isRanged&&(char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
+                                            const archery=(isRanged&&((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
                                             const atk=abMod+pb+archery;
                                             const doRoll=()=>{
                                               const d20=Math.floor(Math.random()*20)+1;
@@ -22525,7 +22525,7 @@ function App({onHome}) {
                                             const wItem=(char.weaponItems||[]).find(w=>typeof w==="object"&&w.name===sel);
                                             const wAbil=(wItem&&wItem.abilityMod)||(isRanged?"DEX":"STR");
                                             const abMod=wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
-                                            const archery=(isRanged&&(char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
+                                            const archery=(isRanged&&((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
                                             const atk=abMod+pb+archery;
                                             const doRoll=()=>{
                                               const d20=Math.floor(Math.random()*20)+1;
@@ -22700,7 +22700,7 @@ function App({onHome}) {
                                             const wItem=(char.weaponItems||[]).find(w=>typeof w==="object"&&w.name===sel);
                                             const wAbil=(wItem&&wItem.abilityMod)||(isRanged?"DEX":"STR");
                                             const abMod=wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
-                                            const archery=(isRanged&&(char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
+                                            const archery=(isRanged&&((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
                                             const atk=abMod+pb+archery;
                                             const doRoll=()=>{
                                               const d20=Math.floor(Math.random()*20)+1;
@@ -22852,7 +22852,7 @@ function App({onHome}) {
                                             const wItem=(char.weaponItems||[]).find(w=>typeof w==="object"&&w.name===sel);
                                             const wAbil=(wItem&&wItem.abilityMod)||(isRanged?"DEX":"STR");
                                             const abMod=wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
-                                            const archery=(isRanged&&(char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
+                                            const archery=(isRanged&&((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
                                             const atk=abMod+pb+archery;
                                             const doRoll=()=>{
                                               const d20=Math.floor(Math.random()*20)+1;
@@ -22985,7 +22985,7 @@ function App({onHome}) {
                                             const wItem=(char.weaponItems||[]).find(w=>typeof w==="object"&&w.name===sel);
                                             const wAbil=(wItem&&wItem.abilityMod)||(isRanged?"DEX":"STR");
                                             const abMod=wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
-                                            const archery=(isRanged&&(char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
+                                            const archery=(isRanged&&((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
                                             const atk=abMod+pb+archery;
                                             const doRoll=()=>{
                                               const d20=Math.floor(Math.random()*20)+1;
@@ -23116,7 +23116,7 @@ function App({onHome}) {
                                             const wItem=(char.weaponItems||[]).find(w=>typeof w==="object"&&w.name===sel);
                                             const wAbil=(wItem&&wItem.abilityMod)||(isRanged?"DEX":"STR");
                                             const abMod=wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
-                                            const archery=(isRanged&&(char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
+                                            const archery=(isRanged&&((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery"))?2:0;
                                             const atk=abMod+pb+archery;
                                             const doRoll=()=>{
                                               const d20=Math.floor(Math.random()*20)+1;
@@ -29950,7 +29950,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     <span style={{fontSize:11,color:"var(--muted)",cursor:"pointer",flexShrink:0}} onClick={()=>setOpenGearWeapons(o=>!o)}>{openGearWeapons?"^":"v"}</span>
                   </div>
                   {openGearWeapons&&<div style={{padding:"8px 12px",display:"flex",flexDirection:"column",gap:5}}>
-                    {(char.classFightingStyle==="Thrown Weapon Fighting"||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting")&&(()=>{
+                    {((char.classFightingStyle==="Thrown Weapon Fighting"||char.classFightingStyleMc==="Thrown Weapon Fighting")||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting")&&(()=>{
                       const thrownWeps=(char.weaponItems||[]).filter(i=>typeof i==="object"&&i.name&&(()=>{const e=libEntries.find(x=>x.title===i.name&&x.category==="Weapon");return e&&(e.notes||"").toLowerCase().includes("thrown");})()).map(i=>i.name);
                       return (
                         <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"6px 10px",marginBottom:2}}>
@@ -30117,7 +30117,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   ? [{v:"DEX",l:"DEX"}]
                                   : [{v:"STR",l:"STR"}];
  const bonus = wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
- const hasArchery = isRanged && (char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery");
+ const hasArchery = isRanged && ((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery");
  const archeryBonus = hasArchery?2:0;
  const gAmmoB = tags2.includes("ranged")?Math.max(0,...(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&libEntries.some(e=>e.title===i.name&&e.category==="Equipment"&&(e.tags||"").toLowerCase().includes("ammunition"))&&(!i.parentWeapon||i.parentWeapon===name)).map(i=>Number(i.magicBonus)||0)):0;
  const gMagB = ((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item)+gAmmoB;
@@ -30150,7 +30150,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  const wEntry = name?(()=>{const e0=libEntries.find(e=>e.title===name&&e.category==="Weapon");const bn=magicBaseName(item);return bn?mergeMagicBase(e0,libEntries.find(e=>e.title===bn&&e.category==="Weapon")):e0;})():null;
  const dmgRaw = (wEntry?.notes?.match(/Dmg: ([^.]+)/)?.[1]?.trim()||"");
  const dmgParts = dmgRaw.match(/^(\S+)\s+(.+)$/);
- const hasUnarmedFightingStyle=char.classFightingStyle==="Unarmed Fighting"||char.fiStyle==="Unarmed Fighting"||char.championExtraStyle==="Unarmed Fighting";
+ const hasUnarmedFightingStyle=(char.classFightingStyle==="Unarmed Fighting"||char.classFightingStyleMc==="Unarmed Fighting")||char.fiStyle==="Unarmed Fighting"||char.championExtraStyle==="Unarmed Fighting";
  const hasAnyOtherWeaponOrShield=char.shield||(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&i.name!=="Unarmed Strike");
  const unarmedFightingDie=(hasUnarmedFightingStyle&&name==="Unarmed Strike")?(hasAnyOtherWeaponOrShield?"1d6":"1d8"):null;
  const dmgDice = unarmedFightingDie || (dmgParts?dmgParts[1]:dmgRaw);
@@ -30169,7 +30169,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  const diceSides = diceMatch?parseInt(diceMatch[2]):null;
  const dmgBonus = wAbil==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[wAbil]||10);
  const blessedWeaponBonus2=(isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="weapon"&&char.clericBlessingForgeItem===name)?1:0;
- const archeryBonus=((char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery")&&typeVal==="Ranged")?2:0;
+ const archeryBonus=(((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery")&&typeVal==="Ranged")?2:0;
  const gAmmoB2 = (wEntry?.tags||"").toLowerCase().includes("ranged")?Math.max(0,...(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&libEntries.some(e=>e.title===i.name&&e.category==="Equipment"&&(e.tags||"").toLowerCase().includes("ammunition"))&&(!i.parentWeapon||i.parentWeapon===name)).map(i=>Number(i.magicBonus)||0)):0;
  const magicB = ((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item)+gAmmoB2;
  const atkBonus = dmgBonus + pb + blessedWeaponBonus2 + archeryBonus + magicB;
@@ -30179,12 +30179,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
    && !((wEntry?.tags||"").toLowerCase().includes("ranged")))
    ? (clsLevelOf(char,"Barbarian")>=16?4:clsLevelOf(char,"Barbarian")>=9?3:2) : 0;
  const bsVicB=(wizBSOn()&&clsLevelOf(char,"Wizard")>=14&&!((wEntry?.tags||"").toLowerCase().includes("ranged")))?wizBSAC():0;
- const hasThrownWeaponStyle=char.classFightingStyle==="Thrown Weapon Fighting"||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting";
+ const hasThrownWeaponStyle=(char.classFightingStyle==="Thrown Weapon Fighting"||char.classFightingStyleMc==="Thrown Weapon Fighting")||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting";
  const thrownWeaponBonus=(hasThrownWeaponStyle&&char.thrownWeaponFightingWeapon===name)?2:0;
  const hasChargerFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Charger");
  const chargerBonus=(hasChargerFeat&&char.chargerChoice==="damage"&&!((wEntry?.tags||"").toLowerCase().includes("ranged")))?5:0;
  const sporeEligible=(char.druidSymbioticActive&&!((wEntry?.tags||"").toLowerCase().includes("ranged")));
- const hasDuelingStyle=char.classFightingStyle==="Dueling"||char.fiStyle==="Dueling"||char.championExtraStyle==="Dueling"||(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="dueling");
+ const hasDuelingStyle=(char.classFightingStyle==="Dueling"||char.classFightingStyleMc==="Dueling")||char.fiStyle==="Dueling"||char.championExtraStyle==="Dueling"||(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="dueling");
  const hasOffhandWeaponG=(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&i.hand==="LH"&&i.name!==name);
  const duelingBonus=(hasDuelingStyle&&!((wEntry?.tags||"").toLowerCase().includes("ranged"))&&!hasOffhandWeaponG)?2:0;
  const wpInfoKey="wpInfo_"+name;
@@ -33260,7 +33260,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               // Parse dice from library entry notes e.g. "Dmg: 1d8 slashing"
                               let libDmg=libEntry?(()=>{const m=(libEntry.notes||"").match(/Dmg[^:]*:\s*([\dd+\-\/]+)\s*(\w+)/i);return m?{dice:m[1].split("/")[0],type:m[2]}:null;})():null;
                               // Unarmed Fighting style overrides Unarmed Strike's base 1-point damage with a real die
-                              const hasUnarmedFightingStyleR=char.classFightingStyle==="Unarmed Fighting"||char.fiStyle==="Unarmed Fighting"||char.championExtraStyle==="Unarmed Fighting";
+                              const hasUnarmedFightingStyleR=(char.classFightingStyle==="Unarmed Fighting"||char.classFightingStyleMc==="Unarmed Fighting")||char.fiStyle==="Unarmed Fighting"||char.championExtraStyle==="Unarmed Fighting";
                               const hasAnyOtherWeaponOrShieldR=char.shield||(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&i.name!=="Unarmed Strike");
                               if(hasUnarmedFightingStyleR&&matchName==="Unarmed Strike"&&libDmg){
                                 libDmg={...libDmg,dice:hasAnyOtherWeaponOrShieldR?"1d6":"1d8",type:"bludgeoning"};
@@ -34944,7 +34944,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                         })()}
                                         {(isStdGrapple||isStdShove)&&(()=>{
                                           const bonus=skBonus({name:"Athletics",ability:"STR"});
-                                          const hasUnarmedFightingStyleG=char.classFightingStyle==="Unarmed Fighting"||char.fiStyle==="Unarmed Fighting"||char.championExtraStyle==="Unarmed Fighting";
+                                          const hasUnarmedFightingStyleG=(char.classFightingStyle==="Unarmed Fighting"||char.classFightingStyleMc==="Unarmed Fighting")||char.fiStyle==="Unarmed Fighting"||char.championExtraStyle==="Unarmed Fighting";
                                           return(
                                             <div style={{marginTop:6,display:"flex",flexDirection:"column",gap:6}}>
                                               <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
@@ -35102,7 +35102,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                         })()}
                                         {isTWFAction&&(()=>{
                                           const lightWeps=(char.weaponItems||[]).filter(i=>typeof i==="object"&&i.equipped&&i.name&&(()=>{const e=libEntries.find(x=>x.title===i.name&&x.category==="Weapon");return e&&(e.tags||"").toLowerCase().includes("light");})()).map(i=>i.name);
-                                          const hasTWFStyleAction=char.classFightingStyle==="Two-Weapon Fighting"||char.fiStyle==="Two-Weapon Fighting"||char.championExtraStyle==="Two-Weapon Fighting"||(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="two-weapon");
+                                          const hasTWFStyleAction=(char.classFightingStyle==="Two-Weapon Fighting"||char.classFightingStyleMc==="Two-Weapon Fighting")||char.fiStyle==="Two-Weapon Fighting"||char.championExtraStyle==="Two-Weapon Fighting"||(isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="two-weapon");
                                           const mkSlot=(slotKey, label, applyMod)=>{
                                             const weapon=char[slotKey]||"";
                                             const entry=weapon?libEntries.find(e=>e.title===weapon&&e.category==="Weapon"):null;
@@ -36759,7 +36759,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     const mod=(isRanged||(isFinesse&&dexMod>strMod))?dexMod:strMod;
                                     const atkBonus=wEntry?.atk??(mod+pb);
                                     const blessedWeaponBonus=(isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="weapon"&&char.clericBlessingForgeItem===item.name)?1:0;
-                                    const archeryBonusR=((char.classFightingStyle==="Archery"||char.fiStyle==="Archery"||char.championExtraStyle==="Archery")&&isRanged)?2:0;
+                                    const archeryBonusR=(((char.classFightingStyle==="Archery"||char.classFightingStyleMc==="Archery")||char.fiStyle==="Archery"||char.championExtraStyle==="Archery")&&isRanged)?2:0;
                                     const magicBR=ipwB((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.pact&&i.equipped&&i.name===item.name))+(Number(((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.equipped&&(!i.pact||i.bonded)&&i.name===item.name)||{}).magicBonus)||0)+(isRanged?Math.max(0,...(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&libEntries.some(e=>e.title===i.name&&e.category==="Equipment"&&(e.tags||"").toLowerCase().includes("ammunition"))&&(!i.parentWeapon||i.parentWeapon===item.name)).map(i=>Number(i.magicBonus)||0)):0);
                                     const atkBonusNum=(typeof atkBonus==="string"?parseInt(atkBonus)||0:atkBonus||0)+blessedWeaponBonus+archeryBonusR+magicBR;
                                     const rageBonus=(char.rageActive&&!isRanged&&(!isFinesse||strMod>=dexMod))
@@ -36772,7 +36772,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     const diceFlatBonus=(m&&m[3])?Number(m[3]):0;
                                     // Dueling fighting style: +2 damage when wielding one melee weapon, no other weapon
                                     const hasDuelingSwords=isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="dueling";
-                                    const hasDuelingFighter=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dueling")||(["Fighter","Paladin","Ranger"].includes(char.charClass)&&(char.classFightingStyle==="Dueling"||char.fiStyle==="Dueling"||char.championExtraStyle==="Dueling"));
+                                    const hasDuelingFighter=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dueling")||(["Fighter","Paladin","Ranger"].some(n=>isCls(char,n))&&((char.classFightingStyle==="Dueling"||char.classFightingStyleMc==="Dueling")||char.fiStyle==="Dueling"||char.championExtraStyle==="Dueling"));
                                     const hasDueling=hasDuelingSwords||hasDuelingFighter;
                                     // Count all melee weapons across both weapon sources
                                     const equippedMeleeFromGear=(char.weaponItems||[]).filter(i=>{
@@ -36790,14 +36790,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     const hasOffhandWeapon=(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&i.hand==="LH");
                                     const duelingBonus=(hasDueling&&!isRanged&&!hasOffhandWeapon)?2:0;
                                     // Thrown Weapon Fighting: +2 damage when using the specifically-selected thrown weapon
-                                    const hasThrownWeaponStyleR=char.classFightingStyle==="Thrown Weapon Fighting"||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting";
+                                    const hasThrownWeaponStyleR=(char.classFightingStyle==="Thrown Weapon Fighting"||char.classFightingStyleMc==="Thrown Weapon Fighting")||char.fiStyle==="Thrown Weapon Fighting"||char.championExtraStyle==="Thrown Weapon Fighting";
                                     const thrownWeaponBonusR=(hasThrownWeaponStyleR&&char.thrownWeaponFightingWeapon===matchName)?2:0;
                                     // Two-Weapon Fighting: ability mod applies to offhand attack
                                     // Check if this weapon is the offhand (LH) weapon
                                     const equippedItem=(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.name===item.name);
                                     const isOffhand=equippedItem?.hand==="LH";
                                     const hasTWFSwords=isCls(char,"Bard")&&char.bardCollege==="College of Swords (Bard)"&&char.bardFightingStyle==="two-weapon";
-                                    const hasTWFFighter=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Two-Weapon Fighting")||(["Fighter","Ranger"].includes(char.charClass)&&(char.classFightingStyle==="Two-Weapon Fighting"||char.fiStyle==="Two-Weapon Fighting"||char.championExtraStyle==="Two-Weapon Fighting"));
+                                    const hasTWFFighter=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Two-Weapon Fighting")||(["Fighter","Ranger"].some(n=>isCls(char,n))&&((char.classFightingStyle==="Two-Weapon Fighting"||char.classFightingStyleMc==="Two-Weapon Fighting")||char.fiStyle==="Two-Weapon Fighting"||char.championExtraStyle==="Two-Weapon Fighting"));
                                     const hasTWF=hasTWFSwords||hasTWFFighter;
                                     // Without TWF, offhand gets no mod; with TWF, it gets full mod (already in totalDmgBonus)
                                     const twfModCorrection=isOffhand&&!hasTWF?-mod:0;
@@ -38159,7 +38159,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 (char.battleMasterManeuvers||[]).forEach(m=>{if(RXN_MANEUVERS.includes(m)) rxnFeatures.push("Maneuver: "+m);});
               }
               // Interception (Fighting Style, TCE) — reduce an ally's damage
-              if(char.classFightingStyle==="Interception"||char.fiStyle==="Interception"||char.championExtraStyle==="Interception"){
+              if((char.classFightingStyle==="Interception"||char.classFightingStyleMc==="Interception")||char.fiStyle==="Interception"||char.championExtraStyle==="Interception"){
                 rxnFeatures.push("Interception");
               }
               // Psi Warrior — Protective Field (reaction)
