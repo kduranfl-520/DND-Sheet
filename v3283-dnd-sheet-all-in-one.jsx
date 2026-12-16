@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3282";
+const SHEET_VERSION = "v3283";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7382,7 +7382,7 @@ function App({onHome}) {
     );
   };
   // ===== WARLOCK — Pact Magic slots, Invocations, Pact Boon, Mystic Arcanum, Eldritch Master (shared by Features + Rounds) =====
-  const warLvl = char.charClass==="Warlock" ? (char.multiClassLevel>0?char.classLevel:char.level||1) : 0;
+  const warLvl = isCls(char,"Warlock") ? clsLevelOf(char,"Warlock") : 0;
   const warInvMax = warLvl>=2 ? WAR_INV_KNOWN[Math.min(20,warLvl)-1] : 0;
   const warInvUsedMap = (char.warInvUsed&&typeof char.warInvUsed==="object")?char.warInvUsed:{};
   const warChosenInv = (Array.isArray(char.warInv)?char.warInv:[]).slice(0,warInvMax).filter(Boolean);
@@ -7485,7 +7485,7 @@ function App({onHome}) {
         {i.use&&(
           <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:8,flexWrap:"wrap",marginTop:6}}>
             <span style={{fontSize:11,color:used?"var(--muted)":"var(--accent)",fontWeight:700}}>{used?"Used — "+(i.use==="sr"?"short or long rest":"long rest"):"Ready — 1 use per "+(i.use==="sr"?"short or long rest":"long rest")}{WAR_INV_SLOT.includes(nm)?" (spends a slot)":""}</span>
-            {WAR_INV_SLOT.includes(nm)&&(()=>{const sl0=(slots||[]).reduce((m,v,k)=>v>0?k:m,-1);const tot=sl0>=0?(slots[sl0]||0):0;const left=sl0>=0?Math.max(0,tot-((Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[])[sl0]||0)):0;return <span style={{fontSize:10,fontWeight:800,padding:"2px 7px",borderRadius:5,background:left>0?"rgba(34,197,94,0.1)":"rgba(239,68,68,0.1)",border:"1px solid "+(left>0?"rgba(34,197,94,0.3)":"rgba(239,68,68,0.3)"),color:left>0?"var(--green)":"var(--red)"}}>{sl0>=0?"Slots: "+left+"/"+tot+" (lvl "+(sl0+1)+")":"No slots"}</span>;})()}
+            {WAR_INV_SLOT.includes(nm)&&(()=>{const _pk=(char.multiClassLevel>0&&isCls(char,"Warlock"))?(SPELL_SLOTS_WARLOCK[clsLevelOf(char,"Warlock")]||[]):(slots||[]);const sl0=_pk.reduce((m,v,k)=>v>0?k:m,-1);const tot=sl0>=0?(slots[sl0]||0):0;const left=sl0>=0?Math.max(0,tot-((Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[])[sl0]||0)):0;return <span style={{fontSize:10,fontWeight:800,padding:"2px 7px",borderRadius:5,background:left>0?"rgba(34,197,94,0.1)":"rgba(239,68,68,0.1)",border:"1px solid "+(left>0?"rgba(34,197,94,0.3)":"rgba(239,68,68,0.3)"),color:left>0?"var(--green)":"var(--red)"}}>{sl0>=0?"Slots: "+left+"/"+tot+" (lvl "+(sl0+1)+")":"No slots"}</span>;})()}
             {(()=>{
               const needSlot=WAR_INV_SLOT.includes(nm);
               const sl=(slots||[]).reduce((m,v,k)=>v>0?k:m,-1);
@@ -8038,10 +8038,10 @@ function App({onHome}) {
    const clericMartialDomains=["Tempest Domain (Cleric)","War Domain (Cleric)","Twilight Domain (Cleric)"];
    const clericDomainHeavyArmor=isCls(char,"Cleric")&&clericHeavyArmorDomains.includes(char.divineDomain);
    const clericDomainMartial=isCls(char,"Cleric")&&clericMartialDomains.includes(char.divineDomain);
-   const armorProfs = [...(char.armorProficiencies||[]),...(CLASSES[cls]?.armorProf||[]),...valorBonusArmor,...valorShields,...(clericDomainHeavyArmor?["heavy"]:[]),...((char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")?["Medium","Shields"]:[]),...((char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&clsLevelOf(char,"Cleric")>=2)?["Light"]:[])].map(x=>x.toLowerCase());
+   const armorProfs = [...(char.armorProficiencies||[]),...(CLASSES[cls]?.armorProf||[]),...valorBonusArmor,...valorShields,...(clericDomainHeavyArmor?["heavy"]:[]),...((isCls(char,"Warlock")&&char.warPatron==="The Hexblade (Warlock)")?["Medium","Shields"]:[]),...((char.charClass==="Wizard"&&char.wizTradition==="Bladesinging (Wizard)"&&clsLevelOf(char,"Cleric")>=2)?["Light"]:[])].map(x=>x.toLowerCase());
    const hasSpellcasting = !!(CLASSES[cls]?.spellcastingAbility||(char.spellsKnown||[]).length);
    const valorBonusMartial=isCls(char,"Bard")&&char.bardCollege==="College of Valor (Bard)"&&clsLevelOf(char,"Bard")>=3;
-   const hasMartialProf = valorBonusMartial||clericDomainMartial||(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)")||(CLASSES[cls]?.weaponProf||[]).some(w=>w.toLowerCase().includes("martial"));
+   const hasMartialProf = valorBonusMartial||clericDomainMartial||(isCls(char,"Warlock")&&char.warPatron==="The Hexblade (Warlock)")||(CLASSES[cls]?.weaponProf||[]).some(w=>w.toLowerCase().includes("martial"));
    const scoreOk = (ab, minVal) => (eff[ab]||10) >= minVal;
    if(p.includes("spellcasting")&&p.includes("pact magic")) return hasSpellcasting;
    if(p.includes("spellcasting")) return hasSpellcasting;
@@ -8092,7 +8092,7 @@ function App({onHome}) {
  const mercySkills = (isCls(char,"Monk")&&char.monasticTradition==="Way of Mercy (Monk)")?["Insight","Medicine"]:[];
  const drunkenSkills = (isCls(char,"Monk")&&char.monasticTradition==="Way of the Drunken Master (Monk)")?["Performance"]:[];
  // Otherworldly Glamour (Ranger: Fey Wanderer, 3rd) — proficiency in Deception, Performance, or Persuasion (chosen on the feature card)
- const warInvSkills = (char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Beguiling Influence"))?["Deception","Persuasion"]:[];
+ const warInvSkills = (isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Beguiling Influence"))?["Deception","Persuasion"]:[];
  const feyGlamourSkills = (isCls(char,"Ranger")&&char.rangerArchetype==="Fey Wanderer (Ranger)"&&clsLevelOf(char,"Ranger")>=3&&["Deception","Performance","Persuasion"].includes(char.feyGlamourSkill))?[char.feyGlamourSkill]:[];
  const rogueLvlC = isCls(char,"Rogue") ? clsLevelOf(char,"Rogue") : 0;
  const rogueSubSkills = (rogueLvlC>=3&&char.rogueArchetype==="Scout (Rogue)") ? ["Nature","Survival"] : [];
@@ -8186,12 +8186,12 @@ function App({onHome}) {
    return String(sd.dmgType||"").toLowerCase().includes(dt)?Math.max(0,abilityMod(eff.CHA||10)):0;
  };
  const radiantSoulBonus = (sd) => {
-   if(!(char.charClass==="Warlock"&&char.warPatron==="The Celestial (Warlock)"&&(char.level||1)>=6)) return 0;
+   if(!(isCls(char,"Warlock")&&char.warPatron==="The Celestial (Warlock)"&&clsLevelOf(char,"Warlock")>=6)) return 0;
    if(!sd||!sd.dmg||sd.atkType==="heal") return 0;
    const t=String(sd.dmgType||"").toLowerCase();
    return (t.includes("fire")||t.includes("radiant"))?Math.max(0,abilityMod(eff.CHA||10)):0;
  };
- const warLifedrinker = (item,mx) => { if(!(item&&typeof item==="object"&&item.pact&&char.charClass==="Warlock"&&(char.level||1)>=12&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Lifedrinker"))) return mx; const v=Math.max(1,abilityMod(eff.CHA||10)); return {rolls:[...mx.rolls,v],total:mx.total+v,types:[...mx.types,"necrotic"],labels:[...mx.labels,"Lifedrinker"]}; };
+ const warLifedrinker = (item,mx) => { if(!(item&&typeof item==="object"&&item.pact&&isCls(char,"Warlock")&&clsLevelOf(char,"Warlock")>=12&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Lifedrinker"))) return mx; const v=Math.max(1,abilityMod(eff.CHA||10)); return {rolls:[...mx.rolls,v],total:mx.total+v,types:[...mx.types,"necrotic"],labels:[...mx.labels,"Lifedrinker"]}; };
  const spSaveRow = (sd,key) => {
    if(!sd||!(sd.atkType==="save"||sd.saveAlso)||!sd.saveAbl||spellDC==null) return null;
    const sk="spSave_"+key; const res=char.saveResults?.[sk];
@@ -8215,7 +8215,7 @@ function App({onHome}) {
      </div>
    );
  };
- const warRepelNote = (sd) => { if(!(sd&&sd.ebBlast&&char.charClass==="Warlock")) return null; const inv=Array.isArray(char.warInv)?char.warInv:[]; const nt=(t)=><span style={{display:"block",marginTop:4,color:"var(--green)",fontWeight:600}}>{t}</span>; return (inv.includes("Repelling Blast")||inv.includes("Grasp of Hadar")||inv.includes("Lance of Lethargy"))?<>{inv.includes("Repelling Blast")&&nt("Repelling Blast: when you hit a creature with eldritch blast, you can push it up to 10 feet away from you in a straight line.")}{inv.includes("Grasp of Hadar")&&nt("Grasp of Hadar: once on each of your turns when you hit a creature with eldritch blast, you can move that creature in a straight line 10 feet closer to you.")}{inv.includes("Lance of Lethargy")&&nt("Lance of Lethargy: once on each of your turns when you hit a creature with eldritch blast, you can reduce that creature's speed by 10 feet until the end of your next turn.")}</>:null; };
+ const warRepelNote = (sd) => { if(!(sd&&sd.ebBlast&&isCls(char,"Warlock"))) return null; const inv=Array.isArray(char.warInv)?char.warInv:[]; const nt=(t)=><span style={{display:"block",marginTop:4,color:"var(--green)",fontWeight:600}}>{t}</span>; return (inv.includes("Repelling Blast")||inv.includes("Grasp of Hadar")||inv.includes("Lance of Lethargy"))?<>{inv.includes("Repelling Blast")&&nt("Repelling Blast: when you hit a creature with eldritch blast, you can push it up to 10 feet away from you in a straight line.")}{inv.includes("Grasp of Hadar")&&nt("Grasp of Hadar: once on each of your turns when you hit a creature with eldritch blast, you can move that creature in a straight line 10 feet closer to you.")}{inv.includes("Lance of Lethargy")&&nt("Lance of Lethargy: once on each of your turns when you hit a creature with eldritch blast, you can reduce that creature's speed by 10 feet until the end of your next turn.")}</>:null; };
  const wizImprovedAbj = (sd) => {
    const wl=char.multiClassLevel>0?char.classLevel:char.level||1;
    if(!(char.charClass==="Wizard"&&char.wizTradition==="School of Abjuration (Wizard)"&&wl>=10&&sd&&sd.school==="Abjuration"&&/ability check/i.test(sd.desc||""))) return null;
@@ -8225,9 +8225,9 @@ function App({onHome}) {
      <button style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.4)",background:"rgba(var(--accent-rgb),0.12)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}} onClick={e=>{e.stopPropagation();rollCheck("Spell check (Improved Abjuration)",bn);}}>🎲 Check {bn>=0?"+":""}{bn}</button>
    </span>;
  };
- const warSpearOn = (sd) => !!(sd&&sd.ebBlast&&char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Eldritch Spear"));
+ const warSpearOn = (sd) => !!(sd&&sd.ebBlast&&isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Eldritch Spear"));
  const warSpearNote = (sd) => warSpearOn(sd) ? <span style={{color:"var(--green)",fontWeight:700,marginLeft:6}}>→ 300 ft <span style={{fontSize:10,opacity:.8}}>(Eldritch Spear)</span></span> : null;
- const ebAgDisplay = (sd) => (sd&&sd.ebBlast&&char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Agonizing Blast")) ? ((char.level||1)>=17?4:(char.level||1)>=11?3:(char.level||1)>=5?2:1)*abilityMod(eff.CHA||10) : 0;
+ const ebAgDisplay = (sd) => (sd&&sd.ebBlast&&isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Agonizing Blast")) ? (clsLevelOf(char,"Warlock")>=17?4:clsLevelOf(char,"Warlock")>=11?3:clsLevelOf(char,"Warlock")>=5?2:1)*abilityMod(eff.CHA||10) : 0;
  const cantripDisplayBonus = (sd) => (sd&&sd.cantripMod ? (spellMod||0) : potentCantripBonus(sd)) + elementalAffinityBonus(sd) + radiantSoulBonus(sd) + ebAgDisplay(sd);
  // Disciple of Life (Cleric: Life domain) — 1st-level-or-higher healing spells restore +2+slot level extra HP
  const discipleOfLifeBonus = (sd, slotLvl) => (isCls(char,"Cleric") && char.divineDomain==="Life Domain (Cleric)" && sd && sd.atkType==="heal" && slotLvl>=1) ? (2+slotLvl) : 0;
@@ -8275,7 +8275,7 @@ function App({onHome}) {
   const shadowDV=(isCls(char,"Sorcerer")&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
   const hasEAFeatDV=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Eldritch Adept");
   const devilsSightDV=((isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Devil's Sight"))||(hasEAFeatDV&&char.eaInvocation==="Devil's Sight"))?120:0;
-  const ghostTaken=char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Ghostly Gaze");
+  const ghostTaken=isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Ghostly Gaze");
   const ghostlyDV=(ghostTaken&&char.warInvUsed&&char.warInvUsed["Ghostly Gaze"])?30:0;
   const transStoneDV=(char.charClass==="Wizard"&&char.wizTradition==="School of Transmutation (Wizard)"&&eonLvl>=6&&char.wizStone==="Darkvision"&&!char.wizStoneGone)?60:0;
   const mindDV=(char.charClass==="Wizard"&&char.wizTradition==="Order of Scribes (Wizard)"&&eonLvl>=6&&char.wizMindOn)?60:0;
@@ -8373,7 +8373,7 @@ function App({onHome}) {
    const clsLvlNow = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    ABERRANT_SPELLS.forEach(({lvl,spell,spellLvl})=>{ if(clsLvlNow>=lvl){ if(!base[spellLvl]) base[spellLvl]=[]; if(!base[spellLvl].includes(spell)) base[spellLvl].push(spell); } });
  }
- if (char.charClass === "Warlock" && (WAR_PATRON_SPELLS[char.warPatron]||char.warPatron==="The Genie (Warlock)")) {
+ if (isCls(char,"Warlock") && (WAR_PATRON_SPELLS[char.warPatron]||char.warPatron==="The Genie (Warlock)")) {
    const wl = char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level;
    (char.warPatron==="The Genie (Warlock)"?warGenieSpells(char.warGenieKind):WAR_PATRON_SPELLS[char.warPatron]).forEach(([sl,names])=>{ if(wl>=WAR_SLOT_MINLVL[sl]){ if(!base[sl]) base[sl]=[]; names.forEach(sp=>{ if(!base[sl].includes(sp)) base[sl].push(sp); }); } });
  }
@@ -8455,7 +8455,9 @@ function App({onHome}) {
   })();
  const maxSlot   = Math.min(9, Math.ceil((char.multiClassLevel > 0 && char.classLevel > 1 ? char.classLevel : char.level)/2));
  const isEldritchKnightCaster = (isCls(char,"Fighter") && char.martialArchetype==="Eldritch Knight (Fighter)" && clsLevelOf(char,"Fighter")>=3) || (isCls(char,"Rogue") && char.rogueArchetype==="Arcane Trickster (Rogue)" && clsLevelOf(char,"Fighter")>=3);
- const slotsBase = CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (mcSlotsFor(char)||[]) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
+ // Warlock multiclass: Pact Magic slots are added to the other class's slots (usable for either; short rest restores only the pact ones)
+ const pactSlotsMC = (isCls(char,"Warlock")&&char.multiClassLevel>0) ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,"Warlock")]||[]) : [];
+ const slotsBase = pactSlotsMC.length ? Array.from({length:Math.max(5,(mcSlotsFor(char)||[]).length)},(_,i)=>((mcSlotsFor(char)||[])[i]||0)+(pactSlotsMC[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)) : CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (mcSlotsFor(char)||[]) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
  const slots = (isCls(char,"Sorcerer")&&Array.isArray(char.sorcCreatedSlots)&&char.sorcCreatedSlots.some(x=>x>0)) ? Array.from({length:9},(_,i)=>(slotsBase[i]||0)+(char.sorcCreatedSlots[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)||i<slotsBase.length) : slotsBase;
  const totalLvl  = char.level||1;
  const alwaysKnownSpells = (()=>{
@@ -8483,19 +8485,19 @@ function App({onHome}) {
  // Grave Domain Circle of Mortality — always know Spare the Dying, doesn't count against cantrips known; cast as a bonus action with 30 ft range for this cleric
  if(isCls(char,"Cleric")&&char.divineDomain==="Grave Domain (Cleric)"&&!result.find(r=>r.spell==="Spare the Dying")) result.push({spell:"Spare the Dying",source:"DOMAIN"});
  // Celestial patron Bonus Cantrips — Light and Sacred Flame, count as warlock cantrips but not against cantrips known
- if(char.charClass==="Warlock"&&char.warPatron==="The Fathomless (Warlock)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10){ if(!result.find(r=>r.spell==="Evard's Black Tentacles")) result.push({spell:"Evard's Black Tentacles",source:"Class"}); }
- if(char.charClass==="Warlock"&&char.warPatron==="The Undying (Warlock)"){ if(!result.find(r=>r.spell==="Spare the Dying")) result.push({spell:"Spare the Dying",source:"Class"}); }
- if(char.charClass==="Warlock"&&char.warPatron==="The Celestial (Warlock)"){ ["Light","Sacred Flame"].forEach(sp=>{ if(!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"Class"}); }); }
+ if(isCls(char,"Warlock")&&char.warPatron==="The Fathomless (Warlock)"&&clsLevelOf(char,"Warlock")>=10){ if(!result.find(r=>r.spell==="Evard's Black Tentacles")) result.push({spell:"Evard's Black Tentacles",source:"Class"}); }
+ if(isCls(char,"Warlock")&&char.warPatron==="The Undying (Warlock)"){ if(!result.find(r=>r.spell==="Spare the Dying")) result.push({spell:"Spare the Dying",source:"Class"}); }
+ if(isCls(char,"Warlock")&&char.warPatron==="The Celestial (Warlock)"){ ["Light","Sacred Flame"].forEach(sp=>{ if(!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"Class"}); }); }
  // Warlock Pact of the Tome — three cantrips from any class list, at will while the Book of Shadows is on you (not against cantrips known)
- if(char.charClass==="Warlock"&&warBoon==="Pact of the Tome"&&!char.warBookLost){
+ if(isCls(char,"Warlock")&&warBoon==="Pact of the Tome"&&!char.warBookLost){
    (Array.isArray(char.warTome)?char.warTome:[]).slice(0,3).forEach(sp=>{ if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"Class"}); });
  }
  // Book of Ancient Secrets — the two chosen ritual spells are always known (ritual only, while the Book of Shadows is on you)
- if(char.charClass==="Warlock"&&warBoon==="Pact of the Tome"&&!char.warBookLost&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Book of Ancient Secrets")){
+ if(isCls(char,"Warlock")&&warBoon==="Pact of the Tome"&&!char.warBookLost&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Book of Ancient Secrets")){
    (Array.isArray(char.warRituals)?char.warRituals:[]).slice(0,2).forEach(sp=>{ if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"Class"}); });
  }
  // Warlock invocations that let you cast a spell once using a warlock spell slot — always known, not counted against spells known
- if(char.charClass==="Warlock"){
+ if(isCls(char,"Warlock")){
    const slotInv={"Thief of Five Fates":"Bane","Mire the Mind":"Slow","Sign of Ill Omen":"Bestow Curse","Bewitching Whispers":"Compulsion","Dreadful Word":"Confusion","Sculptor of Flesh":"Polymorph","Minions of Chaos":"Conjure Elemental"};
    (Array.isArray(char.warInv)?char.warInv:[]).forEach(n=>{ const sp=slotInv[n]; if(sp&&!result.find(r=>r.spell===sp)) result.push({spell:sp,source:"Class"}); });
  }
@@ -8765,10 +8767,10 @@ function App({onHome}) {
  React.useEffect(()=>{charRef.current=char;},[char]);
  // Investment of the Chain Master — keep the familiar's Companion card in step (speed + notes)
  const icmInv=WAR_INV.find(x=>x.n==="Investment of the Chain Master");
- const icmOn=char.charClass==="Warlock"&&!!icmInv&&warHas("Investment of the Chain Master")&&warInvOk(icmInv);
+ const icmOn=isCls(char,"Warlock")&&!!icmInv&&warHas("Investment of the Chain Master")&&warInvOk(icmInv);
  const icmMode=char.warIcmSpeed==="swim"?"swim":"fly";
  const icmDC=8+pb+abilityMod(eff.CHA||10);
- const icmHasFam=char.charClass==="Warlock"&&(char.companions||[]).some(c=>c.id===WAR_FAM_ID);
+ const icmHasFam=isCls(char,"Warlock")&&(char.companions||[]).some(c=>c.id===WAR_FAM_ID);
  React.useEffect(()=>{
   if(!icmHasFam) return;
   const c=(charRef.current.companions||[]).find(x=>x.id===WAR_FAM_ID); if(!c) return;
@@ -8842,10 +8844,10 @@ function App({onHome}) {
  const scribeArcAdv = char.charClass==="Wizard" && char.wizTradition==="Order of Scribes (Wizard)" && (char.multiClassLevel>0?char.classLevel:char.level||1)>=14 && label==="Arcana";
  const impostorAdv = isCls(char,"Rogue") && clsLevelOf(char,"Rogue")>=13 && char.rogueArchetype==="Assassin (Rogue)" && !!char.rogueImpostorOn && label==="Deception";
  const visageAdv = isCls(char,"Monk") && char.monasticTradition==="Way of the Astral Self (Monk)" && char.monkAstralVisageActive && (label==="Insight"||label==="Intimidation");
- const fliesOn = char.charClass==="Warlock" && !!char.warFliesOn && (Array.isArray(char.warInv)?char.warInv:[]).includes("Cloak of Flies");
+ const fliesOn = isCls(char,"Warlock") && !!char.warFliesOn && (Array.isArray(char.warInv)?char.warInv:[]).includes("Cloak of Flies");
  const fliesAdv = fliesOn && label==="Intimidation";
  const fliesDis = fliesOn && !fliesAdv && (["Deception","Performance","Persuasion"].includes(label) || /^(CHA|Charisma)( check)?$/i.test(label) || /^CHA check/i.test(label));
- const eldMindAdv = char.charClass==="Warlock" && !!char.concentrating && warHas("Eldritch Mind") && label==="Constitution Check";
+ const eldMindAdv = isCls(char,"Warlock") && !!char.concentrating && warHas("Eldritch Mind") && label==="Constitution Check";
  const isAdv = (bladesongAdv || scribeArcAdv || eldMindAdv || fliesAdv || char.advantage || rageAdv || actorAdv || cloudRuneAdv || frostRuneAdv || stoneRuneAdv || stormRuneAdv || giantsMightAdv || visageAdv || supremeSneakAdv || impostorAdv || steadyEyeAdv || forceAdv) && !char.disadvantage && !armorStealthDis && !fliesDis;
  const isDis = (char.disadvantage && !char.advantage && !rageAdv) || armorStealthDis || (fliesDis && !(char.advantage||actorAdv||cloudRuneAdv||impostorAdv));
  const r1 = Math.floor(Math.random()*sides)+1;
@@ -9492,7 +9494,7 @@ function App({onHome}) {
                       }}>
                       {ABILITY_NAMES[k]}
                       {k==="CHA"&&isCls(char,"Paladin")&&char.sacredOath==="Oath of Glory (Paladin)"&&char.paladinLivingLegendActive&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🌟 ADV</span>}
-                      {k==="CON"&&char.charClass==="Warlock"&&!!char.concentrating&&warHas("Eldritch Mind")&&<span title="Eldritch Mind: advantage while concentrating" style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🧠 ADV</span>}
+                      {k==="CON"&&isCls(char,"Warlock")&&!!char.concentrating&&warHas("Eldritch Mind")&&<span title="Eldritch Mind: advantage while concentrating" style={{fontSize:10,color:"var(--accent)",marginLeft:3}}>🧠 ADV</span>}
                     </div>
 
                     {/* Body: pill on left, skills on right */}
@@ -9832,7 +9834,7 @@ function App({onHome}) {
 
 
                   const extraCells=[];
-                  const genieFlyOn = char.charClass==="Warlock"&&char.warPatron==="The Genie (Warlock)"&&warLvl>=6&&!!char.warGenieFlyOn;
+                  const genieFlyOn = isCls(char,"Warlock")&&char.warPatron==="The Genie (Warlock)"&&warLvl>=6&&!!char.warGenieFlyOn;
                   const flyValue = eagleFlyActive?displaySpeed:dragonWingsOn?displaySpeed:revOpts.includes("Flight")?displaySpeed:windSoulOn?(char.sorcWindActive?30:60):otherWingsOn?30:avengingAngelOn?60:stormbornOn?(char.speed||30):dragonFlyOn?20:genieFlyOn?30:0;
                   const flyColor = eagleFlyActive?"var(--green)":dragonWingsOn?"#ef4444":revOpts.includes("Flight")?"#a855f7":windSoulOn?"#06b6d4":otherWingsOn?"#eab308":avengingAngelOn?"var(--gold, #eab308)":stormbornOn?"var(--accent)":dragonFlyOn?"#38bdf8":genieFlyOn?"#06b6d4":"var(--muted)";
                   const flyDetails=[];
@@ -9848,8 +9850,8 @@ function App({onHome}) {
                   if(genieFlyOn) flyDetails.push({text:"Elemental Gift",color:"#06b6d4"});
                   extraCells.push({key:"fly",label:"FLY",value:flyValue,color:flyColor,valColor:flyValue>0?flyColor:"var(--muted)",details:flyDetails});
 
-                  const giftDepthsOn = char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Gift of the Depths");
-                  const gotSeaOn = char.charClass==="Warlock"&&char.warPatron==="The Fathomless (Warlock)"&&warLvl>=1;
+                  const giftDepthsOn = isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Gift of the Depths");
+                  const gotSeaOn = isCls(char,"Warlock")&&char.warPatron==="The Fathomless (Warlock)"&&warLvl>=1;
                   const swimValue = Math.max(revOpts.includes("Swimming")?displaySpeed*2:swimBeastOn?beastSpd:stormSwimOn?30:0, giftDepthsOn?displaySpeed:0, gotSeaOn?40:0);
                   const swimColor = (swimBeastOn||stormSwimOn||giftDepthsOn||gotSeaOn||revOpts.includes("Swimming"))?"#60a5fa":"var(--muted)";
                   const swimDetails=[];
@@ -10293,7 +10295,7 @@ function App({onHome}) {
  const sorcPsychicDef = isCls(char,"Sorcerer")&&char.sorcOrigin==="Aberrant Mind (Sorcerer)"&&sorcLvl>=6&&!(char.resistances||[]).find(x=>String(x).toLowerCase()==="psychic");
  const sorcHeartStorm = (isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=6&&sorcLvl<18)?["Lightning","Thunder"].filter(d=>!(char.resistances||[]).find(x=>String(x).toLowerCase()===d.toLowerCase())):[];
  const sorcWindSoul = (isCls(char,"Sorcerer")&&char.sorcOrigin==="Storm Sorcery (Sorcerer)"&&sorcLvl>=18)?["Lightning","Thunder"].filter(d=>!(char.immunities||[]).find(x=>String(x).toLowerCase()===d.toLowerCase())):[];
- const warResistEntries = (char.charClass==="Warlock"&&warLvl>=6) ? [
+ const warResistEntries = (isCls(char,"Warlock")&&warLvl>=6) ? [
    ...((char.warPatron==="The Celestial (Warlock)")?[{type:"Resistance",damage:"Radiant",racial:false,auto:true,label:"Radiant Soul"}]:[]),
    ...((char.warPatron==="The Fathomless (Warlock)")?[{type:"Resistance",damage:"Cold",racial:false,auto:true,label:"Oceanic Soul"}]:[]),
    ...((char.warPatron==="The Genie (Warlock)"&&GENIE_KINDS[char.warGenieKind])?[{type:"Resistance",damage:GENIE_KINDS[char.warGenieKind].dmg.replace(/^./,c=>c.toUpperCase()),racial:false,auto:true,label:"Elemental Gift"}]:[]),
@@ -10529,7 +10531,7 @@ function App({onHome}) {
  if(char.charClass==="Wizard"&&!char.wizArcRecoveryUsed&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=1&&(Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[]).slice(0,5).some((u,i)=>(u||0)>0&&(slots[i]||0)>0)){ setF("wizArcRecSel",[0,0,0,0,0]); setArcRecOpen(true); }
  setF("runeKnightInvokeUsed", {}); setF("frostRuneBuffActive", false); setF("hillRuneBuffActive", false);
  setF("relentlessRageDC", 10); setF("sorcRestoUsed", false); if(char.charClass==="Wizard"&&char.wizTradition==="War Magic (Wizard)"&&(char.wizSurges==null?1:char.wizSurges)<=0) setF("wizSurges",1); setF("wizSignatureUsed", [false,false]); setF("wizThirdEye", ""); setF("wizThirdEyeUsed", false); setF("wizExpertPend", 0); setF("wizIllSelfUsed", false); setF("wizShapeUsed", false); setF("sorcFavoredUsed", false); setF("sorcWindUsed", false);
- if(char.charClass==="Warlock"){ setF("warInvUsed", Object.fromEntries(Object.entries(char.warInvUsed||{}).filter(([k])=>{const iv=WAR_INV.find(x=>x.n===k);return !(iv&&iv.use==="sr");}))); setF("spellSlotsUsed", Array(9).fill(0)); setF("warFeyUsed",false); setF("warMistyUsed",false); setF("warDelirUsed",false); setF("warLuckUsed",false); setF("warEntropicUsed",false); setF("warHexUsed",false); setF("warHexCurseOn",false); setF("warTombOn",false); setF("warTentOn",false); setF("warPlungeUsed",false); setF("warGenieFlyOn",false); setF("warIndestUsed",false); setF("warInvUsed", Object.fromEntries(Object.entries(char.warInvUsed||{}).filter(([k])=>{const wi=WAR_INV.find(x=>x.n===k);return !(wi&&wi.use==="sr");}))); }
+ if(isCls(char,"Warlock")){ setF("warInvUsed", Object.fromEntries(Object.entries(char.warInvUsed||{}).filter(([k])=>{const iv=WAR_INV.find(x=>x.n===k);return !(iv&&iv.use==="sr");}))); setF("spellSlotsUsed", (char.multiClassLevel>0 ? Array.from({length:9},(_,k)=>Math.max(0,(((Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[])[k])||0)-((SPELL_SLOTS_WARLOCK[clsLevelOf(char,"Warlock")]||[])[k]||0))) : Array(9).fill(0))); setF("warFeyUsed",false); setF("warMistyUsed",false); setF("warDelirUsed",false); setF("warLuckUsed",false); setF("warEntropicUsed",false); setF("warHexUsed",false); setF("warHexCurseOn",false); setF("warTombOn",false); setF("warTentOn",false); setF("warPlungeUsed",false); setF("warGenieFlyOn",false); setF("warIndestUsed",false); setF("warInvUsed", Object.fromEntries(Object.entries(char.warInvUsed||{}).filter(([k])=>{const wi=WAR_INV.find(x=>x.n===k);return !(wi&&wi.use==="sr");}))); }
  setF("paladinVowActive", false); setF("rangerNemesisUsed", false); setF("rangerSlayersPreyOn", false); setF("rangerDetectPortalUsed", false); setF("rangerEtherealStepUsed", false);
  setF("monkKiUsed", 0); setF("monkWholenessOfBodyUsed", false); setF("monkTranquilityUsed", false); setF("monkTranquilityActive", false); setF("monkShadowStepUsed", false); setF("monkTouchOfDeathUsed", false); setF("monkHourOfReapingUsed", false); setF("monkDrunkardsLuckUsed", false); setF("monkEmptyBodyInvisUsed", false);
                     }}>
@@ -11640,7 +11642,7 @@ function App({onHome}) {
  const sorcOriginEntry = isSorcOrigin&&char.sorcOrigin ? libEntries.find(e=>e.title===char.sorcOrigin) : null;
  const isWizTradition = feat==="Arcane Tradition" && char.charClass==="Wizard";
  const wizTraditionEntry = isWizTradition&&char.wizTradition ? libEntries.find(e=>e.title===char.wizTradition) : null;
- const isWarPatron = feat==="Otherworldly Patron" && char.charClass==="Warlock";
+ const isWarPatron = feat==="Otherworldly Patron" && isCls(char,"Warlock");
  const warPatronEntry = isWarPatron&&char.warPatron ? libEntries.find(e=>e.title===char.warPatron) : null;
  const isMartialArchetype = feat==="Martial Archetype" && isCls(char,"Fighter");
  const archetypeEntry = isMartialArchetype&&char.martialArchetype ? libEntries.find(e=>e.title===char.martialArchetype) : null;
@@ -13193,7 +13195,7 @@ function App({onHome}) {
                                   {/* ===== ROGUE FEATURES ===== */}
                                   {/* Roguish Archetype — subclass picker (the archetype's own card is the sibling block at the end of the per-feat loop) */}
                                   {/* ===== WARLOCK FEATURES ===== */}
-                                  {feat==="Otherworldly Patron"&&char.charClass==="Warlock"&&(()=>{
+                                  {feat==="Otherworldly Patron"&&isCls(char,"Warlock")&&(()=>{
                                     const pats=libEntries.filter(e=>e.category==="Subclass"&&/\(Warlock\)\s*$/.test(e.title)).map(e=>e.title).sort();
                                     return (
                                       <div style={{marginTop:8}}>
@@ -13205,16 +13207,16 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {feat==="Pact Magic"&&char.charClass==="Warlock"&&(
+                                  {feat==="Pact Magic"&&isCls(char,"Warlock")&&(
                                     <div style={{marginTop:4}}>
                                       {warNote("An arcane focus works as your spellcasting focus.")}
                                       {warPactPips()}
                                     </div>
                                   )}
-                                  {feat==="Eldritch Invocations"&&char.charClass==="Warlock"&&warInvPick()}
-                                  {feat==="Pact Boon"&&char.charClass==="Warlock"&&warBoonPick()}
-                                  {feat==="Mystic Arcanum"&&char.charClass==="Warlock"&&warArcanumPick()}
-                                  {feat==="Eldritch Master"&&char.charClass==="Warlock"&&warMasterCard()}
+                                  {feat==="Eldritch Invocations"&&isCls(char,"Warlock")&&warInvPick()}
+                                  {feat==="Pact Boon"&&isCls(char,"Warlock")&&warBoonPick()}
+                                  {feat==="Mystic Arcanum"&&isCls(char,"Warlock")&&warArcanumPick()}
+                                  {feat==="Eldritch Master"&&isCls(char,"Warlock")&&warMasterCard()}
                                   {/* ===== WIZARD FEATURES ===== */}
                                   {feat==="Arcane Tradition"&&char.charClass==="Wizard"&&(()=>{
                                     const traditions=libEntries.filter(e=>e.category==="Subclass"&&/\(Wizard\)\s*$/.test(e.title)).map(e=>e.title).sort();
@@ -14071,7 +14073,7 @@ function App({onHome}) {
                                     </div>
                                   )}
                                   {/* Bardic Versatility (TCE) — bulleted options + small TCE tag */}
-                                  {feat==="Eldritch Versatility"&&char.charClass==="Warlock"&&(
+                                  {feat==="Eldritch Versatility"&&isCls(char,"Warlock")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,position:"relative"}}>
                                       <div style={{display:"flex",flexDirection:"column",gap:4,paddingLeft:10}}>
                                         <div style={{display:"flex",gap:6,fontSize:11,color:"var(--muted)"}}><span>•</span><span>Swap one cantrip you learned from Pact Magic for a different warlock cantrip.</span></div>
@@ -27148,7 +27150,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                           }
                                           const isEAInvocation=v.feat==="Eldritch Adept"&&i===0;
                                           if(isEAInvocation){
-                                            const isWarlock=char.charClass==="Warlock";
+                                            const isWarlock=isCls(char,"Warlock");
                                             const hasEB=[...(alwaysKnownSpells.map(s=>s.spell)||[])||(char.spellsKnown||[])].some(s=>s==="Eldritch Blast")||isWarlock;
                                             const lvl=char.level||1;
                                             const ALL_INVOCATIONS=[
@@ -30176,7 +30178,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  const hasOffhandWeaponG=(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&i.hand==="LH"&&i.name!==name);
  const duelingBonus=(hasDuelingStyle&&!((wEntry?.tags||"").toLowerCase().includes("ranged"))&&!hasOffhandWeaponG)?2:0;
  const wpInfoKey="wpInfo_"+name;
- const wpInfoLines=(()=>{const lbl2=wAbil==="DEX/STR"?(abilityMod(eff.STR||10)>=abilityMod(eff.DEX||10)?"STR":"DEX"):wAbil;const lines=[dmgDice+(dmgType?" · "+dmgType:"")+" ("+lbl2+" "+(dmgBonus>=0?"+":"")+dmgBonus+")"];if(rageBonus>0) lines.push("🔥 Rage +"+rageBonus);if(chargerBonus>0) lines.push("⚡ Charger +"+chargerBonus);if(duelingBonus>0) lines.push("⚔️ Dueling +"+duelingBonus);if(thrownWeaponBonus>0) lines.push("🪃 Thrown Weapon Fighting +"+thrownWeaponBonus);if(blessedWeaponBonus2>0) lines.push("🔨 Blessing of the Forge +1");if(magicB>0) lines.push("✨ Magic weapon +"+magicB);if(sporeEligible) lines.push("🍄 Symbiotic Entity +1d6 necrotic");if(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn) lines.push("Hexblade's Curse +"+pb);return lines.join(" | ");})();
+ const wpInfoLines=(()=>{const lbl2=wAbil==="DEX/STR"?(abilityMod(eff.STR||10)>=abilityMod(eff.DEX||10)?"STR":"DEX"):wAbil;const lines=[dmgDice+(dmgType?" · "+dmgType:"")+" ("+lbl2+" "+(dmgBonus>=0?"+":"")+dmgBonus+")"];if(rageBonus>0) lines.push("🔥 Rage +"+rageBonus);if(chargerBonus>0) lines.push("⚡ Charger +"+chargerBonus);if(duelingBonus>0) lines.push("⚔️ Dueling +"+duelingBonus);if(thrownWeaponBonus>0) lines.push("🪃 Thrown Weapon Fighting +"+thrownWeaponBonus);if(blessedWeaponBonus2>0) lines.push("🔨 Blessing of the Forge +1");if(magicB>0) lines.push("✨ Magic weapon +"+magicB);if(sporeEligible) lines.push("🍄 Symbiotic Entity +1d6 necrotic");if(isCls(char,"Warlock")&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn) lines.push("Hexblade's Curse +"+pb);return lines.join(" | ");})();
  return (
                                 <>
                                   {diceSides ? (
@@ -30210,7 +30212,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                         const sporeTotal = sporeRolls.reduce((a,b)=>a+b,0);
                                         const mxG=warLifedrinker(item,magicExtraRoll(name,c.magicExtraOn,finalHit,isCrit,dmgType));
                                         const hitTotal=finalHit+atkBonus;
-                                        const hexCurseB=(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)"&&c.warHexCurseOn)?pb:0;
+                                        const hexCurseB=(isCls(char,"Warlock")&&char.warPatron==="The Hexblade (Warlock)"&&c.warHexCurseOn)?pb:0;
                                         const totalDmgBonus=dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+blessedWeaponBonus2+magicB+sporeTotal+hexCurseB+bsVicB;
                                         const dmgTotal=dmgRolls.reduce((a,b)=>a+b,0)+totalDmgBonus;
                                         setSkillRoll({
@@ -32822,7 +32824,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   ].filter(s=>{const sd=SPELL_DATA[s];return sd&&sd.dur&&sd.dur.toLowerCase().includes("concentration");}).sort().filter((s,i,a)=>a.indexOf(s)===i);
                   const conSave=svBonus("CON");
                   const hasWarCaster=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="War Caster");
-                  const hasEldMind=char.charClass==="Warlock"&&warHas("Eldritch Mind");
+                  const hasEldMind=isCls(char,"Warlock")&&warHas("Eldritch Mind");
                   const hasConcAdv=hasWarCaster||hasEldMind;
                   const hasResilientCON=resilientAbilities.has("CON")&&!(cls?.savingThrows?.includes("CON"));
                   const btnTitle=["CON Save · DC 10",hasWarCaster?"War Caster: roll with advantage":null,hasEldMind?"Eldritch Mind: roll with advantage":null,hasResilientCON?"Resilient: CON save proficiency":null].filter(Boolean).join(" · ");
@@ -33033,7 +33035,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   });
                 }
                 // Warlock — follow-up bonus actions that appear once the triggering action is spent
-                if(key==="bonusActionUsed"&&char.charClass==="Warlock"){
+                if(key==="bonusActionUsed"&&isCls(char,"Warlock")){
                   if(char.warPatron==="The Fathomless (Warlock)"&&char.warTentOn&&!storedItems.some(i=>i.name.replace(/^⚡\s*/,"").startsWith("Tentacle — Move"))) autoInjectBA.push("⚡ Tentacle — Move & Attack");
                   if(char.warPatron==="The Genie (Warlock)"&&char.warBottleIn&&!storedItems.some(i=>i.name.replace(/^⚡\s*/,"").startsWith("Bottled Respite — Exit"))) autoInjectBA.push("⚡ Bottled Respite — Exit Vessel");
                 }
@@ -33041,7 +33043,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 if(key==="reactionUsed"){
                   const alreadyInRxn=name=>storedItems.some(i=>i.name.startsWith(name));
                   // Warlock — Guardian Coil appears while the tentacle is out
-                  if(char.charClass==="Warlock"&&char.warPatron==="The Fathomless (Warlock)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=6&&char.warTentOn&&!alreadyInRxn("Guardian Coil")) autoInjectRxn.push("Guardian Coil");
+                  if(isCls(char,"Warlock")&&char.warPatron==="The Fathomless (Warlock)"&&clsLevelOf(char,"Warlock")>=6&&char.warTentOn&&!alreadyInRxn("Guardian Coil")) autoInjectRxn.push("Guardian Coil");
                   if(isCls(char,"Barbarian")){
                     const rlvl=clsLevelOf(char,"Barbarian");
                     const rpb=Math.ceil(1+(char.__tl||char.level||1)/4);
@@ -36789,7 +36791,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     const hasTWF=hasTWFSwords||hasTWFFighter;
                                     // Without TWF, offhand gets no mod; with TWF, it gets full mod (already in totalDmgBonus)
                                     const twfModCorrection=isOffhand&&!hasTWF?-mod:0;
-                                    const hexCurseBR=(char.charClass==="Warlock"&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn)?pb:0;
+                                    const hexCurseBR=(isCls(char,"Warlock")&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn)?pb:0;
                                     const totalDmgBonus=mod+diceFlatBonus+rageBonus+chargerBonusR+duelingBonus+thrownWeaponBonusR+twfModCorrection+blessedWeaponBonus+magicBR+hexCurseBR+bsVicR;
                                     const dispBonus=totalDmgBonus!==0?(totalDmgBonus>0?" +"+totalDmgBonus:" "+totalDmgBonus):"";
                                     const isStrWeapon=!isFinesse||(strMod>=dexMod);
@@ -37200,7 +37202,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Divination (Wizard)"&&(char.multiClassLevel>0?char.classLevel:char.level||1)>=10) actFeatures.push("The Third Eye");
               if(char.charClass==="Wizard"&&char.wizTradition==="School of Enchantment (Wizard)") actFeatures.push("Hypnotic Gaze");
               // Warlock — patron actions
-              if(char.charClass==="Warlock"){
+              if(isCls(char,"Warlock")){
                 const wlA=char.multiClassLevel>0?char.classLevel:char.level||1;
                 const wp=char.warPatron;
                 if(wp==="The Archfey (Warlock)"){ actFeatures.push("Fey Presence"); if(wlA>=14) actFeatures.push("Dark Delirium"); }
@@ -37687,7 +37689,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               if(isCls(char,"Monk")&&char.monasticTradition==="Way of the Shadow (Monk)"&&clsLevelOf(char,"Monk")>=6) baFeatures.push("Shadow Step");
               if(isCls(char,"Druid")&&char.druidCircle==="Circle of Dreams (Druid)"&&clsLevelOf(char,"Druid")>=10) baFeatures.push("Hidden Paths — Teleport Self");
               // Warlock — patron bonus actions
-              if(char.charClass==="Warlock"){
+              if(isCls(char,"Warlock")){
                 const wlB=char.multiClassLevel>0?char.classLevel:char.level||1;
                 const wp=char.warPatron;
                 if(wp==="The Hexblade (Warlock)") baFeatures.push("Hexblade's Curse");
@@ -38126,7 +38128,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               if(isCls(char,"Monk")&&char.monasticTradition==="Way of the Shadow (Monk)"&&clsLevelOf(char,"Monk")>=17) rxnFeatures.push("Opportunist");
               if(isCls(char,"Paladin")&&char.sacredOath==="Oath of Vengeance (Paladin)"&&clsLevelOf(char,"Paladin")>=7) rxnFeatures.push("Relentless Avenger");
               // Warlock — patron reactions
-              if(char.charClass==="Warlock"){
+              if(isCls(char,"Warlock")){
                 const wlR=char.multiClassLevel>0?char.classLevel:char.level||1;
                 const wp=char.warPatron;
                 if(wp==="The Archfey (Warlock)"){ if(wlR>=6) rxnFeatures.push("Misty Escape"); if(wlR>=10) rxnFeatures.push("Beguiling Defenses"); }
@@ -38516,7 +38518,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  const shadowDVR=(isCls(char,"Sorcerer")&&char.sorcOrigin==="Shadow Magic (Sorcerer)")?120:0;
  const darkvisionRangeR=Math.max(racialDVR,eyesOfNightDVR,stoneRuneDVR,umbralSightDVR,shadowDVR);
 
-const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (Warlock)"&&warLvl>=6&&!!char.warGenieFlyOn;
+const genieFlyOnR = isCls(char,"Warlock")&&char.warPatron==="The Genie (Warlock)"&&warLvl>=6&&!!char.warGenieFlyOn;
  const flyValueR = eagleFlyRaging?totalSpeed:dragonWingsOnR?totalSpeed:revOptsR.includes("Flight")?totalSpeed:windSoulOnR?(char.sorcWindActive?30:60):otherWingsOnR?30:avengingAngelOnR?60:stormbornOnR?(char.speed||30):dragonFlyOnR?20:genieFlyOnR?30:0;
  const flyColorR = eagleFlyRaging?"var(--green)":dragonWingsOnR?"#ef4444":revOptsR.includes("Flight")?"#a855f7":windSoulOnR?"#06b6d4":otherWingsOnR?"#eab308":avengingAngelOnR?"var(--gold, #eab308)":stormbornOnR?"var(--accent)":dragonFlyOnR?"#38bdf8":genieFlyOnR?"#06b6d4":"var(--muted)";
  const flyCaptionR = eagleFlyRaging?"Falls at turn end":dragonWingsOnR?"Dragon Wings":revOptsR.includes("Flight")?"Revelation in Flesh":windSoulOnR?"Wind Soul":otherWingsOnR?"Otherworldly Wings":avengingAngelOnR?"Avenging Angel":stormbornOnR?"Not underground/indoors":dragonFlyOnR?"Dragon form, hover included":genieFlyOnR?"Elemental Gift":null;
@@ -38532,8 +38534,8 @@ const genieFlyOnR = char.charClass==="Warlock"&&char.warPatron==="The Genie (War
  if(dragonFlyOnR) flyDetailsR.push({text:"Twinkling Constellations",color:"#38bdf8"});
  if(genieFlyOnR) flyDetailsR.push({text:"Elemental Gift",color:"#06b6d4"});
 
-  const giftDepthsOnR = char.charClass==="Warlock"&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Gift of the Depths");
- const gotSeaOnR = char.charClass==="Warlock"&&char.warPatron==="The Fathomless (Warlock)"&&warLvl>=1;
+  const giftDepthsOnR = isCls(char,"Warlock")&&(Array.isArray(char.warInv)?char.warInv:[]).includes("Gift of the Depths");
+ const gotSeaOnR = isCls(char,"Warlock")&&char.warPatron==="The Fathomless (Warlock)"&&warLvl>=1;
  const swimValueR = Math.max(revOptsR.includes("Swimming")?totalSpeed*2:swimBeastOnR?beastSpdR:stormSwimOnR?30:0, giftDepthsOnR?totalSpeed:0, gotSeaOnR?40:0);
  const swimColorR = (swimBeastOnR||stormSwimOnR||giftDepthsOnR||gotSeaOnR||revOptsR.includes("Swimming"))?"#60a5fa":"var(--muted)";
  const swimDetailsR=[];
