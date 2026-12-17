@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3300";
+const SHEET_VERSION = "v3301";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6385,7 +6385,7 @@ function App({onHome}) {
  // Text size + shrink-to-fit. A+/A- multiplies every font size inside the tab content (header and tab bar excluded),
  // then any single-line text that would still be cut off (ellipsis / hidden overflow) is shrunk until it fits.
  React.useEffect(()=>{
-   const MIN=5; let raf=0;
+   const MIN=5, TINY=9; let raf=0;
    const run=()=>{
      raf=0;
      const region=document.querySelector(".tab-body"); if(!region) return;
@@ -6393,7 +6393,7 @@ function App({onHome}) {
      try{
      const els=Array.from(region.querySelectorAll("*")).filter(e=>!(e instanceof SVGElement)&&e.tagName!=="STYLE"&&e.tagName!=="SCRIPT");
      // A. restore anything this pass changed before (unless React has since rewritten the size)
-     for(const e of els){ const d=e.dataset; if(d.fsSet!==undefined){ if(e.style.fontSize===d.fsSet) e.style.fontSize=d.fsOrig||""; delete d.fsSet; delete d.fsOrig; } }
+     for(const e of els){ const d=e.dataset; if(d.fsTiny!==undefined) delete d.fsTiny; if(d.fsSet!==undefined){ if(e.style.fontSize===d.fsSet) e.style.fontSize=d.fsOrig||""; delete d.fsSet; delete d.fsOrig; } }
      // B. read natural sizes (and clipping style) in one batch
      const info=els.map(e=>{const cs=getComputedStyle(e);return {sz:parseFloat(cs.fontSize)||0,clip:cs.overflowX==="hidden"||cs.overflowX==="clip",nw:cs.whiteSpace==="nowrap"||cs.textOverflow==="ellipsis"};});
      // C. write scaled sizes
@@ -6419,6 +6419,7 @@ function App({onHome}) {
          const ns=Math.max(MIN,Math.floor(fsz*avail/w*2)/2);
          if(e.dataset.fsSet===undefined) e.dataset.fsOrig=e.style.fontSize;
          e.style.fontSize=ns+"px"; e.dataset.fsSet=e.style.fontSize;
+         if(ns<TINY) e.dataset.fsTiny="1";
          return;
        }
        if(!(info[i].clip&&(info[i].nw||e.children.length===0))) return;
@@ -6428,6 +6429,7 @@ function App({onHome}) {
        const apply=r=>[e,...kids].forEach((n,j)=>{ if(!base[j]) return; if(n.dataset.fsSet===undefined) n.dataset.fsOrig=n.style.fontSize; n.style.fontSize=(base[j]*r).toFixed(2)+"px"; n.dataset.fsSet=n.style.fontSize; });
        let r=1;
        while(e.scrollWidth>e.clientWidth+0.5 && base[0]*r>MIN){ r-=0.04; apply(r); }
+       if(base[0]*r<TINY) e.dataset.fsTiny="1";
      });
      } finally { document.documentElement.classList.remove("fs-measuring"); }
    };
@@ -6438,6 +6440,34 @@ function App({onHome}) {
    sched();
    return ()=>{ mo.disconnect(); window.removeEventListener("resize",sched); if(raf) cancelAnimationFrame(raf); };
  },[fontScale]);
+ // Shrunk-too-small text: anything shrink-to-fit took below 9px shows its full text in a small note on hover (mouse), press-and-hold (touch) or focus (fields).
+ React.useEffect(()=>{
+   let tip=null,timer=0,hold=0,cur=null,sx=0,sy=0;
+   const hide=()=>{ if(timer){clearTimeout(timer);timer=0;} if(tip){tip.remove();tip=null;} cur=null; };
+   const find=t=>(t&&t.closest)?t.closest("[data-fs-tiny]"):null;
+   const show=(el,ms)=>{
+     if(!el||cur===el) return; hide();
+     const txt=(el.tagName==="SELECT"?((el.options[el.selectedIndex]||{}).text||""):el.tagName==="INPUT"?(el.value||el.placeholder||""):(el.textContent||"")).trim(); if(!txt) return;
+     cur=el; const r=el.getBoundingClientRect();
+     tip=document.createElement("div"); tip.textContent=txt;
+     tip.style.cssText="position:fixed;z-index:99999;max-width:280px;padding:6px 9px;border-radius:8px;font-size:13px;line-height:1.35;font-weight:600;background:var(--card);color:var(--text);border:1px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;";
+     tip.style.fontFamily=getComputedStyle(el).fontFamily;
+     document.body.appendChild(tip);
+     const w=tip.offsetWidth,h=tip.offsetHeight;
+     tip.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8)+"px";
+     let y=r.top-h-6; if(y<8) y=r.bottom+6; tip.style.top=y+"px";
+     if(ms) timer=setTimeout(hide,ms);
+   };
+   const over=ev=>{ if(ev.pointerType==="touch") return; const el=find(ev.target); if(el) show(el,0); else if(cur) hide(); };
+   const down=ev=>{ if(ev.pointerType!=="touch") return; const el=find(ev.target); if(hold) clearTimeout(hold); if(!el){ hide(); return; } sx=ev.clientX; sy=ev.clientY; hold=setTimeout(()=>{hold=0;show(el,3500);},400); };
+   const up=()=>{ if(hold){clearTimeout(hold);hold=0;} };
+   const move=ev=>{ if(hold&&(Math.abs(ev.clientX-sx)>8||Math.abs(ev.clientY-sy)>8)) up(); };
+   const foc=ev=>{ const el=find(ev.target); if(el&&/^(INPUT|SELECT)$/.test(el.tagName)) show(el,3500); };
+   document.addEventListener("pointerover",over,true); document.addEventListener("pointerdown",down,true);
+   document.addEventListener("pointerup",up,true); document.addEventListener("pointercancel",up,true); document.addEventListener("pointermove",move,true);
+   document.addEventListener("focusin",foc,true); window.addEventListener("scroll",hide,true);
+   return ()=>{ hide(); up(); document.removeEventListener("pointerover",over,true); document.removeEventListener("pointerdown",down,true); document.removeEventListener("pointerup",up,true); document.removeEventListener("pointercancel",up,true); document.removeEventListener("pointermove",move,true); document.removeEventListener("focusin",foc,true); window.removeEventListener("scroll",hide,true); };
+ },[]);
  // Tap-to-show tooltips: native title= text never appears on iPad, so tapping any plain (non-button, non-clickable) element that has a title shows it in a small note.
  React.useEffect(()=>{
    let tip=null,timer=0;
