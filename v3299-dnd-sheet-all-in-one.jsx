@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3298";
+const SHEET_VERSION = "v3299";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32199,13 +32199,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               <Card key={sess.id||i} style={{marginBottom:12,padding:0,overflow:"hidden"}}>
                 {/* Session header */}
                 <div onClick={()=>upd("collapsed",!sess.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",cursor:"pointer",background:"var(--surface)",borderBottom:sess.collapsed?"none":"1px solid var(--divider)",userSelect:"none"}}>
-                  <span style={{fontSize:12,fontWeight:900,color:"var(--accent)",flexShrink:0,opacity:.7}}>{"#"+(i+1)}</span>
+                  <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,flexShrink:0}}>
+                    <span style={{fontSize:12,fontWeight:900,color:"var(--accent)",opacity:.7}}>{"#"+(i+1)}</span>
+                    <button onClick={e=>{e.stopPropagation();if(window.confirm("Delete: "+(sess.title||"Session "+(i+1))+"?"))setCharSaving(p=>{const s=[...(p.sessions||[])];s.splice(i,1);return{...p,sessions:s};});}} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:15,padding:"2px 6px",lineHeight:1,flexShrink:0}}>X</button>
+                  </div>
                   <div style={{flex:1,display:"flex",flexDirection:"column",gap:2,overflow:"hidden"}} onClick={e=>e.stopPropagation()}>
                     <input value={sess.title||""} onChange={e=>upd("title",e.target.value)} placeholder={"Session "+(i+1)+" -- tap to name"} style={{background:"transparent",border:"none",outline:"none",fontSize:14,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
                     <input value={sess.date||""} onChange={e=>upd("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:12,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
                   </div>
                   <span style={{fontSize:12,color:"var(--muted)",flexShrink:0}}>{sess.collapsed?"+":"-"}</span>
-                  <button onClick={e=>{e.stopPropagation();if(window.confirm("Delete: "+(sess.title||"Session "+(i+1))+"?"))setCharSaving(p=>{const s=[...(p.sessions||[])];s.splice(i,1);return{...p,sessions:s};});}} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:15,padding:"0 4px",lineHeight:1,flexShrink:0}}>X</button>
                 </div>
                 {!sess.collapsed&&(
                 <div style={{padding:"12px 14px",display:"flex",flexDirection:"column",gap:12}}>
