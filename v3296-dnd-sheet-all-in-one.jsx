@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3295";
+const SHEET_VERSION = "v3296";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5531,7 +5531,8 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
     if(subW==="School of Illusion (Wizard)"&&lvlN>=2&&!char.wizImprovedCantrip&&knownNow.has("Minor Illusion")) sec.imi={title:"Improved Minor Illusion cantrip",slots:1,fields:["wizImprovedCantrip"],opts:(wizSp.cantrips||[]).filter(x=>!knownNow.has(x)).slice().sort().map(x=>({v:x,l:x})),note:"You already know Minor Illusion, so you learn a different wizard cantrip instead."};
   }
   Object.keys(sec).forEach(k=>{ items.push({k:"pk_"+k,t:"Choose "+(sec[k].slots>1?sec[k].slots+" "+(({inv:"Eldritch Invocations",exp:"Expertise skills",meta:"Metamagic options",man:"Maneuvers",aaShot:"Arcane Shots",wbook:"spellbook spells",sig:"Signature Spells",artinf:"Artificer Infusions",mtal:"Psionic Talents",mdisc:"Psionic Disciplines",mbonus:"Bonus Disciplines"})[k]||sec[k].title):sec[k].title),tab:"features",sec:k}); });
-  items.push({k:"ft",t:"Review the new "+cls+" features",tab:"features"});
+  if(((nc&&nc.features&&nc.features[newClsLvl])||[]).length>0) items.push({k:"ft",t:"Review the new "+cls+" features",tab:"features"});
+  else items.push({k:"ft0",t:"No new "+cls+" features at "+cls+" level "+newClsLvl,none:true});
   const btn = (on)=>({fontSize:12,fontWeight:700,padding:"6px 12px",borderRadius:8,border:"1px solid "+(on?"var(--accent)":"var(--border)"),background:on?"rgba(var(--accent-rgb),0.15)":"var(--input)",color:on?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"});
   const apply = (after)=>{ if(hpGain==null) return;
     const todos=[]; const tag=" ("+cls+" "+newClsLvl+")";
@@ -5594,12 +5595,13 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
           <div style={{display:"flex",flexDirection:"column",gap:6}}>
             {items.map(it=>(
               <React.Fragment key={it.k}>
+              {it.none?<div style={{fontSize:12,color:"var(--muted)",fontStyle:"italic",paddingLeft:24}}>{it.t}</div>:
               <div style={{display:"flex",alignItems:"center",gap:8}}>
                 <input type="checkbox" checked={!!done[it.k]} onChange={e=>setDone(d=>({...d,[it.k]:e.target.checked}))}/>
                 <span style={{flex:1,fontSize:12,color:done[it.k]?"var(--muted)":"var(--text)",textDecoration:done[it.k]?"line-through":"none"}}>{it.t}</span>
                 {it.k==="sub"&&subCanPick&&subOpts.length>0&&<select className="ri-sel" value={subPick} onChange={e=>{setSubPick(e.target.value);setDone(d=>({...d,sub:!!e.target.value}));}} style={{maxWidth:170,fontSize:12,borderColor:"rgba(var(--accent-rgb),0.4)",color:subPick?"var(--accent)":"var(--subtle)"}}><option value="">-- Choose --</option>{subOpts.map(o=><option key={o} value={o}>{o.replace(/ \([A-Za-z]+\)$/,"")}</option>)}</select>}
                 <button style={{...btn(false),padding:"3px 10px",fontSize:11}} onClick={()=>{ if(it.k!=="ft"){ setMini(true); onGoTab&&onGoTab(it.tab); return; } if(hpGain==null){ setNeedHp(true); return; } apply({tab:it.tab}); }}>Go →</button>
-              </div>
+              </div>}
               {it.sec&&sec[it.sec]&&(
                 <div style={{marginLeft:24,display:"flex",flexDirection:"column",gap:6,padding:"6px 8px",border:"1px solid var(--border)",borderRadius:8,background:"var(--input)"}}>
                   {Array.from({length:sec[it.sec].slots}).map((_,i)=>{
