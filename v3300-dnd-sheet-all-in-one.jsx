@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3299";
+const SHEET_VERSION = "v3300";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32453,6 +32453,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         {(char.treasureItems||[]).map((item,ti)=>{
                           const updTI=(field,val)=>setCharSaving(p=>{const arr=[...(p.treasureItems||[])];arr[ti]={...arr[ti],[field]:val};return{...p,treasureItems:arr};});
                           const isKeep=item.keep!==false;
+                          // Older items kept everything in the name, e.g. "(1) Peridot Gem - Worth 10GP each" — show it split into its three parts
+                          const _old=(item.qty===undefined&&item.worth===undefined)?String(item.name||"").match(/^\s*\(?(\d+)\)?\s*x?\s+(.*?)(?:\s*[-–—]\s*(?:worth\s*)?(.*))?$/i):null;
+                          const tQty=_old?_old[1]:(item.qty??""), tName=_old?(_old[2]||""):(item.name||""), tWorth=_old?(_old[3]||""):(item.worth||"");
+                          const updParts=(f,v)=>setCharSaving(p=>{const arr=[...(p.treasureItems||[])];arr[ti]={...arr[ti],qty:tQty,name:tName,worth:tWorth,[f]:v};return{...p,treasureItems:arr};});
                           return(
                           <div key={item.id||ti} style={{display:"flex",alignItems:"center",gap:6}}>
                             <button
@@ -32463,15 +32467,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 color:isKeep?"#34d399":"#f59e0b",
                                 minWidth:42,textAlign:"center"}}
                             >{isKeep?"KEEP":"SELL"}</button>
-                            <input
-                              value={item.name||""}
-                              onChange={e=>updTI("name",e.target.value)}
-                              placeholder="Item name, qty, notes..."
-                              className="gi"
-                              style={{flex:1,padding:"4px 8px",fontSize:13,
-                                textDecoration:isKeep?"none":"line-through",
-                                opacity:isKeep?1:0.55}}
-                            />
+                            <input value={tQty} onChange={e=>updParts("qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric"
+                              style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
+                            <input value={tName} onChange={e=>updParts("name",e.target.value)} placeholder="Item name" className="gi"
+                              style={{flex:1,minWidth:0,padding:"4px 8px",fontSize:13}}/>
+                            <input value={tWorth} onChange={e=>updParts("worth",e.target.value)} placeholder="Worth" className="gi"
+                              style={{width:92,flexShrink:0,padding:"4px 6px",fontSize:13}}/>
                             <button onClick={()=>setCharSaving(p=>({...p,treasureItems:(p.treasureItems||[]).filter((_,j)=>j!==ti)}))}
                               style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 2px",lineHeight:1,flexShrink:0}}>X</button>
                           </div>
