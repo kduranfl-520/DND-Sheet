@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3293";
+const SHEET_VERSION = "v3294";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -11273,6 +11273,7 @@ function App({onHome}) {
                                 ? <span className="ft-cls-stat-tag">Spell Ability: {cls.spellcastingAbility}</span>
                                 : <span style={{fontSize:11,fontWeight:600,color:"var(--muted)",background:"var(--input)",border:"1px solid var(--border)",borderRadius:5,padding:"2px 8px",whiteSpace:"nowrap"}}>No Spellcasting</span>}
                             </div>
+                            {char.charClass==="Druid"&&<div style={{display:"flex",gap:6,fontSize:11,marginTop:6,paddingLeft:10}}><span style={{color:"var(--accent)"}}>•</span><span><b style={{color:"var(--accent)"}}>Druidic</b><span style={{color:"var(--muted)"}}> — You know the secret language of druids. You can speak it and leave hidden messages in it. Anyone who knows Druidic spots such a message automatically. Others notice it with a DC 15 Wisdom (Perception) check, but can't read it without magic.</span></span></div>}
                             {libCls?.notes&&<NoteTags notes={libCls.notes} traits={[]} exclude={["Hit Die","Primary","Saves","Multiclass Prereq","Multiclass Gains","Spellcasting","No Spellcasting","Armor","Weapons","Weapon","Tools","Key Features"]}/>}
                             <div className="ft-feature-list">
                               {/* Proficiencies section */}
