@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3301";
+const SHEET_VERSION = "v3302";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -29571,7 +29571,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         {CURRENCY.map(cur=>(
                           <div key={cur} className="cur-cell">
                             <input className="cur-in" type="text" inputMode="numeric"
- value={curBuf[cur]!==undefined&&curBuf[cur]!==""?curBuf[cur]:(char.currency[cur]||0)}
+ value={curBuf[cur]!==undefined&&curBuf[cur]!==""?curBuf[cur]:(Number(char.currency[cur])||0).toLocaleString("en-US")}
  onChange={e=>{
  const v=e.target.value.replace(/[^0-9]/g,"");
  setCurBuf(b=>({...b,[cur]:v}));
@@ -32431,7 +32431,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             {CURRENCY.map(cur=>(
                               <div key={cur} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
                                 <input type="text" inputMode="numeric" className="cur-in"
-                                  value={char.partyCurrency[cur]||0}
+                                  value={(Number(char.partyCurrency[cur])||0).toLocaleString("en-US")}
                                   onChange={e=>setPC(cur,e.target.value.replace(/[^0-9]/g,""))}
                                   onFocus={e=>e.target.select()}
                                   style={{width:"100%",textAlign:"center"}}/>
