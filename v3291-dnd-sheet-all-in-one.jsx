@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3290";
+const SHEET_VERSION = "v3291";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -37557,8 +37557,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               }
               // Way of the Long Death — Hour of Reaping and Touch of the Long Death (actions)
               if(isCls(char,"Monk")&&char.monasticTradition==="Way of the Long Death (Monk)"){
-                if((char.multiClassLevel>0?char.classLevel:char.level||1)>=6) actFeatures.push("Hour of Reaping (frightening aura)");
-                if((char.multiClassLevel>0?char.classLevel:char.level||1)>=17) actFeatures.push("Touch of the Long Death (spend 1-10 ki, necrotic)");
+                if(clsLevelOf(char,"Monk")>=6) actFeatures.push("Hour of Reaping (frightening aura)");
+                if(clsLevelOf(char,"Monk")>=17) actFeatures.push("Touch of the Long Death (spend 1-10 ki, necrotic)");
               }
               // Dash is in Standard Actions section
               const weaponOpts=dedup([...weapons,...atkSpells,...weaponGear]).filter(matchesDmgFilter);
@@ -38001,7 +38001,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               // Way of the Kensei — Kensei's Shot (bonus action ranged attack) and Sharpen the Blade (spend 1-3 ki)
               if(isCls(char,"Monk")&&char.monasticTradition==="Way of the Kensei (Monk)"){
                 baFeatures.push("Kensei's Shot (bonus action ranged attack)");
-                if((char.multiClassLevel>0?char.classLevel:char.level||1)>=11) baFeatures.push("Sharpen the Blade (spend 1-3 ki)");
+                if(clsLevelOf(char,"Monk")>=11) baFeatures.push("Sharpen the Blade (spend 1-3 ki)");
               }
               // Way of the Sun Soul — Sun Shield ignite/extinguish (bonus action)
               if(isCls(char,"Monk")&&char.monasticTradition==="Way of the Sun Soul (Monk)"&&clsLevelOf(char,"Monk")>=17){
