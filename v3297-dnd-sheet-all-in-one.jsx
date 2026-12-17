@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3296";
+const SHEET_VERSION = "v3297";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5273,7 +5273,7 @@ const RGR_BM_ALLOWED=["Baboon","Badger","Bat","Blood Hawk","Boar","Cat","Crab","
 const FE_DISC_PICK=[["Breath of Winter",17,6],["Clench of the North Wind",6,3],["Eternal Mountain Defense",17,5],["Fangs of the Fire Snake",3,1],["Fist of Four Thunders",3,2],["Fist of Unbroken Air",3,2],["Flames of the Phoenix",11,4],["Gong of the Summit",6,3],["Mist Stance",11,4],["Ride the Wind",11,4],["River of Hungry Flame",17,5],["Rush of the Gale Spirits",6,2],["Shape the Flowing River",6,1],["Sweeping Cinder Strike",6,2],["Water Whip",6,2],["Wave of Rolling Earth",17,6]];
 const KENSEI_MELEE=["Battleaxe","Glaive","Greatsword","Halberd","Longsword","War Pick"];
 const KENSEI_RANGED=["Hand Crossbow","Heavy Crossbow","Longbow","Net","Shortbow"];
-const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSpells,slots,skillProfs,sorcMetaNames,spellCls,dualCasters}) => {
+const LevelUpChecklist = ({char,onApply,onGoTab,onPreview,libEntries,eff,featNames,availSpells,slots,skillProfs,sorcMetaNames,spellCls,dualCasters}) => {
   const n = char.lvlUpPending||0;
   const lvl = (char.level||1)-n+1;
   const mcValid = !!(char.multiClass && char.multiClass!==char.charClass && CLASSES[char.multiClass]);
@@ -5531,6 +5531,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
     if(subW==="School of Illusion (Wizard)"&&lvlN>=2&&!char.wizImprovedCantrip&&knownNow.has("Minor Illusion")) sec.imi={title:"Improved Minor Illusion cantrip",slots:1,fields:["wizImprovedCantrip"],opts:(wizSp.cantrips||[]).filter(x=>!knownNow.has(x)).slice().sort().map(x=>({v:x,l:x})),note:"You already know Minor Illusion, so you learn a different wizard cantrip instead."};
   }
   Object.keys(sec).forEach(k=>{ items.push({k:"pk_"+k,t:"Choose "+(sec[k].slots>1?sec[k].slots+" "+(({inv:"Eldritch Invocations",exp:"Expertise skills",meta:"Metamagic options",man:"Maneuvers",aaShot:"Arcane Shots",wbook:"spellbook spells",sig:"Signature Spells",artinf:"Artificer Infusions",mtal:"Psionic Talents",mdisc:"Psionic Disciplines",mbonus:"Bonus Disciplines"})[k]||sec[k].title):sec[k].title),tab:"features",sec:k}); });
+  if(((nc&&nc.features&&nc.features[newClsLvl])||[]).includes("Cantrip Versatility")) items.push({k:"cv",t:"Optional — Cantrip Versatility: you can swap one "+cls+" cantrip for another",tab:"spells"});
   if(((nc&&nc.features&&nc.features[newClsLvl])||[]).length>0) items.push({k:"ft",t:"Review the new "+cls+" features",tab:"features"});
   else items.push({k:"ft0",t:"No new "+cls+" features at "+cls+" level "+newClsLvl,none:true});
   const btn = (on)=>({fontSize:12,fontWeight:700,padding:"6px 12px",borderRadius:8,border:"1px solid "+(on?"var(--accent)":"var(--border)"),background:on?"rgba(var(--accent-rgb),0.15)":"var(--input)",color:on?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"});
@@ -5546,7 +5547,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
     Object.keys(sec).forEach(k=>{ const have=(pk[k]||[]).filter(Boolean).length; if(sec[k].slots>0&&have<sec[k].slots) todos.push({id:"pk"+k+cls+newClsLvl,kind:"other",label:"Choose "+sec[k].title.toLowerCase()+tag,tab:"features"}); });
     onApply(cls,newClsLvl,hpGain,after,(subCanPick&&subPick)?{field:subField,value:subPick}:null,(asiCanPick&&asiVal)?{key:asiKey,value:asiVal}:null,[...cPicks,...sPicks,...Object.keys(sec).filter(k=>sec[k].spell).flatMap(k=>pk[k]||[])].filter(Boolean),{...pk,_cls:cls,_fields:Object.fromEntries(Object.keys(sec).filter(k=>sec[k].fields).map(k=>[k,sec[k].fields]))},todos); };
   return (
-    mini ? <div style={{position:"fixed",left:0,right:0,bottom:"calc(16px + env(safe-area-inset-bottom))",zIndex:9999,display:"flex",justifyContent:"center",padding:"10px",pointerEvents:"none"}}><button style={{...btn(true),padding:"12px 22px",fontSize:15,background:"var(--accent)",color:"#fff",border:"2px solid #fff",borderRadius:24,boxShadow:"0 6px 20px rgba(0,0,0,.6)",pointerEvents:"auto"}} onClick={()=>setMini(false)}>🎉 Back to Level {lvl} checklist</button></div> :
+    mini ? <div style={{position:"fixed",left:0,right:0,bottom:"calc(16px + env(safe-area-inset-bottom))",zIndex:9999,display:"flex",justifyContent:"center",padding:"10px",pointerEvents:"none"}}><button style={{...btn(true),padding:"12px 22px",fontSize:15,background:"var(--accent)",color:"#fff",border:"2px solid #fff",borderRadius:24,boxShadow:"0 6px 20px rgba(0,0,0,.6)",pointerEvents:"auto"}} onClick={()=>{setMini(false);onPreview&&onPreview(null);}}>🎉 Back to Level {lvl} checklist</button></div> :
     <div className="levelup-modal-backdrop">
       <div className="levelup-modal" style={{width:"min(440px,94vw)",alignItems:"stretch",maxHeight:"90vh",overflowY:"auto"}}>
         <div className="levelup-modal-title" style={{textAlign:"center"}}>🎉 Level {lvl}!</div>
@@ -5600,7 +5601,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
                 <input type="checkbox" checked={!!done[it.k]} onChange={e=>setDone(d=>({...d,[it.k]:e.target.checked}))}/>
                 <span style={{flex:1,fontSize:12,color:done[it.k]?"var(--muted)":"var(--text)",textDecoration:done[it.k]?"line-through":"none"}}>{it.t}</span>
                 {it.k==="sub"&&subCanPick&&subOpts.length>0&&<select className="ri-sel" value={subPick} onChange={e=>{setSubPick(e.target.value);setDone(d=>({...d,sub:!!e.target.value}));}} style={{maxWidth:170,fontSize:12,borderColor:"rgba(var(--accent-rgb),0.4)",color:subPick?"var(--accent)":"var(--subtle)"}}><option value="">-- Choose --</option>{subOpts.map(o=><option key={o} value={o}>{o.replace(/ \([A-Za-z]+\)$/,"")}</option>)}</select>}
-                <button style={{...btn(false),padding:"3px 10px",fontSize:11}} onClick={()=>{ if(it.k!=="ft"){ setMini(true); onGoTab&&onGoTab(it.tab); return; } if(hpGain==null){ setNeedHp(true); return; } apply({tab:it.tab}); }}>Go →</button>
+                <button style={{...btn(false),padding:"3px 10px",fontSize:11}} onClick={()=>{ setMini(true); if(it.k==="ft"&&onPreview) onPreview({cls,lvl:newClsLvl}); onGoTab&&onGoTab(it.tab); }}>Go →</button>
               </div>}
               {it.sec&&sec[it.sec]&&(
                 <div style={{marginLeft:24,display:"flex",flexDirection:"column",gap:6,padding:"6px 8px",border:"1px solid var(--border)",borderRadius:8,background:"var(--input)"}}>
@@ -5661,7 +5662,7 @@ const LevelUpChecklist = ({char,onApply,onGoTab,libEntries,eff,featNames,availSp
               </React.Fragment>
             ))}
           </div>
-          <div style={{fontSize:10,color:(needHp&&hpGain==null)?"var(--red,#dc2626)":"var(--muted)",fontStyle:"italic",marginTop:6,fontWeight:(needHp&&hpGain==null)?700:400}}>{(needHp&&hpGain==null)?"Roll or choose your HP first — then Go applies your level and opens the tab.":"Go on \"Review features\" applies your HP and level, then opens that tab. Other Go buttons just minimize this box — tap the pill at the bottom to come back."}</div>
+          <div style={{fontSize:10,color:(needHp&&hpGain==null)?"var(--red,#dc2626)":"var(--muted)",fontStyle:"italic",marginTop:6,fontWeight:(needHp&&hpGain==null)?700:400}}>{(needHp&&hpGain==null)?"Roll or choose your HP first — then Go applies your level and opens the tab.":"Go buttons just minimize this box so you can look or make picks — tap the pill at the bottom to come back. Update applies your HP and level."}</div>
         </div>
         <div style={{display:"flex",gap:8,marginTop:4}}>
           <button style={{...btn(true),flex:1,padding:"10px",opacity:hpGain==null?0.5:1}} disabled={hpGain==null} onClick={()=>apply(null)}>Update</button>
@@ -6127,7 +6128,17 @@ const PdfViewer = ({src}) => {
 };
 
 function App({onHome}) {
- const [char, setChar] = useState(() => charLoad());
+ const [charRaw, setChar] = useState(() => charLoad());
+ // Level-up preview: while the level-up box is minimized to review features, show the class at its new level without applying anything
+ const [luPreview, setLuPreview] = useState(null);
+ const char = React.useMemo(()=>{
+   if(!luPreview||!(charRaw.lvlUpPending>0)||!CLASSES[luPreview.cls]) return charRaw;
+   const mc=!!(charRaw.multiClass&&charRaw.multiClass!==charRaw.charClass&&CLASSES[charRaw.multiClass]);
+   if(!mc) return luPreview.cls!==charRaw.charClass ? {...charRaw,multiClass:luPreview.cls,classLevel:(charRaw.level||1)-(charRaw.lvlUpPending||0),multiClassLevel:1} : charRaw;
+   if(luPreview.cls===charRaw.charClass) return {...charRaw,classLevel:luPreview.lvl};
+   if(luPreview.cls===charRaw.multiClass) return {...charRaw,multiClassLevel:luPreview.lvl};
+   return charRaw;
+ },[charRaw,luPreview]);
 
   // Auto-save on every change
  const setCharSaving = useCallback((updater) => {
@@ -6712,6 +6723,7 @@ function App({onHome}) {
   }, [levelUpPending]);
 
  const applyLevelStep = (chosenClass,newClsLvl,hpGain,after,sub,asi,addSpells,pk,todos) => {
+ setLuPreview(null);
  setCharSaving(p => {
  const u = {...p};
  const n = p.lvlUpPending||0;
@@ -9238,7 +9250,7 @@ function App({onHome}) {
         {levelUpMsg && (
           <div className="levelup-toast" onClick={()=>setLevelUpMsg("")}>{levelUpMsg}</div>
         )}
-        {(char.lvlUpPending>0) && <LevelUpChecklist spellCls={sCls} dualCasters={!!spCaps} onGoTab={setTab} key={clsLevelOf(char,"Sorcerer")-(char.lvlUpPending||0)} char={char} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
+        {(charRaw.lvlUpPending>0) && <LevelUpChecklist spellCls={sCls} dualCasters={!!spCaps} onGoTab={setTab} onPreview={setLuPreview} key={clsLevelOf(charRaw,"Sorcerer")-(charRaw.lvlUpPending||0)} char={charRaw} onApply={applyLevelStep} libEntries={libEntries} availSpells={availSpells} slots={slots} skillProfs={effSkillProfs} sorcMetaNames={SORC_META.map(m=>m.n)} eff={eff} featNames={libEntries.filter(e=>e.category==="Feat"&&featPrereqMet(e.title)).map(e=>e.title).sort()}/>}
         {arcRecOpen&&isCls(char,"Wizard")&&(()=>{
           const wl=clsLevelOf(char,"Wizard");
           const budget=Math.ceil(wl/2);
@@ -14067,16 +14079,6 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {/* Instinctive Pounce (TCE) — informational only, small TCE tag */}
-                                  {feat==="Instinctive Pounce"&&isCls(char,"Barbarian")&&(
-                                    <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative",minHeight:16}}>
-                                    </div>
-                                  )}
-                                  {/* Magical Inspiration (TCE) — informational only, small TCE tag */}
-                                  {feat==="Magical Inspiration"&&isCls(char,"Bard")&&(
-                                    <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative",minHeight:16}}>
-                                    </div>
-                                  )}
                                   {/* Bardic Versatility (TCE) — bulleted options + small TCE tag */}
                                   {feat==="Eldritch Versatility"&&isCls(char,"Warlock")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,position:"relative"}}>
@@ -14135,11 +14137,6 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {/* Cantrip Versatility (TCE) — informational only, small TCE tag */}
-                                  {feat==="Cantrip Versatility"&&isCls(char,"Cleric")&&(
-                                    <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative",minHeight:16}}>
-                                    </div>
-                                  )}
                                   {/* Wild Companion (TCE) — informational only, small TCE tag */}
                                   {feat==="Wild Companion"&&isCls(char,"Druid")&&(()=>{
                                     const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
@@ -14167,11 +14164,6 @@ function App({onHome}) {
                                       </div>
                                     );
                                   })()}
-                                  {/* Cantrip Versatility (Druid, TCE) — informational only, small TCE tag */}
-                                  {feat==="Cantrip Versatility"&&isCls(char,"Druid")&&(
-                                    <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative",minHeight:16}}>
-                                    </div>
-                                  )}
                                   {/* Martial Versatility (TCE) — informational only, small TCE tag */}
                                   {feat==="Martial Versatility"&&isCls(char,"Fighter")&&(
                                     <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative"}}>
@@ -14179,16 +14171,6 @@ function App({onHome}) {
                                         <div style={{display:"flex",gap:6,fontSize:11,color:"var(--muted)"}}><span>•</span><span>Replace one Fighting Style you know with another Fighting Style available to fighters.</span></div>
                                         <div style={{display:"flex",gap:6,fontSize:11,color:"var(--muted)"}}><span>•</span><span>If you know any maneuvers, you can replace one maneuver you know with a different maneuver.</span></div>
                                       </div>
-                                    </div>
-                                  )}
-                                  {/* Martial Versatility (TCE) — Paladin, informational only, small TCE tag */}
-                                  {feat==="Martial Versatility"&&isCls(char,"Paladin")&&(
-                                    <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative"}}>
-                                    </div>
-                                  )}
-                                  {/* Martial Versatility (TCE) — Ranger, informational only, small TCE tag */}
-                                  {feat==="Martial Versatility"&&isCls(char,"Ranger")&&(
-                                    <div className="ft-detail-wrap" style={{marginTop:6,display:"block",width:"100%",position:"relative"}}>
                                     </div>
                                   )}
                                   {/* Indomitable Might — STR check and Athletics rollers, using STR score as a floor */}
