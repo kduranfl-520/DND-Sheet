@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3291";
+const SHEET_VERSION = "v3292";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8178,7 +8178,8 @@ function App({onHome}) {
  const spellMod = activeSpellAbility ? abilityMod(eff[activeSpellAbility])+pb : null;
  const spellDC  = spellMod!=null ? 8+spellMod : null;
  // Dual casters: each spell uses the casting ability of the class whose list it is on (the better one if it is on both)
- const dualSpellInfo = spCaps ? [spCaps.a,spCaps.b].map(n=>({n,ab:CLASSES[n]?.spellcastingAbility,set:new Set(Object.values(CLASSES[n]?.spells||{}).filter(Array.isArray).flat())})) : null;
+ const _dsN = [char.charClass,(char.multiClassLevel>0?char.multiClass:"")].filter(n=>n&&CLASSES[n]?.spellcastingAbility&&CLASSES[n].spells);
+ const dualSpellInfo = (_dsN.length===2&&_dsN[0]!==_dsN[1]) ? _dsN.map(n=>({n,ab:CLASSES[n]?.spellcastingAbility,set:new Set(Object.values(CLASSES[n]?.spells||{}).filter(Array.isArray).flat())})) : null;
  const spModFor = (nm) => { if(!dualSpellInfo||nm==null) return spellMod; const hit=dualSpellInfo.filter(x=>x.ab&&x.set.has(nm)); if(!hit.length) return spellMod; return Math.max(...hit.map(x=>abilityMod(eff[x.ab])))+pb; };
  const spDCFor = (nm) => { const m=spModFor(nm); return m!=null?8+m:spellDC; };
  const spAbilFor = (nm) => { if(!dualSpellInfo||nm==null) return activeSpellAbility; const hit=dualSpellInfo.filter(x=>x.ab&&x.set.has(nm)); if(!hit.length) return activeSpellAbility; return hit.reduce((a,b)=>abilityMod(eff[b.ab])>abilityMod(eff[a.ab])?b:a).ab; };
@@ -10528,7 +10529,8 @@ function App({onHome}) {
                   <button className="rest-btn rest-short"
  onClick={()=>{
  if(!cls) return;
- const roll = Math.floor(Math.random()*cls.hitDie)+1;
+ const _hd = Math.max(cls.hitDie||8, (char.multiClassLevel>0&&CLASSES[char.multiClass]?CLASSES[char.multiClass].hitDie:0)||0);
+ const roll = Math.floor(Math.random()*_hd)+1;
  const conMod = abilityMod(eff.CON);
  setF("hp.current", Math.min(char.hp.max, (char.hp.current||0) + Math.max(1, roll + conMod)));
  setF("breathWeaponUsed", false); setF("actionUsed",false); setF("bonusActionUsed",false); setF("reactionUsed",false);
@@ -34936,7 +34938,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                         {isStdDodge&&(()=>{
                                           const dexSave=svBonus("DEX");
                                           const hasDwarvenFortitude=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dwarven Fortitude");
-                                          const hitDie=cls?.hitDie||8;
+                                          const hitDie=Math.max(cls?.hitDie||8,(char.multiClassLevel>0&&CLASSES[char.multiClass]?CLASSES[char.multiClass].hitDie:0)||0);
                                           const conMod=abilityMod(eff.CON);
                                           return(
                                             <div style={{marginTop:6,display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
