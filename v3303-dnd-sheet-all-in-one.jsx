@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3302";
+const SHEET_VERSION = "v3303";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32427,9 +32427,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         const setPC=(k,v)=>setCharSaving(p=>({...p,partyCurrency:{...p.partyCurrency,[k]:Number(v)||0}}));
                         return(
                         <div style={{display:"flex",flexDirection:"column",gap:8}}>
-                          <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:6}}>
-                            {CURRENCY.map(cur=>(
-                              <div key={cur} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
+                          <div style={{display:"grid",gridTemplateColumns:"repeat(5,minmax(0,1fr))",gap:0}}>
+                            {CURRENCY.map((cur,ci)=>(
+                              <div key={cur} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,padding:"0 5px",borderLeft:ci>0?"1px dotted var(--muted)":"none"}}>
                                 <input type="text" inputMode="numeric" className="cur-in"
                                   value={(Number(char.partyCurrency[cur])||0).toLocaleString("en-US")}
                                   onChange={e=>setPC(cur,e.target.value.replace(/[^0-9]/g,""))}
