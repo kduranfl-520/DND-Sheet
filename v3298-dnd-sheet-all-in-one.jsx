@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3297";
+const SHEET_VERSION = "v3298";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8687,6 +8687,11 @@ function App({onHome}) {
  }
  return result.sort((a,b)=>a.spell.localeCompare(b.spell));
  })();
+ // Badge for a spell that is always known from a feat, race, class or subclass — used in the main spell list so it matches the top list
+ const akBadge = (sp)=>{ const a=alwaysKnownSpells.find(x=>x.spell===sp); if(!a) return null; const src=a.source;
+   const ft=["MI","AI","FT","ST","TP","TK","RC","SS","DHM","DHM_AW","FTP","WEM"].includes(src), rc=["RACE","SUBRACE"].includes(src), dm=src==="DOMAIN", bg=src==="BG";
+   const c=rc?"var(--green)":bg?"var(--mana)":ft?"#14b8a6":dm?"#9333ea":"rgba(var(--accent-rgb),0.9)", b=rc?"rgba(34,197,94,0.1)":bg?"rgba(59,130,246,0.1)":ft?"rgba(20,184,166,0.12)":dm?"rgba(168,85,247,0.12)":"rgba(var(--accent-rgb),0.1)", bd=rc?"rgba(34,197,94,0.3)":bg?"rgba(59,130,246,0.3)":ft?"rgba(20,184,166,0.35)":dm?"rgba(168,85,247,0.25)":"rgba(var(--accent-rgb),0.3)";
+   return <span style={{fontSize:9,fontWeight:700,color:c,background:b,border:"1px solid "+bd,borderRadius:3,padding:"1px 4px",marginLeft:"auto",flexShrink:0}}>{ft?"Feat":rc?"Racial":dm?"Subclass":bg?"BG":"Class"}</span>; };
 
  // Mark spells already known/prepared with "!" in every spell dropdown (display only; option values untouched)
  if(typeof window!=="undefined"){
@@ -29189,7 +29194,8 @@ const FC=({label,minLvl,headerBadge,children})=>{
 <div className="sp-grid" style={fontScale>=1.4?{gridTemplateColumns:"repeat(2,minmax(0,1fr))"}:undefined}>
                       {availSpells.cantrips.map(s=>{
  const isRacial = char.racialCantrip===s;
- const mhLocked = s==="Mage Hand"&&alwaysKnownSpells.some(a=>a.spell==="Mage Hand");
+ const _akB = isRacial?null:akBadge(s);
+ const mhLocked = !!_akB&&!(char.spellsKnown||[]).includes(s);
  const isKnown  = mhLocked||(char.spellsKnown||[]).includes(s);
  const sd2=SPELL_DATA[s];
  if(spQ.trim()&&!s.toLowerCase().includes(spQ.trim().toLowerCase())) return null;
@@ -29204,6 +29210,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <div className={`sp-dot ${isRacial?"sp-dot-racial":""}`}/>
                             <FitText>{s}</FitText>
                             {isRacial&&<span className="sp-racial-tag">racial</span>}
+                            {_akB}
                             {(sd2?.dmg||sd2?.variants)&&<svg viewBox="0 0 64 64" width="12" height="12" fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinejoin="round" style={{flexShrink:0,marginLeft:2,opacity:.85}}><polygon points="32,4 58,18 58,46 32,60 6,46 6,18"/><polygon points="32,4 58,18 6,18"/><polygon points="32,22 48,44 16,44"/><line x1="32" y1="4" x2="32" y2="22"/><line x1="58" y1="18" x2="48" y2="44"/><line x1="6" y1="18" x2="16" y2="44"/><line x1="32" y1="60" x2="32" y2="44"/><line x1="58" y1="46" x2="48" y2="44"/><line x1="6" y1="46" x2="16" y2="44"/></svg>}
                             {sd2&&<span className="ft-info-icon" style={{flexShrink:0,marginLeft:4}} onClick={e=>{e.stopPropagation();setSpellPopup(spellPopup===s?null:s);}}>i</span>}
                             {spellPopup===s&&sd2&&(
@@ -29350,6 +29357,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         {gs.map(s=>{
  const isDomain = domainSpellSet.has(s);
  const isKnown = (char.spellsKnown||[]).includes(s);
+ const _akB = isDomain?null:akBadge(s);
  const _wizB=isCls(char,"Wizard")&&!(CLASSES.Wizard?.spells?.cantrips||[]).includes(s); const _wBook=Array.isArray(char.wizSpellbook)?char.wizSpellbook:[]; const _wBM=_wizB; const _wIn=_wBook.includes(s); const _wBlocked=isCls(char,"Wizard")&&(Array.isArray(char.wizLostBook)?char.wizLostBook:[]).some(l=>l.n===s);
  const sd3=SPELL_DATA[s];
  const isMysticArcanum = (CLASSES[sCls]?.warlockCaster||char.multiClass==="Warlock") && sd3?.level>=6;
@@ -29361,9 +29369,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  if(spFilter.dmgType&&sd3?.dmgType!==spFilter.dmgType) return null;
  return (
                             <div key={s} style={{position:"relative",opacity:maUsed?0.4:(_wBlocked?0.35:1)}}
- data-school={sd3?.school||""} className={`sp-item ${(_wBM?_wIn:isKnown)?"sp-on":""} ${isDomain?"sp-item-domain":""} ${isMysticArcanum?"sp-item-arcanum":""}`}
+ data-school={sd3?.school||""} className={`sp-item ${((_wBM?_wIn:isKnown)||_akB)?"sp-on":""} ${isDomain?"sp-item-domain":""} ${isMysticArcanum?"sp-item-arcanum":""}`}
  onClick={()=>{
    if(_wBlocked)return;
+   if(_akB&&!isKnown&&!(_wBM&&_wIn))return;
    if(_wBM){setCharSaving(p=>{const bk=Array.isArray(p.wizSpellbook)?p.wizSpellbook:[];const has=bk.includes(s);return {...p,wizSpellbook:has?bk.filter(x=>x!==s):[...bk,s],...(has?{spellsKnown:(p.spellsKnown||[]).filter(x=>x!==s)}:{})};});return;}
    if(_wBlocked)return;
    tog("spellsKnown",s);
@@ -29372,6 +29381,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               <FitText style={_wBlocked?{textDecoration:"line-through"}:undefined}>{s}</FitText>
                               {isMysticArcanum&&<span style={{fontSize:9,fontWeight:800,color:"#7c3aed",flexShrink:0,marginLeft:2}}>{maUsed?"✓":"🔮"}</span>}
                               {isDomain&&<span className="sp-domain-tag">subclass</span>}
+                              {_akB}
                               {!isDomain&&RITUAL_SPELLS.has(s)&&<span style={{fontSize:9,fontWeight:800,color:"var(--green)",background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",borderRadius:3,padding:"1px 4px",flexShrink:0}}>R</span>}
                               {sd3&&sd3.dur&&sd3.dur.toLowerCase().includes("concentration")&&<span style={{fontSize:9,fontWeight:800,color:"#f59e0b",background:"rgba(245,158,11,0.1)",border:"1px solid rgba(245,158,11,0.3)",borderRadius:3,padding:"1px 4px",flexShrink:0}}>C</span>}
                               {(sd3?.dmg||sd3?.variants)&&<svg viewBox="0 0 64 64" width="12" height="12" fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinejoin="round" style={{flexShrink:0,marginLeft:2,opacity:.85}}><polygon points="32,4 58,18 58,46 32,60 6,46 6,18"/><polygon points="32,4 58,18 6,18"/><polygon points="32,22 48,44 16,44"/><line x1="32" y1="4" x2="32" y2="22"/><line x1="58" y1="18" x2="48" y2="44"/><line x1="6" y1="18" x2="16" y2="44"/><line x1="32" y1="60" x2="32" y2="44"/><line x1="58" y1="46" x2="48" y2="44"/><line x1="6" y1="46" x2="16" y2="44"/></svg>}
