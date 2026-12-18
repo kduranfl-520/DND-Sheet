@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3325";
+const SHEET_VERSION = "v3326";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32465,30 +32465,40 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             <div className="notes-grid">
               <div className="notes-col-left" style={{display:"flex",flexDirection:"column",gap:8}}>
                 {/* Party Members */}
+                {(()=>{
+                  // Each member is a row: player, character name, race, class. Members typed as free text in older versions are split into rows as well as possible.
+                  const fromText=()=>{ const raw=char.partyMembers||""; if(!raw.trim()) return [];
+                    return raw.replace(/<div><br\s*\/?><\/div>/gi,"\n").replace(/<br\s*\/?>/gi,"\n").replace(/<div>/gi,"\n").replace(/<\/div>/gi,"").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&amp;/g,"&")
+                      .split("\n").map(l=>l.trim()).filter(Boolean).map((l,k)=>{ const p=l.split(/\s*(?:[-–—|\/,;:()]+)\s*/).map(x=>x.trim()).filter(Boolean);
+                        const r=p.length>=4?{player:p[0],name:p[1],race:p[2],cls:p.slice(3).join(" ")}:p.length===3?{player:"",name:p[0],race:p[1],cls:p[2]}:p.length===2?{player:"",name:p[0],race:"",cls:p[1]}:{player:"",name:l,race:"",cls:""};
+                        return {id:"t"+k,...r}; }); };
+                  const rows=Array.isArray(char.partyList)?char.partyList:fromText();
+                  const save=fn=>setCharSaving(p=>({...p,partyList:fn(Array.isArray(p.partyList)?p.partyList:rows)}));
+                  const setCell=(ri,k,v)=>save(a=>a.map((r,x)=>x===ri?{...r,[k]:v}:r));
+                  const COLS=[["player","Player"],["name","Character"],["race","Race"],["cls","Class"]];
+                  const inp={flex:1,minWidth:0,padding:"4px 6px",fontSize:12};
+                  return (
                 <div className="notes-order-1">
                   <div onClick={()=>setOpenPartyMembers(o=>!o)} style={{cursor:"pointer",display:"flex",alignItems:"center",userSelect:"none"}}>
-                    <div style={{flex:1}}><SecHead icon="🧙" title={"Party Members"+(()=>{
-                      const raw=char.partyMembers||"";
-                      if(!raw.trim()) return "";
-                      const lines=raw
-                        .replace(/<div><br\s*\/?><\/div>/gi,"\n")
-                        .replace(/<br\s*\/?>/gi,"\n")
-                        .replace(/<div>/gi,"\n")
-                        .replace(/<\/div>/gi,"")
-                        .replace(/<[^>]+>/g,"")
-                        .split("\n")
-                        .map(l=>l.trim())
-                        .filter(Boolean);
-                      return lines.length>0?" ("+lines.length+")":"";
-                    })()}/></div>
+                    <div style={{flex:1}}><SecHead icon="🧙" title={"Party Members"+(rows.length>0?" ("+rows.length+")":"")}/></div>
                     <span style={{fontSize:11,color:"var(--muted)",marginLeft:6,flexShrink:0}}>{openPartyMembers?"^":"v"}</span>
                   </div>
                   {openPartyMembers&&(
                   <Card>
-                    <RichTextArea value={char.partyMembers} onChange={v=>setF("partyMembers",v)} placeholder={"Party member names, classes, and notes..."} minH={72}/>
+                    {rows.length>0&&<div style={{display:"flex",gap:4,marginBottom:3,paddingRight:22}}>
+                      {COLS.map(c=><span key={c[0]} style={{flex:1,minWidth:0,fontSize:10,fontWeight:700,letterSpacing:".05em",textTransform:"uppercase",color:"var(--muted)",paddingLeft:6}}>{c[1]}</span>)}
+                    </div>}
+                    {rows.map((r,ri)=>(
+                      <div key={r.id||ri} style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}>
+                        {COLS.map(c=><input key={c[0]} className="gi" value={r[c[0]]||""} placeholder={c[1]} aria-label={c[1]+" for party member "+(ri+1)} onChange={e=>setCell(ri,c[0],e.target.value)} style={inp}/>)}
+                        <button aria-label={"Remove party member "+(ri+1)} onClick={()=>save(a=>a.filter((_,x)=>x!==ri))} style={{width:18,flexShrink:0,background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:0,lineHeight:1}}>X</button>
+                      </div>
+                    ))}
+                    {rows.length===0&&<div style={{fontSize:12,color:"var(--subtle)",fontStyle:"italic",marginBottom:6}}>No party members added.</div>}
+                    <button onClick={()=>save(a=>[...a,{id:"m"+Date.now(),player:"",name:"",race:"",cls:""}])} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.08)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Member</button>
                   </Card>
                   )}
-                </div>
+                </div> ); })()}
                 {/* Faction */}
                 <div className="notes-order-1">
                   <div onClick={()=>setOpenFaction(o=>!o)} style={{cursor:"pointer",display:"flex",alignItems:"center",userSelect:"none"}}>
