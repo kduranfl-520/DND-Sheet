@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3351";
+const SHEET_VERSION = "v3352";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -30645,7 +30645,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemHand = typeof item==="object"?item.hand:"";
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_head"])?p["wearing_head"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
                         return {...p,"wearing_head":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -30671,6 +30671,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_head.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -30753,7 +30754,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemHand = typeof item==="object"?item.hand:"";
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_neck"])?p["wearing_neck"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
                         return {...p,"wearing_neck":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -30779,6 +30780,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_neck.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -30861,7 +30863,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemHand = typeof item==="object"?item.hand:"";
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_shoulders"])?p["wearing_shoulders"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
                         return {...p,"wearing_shoulders":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -30887,6 +30889,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_shoulders.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -30969,7 +30972,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemHand = typeof item==="object"?item.hand:"";
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_body"])?p["wearing_body"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
                         return {...p,"wearing_body":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -30995,6 +30998,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_body.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31076,7 +31080,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemAt = typeof item==="object"?item.at:false;
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_skin"])?p["wearing_skin"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,...patch};
                         return {...p,"wearing_skin":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -31102,6 +31106,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_skin.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           <input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31184,7 +31189,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemHand = typeof item==="object"?item.hand:"";
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_arms"])?p["wearing_arms"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
                         return {...p,"wearing_arms":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -31221,6 +31226,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_arms.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31303,7 +31309,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemHand = typeof item==="object"?item.hand:"";
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_hands"])?p["wearing_hands"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
                         return {...p,"wearing_hands":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -31340,6 +31346,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_hands.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31422,7 +31429,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemHand = typeof item==="object"?item.hand:"";
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_hips"])?p["wearing_hips"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
                         return {...p,"wearing_hips":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -31448,6 +31455,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_hips.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31530,7 +31538,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       const itemHand = typeof item==="object"?item.hand:"";
                       const updateItem = (patch)=>setCharSaving(p=>{
                         const arr=[...(Array.isArray(p["wearing_feet"])?p["wearing_feet"]: [])];
-                        arr[idx]={name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
+                        arr[idx]={...(arr[idx]&&typeof arr[idx]==="object"?arr[idx]:{}),name:itemName,eq:itemEq,at:itemAt,hand:itemHand,...patch};
                         return {...p,"wearing_feet":arr};
                       });
                       const entry = itemName?libEntries.find(e=>e.title===itemName&&(e.category==="Magic Item"||e.category==="Jewelry")):null;
@@ -31556,6 +31564,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="">-- None --</option>
                             {opts_wearing_feet.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
                           </GearPick>
+                          {itemName&&entry&&<LibResPick entry={entry} item={item} onPick={v=>updateItem({resType:v})}/>}
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31802,6 +31811,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             ));
                           })()}
                         </GearPick>
+                        {miName&&miEntry&&<LibResPick entry={miEntry} item={item} onPick={v=>updateMi({resType:v})}/>}
                         {miName&&miEntry&&(()=>{
  const infoKey = "_mii_"+idx;
  return (
@@ -32224,6 +32234,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option key={e.id} value={e.title}>{e.title}</option>
                           ))}
                         </GearPick>
+                        {jwlName&&jwlEntry&&<LibResPick entry={jwlEntry} item={item} onPick={v=>updateJwl({resType:v})}/>}
                         {jwlName&&jwlEntry&&(()=>{
  const infoKey = "_jwi_"+idx;
  return (
@@ -40251,17 +40262,27 @@ const _lbA=ab=>({activeBonus:[{type:"ability",ab,n:2,max:20}]});
 const LIB_SEED_BONUS={ mi_ioun_agility:_lbA("DEX"), mi_ioun_fortitude:_lbA("CON"), mi_ioun_insight:_lbA("WIS"), mi_ioun_intellect:_lbA("INT"), mi_ioun_leadership:_lbA("CHA"), mi_ioun_strength:_lbA("STR"), mi_ioun_mastery:{activeBonus:[{type:"prof",n:1}]},
   // From Kelly's Library export (2026-12-18): her edits to book entries, built in
   jw_ring_protection:{activeBonus:[{type:"ac",n:1},{type:"save",n:1}]},
-  jw_ring_resist:{activeBonus:[{type:"resist",kind:"Resistance",dmg:"Fire"}]} };
+  // Ring of Resistance: the damage type is chosen per ring, on its Gear row (dmg:"choice"); the ten types are the ones the book lists
+  jw_ring_resist:{activeBonus:[{type:"resist",kind:"Resistance",dmg:"choice",opts:["Acid","Cold","Fire","Force","Lightning","Necrotic","Poison","Psychic","Radiant","Thunder"]}]} };
 // Magic items that hold spells cast into them (entry.storeSpells = how many spell levels fit). What is stored lives on the Gear row: item.stored=[{name,lvl}].
 const LIB_SEED_STORE={ mi_ioun_reserve:3 };
 const libSeedSpells=list=>list.map(e=>{ if(!e) return e; let o=e; if(LIB_SEED_SPELLS[e.id]&&e.spells==null) o={...o,...LIB_SEED_SPELLS[e.id]}; if(LIB_SEED_BONUS[e.id]&&e.activeBonus==null) o={...o,...LIB_SEED_BONUS[e.id]}; if(LIB_SEED_STORE[e.id]&&e.storeSpells==null) o={...o,storeSpells:LIB_SEED_STORE[e.id]}; return o; });
 const libNeedsAttune=e=>{ const t=((e&&e.notes)||"")+" "+((e&&e.desc)||""); return /attune(ment)?:\s*(?!no\b)\S/i.test(t)||/requires attunement/i.test(t); };
-const libBonusText=b=>b.type==="ability"?b.ab+" +"+b.n+(b.max?" (max "+b.max+")":""):b.type==="prof"?"Proficiency bonus +"+b.n:b.type==="ac"?"AC +"+b.n:b.type==="save"?"Saving throws +"+b.n:b.type==="resist"?(b.dmg?(b.kind||"Resistance")+": "+b.dmg:""):"";
+const libBonusText=b=>b.type==="ability"?b.ab+" +"+b.n+(b.max?" (max "+b.max+")":""):b.type==="prof"?"Proficiency bonus +"+b.n:b.type==="ac"?"AC +"+b.n:b.type==="save"?"Saving throws +"+b.n:b.type==="resist"?(b.dmg?(b.kind||"Resistance")+": "+(b.dmg==="choice"?"type chosen on the Gear tab":b.dmg):""):"";
+// Gear-row dropdown for an item whose resistance type is the player's choice (a bonus with dmg:"choice"). The pick is kept on the row as resType.
+const LIB_RES_TYPES=["Acid","Bludgeoning","Cold","Fire","Force","Lightning","Necrotic","Piercing","Poison","Psychic","Radiant","Slashing","Thunder"];
+function LibResPick({entry,item,onPick}){
+  const b=entry&&Array.isArray(entry.activeBonus)?entry.activeBonus.find(x=>x&&x.type==="resist"&&x.dmg==="choice"):null; if(!b) return null;
+  const opts=Array.isArray(b.opts)&&b.opts.length?b.opts:LIB_RES_TYPES; const v=(item&&typeof item==="object"&&item.resType)||"";
+  return (<select className="gi gi-sm" aria-label={(b.kind||"Resistance")+" type"} style={{flex:"0 0 auto",width:"auto",maxWidth:120,fontSize:12,color:v?"var(--text)":"var(--subtle)"}} value={v} onChange={e=>onPick(e.target.value)}>
+    <option value="">{(b.kind||"Resistance")} type…</option>{opts.map(t=><option key={t} value={t}>{t}</option>)}
+  </select>);
+}
 // Totals from every magic item that is On (and attuned, when it needs attunement).
 function libActiveBonus(char,libEntries){
   const out={ab:[],prof:0,ac:[],save:0,res:[]};
-  const add=e=>e.activeBonus.forEach(b=>{ if(!b) return;
-    if(b.type==="resist"){ if(b.dmg) out.res.push({type:b.kind==="Immunity"||b.kind==="Vulnerability"?b.kind:"Resistance",damage:b.dmg,label:e.title}); return; }
+  const add=(e,i)=>e.activeBonus.forEach(b=>{ if(!b) return;
+    if(b.type==="resist"){ const d=b.dmg==="choice"?(i&&i.resType)||"":b.dmg; if(d) out.res.push({type:b.kind==="Immunity"||b.kind==="Vulnerability"?b.kind:"Resistance",damage:d,label:e.title}); return; }
     const n=parseInt(b.n)||0; if(!n) return;
     if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
     else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
@@ -40269,13 +40290,13 @@ function libActiveBonus(char,libEntries){
     if(!i||typeof i!=="object"||!i.on||!i.name) return;
     const e=(libEntries||[]).find(x=>x.title===i.name&&x.category===cat); if(!e||!Array.isArray(e.activeBonus)) return;
     if(libNeedsAttune(e)&&!i.attuned) return;
-    add(e);
+    add(e,i);
   }));
   ["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"].forEach(key=>(Array.isArray(char&&char[key])?char[key]:[]).forEach(i=>{
     if(!i||typeof i!=="object"||!i.eq||!i.name) return;
     const e=(libEntries||[]).find(x=>x.title===i.name&&(x.category==="Magic Item"||x.category==="Jewelry")); if(!e||!Array.isArray(e.activeBonus)) return;
     if(libNeedsAttune(e)&&!i.at) return;
-    add(e);
+    add(e,i);
   }));
   return out;
 }
@@ -41123,7 +41144,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                     <option value="ability">Ability score</option><option value="prof">Proficiency bonus</option><option value="ac">AC</option><option value="save">Saving throws (all)</option><option value="resist">Resistance / immunity</option>
                                   </select>
                                   {b.type==="resist" && <><select className="lp-in" style={{width:124}} aria-label="Resistance kind" value={b.kind||"Resistance"} onChange={e=>setAt(i,{kind:e.target.value})}><option>Resistance</option><option>Immunity</option><option>Vulnerability</option></select>
-                                    <select className="lp-in" style={{flex:1,minWidth:120}} aria-label="Damage type" value={b.dmg||""} onChange={e=>setAt(i,{dmg:e.target.value})}><option value="">Damage type…</option>{["Acid","Bludgeoning","Cold","Fire","Force","Lightning","Necrotic","Piercing","Poison","Psychic","Radiant","Slashing","Thunder","Non-magical B/P/S"].map(t=><option key={t} value={t}>{t}</option>)}</select></>}
+                                    <select className="lp-in" style={{flex:1,minWidth:120}} aria-label="Damage type" value={b.dmg||""} onChange={e=>setAt(i,{dmg:e.target.value})}><option value="">Damage type…</option><option value="choice">Player picks on the Gear tab</option>{["Acid","Bludgeoning","Cold","Fire","Force","Lightning","Necrotic","Piercing","Poison","Psychic","Radiant","Slashing","Thunder","Non-magical B/P/S"].map(t=><option key={t} value={t}>{t}</option>)}</select></>}
                                   {(b.type||"ability")==="ability" && <select className="lp-in" style={{width:76}} aria-label="Ability" value={b.ab||"STR"} onChange={e=>setAt(i,{ab:e.target.value})}>{["STR","DEX","CON","INT","WIS","CHA"].map(a=><option key={a} value={a}>{a}</option>)}</select>}
                                   {b.type!=="resist" && <><span style={{fontSize:12,color:"var(--muted)"}}>add</span>
                                   <input className="lp-in" type="number" min="1" style={{width:58}} aria-label="Bonus amount" value={b.n||1} onChange={e=>setAt(i,{n:Math.max(1,parseInt(e.target.value)||1)})}/></>}
