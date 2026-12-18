@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3312";
+const SHEET_VERSION = "v3313";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3774,7 +3774,7 @@ function libRollDC(roll, char){
   }
   return {dc, ab:sv.ability, half:!!sv.half};
 }
-function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat}){
+function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat, compact}){
   const itv = entry.interactive;
   if(!itv) return null;
   const state = (char.libItemState && char.libItemState[entry.id]) || {usesUsed:0, active:false};
@@ -3811,6 +3811,13 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
   const doResetUses = () => updateState({usesUsed:0});
 
   const color = hasRoll ? dmgTypeColor(itv.roll.type) : {bg:"rgba(var(--accent-rgb),0.08)",border:"rgba(var(--accent-rgb),0.3)",fg:"var(--accent)"};
+  // Compact: just the roll button, for rows that already show the item's details elsewhere (weapons on the Gear tab)
+  if(compact) return hasRoll ? (
+    <button disabled={hasUses&&usesLeft<=0} onClick={doRoll}
+      style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+color.border,background:color.bg,color:color.fg,cursor:(hasUses&&usesLeft<=0)?"not-allowed":"pointer",opacity:(hasUses&&usesLeft<=0)?0.4:1,fontFamily:"inherit",flexShrink:0}}>
+      🎲 {libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
+    </button>
+  ) : null;
 
   return (
     <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px",marginTop:6}}>
@@ -30335,7 +30342,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             })()}
                             {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
                             {name&&!isAmmo&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
-                            {name&&!isAmmo&&(()=>{ const le=libEntries.find(e=>e.title===name&&e.category==="Weapon"); return le&&le.interactive ? <div style={{flexBasis:"100%",minWidth:0}}><LibItemCard entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/></div> : null; })()}
+                            {name&&!isAmmo&&(()=>{ const le=libEntries.find(e=>e.title===name&&e.category==="Weapon"); return le&&le.interactive ? <LibItemCard compact entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null; })()}
                             {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                               const inscriptions=char.runeKnightInscriptions||{};
                               const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
