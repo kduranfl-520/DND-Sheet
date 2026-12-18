@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3307";
+const SHEET_VERSION = "v3308";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40278,12 +40278,16 @@ function parseItemCardText(text){
   return {title,rarity,attune,desc};
 }
 
+// Weapons: the sheet reads "melee" or "ranged" from an entry's tags to pick the right attack ability and features
+const libRangeOf=tags=>{ const t=String(tags||"").toLowerCase().split(",").map(x=>x.trim()); return t.includes("ranged")?"ranged":t.includes("melee")?"melee":""; };
+const libRangeSet=(tags,v)=>{ const t=String(tags||"").split(",").map(x=>x.trim()).filter(x=>x&&!/^(melee|ranged)$/i.test(x)); if(v) t.unshift(v); return t.join(","); };
 // Scan a card image from the Photos tab and add it to the Library as an item (v3255)
 function CardScanModal({src, onClose, onSaved}){
   const [st,setSt]=useState("Loading reader…");
   const [err,setErr]=useState("");
   const [f,setF]=useState({title:"",rarity:"",attune:false,desc:""});
   const [book,setBook]=useState("Magic Item");
+  const [wRange,setWRange]=useState("melee");
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     let dead=false;
@@ -40305,7 +40309,7 @@ function CardScanModal({src, onClose, onSaved}){
     const title=(f.title||"").trim(); if(!title) return;
     const id="c_"+Date.now();
     const bits=[]; if(f.rarity) bits.push("Rarity: "+f.rarity); bits.push("Attune: "+(f.attune?"Yes":"No"));
-    const entry={id,title,category:book||"Magic Item",phb:false,tags:"",desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
+    const entry={id,title,category:book||"Magic Item",phb:false,tags:book==="Weapon"?wRange:"",desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
     try{ libSave([...libLoad(),entry]); libPhotoSet(id,src); }catch(e){ setErr("Could not save: "+((e&&e.message)||"storage full")); return; }
     onSaved&&onSaved(entry);
   };
@@ -40325,6 +40329,10 @@ function CardScanModal({src, onClose, onSaved}){
               {LIB_CATS.map(c=><option key={c} value={c}>{c}</option>)}
             </select>
           </div>
+          {book==="Weapon" && <div style={{display:"flex",gap:8,alignItems:"center"}}>
+            <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Weapon type</span>
+            <select style={{...inp,flex:1}} value={wRange} onChange={e=>setWRange(e.target.value)}><option value="melee">Melee</option><option value="ranged">Ranged</option></select>
+          </div>}
           <input style={inp} placeholder="Item name" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/>
           <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
             <select style={{...inp,width:"auto",flex:1}} value={f.rarity} onChange={e=>setF({...f,rarity:e.target.value})}>
@@ -40504,6 +40512,9 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  onChange={e=>{upd(entry.id,"category",e.target.value); setOpenCat(e.target.value);}}>
                             {LIB_CATS.map(c=><option key={c} value={c}>{c}</option>)}
                           </select>
+                          {entry.category==="Weapon" && <select className="lp-in" aria-label="Melee or ranged weapon" value={libRangeOf(entry.tags)} onChange={e=>upd(entry.id,"tags",libRangeSet(entry.tags,e.target.value))}>
+                            <option value="">Melee or ranged? (not set)</option><option value="melee">Melee weapon</option><option value="ranged">Ranged weapon</option>
+                          </select>}
                           <textarea className="lp-in lp-ta" rows={3} placeholder="Description..."
  value={entry.desc||""} onChange={e=>upd(entry.id,"desc",e.target.value)}/>
                           <textarea className="lp-in lp-ta" rows={3} placeholder="Notes / stats / rules..."
