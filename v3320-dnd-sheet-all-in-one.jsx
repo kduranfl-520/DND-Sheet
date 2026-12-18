@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3319";
+const SHEET_VERSION = "v3320";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5242,7 +5242,8 @@ const GearPick = ({children, value, onChange, onCreate, style, className, ...res
   const boxRef=useRef(null); const tRef=useRef(0); const placeRef=useRef(null);
   // Keep the floating list attached to the box while the page scrolls or the keyboard resizes the screen
   React.useEffect(()=>{ if(!open) return; const h=ev=>{ if(ev&&ev.target&&ev.target.closest&&ev.target.closest("[data-gearpick-list]")) return; placeRef.current&&placeRef.current(); }; window.addEventListener("scroll",h,true); window.addEventListener("resize",h); return ()=>{ window.removeEventListener("scroll",h,true); window.removeEventListener("resize",h); }; },[open]);
-  if(value) return <select className={className} style={style} value={value} onChange={onChange} {...rest}>{children}</select>;
+  if(value){ let has=false; const chk=n=>{ React.Children.forEach(n,c=>{ if(has||!c||typeof c!=="object") return; if(c.type==="option"){ if(String(c.props.value)===String(value)) has=true; } else if(c.props&&c.props.children) chk(c.props.children); }); }; chk(children);
+    return <select className={className} style={style} value={value} onChange={onChange} {...rest}>{children}{!has&&<option value={value}>{value}</option>}</select>; }
   const opts=[]; let blank="";
   const txt=c=>Array.isArray(c)?c.map(txt).join(""):(c==null||c===false||c===true)?"":(typeof c==="object"?txt(c.props&&c.props.children):String(c));
   const walk=n=>{ React.Children.forEach(n,c=>{ if(!c||typeof c!=="object") return; if(c.type==="option"){ const v=c.props.value; if(v===""||v==null){ if(!blank) blank=txt(c.props.children); } else if(!c.props.disabled) opts.push({v:String(v),l:txt(c.props.children)||String(v)}); } else if(c.props&&c.props.children) walk(c.props.children); }); };
@@ -6788,6 +6789,8 @@ function App({onHome}) {
  const diceColor = DICE_COLOR_IDS.includes(char.diceColor) ? char.diceColor : (()=>{ try{ const v=localStorage.getItem("dnd5e_dice_color"); return DICE_COLOR_IDS.includes(v)?v:"blue"; }catch(e){ return "blue"; } })();
  const setDiceColor = (c)=>setCharSaving(p=>({...p,diceColor:c}));
  const [libEntries, setLibEntries] = useState(() => libLoadSheet());
+ // Make a new Library entry straight from a Gear-tab search box ("+ Create")
+ const libCreate = (title,category,tags) => { try{ libSave([...libLoad(),{id:"c_"+Date.now(),title,category,phb:false,desc:"",notes:"",tags:tags||""}]); }catch(_){} setLibEntries(libLoadSheet()); };
  const [xpAdd, setXpAdd] = useState("");
  const [levelUpMsg, setLevelUpMsg] = useState("");
  const [levelUpPending, setLevelUpPending] = useState(null); // {newLvl, primaryClass, multiClass}
@@ -30485,7 +30488,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_head = openWearing_wearing_head;
               const items_wearing_head = Array.isArray(char["wearing_head"]) ? char["wearing_head"] : [];
-              const opts_wearing_head = libEntries.filter(e=>(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("helm")||e.title.toLowerCase().includes("hat")||e.title.toLowerCase().includes("head")||e.title.toLowerCase().includes("crown")||e.title.toLowerCase().includes("circlet")||e.title.toLowerCase().includes("hood")||(e.title.toLowerCase().includes("eye")&&!e.title.toLowerCase().includes("robe"))||e.title.toLowerCase().includes("goggle"))).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_head = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:head")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("helm")||e.title.toLowerCase().includes("hat")||e.title.toLowerCase().includes("head")||e.title.toLowerCase().includes("crown")||e.title.toLowerCase().includes("circlet")||e.title.toLowerCase().includes("hood")||(e.title.toLowerCase().includes("eye")&&!e.title.toLowerCase().includes("robe"))||e.title.toLowerCase().includes("goggle"))).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_head?"1px solid var(--divider)":"none",borderRadius:open_wearing_head?"8px 8px 0 0":"8px"}}>
@@ -30530,7 +30533,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:head")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_head.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -30593,7 +30596,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_neck = openWearing_wearing_neck;
               const items_wearing_neck = Array.isArray(char["wearing_neck"]) ? char["wearing_neck"] : [];
-              const opts_wearing_neck = libEntries.filter(e=>(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("necklace")||e.title.toLowerCase().includes("amulet")||e.title.toLowerCase().includes("neck")||e.title.toLowerCase().includes("pendant")||e.title.toLowerCase().includes("medallion")||e.title.toLowerCase().includes("periapt")||e.title.toLowerCase().includes("scarab"))).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_neck = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:neck")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("necklace")||e.title.toLowerCase().includes("amulet")||e.title.toLowerCase().includes("neck")||e.title.toLowerCase().includes("pendant")||e.title.toLowerCase().includes("medallion")||e.title.toLowerCase().includes("periapt")||e.title.toLowerCase().includes("scarab"))).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_neck?"1px solid var(--divider)":"none",borderRadius:open_wearing_neck?"8px 8px 0 0":"8px"}}>
@@ -30638,7 +30641,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:neck")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_neck.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -30701,7 +30704,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_shoulders = openWearing_wearing_shoulders;
               const items_wearing_shoulders = Array.isArray(char["wearing_shoulders"]) ? char["wearing_shoulders"] : [];
-              const opts_wearing_shoulders = libEntries.filter(e=>(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("shoulder")||e.title.toLowerCase().includes("mantle")||e.title.toLowerCase().includes("pauldron")||e.title.toLowerCase().includes("cloak")||e.title.toLowerCase().includes("cape"))).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_shoulders = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:shoulders")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("shoulder")||e.title.toLowerCase().includes("mantle")||e.title.toLowerCase().includes("pauldron")||e.title.toLowerCase().includes("cloak")||e.title.toLowerCase().includes("cape"))).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_shoulders?"1px solid var(--divider)":"none",borderRadius:open_wearing_shoulders?"8px 8px 0 0":"8px"}}>
@@ -30746,7 +30749,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:shoulders")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_shoulders.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -30809,7 +30812,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_body = openWearing_wearing_body;
               const items_wearing_body = Array.isArray(char["wearing_body"]) ? char["wearing_body"] : [];
-              const opts_wearing_body = libEntries.filter(e=>(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("robe"))).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_body = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:body")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("robe"))).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_body?"1px solid var(--divider)":"none",borderRadius:open_wearing_body?"8px 8px 0 0":"8px"}}>
@@ -30854,7 +30857,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:body")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_body.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -30917,7 +30920,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_skin = openWearing_wearing_skin;
               const items_wearing_skin = Array.isArray(char["wearing_skin"]) ? char["wearing_skin"] : [];
-              const opts_wearing_skin = libEntries.filter(e=>e.category==="Magic Item"&&e.tags&&e.tags.toLowerCase().includes("tattoo")).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_skin = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:skin")||e.category==="Magic Item"&&e.tags&&e.tags.toLowerCase().includes("tattoo")).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_skin?"1px solid var(--divider)":"none",borderRadius:open_wearing_skin?"8px 8px 0 0":"8px"}}>
@@ -30961,7 +30964,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:skin")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_skin.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -31024,7 +31027,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_arms = openWearing_wearing_arms;
               const items_wearing_arms = Array.isArray(char["wearing_arms"]) ? char["wearing_arms"] : [];
-              const opts_wearing_arms = libEntries.filter(e=>(e.category==="Magic Item"||e.category==="Jewelry")&&((/\barm\b/i.test(e.title))||e.title.toLowerCase().includes("bracer")||e.title.toLowerCase().includes("sleeve")||e.title.toLowerCase().includes("vambrace"))).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_arms = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:arms")||(e.category==="Magic Item"||e.category==="Jewelry")&&((/\barm\b/i.test(e.title))||e.title.toLowerCase().includes("bracer")||e.title.toLowerCase().includes("sleeve")||e.title.toLowerCase().includes("vambrace"))).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_arms?"1px solid var(--divider)":"none",borderRadius:open_wearing_arms?"8px 8px 0 0":"8px"}}>
@@ -31080,7 +31083,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   color:handVal?handColors[handVal]:"var(--muted)"}}
                                 onClick={()=>updateItem({hand:hands[(hands.indexOf(handVal)+1)%hands.length]})}>{handVal||"--"}</button>;
                             })()}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:arms")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_arms.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -31143,7 +31146,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_hands = openWearing_wearing_hands;
               const items_wearing_hands = Array.isArray(char["wearing_hands"]) ? char["wearing_hands"] : [];
-              const opts_wearing_hands = libEntries.filter(e=>(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("glove")||e.title.toLowerCase().includes("gauntlet")||(/\bhand\b/i.test(e.title))||(/\bring\b/i.test(e.title))||e.title.toLowerCase().includes("mitten"))).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_hands = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:hands")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("glove")||e.title.toLowerCase().includes("gauntlet")||(/\bhand\b/i.test(e.title))||(/\bring\b/i.test(e.title))||e.title.toLowerCase().includes("mitten"))).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_hands?"1px solid var(--divider)":"none",borderRadius:open_wearing_hands?"8px 8px 0 0":"8px"}}>
@@ -31199,7 +31202,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   color:handVal?handColors[handVal]:"var(--muted)"}}
                                 onClick={()=>updateItem({hand:hands[(hands.indexOf(handVal)+1)%hands.length]})}>{handVal||"--"}</button>;
                             })()}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:hands")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_hands.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -31262,7 +31265,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_hips = openWearing_wearing_hips;
               const items_wearing_hips = Array.isArray(char["wearing_hips"]) ? char["wearing_hips"] : [];
-              const opts_wearing_hips = libEntries.filter(e=>(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("belt")||e.title.toLowerCase().includes("girdle")||(/\bhip\b/i.test(e.title)))).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_hips = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:hips")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("belt")||e.title.toLowerCase().includes("girdle")||(/\bhip\b/i.test(e.title)))).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_hips?"1px solid var(--divider)":"none",borderRadius:open_wearing_hips?"8px 8px 0 0":"8px"}}>
@@ -31307,7 +31310,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:hips")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_hips.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -31370,7 +31373,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {(()=>{
               const open_wearing_feet = openWearing_wearing_feet;
               const items_wearing_feet = Array.isArray(char["wearing_feet"]) ? char["wearing_feet"] : [];
-              const opts_wearing_feet = libEntries.filter(e=>(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("boot")||e.title.toLowerCase().includes("slipper")||(/\bshoe\b/i.test(e.title))||e.title.toLowerCase().includes("sandal"))).sort((a,b)=>a.title.localeCompare(b.title));
+              const opts_wearing_feet = libEntries.filter(e=>(e.tags||"").toLowerCase().includes("wear:feet")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("boot")||e.title.toLowerCase().includes("slipper")||(/\bshoe\b/i.test(e.title))||e.title.toLowerCase().includes("sandal"))).sort((a,b)=>a.title.localeCompare(b.title));
               return (
                 <div className="card-wrap" style={{marginBottom:8,padding:0,overflow:"hidden"}}>
                   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 10px",background:"var(--surface)",borderBottom:open_wearing_feet?"1px solid var(--divider)":"none",borderRadius:open_wearing_feet?"8px 8px 0 0":"8px"}}>
@@ -31415,7 +31418,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick onCreate={nm=>libCreate(nm,"Magic Item","wear:feet")} className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_feet.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
@@ -31557,7 +31560,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateGem({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <GearPick className="gi gi-sm" style={{flex:1,color:gemName?"var(--text)":"var(--subtle)",fontSize:gemName&&gemName.length>18?9:gemName&&gemName.length>14?10:12}}
+                        <GearPick onCreate={nm=>libCreate(nm,"Gem")} className="gi gi-sm" style={{flex:1,color:gemName?"var(--text)":"var(--subtle)",fontSize:gemName&&gemName.length>18?9:gemName&&gemName.length>14?10:12}}
  value={gemName||""}
  onChange={e=>{
  const entry=libEntries.find(en=>en.title===e.target.value&&en.category==="Gem");
@@ -31627,7 +31630,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateMi({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <GearPick className="gi gi-sm" style={{flex:1,color:miName?"var(--text)":"var(--subtle)",fontSize:miName&&miName.length>18?9:miName&&miName.length>14?10:12}}
+                        <GearPick onCreate={nm=>libCreate(nm,"Magic Item")} className="gi gi-sm" style={{flex:1,color:miName?"var(--text)":"var(--subtle)",fontSize:miName&&miName.length>18?9:miName&&miName.length>14?10:12}}
  value={miName||""}
  onChange={e=>updateMi({name:e.target.value})}>
                           <option value="">-- Pick magic item --</option>
@@ -31706,7 +31709,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  value={qty} onChange={e=>updateCp({qty:Math.max(1,Number(e.target.value)||1)})}/>
                         <GearPick className="gi gi-sm" style={{flex:1,color:cpName?"var(--text)":"var(--subtle)",fontSize:cpName&&cpName.length>18?9:cpName&&cpName.length>14?10:12}}
  value={cpName||""}
- onCreate={nm=>{ try{ libSave([...libLoad(),{id:"c_"+Date.now(),title:nm,category:"Component",phb:false,desc:"",notes:"",tags:""}]); }catch(_){} setLibEntries(libLoadSheet()); }}
+ onCreate={nm=>libCreate(nm,"Component")}
  onChange={e=>updateCp({name:e.target.value})}>
                           <option value="">-- Pick component --</option>
                           {libEntries.filter(e=>e.category==="Component").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
@@ -31943,7 +31946,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  value={qty} onChange={e=>updateTl({qty:Math.max(1,Number(e.target.value)||1)})}/>
                           <span style={{flex:1,fontSize:12,color:"var(--muted)",padding:"2px 4px"}}>{tlName}</span>
                         </>):
-                        <GearPick className="gi gi-sm" style={{flex:1,color:tlName?"var(--text)":"var(--subtle)",fontSize:tlName&&tlName.length>18?9:tlName&&tlName.length>14?10:12}}
+                        <GearPick onCreate={nm=>libCreate(nm,"Equipment")} className="gi gi-sm" style={{flex:1,color:tlName?"var(--text)":"var(--subtle)",fontSize:tlName&&tlName.length>18?9:tlName&&tlName.length>14?10:12}}
  value={tlName||""}
  onChange={e=>{
  const PACK_MAP = {
@@ -32045,7 +32048,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateJwl({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <GearPick className="gi gi-sm" style={{flex:1,color:jwlName?"var(--text)":"var(--subtle)",fontSize:jwlName&&jwlName.length>18?9:jwlName&&jwlName.length>14?10:12}}
+                        <GearPick onCreate={nm=>libCreate(nm,"Jewelry")} className="gi gi-sm" style={{flex:1,color:jwlName?"var(--text)":"var(--subtle)",fontSize:jwlName&&jwlName.length>18?9:jwlName&&jwlName.length>14?10:12}}
  value={jwlName||""}
  onChange={e=>updateJwl({name:e.target.value})}>
                           <option value="">-- Pick jewelry --</option>
@@ -32097,7 +32100,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateWd({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <GearPick className="gi gi-sm" style={{flex:1,color:wdName?"var(--text)":"var(--subtle)",fontSize:wdName&&wdName.length>18?9:wdName&&wdName.length>14?10:12}}
+                        <GearPick onCreate={nm=>libCreate(nm,"Wand & Rod")} className="gi gi-sm" style={{flex:1,color:wdName?"var(--text)":"var(--subtle)",fontSize:wdName&&wdName.length>18?9:wdName&&wdName.length>14?10:12}}
  value={wdName||""}
  onChange={e=>updateWd({name:e.target.value})}>
                           <option value="">-- Pick wand or rod --</option>
@@ -32149,7 +32152,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updatePot({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <GearPick className="gi gi-sm" style={{flex:1,color:potName?"var(--text)":"var(--subtle)",fontSize:potName&&potName.length>18?9:potName&&potName.length>14?10:12}}
+                        <GearPick onCreate={nm=>libCreate(nm,"Potion")} className="gi gi-sm" style={{flex:1,color:potName?"var(--text)":"var(--subtle)",fontSize:potName&&potName.length>18?9:potName&&potName.length>14?10:12}}
  value={potName||""}
  onChange={e=>{
  const entry=libEntries.find(en=>en.title===e.target.value&&en.category==="Potion");
@@ -32210,7 +32213,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateSc({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <GearPick className="gi gi-sm" style={{flex:1,color:scName?"var(--text)":"var(--subtle)",fontSize:scName&&scName.length>18?9:scName&&scName.length>14?10:12,textDecoration:(item&&item.used)?"line-through":"none",opacity:(item&&item.used)?0.5:1}}
+                        <GearPick onCreate={nm=>libCreate(nm,"Scroll")} className="gi gi-sm" style={{flex:1,color:scName?"var(--text)":"var(--subtle)",fontSize:scName&&scName.length>18?9:scName&&scName.length>14?10:12,textDecoration:(item&&item.used)?"line-through":"none",opacity:(item&&item.used)?0.5:1}}
  value={scName||""}
  onChange={e=>updateSc({name:e.target.value})}>
                           <option value="">-- Pick scroll --</option>
