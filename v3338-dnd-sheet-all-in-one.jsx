@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3337";
+const SHEET_VERSION = "v3338";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6310,6 +6310,8 @@ function App({onHome}) {
    const st=(char.libItemState&&char.libItemState[entry.id])||{}; const spUsed=st.spUsed||{}; const spent=Math.max(0,Math.min(max,st.spSpent||0));
    const updSt=fn=>setCharSaving(p=>{ const all=p.libItemState||{}; const cur=all[entry.id]||{}; return {...p,libItemState:{...all,[entry.id]:{...cur,...fn(cur)}}}; });
    const costOf=n=>Math.max(1,parseInt((entry.spellCost||{})[n])||1);
+   const lvlOf=n=>{ const b=SPELL_DATA[n].level, l=parseInt((entry.spellLevel||{})[n])||0; return l>b?Math.min(9,l):null; };
+   const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
    const when=su.reset==="shortRest"?"short rest":su.reset==="longRest"?"long rest":"dawn";
    return (
      <div onClick={e=>e.stopPropagation()} style={{display:"flex",flexWrap:"wrap",gap:5,alignItems:"center",background:"var(--card)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:8,padding:"7px 9px",fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left",fontSize:12,lineHeight:1.4}}>
@@ -6317,14 +6319,14 @@ function App({onHome}) {
        {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; const used=mode==="each"&&!!spUsed[n]; const cost=costOf(n);
          return (
          <span key={k} style={{position:"relative"}}>
-           <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",opacity:used?0.5:1,textDecoration:used?"line-through":"none",outline:libSpOpen===k?"2px solid var(--accent)":"none"}} onClick={e=>{e.stopPropagation();setLibSpOpen(libSpOpen===k?null:k);}}>{n}{mode==="charges"&&cost>1?" ("+cost+")":""}</button>
+           <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",opacity:used?0.5:1,textDecoration:used?"line-through":"none",outline:libSpOpen===k?"2px solid var(--accent)":"none"}} onClick={e=>{e.stopPropagation();setLibSpOpen(libSpOpen===k?null:k);}}>{n}{lvlOf(n)?" · "+ord(lvlOf(n)):""}{mode==="charges"&&cost>1?" ("+cost+")":""}</button>
          </span> ); })}
        {mode==="charges"&&spent>0&&<button onClick={()=>updSt(()=>({spSpent:0}))} style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",fontFamily:"inherit"}}>↺ Reset</button>}
        {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; if(libSpOpen!==k) return null; const used=mode==="each"&&!!spUsed[n]; const cost=costOf(n);
          const item=mode==="each"?{used,label:"once per "+(when==="dawn"?"day":when),canUse:!used,onUse:()=>updSt(c=>({spUsed:{...(c.spUsed||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spUsed||{})};delete u[n];return {spUsed:u};}):null}
            :mode==="charges"?{used:false,label:cost+" charge"+(cost>1?"s":"")+" · "+(max-spent)+" of "+max+" left · "+(su.regain?"regains "+su.regain+" at ":"back at ")+when,canUse:max-spent>=cost,onUse:()=>updSt(c=>({spSpent:Math.min(max,(c.spSpent||0)+cost)})),onUndo:spent>0?()=>updSt(c=>({spSpent:Math.max(0,(c.spSpent||0)-cost)})):null}
            :null;
-         return <div key={"d"+k} style={{flexBasis:"100%",borderTop:"1px solid var(--divider)",paddingTop:6,marginTop:2}}>{SPELL_DATA[n].atkType!=="save"&&<div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{n}</div>}{gearSpellCast(n,k,{item,dc:parseInt(entry.spellDC)||null})}</div>; })}
+         return <div key={"d"+k} style={{flexBasis:"100%",borderTop:"1px solid var(--divider)",paddingTop:6,marginTop:2}}>{SPELL_DATA[n].atkType!=="save"&&<div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{n}</div>}{gearSpellCast(n,k,{item,dc:parseInt(entry.spellDC)||null,...(lvlOf(n)?{atLevel:lvlOf(n)}:{})})}</div>; })}
      </div> );
  };
  // What the pop-out item card shows under its text: the Library roller / uses box (not for weapons, whose row button rolls to hit first) and the item's spells.
@@ -40540,6 +40542,7 @@ function CardScanModal({src, onClose, onSaved}){
   const [spFind,setSpFind]=useState("");
   const [spUse,setSpUse]=useState({mode:"free",charges:1,reset:"dawn"});
   const [spCost,setSpCost]=useState({});
+  const [spLvl,setSpLvl]=useState({});
   const [rlOpen,setRlOpen]=useState(false);
   const [rl,setRl]=useState(null);
   const baseList=React.useMemo(()=>libLoad().filter(x=>x.category==="Weapon"&&x.phb).map(x=>x.title).sort(),[]);
@@ -40565,7 +40568,7 @@ function CardScanModal({src, onClose, onSaved}){
     const id="c_"+Date.now();
     const bits=[]; if(f.rarity) bits.push("Rarity: "+f.rarity); bits.push("Attune: "+(f.attune?"Yes":"No"));
     const entry={id,title,category:book||"Magic Item",phb:false,tags:book==="Weapon"?wRange:"",...(book==="Weapon"&&wBase?{baseWeapon:wBase}:{}),desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
-    if(spList.length){ entry.spells=spList.slice(); if(spUse.mode!=="free"){ entry.spellUse={mode:spUse.mode,charges:Math.max(1,parseInt(spUse.charges)||1),reset:spUse.reset||"dawn"}; if(spUse.mode==="charges"){ const c={}; spList.forEach(n=>{ if((parseInt(spCost[n])||1)>1) c[n]=parseInt(spCost[n]); }); if(Object.keys(c).length) entry.spellCost=c; } } }
+    if(spList.length){ entry.spells=spList.slice(); { const lv={}; spList.forEach(n=>{ const v=parseInt(spLvl[n])||0; if(SPELL_DATA[n]&&v>SPELL_DATA[n].level) lv[n]=v; }); if(Object.keys(lv).length) entry.spellLevel=lv; } if(spUse.mode!=="free"){ entry.spellUse={mode:spUse.mode,charges:Math.max(1,parseInt(spUse.charges)||1),reset:spUse.reset||"dawn"}; if(spUse.mode==="charges"){ const c={}; spList.forEach(n=>{ if((parseInt(spCost[n])||1)>1) c[n]=parseInt(spCost[n]); }); if(Object.keys(c).length) entry.spellCost=c; } } }
     if(rl){ const c=Math.max(1,parseInt(rl.count)||1), sd=parseInt(rl.sides)||6; const ex=(rl.extra||[]).map(x=>({count:Math.max(1,parseInt(x.count)||1),sides:parseInt(x.sides)||6,bonus:0,type:(x.type||"").trim()})); entry.interactive={activation:"",roll:{dice:c+"d"+sd,count:c,sides:sd,bonus:0,type:(rl.type||"").trim(),...(ex.length?{extra:ex}:{})}}; }
     try{ libSave([...libLoad(),entry]); libPhotoSet(id,src); }catch(e){ setErr("Could not save: "+((e&&e.message)||"storage full")); return; }
     onSaved&&onSaved(entry);
@@ -40626,6 +40629,12 @@ function CardScanModal({src, onClose, onSaved}){
                   </div>}
                   {ql && hits.length===0 && <div style={{fontSize:11,color:"var(--muted)"}}>No spell with that name.</div>}
                   {spList.length>0 && (<>
+                    {spList.filter(n=>SPELL_DATA[n]&&SPELL_DATA[n].level>0&&SPELL_DATA[n].level<9).map(n=><div key={"l"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
+                      <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span><span style={{fontSize:12,color:"var(--muted)"}}>cast at</span>
+                      <select style={{...inp,width:130,flexShrink:0}} aria-label={n+" cast at level"} value={spLvl[n]||SPELL_DATA[n].level} onChange={e=>setSpLvl({...spLvl,[n]:parseInt(e.target.value)})}>
+                        {Array.from({length:10-SPELL_DATA[n].level},(_,i)=>SPELL_DATA[n].level+i).map(l=><option key={l} value={l}>{lv(l)} level{l===SPELL_DATA[n].level?" (normal)":""}</option>)}
+                      </select>
+                    </div>)}
                     <select style={inp} aria-label="How the spells are used" value={spUse.mode} onChange={e=>setSpUse({...spUse,mode:e.target.value})}>
                       <option value="free">No limit on casting</option>
                       <option value="each">Each spell once, then it must recharge</option>
@@ -40871,7 +40880,14 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                               </div>}
                               {ql && hits.length===0 && <div style={{fontSize:11,color:"var(--muted)"}}>No spell with that name.</div>}
                               {list.length>0 && (()=>{ const su=entry.spellUse||{}; const mode=su.mode||"free"; const setSU=p=>upd(entry.id,"spellUse",{...su,...p}); const cost=entry.spellCost||{};
+                                const slv=entry.spellLevel||{}; const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
                                 return (<>
+                                  {list.filter(n=>SPELL_DATA[n]&&SPELL_DATA[n].level>0&&SPELL_DATA[n].level<9).map(n=><div key={"l"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
+                                    <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span><span style={{fontSize:12,color:"var(--muted)"}}>cast at</span>
+                                    <select className="lp-in" style={{width:120}} aria-label={n+" cast at level"} value={slv[n]||SPELL_DATA[n].level} onChange={e=>{ const v=parseInt(e.target.value); const m={...slv}; if(v>SPELL_DATA[n].level) m[n]=v; else delete m[n]; upd(entry.id,"spellLevel",m); }}>
+                                      {Array.from({length:10-SPELL_DATA[n].level},(_,i)=>SPELL_DATA[n].level+i).map(l=><option key={l} value={l}>{ord(l)} level{l===SPELL_DATA[n].level?" (normal)":""}</option>)}
+                                    </select>
+                                  </div>)}
                                   <select className="lp-in" aria-label="How the spells are used" value={mode} onChange={e=>setSU({mode:e.target.value})}>
                                     <option value="free">No limit on casting</option>
                                     <option value="each">Each spell once, then it must recharge</option>
