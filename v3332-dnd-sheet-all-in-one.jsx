@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3331";
+const SHEET_VERSION = "v3332";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3783,7 +3783,7 @@ function libRollDC(roll, char){
   }
   return {dc, ab:sv.ability, half:!!sv.half};
 }
-function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat, compact, atk, noText}){
+function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat, compact, atk, noText, noAct}){
   const itv = entry.interactive;
   if(!itv) return null;
   const state = (char.libItemState && char.libItemState[entry.id]) || {usesUsed:0, active:false};
@@ -3830,19 +3830,23 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
 
   const color = hasRoll ? dmgTypeColor(itv.roll.type) : {bg:"rgba(var(--accent-rgb),0.08)",border:"rgba(var(--accent-rgb),0.3)",fg:"var(--accent)"};
   // Compact: just the roll button, for rows that already show the item's details elsewhere (weapons on the Gear tab)
-  if(compact) return hasRoll ? (
+  const rollOnly = noAct && hasRoll && !hasUses && !hasDuration && !hasToggle;
+  if(noAct && !hasRoll && !hasUses && !hasDuration && !hasToggle) return null;
+  const rollBtn = hasRoll ? (
     <button disabled={hasUses&&usesLeft<=0} onClick={doRoll}
       style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+color.border,background:color.bg,color:color.fg,cursor:(hasUses&&usesLeft<=0)?"not-allowed":"pointer",opacity:(hasUses&&usesLeft<=0)?0.4:1,fontFamily:"inherit",flexShrink:0}}>
-      🎲 {libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
+      🎲 {rollOnly?"Roll ":""}{libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
     </button>
   ) : null;
+  if(rollOnly) return <div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{display:"inline-flex",background:"var(--card)",borderRadius:6}}>{rollBtn}</span></div>;
+  if(compact) return rollBtn;
 
   if(noText && !hasUses && !hasRoll && !hasDuration && !hasToggle && !itv.activation) return null;
   return (
     <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px",marginTop:6}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:(hasDuration||(entry.desc&&!noText))?4:0}}>
         <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase"}}>
-          {noText?(itv.activation||""):entry.title+(itv.activation?" — "+itv.activation:"")}
+          {noAct?"":noText?(itv.activation||""):entry.title+(itv.activation?" — "+itv.activation:"")}
         </div>
         {hasDuration && <DurationBadge id={durId} short={itv.duration.total+" "+itv.duration.unit} full={"Duration: "+itv.duration.total+" "+itv.duration.unit+"."} total={itv.duration.total} unit={itv.duration.unit} openFeat={openFeat} setOpenFeat={setOpenFeat} char={char} setF={setF}/>}
       </div>
@@ -6326,11 +6330,11 @@ function App({onHome}) {
  // What the pop-out item card shows under its text: the Library roller / uses box (not for weapons, whose row button rolls to hit first) and the item's spells.
  const libCardExtra=(entry,kb)=>{
    if(!entry) return null;
-   const itv=entry.interactive; const hasBox=!!itv&&entry.category!=="Weapon"&&!!((itv.uses&&itv.uses.max>0)||(itv.roll&&itv.roll.dice)||(itv.duration&&itv.duration.total>0)||itv.toggle||itv.activation);
+   const itv=entry.interactive; const hasBox=!!itv&&entry.category!=="Weapon"&&!!((itv.uses&&itv.uses.max>0)||(itv.roll&&itv.roll.dice)||(itv.duration&&itv.duration.total>0)||itv.toggle);
    const sp=libSpellPanel(entry,kb);
    if(!hasBox&&!sp) return null;
    return (<div onClick={e=>e.stopPropagation()} style={{display:"flex",flexDirection:"column",gap:6,fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left"}}>
-     {hasBox && <div style={{marginTop:-6}}><LibItemCard noText entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/></div>}
+     {hasBox && <div style={{marginTop:-6}}><LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/></div>}
      {sp}
    </div>);
  };
@@ -41022,8 +41026,8 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
         </>)}
       </div>
 
-      {cardId && entries.find(e=>e.id===cardId) && (()=>{ const ce=entries.find(e=>e.id===cardId); const iv=ce.interactive; const box=!!iv&&!!((iv.uses&&iv.uses.max>0)||(iv.roll&&iv.roll.dice)||(iv.duration&&iv.duration.total>0)||iv.toggle||iv.activation);
-        return <LibCardPopup key={cardId} entry={ce} extra={box?<div onClick={e=>e.stopPropagation()} style={{marginTop:-6,fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left"}}><LibItemCard noText entry={ce} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/></div>:null} onClose={()=>setCardId(null)}/>; })()}
+      {cardId && entries.find(e=>e.id===cardId) && (()=>{ const ce=entries.find(e=>e.id===cardId); const iv=ce.interactive; const box=!!iv&&!!((iv.uses&&iv.uses.max>0)||(iv.roll&&iv.roll.dice)||(iv.duration&&iv.duration.total>0)||iv.toggle);
+        return <LibCardPopup key={cardId} entry={ce} extra={box?<div onClick={e=>e.stopPropagation()} style={{marginTop:-6,fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left"}}><LibItemCard noText noAct entry={ce} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/></div>:null} onClose={()=>setCardId(null)}/>; })()}
       <div className="lp-foot">Changes auto-save . PHB entries are read-only</div>
     </div>
   );
