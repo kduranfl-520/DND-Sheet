@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3313";
+const SHEET_VERSION = "v3314";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3774,7 +3774,7 @@ function libRollDC(roll, char){
   }
   return {dc, ab:sv.ability, half:!!sv.half};
 }
-function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat, compact}){
+function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat, compact, atk}){
   const itv = entry.interactive;
   if(!itv) return null;
   const state = (char.libItemState && char.libItemState[entry.id]) || {usesUsed:0, active:false};
@@ -3798,6 +3798,15 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
     const ex=libRollExtras(itv.roll).map(x=>{ const n=x.per?x.count*Math.max(0,total):x.count; const r=Array.from({length:n},()=>Math.floor(Math.random()*x.sides)+1); return {...x,n,rolls:r,total:r.reduce((a,b)=>a+b,0)+(x.per?(x.bonus||0)*Math.max(0,total):(x.bonus||0))}; });
     const anyPer=ex.some(x=>x.per);
     const exP=ex.length?{bonusDmg:ex.reduce((a,x)=>a+x.total,0),bonusDmgRolls:ex.flatMap(x=>x.rolls),bonusDmgType:ex.map(x=>x.type).filter(Boolean).join(" + "),bonusDmgLabel:ex.map(x=>(x.per?total+" × ":"")+x.count+"d"+x.sides+(x.bonus?(x.bonus>0?"+"+x.bonus:x.bonus):"")+(x.type?" "+x.type:"")).join(" + "),bonusOnlyTotal:anyPer}:{};
+    // Weapons: roll to hit first (d20 + the weapon's attack bonus), then the damage entered on the Library card
+    if(atk){
+      const d20=Math.floor(Math.random()*20)+1, ab=atk.bonus||0, isCrit=d20>=(atk.crit||20);
+      setSkillRoll({label:entry.title+(isCrit?" 💥":""),isWeaponRoll:true,hitRoll:d20,atkBonus:ab,hitTotal:d20+ab,isCrit,isFail:d20===1,
+        dmgRolls:rolls,dmgBonus:bonus,dmgTotal:total,dmgDice:rd.dice,dmgType,...exP,
+        sides:20,roll:d20,bonus:ab,total:d20+ab,r1:d20,r2:null,isAdv:false,isDis:false,allDmgRolls:rolls,diceSides:sides,baseDiceCount:count,brutalDice:0,isMelee:!atk.ranged});
+      if(hasUses) updateState({usesUsed:(state.usesUsed||0)+1});
+      return;
+    }
     setSkillRoll({label:entry.title+" ("+rd.dice+(bonus?(bonus>0?"+"+bonus:bonus):"")+")",roll:rolls[0],bonus,total,isCrit:false,isFail:false,sides,r1:rolls[0],r2:rolls[1]||null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:bonus,dmgType,dmgDice:rd.dice,diceSides:sides,baseDiceCount:count,saveDC:rsv?rsv.dc:null,saveType:rsv?rsv.ab:null,spiritShield:false,...exP});
     if(hasUses) updateState({usesUsed:(state.usesUsed||0)+1});
   };
@@ -3815,7 +3824,7 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
   if(compact) return hasRoll ? (
     <button disabled={hasUses&&usesLeft<=0} onClick={doRoll}
       style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+color.border,background:color.bg,color:color.fg,cursor:(hasUses&&usesLeft<=0)?"not-allowed":"pointer",opacity:(hasUses&&usesLeft<=0)?0.4:1,fontFamily:"inherit",flexShrink:0}}>
-      🎲 {libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
+      🎲 {atk?"Hit "+((atk.bonus||0)>=0?"+":"")+(atk.bonus||0)+" · ":""}{libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
     </button>
   ) : null;
 
@@ -30342,7 +30351,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             })()}
                             {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
                             {name&&!isAmmo&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
-                            {name&&!isAmmo&&(()=>{ const le=libEntries.find(e=>e.title===name&&e.category==="Weapon"); return le&&le.interactive ? <LibItemCard compact entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null; })()}
+                            {name&&!isAmmo&&(()=>{ const le=libEntries.find(e=>e.title===name&&e.category==="Weapon"); if(!le||!le.interactive) return null;
+                              const _wA=(typeof item==="object"?item.abilityMod:"")||"STR", _tg=(le.tags||"").toLowerCase(), _rg=_tg.includes("ranged");
+                              const _ab=_wA==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[_wA]||10);
+                              const _atk={bonus:_ab+pb+((_rg&&hasFS(char,"Archery"))?2:0)+((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item),crit:critThreshold(char),ranged:_rg};
+                              return le&&le.interactive ? <LibItemCard compact atk={_atk} entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null; })()}
                             {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                               const inscriptions=char.runeKnightInscriptions||{};
                               const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
