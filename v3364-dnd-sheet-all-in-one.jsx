@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3363";
+const SHEET_VERSION = "v3364";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -30880,7 +30880,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -30992,7 +30991,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31104,7 +31102,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31216,7 +31213,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31327,7 +31323,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31450,7 +31445,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31573,7 +31567,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31685,7 +31678,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31797,7 +31789,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </div>
                         {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&libHoldList(entry,item,updateItem,itemName)}
-                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -32023,7 +32014,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       </div>
                       {miEntry&&typeof item==="object"&&!!item.on&&libStoreList(miEntry,item,updateMi,"mi"+idx)}
                       {miName&&libHoldList(miEntry,item,updateMi,miName)}
-                      {miEntry?.interactive && <LibItemCard noText noAct entry={miEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                       </div>
                     );
                   })}
