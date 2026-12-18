@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3344";
+const SHEET_VERSION = "v3345";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -31818,7 +31818,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.magicItemItems||[])];a.splice(idx,1);return {...p,magicItemItems:a};})}>X</button>
                       </div>
-                      {miEntry&&parseInt(miEntry.storeSpells)>0&&(()=>{
+                      {miEntry&&parseInt(miEntry.storeSpells)>0&&typeof item==="object"&&!!item.on&&(()=>{
                         const cap=parseInt(miEntry.storeSpells); const st=(typeof item==="object"&&Array.isArray(item.stored)?item.stored:[]).filter(x=>x&&SPELL_DATA[x.name]);
                         const usedL=st.reduce((a,x)=>a+(parseInt(x.lvl)||SPELL_DATA[x.name].level),0); const left=Math.max(0,cap-usedL);
                         const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
