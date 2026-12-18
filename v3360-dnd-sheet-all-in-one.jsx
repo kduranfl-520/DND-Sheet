@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3359";
+const SHEET_VERSION = "v3360";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6375,6 +6375,29 @@ function App({onHome}) {
  // Every item-type Library entry (any book), by name, for the "Stored inside" search
  let _holdOpts=null;
  const holdOpts=()=>{ if(!_holdOpts){ const seen=new Set(); _holdOpts=libEntries.filter(e=>e&&e.title&&LIB_ITEM_CATS.has(e.category)&&!seen.has(e.title)&&seen.add(e.title)).map(e=>e.title).sort((a,b)=>a.localeCompare(b)); } return _holdOpts; };
+ // Roll button for a weapon kept inside a storage item: d20 to hit first, then its damage — same numbers as an equipped weapon row
+ // (STR, DEX for ranged, the better of the two for finesse; proficiency bonus; the Library magic level; Archery for ranged).
+ const storedWeaponRoll=(he,kb)=>{
+   if(!he||he.category!=="Weapon") return null;
+   const tg=(he.tags||"").toLowerCase(), nt=he.notes||"";
+   const ranged=tg.includes("ranged")||/type:[^.]*ranged/i.test(nt);
+   const mS=abilityMod(eff.STR||10), mD=abilityMod(eff.DEX||10);
+   const mod=ranged?mD:(tg.includes("finesse")||/finesse/i.test(nt))?Math.max(mS,mD):mS;
+   const mag=libMagicLvl(he)||0;
+   const atk={bonus:mod+pb+mag+((ranged&&hasFS(char,"Archery"))?2:0),crit:critThreshold(char),ranged};
+   if(he.interactive&&!he._rollAsDmg&&he.interactive.roll&&he.interactive.roll.dice) return <LibItemCard compact atk={atk} entry={he} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>;
+   const dm=(nt.match(/Dmg:\s*([^.]+)/i)||[])[1]||""; const dd=dm.match(/(\d+)d(\d+)/i); if(!dd) return null;
+   const cnt=parseInt(dd[1]), sides=parseInt(dd[2]);
+   const ty=(dm.replace(/^[^ ]+\s*/,"").trim()).replace(/\bslash\b/i,"slashing").replace(/\bpierc\b/i,"piercing").replace(/\bbludg\b/i,"bludgeoning");
+   const dB=mod+mag;
+   return (<button title={"Roll: d20 to hit, then "+cnt+"d"+sides+(dB?(dB>0?"+":"")+dB:"")+(ty?" "+ty:"")}
+     style={{flexShrink:0,fontSize:11,fontWeight:700,color:"var(--text)",background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 6px",whiteSpace:"nowrap",fontFamily:"'DM Mono',monospace",cursor:"pointer"}}
+     onClick={e=>{ e.stopPropagation(); const d20=Math.floor(Math.random()*20)+1, isCrit=d20>=atk.crit; const n=isCrit?cnt*2:cnt;
+       const rolls=Array.from({length:n},()=>Math.floor(Math.random()*sides)+1); const tot=rolls.reduce((a,b)=>a+b,0)+dB;
+       setSkillRoll({label:he.title+(isCrit?" 💥":""),isWeaponRoll:true,hitRoll:d20,atkBonus:atk.bonus,hitTotal:d20+atk.bonus,isCrit,isFail:d20===1,
+         dmgRolls:rolls,dmgBonus:dB,dmgTotal:tot,dmgDice:cnt+"d"+sides,dmgType:ty,sides:20,roll:d20,bonus:atk.bonus,total:d20+atk.bonus,r1:d20,r2:null,isAdv:false,isDis:false,allDmgRolls:rolls,diceSides:sides,baseDiceCount:cnt,brutalDice:0,isMelee:!ranged}); }}>
+     🎲 {atk.bonus>=0?"+":""}{atk.bonus} · {cnt}d{sides}{dB?(dB>0?"+":"")+dB:""}</button>);
+ };
  const libHoldList=(entry,item,update,name,style)=>{ if(!name||!libHoldsItems(entry,name)) return null;
    const held=(item&&typeof item==="object"&&Array.isArray(item.held))?item.held:[]; const set=h=>update({held:h});
    return (
@@ -6391,6 +6414,7 @@ function App({onHome}) {
              <option value="">-- stored item --</option>
              {holdOpts().map(t=><option key={t} value={t}>{t}</option>)}
            </GearPick>
+           {h.name&&(()=>{ const he=libEntries.find(e=>e.title===h.name&&e.category==="Weapon"); return he?storedWeaponRoll(he,"_holdw_"+name+"_"+hi):null; })()}
            {h.name&&(()=>{ const he=libEntries.find(e=>e.title===h.name&&LIB_ITEM_CATS.has(e.category)); if(!he) return null; const ik="_hold_"+name+"_"+hi;
              return (<div style={{position:"relative",flexShrink:0}}>
                <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===ik?null:ik);}}>i</span>
