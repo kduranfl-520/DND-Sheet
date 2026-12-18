@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3303";
+const SHEET_VERSION = "v3304";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40228,7 +40228,7 @@ function CardScanModal({src, onClose, onSaved}){
   };
   const inp={width:"100%",boxSizing:"border-box",padding:"8px 10px",borderRadius:8,border:"1px solid var(--border)",background:"var(--input)",color:"var(--text)",fontFamily:"inherit",fontSize:14};
   return (
-    <div style={{position:"fixed",inset:0,zIndex:100001,background:"rgba(0,0,0,.6)",display:"flex",alignItems:"center",justifyContent:"center",padding:12}} onClick={onClose}>
+    <div style={{position:"fixed",inset:0,zIndex:100001,background:"rgba(0,0,0,.6)",display:"flex",alignItems:"center",justifyContent:"center",padding:12}}>
       <div onClick={e=>e.stopPropagation()} style={{width:"min(94vw,520px)",maxHeight:"90vh",overflowY:"auto",background:"var(--card,#fff)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:14,padding:14,display:"flex",flexDirection:"column",gap:8}}>
         <div style={{fontWeight:700,fontSize:15}}>📷 Add card to Library</div>
         <img src={src} alt="Card" style={{maxHeight:160,objectFit:"contain",borderRadius:8,alignSelf:"center"}}/>
