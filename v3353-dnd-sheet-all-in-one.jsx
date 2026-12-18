@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3352";
+const SHEET_VERSION = "v3353";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40332,6 +40332,8 @@ function libLoad() {
  const missing = LIB_SEED.filter(e => !ids.has(e.id));
       // Also refresh any seed entries that have been updated (by id match)
  const seedById = Object.fromEntries(LIB_SEED.map(e => [e.id, e]));
+ // One-time tidy-up: a locally edited Ring of Resistance whose only change was a fixed Fire resistance goes back to the book entry, which now lets the player pick the type on the Gear row.
+ parsed.forEach((e,i)=>{ const sd=seedById[e.id]; if(e.id==="jw_ring_resist"&&e._edited&&sd&&e.title===sd.title&&(e.desc||"")===(sd.desc||"")&&(e.notes||"")===(sd.notes||"")&&!(e.spells&&e.spells.length)&&Array.isArray(e.activeBonus)&&e.activeBonus.length===1&&e.activeBonus[0].type==="resist"&&e.activeBonus[0].dmg==="Fire") parsed[i]=sd; });
  const refreshed = parsed.map(e => seedById[e.id] && !e._edited && (e.phb || /(^|,)(TCE|XGE|SCAG)(,|$)/.test(e.tags||"") || /^(cl_mystic|ft_mys|sc_mystic)/.test(e.id)) ? seedById[e.id] : e);
  return libSeedSpells([...refreshed, ...missing]);
     }
