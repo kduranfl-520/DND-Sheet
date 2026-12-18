@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3322";
+const SHEET_VERSION = "v3323";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40095,7 +40095,7 @@ function libPhotoSet(id,url){
 const LC_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Almendra+SC&display=swap');
 .lc-back{position:fixed;inset:0;z-index:100000;background:rgba(8,6,4,.82);display:flex;align-items:center;justify-content:center;padding:22px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.lc-card{position:relative;width:min(660px,calc((100vw - 24px) / .8));max-width:none;flex-shrink:0;zoom:.8;margin:auto;font-family:'Almendra',Georgia,serif;color:#100804;filter:drop-shadow(0 16px 26px rgba(0,0,0,.75))}
+.lc-card{position:relative;width:min(510px,calc((100vw - 24px) / .8));max-width:none;flex-shrink:0;zoom:.8;margin:auto;font-family:'Almendra',Georgia,serif;color:#100804;filter:drop-shadow(0 16px 26px rgba(0,0,0,.75))}
 .lc-frame{position:absolute;inset:0;z-index:0}
 .lc-parch{position:absolute;inset:17px 18px 18px 18px;z-index:1}
 .lc-bwrap{position:relative;z-index:3;margin:8px 2px -40px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.7))}
