@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3317";
+const SHEET_VERSION = "v3318";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5232,6 +5232,38 @@ const TrinketRow = ({idx,value,onFlush,onWails,onAsk,wailsLabel,btnStyle,wStyle}
         style={{flex:"1 1 0",minWidth:0,padding:"4px 8px",fontSize:12,borderRadius:6,background:"var(--input)",border:"1px solid var(--border)",color:"var(--text)"}}/>
       <button style={wStyle} onPointerDown={()=>{skip.current=true;}} onClick={e=>{e.stopPropagation();onWails(idx);}}>{wailsLabel}</button>
       <button style={btnStyle} onPointerDown={()=>{skip.current=true;}} onClick={e=>{e.stopPropagation();onAsk(idx);}}>Ask</button>
+    </div>
+  );
+};
+// Gear-tab item picker with search (same idea as the spell book's "Search for a spell"). While nothing is picked it is a search box
+// whose list filters as you type; once an item is picked it is the normal dropdown again. Takes the same props/options as a <select>.
+const GearPick = ({children, value, onChange, style, className, ...rest}) => {
+  const [q,setQ]=useState(""); const [open,setOpen]=useState(false); const [pos,setPos]=useState(null);
+  const boxRef=useRef(null); const tRef=useRef(0);
+  React.useEffect(()=>{ if(!open) return; const h=ev=>{ if(ev.target&&ev.target.closest&&ev.target.closest("[data-gearpick-list]")) return; setOpen(false); }; window.addEventListener("scroll",h,true); return ()=>window.removeEventListener("scroll",h,true); },[open]);
+  if(value) return <select className={className} style={style} value={value} onChange={onChange} {...rest}>{children}</select>;
+  const opts=[]; let blank="";
+  const txt=c=>Array.isArray(c)?c.map(txt).join(""):(c==null||c===false||c===true)?"":(typeof c==="object"?txt(c.props&&c.props.children):String(c));
+  const walk=n=>{ React.Children.forEach(n,c=>{ if(!c||typeof c!=="object") return; if(c.type==="option"){ const v=c.props.value; if(v===""||v==null){ if(!blank) blank=txt(c.props.children); } else if(!c.props.disabled) opts.push({v:String(v),l:txt(c.props.children)||String(v)}); } else if(c.props&&c.props.children) walk(c.props.children); }); };
+  walk(children);
+  const what=blank.replace(/[-–—]+/g,"").replace(/\b(pick|none|select|choose)\b/gi,"").trim();
+  const ql=q.trim().toLowerCase();
+  const hits=(ql?opts.filter(o=>o.l.toLowerCase().includes(ql)):opts).slice(0,ql?40:300);
+  const st=style||{};
+  // The list is placed with fixed coordinates so the section's rounded card can't cut it off
+  const place=()=>{ try{ const r=boxRef.current.getBoundingClientRect(); const up=r.bottom+230>window.innerHeight&&r.top>240; setPos({left:Math.max(6,Math.min(r.left,window.innerWidth-240)),w:r.width,...(up?{bottom:window.innerHeight-r.top+2}:{top:r.bottom+2})}); }catch(_){} };
+  const pick=v=>{ setQ(""); setOpen(false); onChange&&onChange({target:{value:v},currentTarget:{value:v},stopPropagation(){},preventDefault(){}}); };
+  return (
+    <div ref={boxRef} style={{position:"relative",flex:st.flex,minWidth:st.minWidth!=null?st.minWidth:0,width:st.width,flexShrink:st.flexShrink}} onClick={e=>e.stopPropagation()}>
+      <input type="search" className={className} value={q} placeholder={"Search"+(what?" "+what.toLowerCase():" items")} autoComplete="off" autoCorrect="off" spellCheck={false}
+        onChange={e=>{setQ(e.target.value);place();setOpen(true);}}
+        onFocus={()=>{ clearTimeout(tRef.current); place(); setOpen(true); }}
+        onBlur={()=>{ tRef.current=setTimeout(()=>setOpen(false),250); }}
+        style={{...st,flex:undefined,width:"100%",minWidth:0,boxSizing:"border-box",color:"var(--text)"}}/>
+      {open&&pos&&hits.length>0&&<div data-gearpick-list="1" style={{position:"fixed",left:pos.left,top:pos.top,bottom:pos.bottom,minWidth:Math.max(pos.w,200),width:"max-content",maxWidth:"min(86vw,340px)",zIndex:9000,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,maxHeight:220,overflowY:"auto",boxShadow:"0 4px 16px rgba(0,0,0,0.3)"}}>
+        {hits.map(o=><div key={o.v} onClick={()=>pick(o.v)} style={{padding:"7px 10px",fontSize:12,cursor:"pointer",borderBottom:"1px solid var(--divider)",color:"var(--text)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{o.l}</div>)}
+      </div>}
+      {open&&pos&&ql&&hits.length===0&&<div style={{position:"fixed",left:pos.left,top:pos.top,bottom:pos.bottom,minWidth:Math.max(pos.w,160),zIndex:9000,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,padding:"7px 10px",fontSize:12,color:"var(--muted)",whiteSpace:"nowrap"}}>No match</div>}
     </div>
   );
 };
@@ -29820,14 +29852,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 (arType==="heavy"&&(p.includes("heavy")||p.includes("all"))));
  return (
                               <>
-                                <select className="gi gi-sm" style={{flex:1,color:name?"var(--text)":"var(--subtle)",borderColor:name&&!isProficient?"var(--red)":"",outline:"none"}}
+                                <GearPick className="gi gi-sm" style={{flex:1,color:name?"var(--text)":"var(--subtle)",borderColor:name&&!isProficient?"var(--red)":"",outline:"none"}}
  value={name||""}
  onChange={e=>updateItem({name:e.target.value})}>
                                   <option value="">-- Pick armor --</option>
                                   {libEntries.filter(e=>e.category==="Armor").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
                                     <option key={e.id} value={e.title}>{e.title}{e.notes?.match(/AC: ([^.]+)/)?` (${e.notes.match(/AC: ([^.]+)/)[1]})`:"" }</option>
                                   ))}
-                                </select>
+                                </GearPick>
                                 {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
                                 {name&&hasHeavilyArmoredFeat&&arType==="heavy"&&<span style={{fontSize:10,fontWeight:700,color:"#14b8a6",background:"rgba(20,184,166,0.1)",border:"1px solid rgba(20,184,166,0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Heavily Armored</span>}
                                 {name&&hasLightlyArmoredFeat&&arType==="light"&&<span style={{fontSize:10,fontWeight:700,color:"#14b8a6",background:"rgba(20,184,166,0.1)",border:"1px solid rgba(20,184,166,0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Lightly Armored</span>}
@@ -29946,7 +29978,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 color:attuned?"#dc2626":"var(--muted)"}}
                               onClick={()=>updateShield({attuned:!attuned})}>AT</button>;
                           })()}
-                          <select className="gi gi-sm" style={{flex:1,color:name?"var(--text)":"var(--subtle)",borderColor:name&&!isProficient?"var(--red)":""}}
+                          <GearPick className="gi gi-sm" style={{flex:1,color:name?"var(--text)":"var(--subtle)",borderColor:name&&!isProficient?"var(--red)":""}}
  value={name||""}
  onChange={e=>updateShield({name:e.target.value})}>
                             <option value="">-- Pick shield --</option>
@@ -29957,7 +29989,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option value="Shield +1">Shield +1 (+3 AC)</option>
                             <option value="Shield +2">Shield +2 (+4 AC)</option>
                             <option value="Shield +3">Shield +3 (+5 AC)</option>
-                          </select>
+                          </GearPick>
                           {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
                           {name&&hasModArmoredFeatS&&!classHasShield&&<span style={{fontSize:10,fontWeight:700,color:"#14b8a6",background:"rgba(20,184,166,0.1)",border:"1px solid rgba(20,184,166,0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Moderately Armored</span>}
                           {name&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
@@ -30162,7 +30194,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 <button style={{width:18,height:22,borderRadius:"0 4px 4px 0",border:"1px solid var(--border)",borderLeft:"none",background:"var(--input)",color:"var(--muted)",fontSize:13,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",lineHeight:1}}
                                   onClick={()=>updateWeapon({qty:(qty||1)+1})}title="Increase quantity">+</button>
                               </div>}
-                              <select className="gi gi-sm" style={{flex:1,minWidth:60,color:name?"var(--text)":"var(--subtle)",borderColor:name&&!isProficient&&!isAmmo?"var(--red)":""}}
+                              <GearPick className="gi gi-sm" style={{flex:1,minWidth:60,color:name?"var(--text)":"var(--subtle)",borderColor:name&&!isProficient&&!isAmmo?"var(--red)":""}}
                                 value={name||""}
                                 onChange={e=>{
                                   const wEntry = libEntries.find(en=>en.title===e.target.value&&(en.category==="Weapon"||en.category==="Equipment"));
@@ -30184,7 +30216,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   <option key={e.id} value={e.title}>{e.title}</option>
                                 ))}
                                 </optgroup>}
-                              </select>
+                              </GearPick>
                             </>;
                           })()}
                           {name&&isAmmo&&(()=>{
@@ -30492,11 +30524,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_head.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -30600,11 +30632,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_neck.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -30708,11 +30740,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_shoulders.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -30816,11 +30848,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_body.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -30923,11 +30955,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_skin.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           <input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31042,11 +31074,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   color:handVal?handColors[handVal]:"var(--muted)"}}
                                 onClick={()=>updateItem({hand:hands[(hands.indexOf(handVal)+1)%hands.length]})}>{handVal||"--"}</button>;
                             })()}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_arms.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31161,11 +31193,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   color:handVal?handColors[handVal]:"var(--muted)"}}
                                 onClick={()=>updateItem({hand:hands[(hands.indexOf(handVal)+1)%hands.length]})}>{handVal||"--"}</button>;
                             })()}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_hands.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31269,11 +31301,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_hips.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31377,11 +31409,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               borderColor:itemAt?"rgba(220,38,38,0.4)":"var(--border)",
                               color:itemAt?"#dc2626":"var(--muted)"}}
                             onClick={()=>updateItem({at:!itemAt})}>AT</button>}
-                          <select className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
+                          <GearPick className="gi gi-sm" style={{flex:"0 0 45%",minWidth:0,color:itemName?"var(--text)":"var(--subtle)"}}
                             value={itemName||""} onChange={e=>updateItem({name:e.target.value})}>
                             <option value="">-- None --</option>
                             {opts_wearing_feet.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}
-                          </select>
+                          </GearPick>
                           {itemName&&<input
                             className="gi gi-sm"
                             style={{flex:1,fontSize:12,minWidth:40}}
@@ -31519,7 +31551,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateGem({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <select className="gi gi-sm" style={{flex:1,color:gemName?"var(--text)":"var(--subtle)",fontSize:gemName&&gemName.length>18?9:gemName&&gemName.length>14?10:12}}
+                        <GearPick className="gi gi-sm" style={{flex:1,color:gemName?"var(--text)":"var(--subtle)",fontSize:gemName&&gemName.length>18?9:gemName&&gemName.length>14?10:12}}
  value={gemName||""}
  onChange={e=>{
  const entry=libEntries.find(en=>en.title===e.target.value&&en.category==="Gem");
@@ -31531,7 +31563,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           {libEntries.filter(e=>e.category==="Gem").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
                             <option key={e.id} value={e.title}>{e.title}</option>
                           ))}
-                        </select>
+                        </GearPick>
                         {gemName&&<div style={{display:"flex",alignItems:"center",gap:2,flexShrink:0}}>
                           <input type="number" min={0}
  style={{width:46,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:600,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 3px",textAlign:"center",outline:"none",color:"var(--amber)"}}
@@ -31589,7 +31621,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateMi({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <select className="gi gi-sm" style={{flex:1,color:miName?"var(--text)":"var(--subtle)",fontSize:miName&&miName.length>18?9:miName&&miName.length>14?10:12}}
+                        <GearPick className="gi gi-sm" style={{flex:1,color:miName?"var(--text)":"var(--subtle)",fontSize:miName&&miName.length>18?9:miName&&miName.length>14?10:12}}
  value={miName||""}
  onChange={e=>updateMi({name:e.target.value})}>
                           <option value="">-- Pick magic item --</option>
@@ -31619,7 +31651,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               <option key={e.id} value={e.title}>{e.title}</option>
                             ));
                           })()}
-                        </select>
+                        </GearPick>
                         {miName&&miEntry&&(()=>{
  const infoKey = "_mii_"+idx;
  return (
@@ -31666,14 +31698,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateCp({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <select className="gi gi-sm" style={{flex:1,color:cpName?"var(--text)":"var(--subtle)",fontSize:cpName&&cpName.length>18?9:cpName&&cpName.length>14?10:12}}
+                        <GearPick className="gi gi-sm" style={{flex:1,color:cpName?"var(--text)":"var(--subtle)",fontSize:cpName&&cpName.length>18?9:cpName&&cpName.length>14?10:12}}
  value={cpName||""}
  onChange={e=>updateCp({name:e.target.value})}>
                           <option value="">-- Pick component --</option>
                           {libEntries.filter(e=>e.category==="Component").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
                             <option key={e.id} value={e.title}>{e.title}</option>
                           ))}
-                        </select>
+                        </GearPick>
                         {cpName&&cpEntry&&(()=>{
  const infoKey = "_cpi_"+idx;
  return (
@@ -31904,7 +31936,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  value={qty} onChange={e=>updateTl({qty:Math.max(1,Number(e.target.value)||1)})}/>
                           <span style={{flex:1,fontSize:12,color:"var(--muted)",padding:"2px 4px"}}>{tlName}</span>
                         </>):
-                        <select className="gi gi-sm" style={{flex:1,color:tlName?"var(--text)":"var(--subtle)",fontSize:tlName&&tlName.length>18?9:tlName&&tlName.length>14?10:12}}
+                        <GearPick className="gi gi-sm" style={{flex:1,color:tlName?"var(--text)":"var(--subtle)",fontSize:tlName&&tlName.length>18?9:tlName&&tlName.length>14?10:12}}
  value={tlName||""}
  onChange={e=>{
  const PACK_MAP = {
@@ -31945,7 +31977,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               <option key={e.id} value={e.title}>{e.title}</option>
                             ))}
                           </optgroup>
-                        </select>}
+                        </GearPick>}
                         {tlName&&tlEntry&&(()=>{
  const infoKey = "_tli_"+idx;
  return (
@@ -32006,14 +32038,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateJwl({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <select className="gi gi-sm" style={{flex:1,color:jwlName?"var(--text)":"var(--subtle)",fontSize:jwlName&&jwlName.length>18?9:jwlName&&jwlName.length>14?10:12}}
+                        <GearPick className="gi gi-sm" style={{flex:1,color:jwlName?"var(--text)":"var(--subtle)",fontSize:jwlName&&jwlName.length>18?9:jwlName&&jwlName.length>14?10:12}}
  value={jwlName||""}
  onChange={e=>updateJwl({name:e.target.value})}>
                           <option value="">-- Pick jewelry --</option>
                           {libEntries.filter(e=>e.category==="Jewelry").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
                             <option key={e.id} value={e.title}>{e.title}</option>
                           ))}
-                        </select>
+                        </GearPick>
                         {jwlName&&jwlEntry&&(()=>{
  const infoKey = "_jwi_"+idx;
  return (
@@ -32058,14 +32090,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateWd({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <select className="gi gi-sm" style={{flex:1,color:wdName?"var(--text)":"var(--subtle)",fontSize:wdName&&wdName.length>18?9:wdName&&wdName.length>14?10:12}}
+                        <GearPick className="gi gi-sm" style={{flex:1,color:wdName?"var(--text)":"var(--subtle)",fontSize:wdName&&wdName.length>18?9:wdName&&wdName.length>14?10:12}}
  value={wdName||""}
  onChange={e=>updateWd({name:e.target.value})}>
                           <option value="">-- Pick wand or rod --</option>
                           {libEntries.filter(e=>e.category==="Wand & Rod").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
                             <option key={e.id} value={e.title}>{e.title}</option>
                           ))}
-                        </select>
+                        </GearPick>
                         {wdName&&wdEntry&&(()=>{
  const infoKey = "_wdi_"+idx;
  return (
@@ -32110,7 +32142,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updatePot({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <select className="gi gi-sm" style={{flex:1,color:potName?"var(--text)":"var(--subtle)",fontSize:potName&&potName.length>18?9:potName&&potName.length>14?10:12}}
+                        <GearPick className="gi gi-sm" style={{flex:1,color:potName?"var(--text)":"var(--subtle)",fontSize:potName&&potName.length>18?9:potName&&potName.length>14?10:12}}
  value={potName||""}
  onChange={e=>{
  const entry=libEntries.find(en=>en.title===e.target.value&&en.category==="Potion");
@@ -32120,7 +32152,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           {libEntries.filter(e=>e.category==="Potion").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
                             <option key={e.id} value={e.title}>{e.title}</option>
                           ))}
-                        </select>
+                        </GearPick>
                         {potName&&potEntry&&(()=>{
  const infoKey = "_pi_"+idx;
  return (
@@ -32171,14 +32203,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateSc({qty:Math.max(1,Number(e.target.value)||1)})}/>
-                        <select className="gi gi-sm" style={{flex:1,color:scName?"var(--text)":"var(--subtle)",fontSize:scName&&scName.length>18?9:scName&&scName.length>14?10:12,textDecoration:(item&&item.used)?"line-through":"none",opacity:(item&&item.used)?0.5:1}}
+                        <GearPick className="gi gi-sm" style={{flex:1,color:scName?"var(--text)":"var(--subtle)",fontSize:scName&&scName.length>18?9:scName&&scName.length>14?10:12,textDecoration:(item&&item.used)?"line-through":"none",opacity:(item&&item.used)?0.5:1}}
  value={scName||""}
  onChange={e=>updateSc({name:e.target.value})}>
                           <option value="">-- Pick scroll --</option>
                           {libEntries.filter(e=>e.category==="Scroll").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
                             <option key={e.id} value={e.title}>{e.title}</option>
                           ))}
-                        </select>
+                        </GearPick>
                         {scName&&scEntry&&(()=>{
  const infoKey = "_sci_"+idx;
  return (
