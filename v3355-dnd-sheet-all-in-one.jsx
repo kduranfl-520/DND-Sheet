@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3354";
+const SHEET_VERSION = "v3355";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3744,7 +3744,7 @@ function resetLibItemUses(char, libEntries, restType){
   (libEntries||[]).forEach(e=>{
     const su=e.spellUse||{}; const perSpell=e.spellMode&&Object.values(e.spellMode).some(m=>m==="each"); if((!su.mode||su.mode==="free")&&!perSpell) return;
     const on=su.reset||"dawn";
-    const ok = restType==="long" ? true : restType==="short" ? on==="shortRest" : false;
+    const ok = on==="never" ? false : restType==="long" ? true : restType==="short" ? on==="shortRest" : false;
     if(ok && state[e.id] && (state[e.id].spSpent || (state[e.id].spUsed&&Object.keys(state[e.id].spUsed).length))){ const back=su.mode==="charges"&&su.regain?libRegainRoll(su.regain):null; state[e.id]={...state[e.id],spSpent:back==null?0:Math.max(0,(state[e.id].spSpent||0)-back),spUsed:{}}; changed=true; }
   });
   (libEntries||[]).forEach(e=>{
@@ -6314,6 +6314,7 @@ function App({onHome}) {
    const costOf=n=>Math.max(1,parseInt((entry.spellCost||{})[n])||1);
    const lvlOf=n=>{ const b=SPELL_DATA[n].level, l=parseInt((entry.spellLevel||{})[n])||0; return l>b?Math.min(9,l):null; };
    const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+   const never=su.reset==="never";
    const when=su.reset==="shortRest"?"short rest":su.reset==="longRest"?"long rest":"dawn";
    // Per-spell override (entry.spellMode[name]): "free" at will, "always" constant effect, "each" once then recharges, "once" one time only (never comes back). Blank = the item's own setting.
    const modeOf=n=>{ const m=(entry.spellMode||{})[n]; return m==="free"||m==="always"||m==="each"||m==="once"?m:mode; };
@@ -6333,7 +6334,7 @@ function App({onHome}) {
          const item=mode==="always"?{used:false,noUse:true,label:"Always active while you have the item — nothing to use up"}
            :mode==="once"?{used,label:"One time only — it does not come back",canUse:!used,onUse:()=>updSt(c=>({spGone:{...(c.spGone||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spGone||{})};delete u[n];return {spGone:u};}):null}
            :mode==="each"?{used,label:"once per "+(when==="dawn"?"day":when),canUse:!used,onUse:()=>updSt(c=>({spUsed:{...(c.spUsed||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spUsed||{})};delete u[n];return {spUsed:u};}):null}
-           :mode==="charges"?{used:false,label:cost+" charge"+(cost>1?"s":"")+" · "+(max-spent)+" of "+max+" left · "+(su.regain?"regains "+su.regain+" at ":"back at ")+when,canUse:max-spent>=cost,onUse:()=>updSt(c=>({spSpent:Math.min(max,(c.spSpent||0)+cost)})),onUndo:spent>0?()=>updSt(c=>({spSpent:Math.max(0,(c.spSpent||0)-cost)})):null}
+           :mode==="charges"?{used:false,label:cost+" charge"+(cost>1?"s":"")+" · "+(max-spent)+" of "+max+" left · "+(never?"they do not come back":(su.regain?"regains "+su.regain+" at ":"back at ")+when),canUse:max-spent>=cost,onUse:()=>updSt(c=>({spSpent:Math.min(max,(c.spSpent||0)+cost)})),onUndo:spent>0?()=>updSt(c=>({spSpent:Math.max(0,(c.spSpent||0)-cost)})):null}
            :null;
          return <div key={"d"+k} style={{flexBasis:"100%",borderTop:"1px solid var(--divider)",paddingTop:6,marginTop:2}}>{SPELL_DATA[n].atkType!=="save"&&<div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{n}</div>}{gearSpellCast(n,k,{item,dc:parseInt(entry.spellDC)||null,...(lvlOf(n)?{atLevel:lvlOf(n)}:{})})}</div>; })}
      </div> );
@@ -6361,6 +6362,29 @@ function App({onHome}) {
      {sp}
    </div>);
  };
+ // Child list under an item that stores spells (entry.storeSpells = spell levels it holds); what is stored lives on the Gear row as item.stored.
+ const libStoreList=(entry,item,update,kb)=>{ if(!entry||!(parseInt(entry.storeSpells)>0)) return null;
+                        const cap=parseInt(entry.storeSpells); const st=(typeof item==="object"&&Array.isArray(item.stored)?item.stored:[]).filter(x=>x&&SPELL_DATA[x.name]);
+                        const usedL=st.reduce((a,x)=>a+(parseInt(x.lvl)||SPELL_DATA[x.name].level),0); const left=Math.max(0,cap-usedL);
+                        const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+                        return (
+                        <div style={{margin:"0 0 6px 34px",paddingLeft:8,borderLeft:"2px solid var(--border)",display:"flex",flexDirection:"column",gap:4}}>
+                          <div style={{fontSize:10,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>Stored spells · {usedL}/{cap} levels</div>
+                          {st.map((x,si)=>{ const lv=parseInt(x.lvl)||SPELL_DATA[x.name].level; const base=SPELL_DATA[x.name].level; const ik="_mst_"+kb+"_"+si; const drop=()=>update({stored:st.filter((_,j)=>j!==si)});
+                            return (
+                            <div key={si} style={{display:"flex",gap:5,alignItems:"center"}}>
+                              <span style={{flex:1,minWidth:0,fontSize:12,color:"var(--text)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>↳ {x.name}</span>
+                              <select className="gi gi-sm" aria-label={x.name+" stored at level"} style={{width:"auto",flexShrink:0,fontSize:11}} value={lv} onChange={e=>update({stored:st.map((y,j)=>j===si?{...y,lvl:parseInt(e.target.value)}:y)})}>
+                                {Array.from({length:Math.max(1,Math.min(9,lv+left)-base+1)},(_,i)=>base+i).map(l=><option key={l} value={l}>{ord(l)}</option>)}
+                              </select>
+                              <div style={{position:"relative",flexShrink:0}}>
+                                <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===ik?null:ik);}}>i</span>
+                                {wearingInfo===ik&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={<div><div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{x.name}</div>{gearSpellCast(x.name,ik,{atLevel:lv,item:{used:false,label:"Stored in "+entry.title+" · using it removes it from storage",canUse:true,onUse:()=>{setWearingInfo(null);drop();}}})}</div>}/></>)}
+                              </div>
+                              <button aria-label={"Remove "+x.name+" from storage"} style={{fontSize:13,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}} onClick={drop}>X</button>
+                            </div> ); })}
+                          {left>0 ? <SpellSearchPick key={st.length} maxL={left} onPick={n=>update({stored:[...st,{name:n,lvl:SPELL_DATA[n].level}]})}/> : <div style={{fontSize:11,color:"var(--muted)",fontStyle:"italic"}}>Full — use or remove a spell to make room.</div>}
+                        </div> ); };
  const gearSpellCast=(name,key,o={})=>{
    const base=SPELL_DATA[name]; if(!base) return null;
    const lvlLbl=l=>l===0?"Cantrip":l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
@@ -30719,6 +30743,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_head"])?p["wearing_head"]: [])];arr.splice(idx,1);return {...p,"wearing_head":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -30828,6 +30853,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_neck"])?p["wearing_neck"]: [])];arr.splice(idx,1);return {...p,"wearing_neck":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -30937,6 +30963,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_shoulders"])?p["wearing_shoulders"]: [])];arr.splice(idx,1);return {...p,"wearing_shoulders":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -31046,6 +31073,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_body"])?p["wearing_body"]: [])];arr.splice(idx,1);return {...p,"wearing_body":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -31154,6 +31182,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_skin"])?p["wearing_skin"]: [])];arr.splice(idx,1);return {...p,"wearing_skin":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -31274,6 +31303,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_arms"])?p["wearing_arms"]: [])];arr.splice(idx,1);return {...p,"wearing_arms":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -31394,6 +31424,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hands"])?p["wearing_hands"]: [])];arr.splice(idx,1);return {...p,"wearing_hands":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -31503,6 +31534,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hips"])?p["wearing_hips"]: [])];arr.splice(idx,1);return {...p,"wearing_hips":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -31612,6 +31644,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_feet"])?p["wearing_feet"]: [])];arr.splice(idx,1);return {...p,"wearing_feet":arr};})}>X</button>
                         </div>
+                        {itemName&&entry&&itemEq&&libStoreList(entry,item,updateItem,infoKey)}
                         {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
@@ -31830,28 +31863,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.magicItemItems||[])];a.splice(idx,1);return {...p,magicItemItems:a};})}>X</button>
                       </div>
-                      {miEntry&&parseInt(miEntry.storeSpells)>0&&typeof item==="object"&&!!item.on&&(()=>{
-                        const cap=parseInt(miEntry.storeSpells); const st=(typeof item==="object"&&Array.isArray(item.stored)?item.stored:[]).filter(x=>x&&SPELL_DATA[x.name]);
-                        const usedL=st.reduce((a,x)=>a+(parseInt(x.lvl)||SPELL_DATA[x.name].level),0); const left=Math.max(0,cap-usedL);
-                        const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
-                        return (
-                        <div style={{margin:"0 0 6px 34px",paddingLeft:8,borderLeft:"2px solid var(--border)",display:"flex",flexDirection:"column",gap:4}}>
-                          <div style={{fontSize:10,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>Stored spells · {usedL}/{cap} levels</div>
-                          {st.map((x,si)=>{ const lv=parseInt(x.lvl)||SPELL_DATA[x.name].level; const base=SPELL_DATA[x.name].level; const ik="_mst_"+idx+"_"+si; const drop=()=>updateMi({stored:st.filter((_,j)=>j!==si)});
-                            return (
-                            <div key={si} style={{display:"flex",gap:5,alignItems:"center"}}>
-                              <span style={{flex:1,minWidth:0,fontSize:12,color:"var(--text)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>↳ {x.name}</span>
-                              <select className="gi gi-sm" aria-label={x.name+" stored at level"} style={{width:"auto",flexShrink:0,fontSize:11}} value={lv} onChange={e=>updateMi({stored:st.map((y,j)=>j===si?{...y,lvl:parseInt(e.target.value)}:y)})}>
-                                {Array.from({length:Math.max(1,Math.min(9,lv+left)-base+1)},(_,i)=>base+i).map(l=><option key={l} value={l}>{ord(l)}</option>)}
-                              </select>
-                              <div style={{position:"relative",flexShrink:0}}>
-                                <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===ik?null:ik);}}>i</span>
-                                {wearingInfo===ik&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={<div><div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{x.name}</div>{gearSpellCast(x.name,ik,{atLevel:lv,item:{used:false,label:"Stored in "+miName+" · using it removes it from storage",canUse:true,onUse:()=>{setWearingInfo(null);drop();}}})}</div>}/></>)}
-                              </div>
-                              <button aria-label={"Remove "+x.name+" from storage"} style={{fontSize:13,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}} onClick={drop}>X</button>
-                            </div> ); })}
-                          {left>0 ? <SpellSearchPick key={st.length} maxL={left} onPick={n=>updateMi({stored:[...st,{name:n,lvl:SPELL_DATA[n].level}]})}/> : <div style={{fontSize:11,color:"var(--muted)",fontStyle:"italic"}}>Full — use or remove a spell to make room.</div>}
-                        </div> ); })()}
+                      {miEntry&&typeof item==="object"&&!!item.on&&libStoreList(miEntry,item,updateMi,"mi"+idx)}
                       {miEntry?.interactive && <LibItemCard noText noAct entry={miEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                       </div>
                     );
@@ -32217,7 +32229,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  return {...p,jewelryItems:a};
                     });
  return (
-                      <div key={idx} style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}>
+                      <React.Fragment key={idx}>
+                      <div style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}>
                         {jwlName&&(()=>{ const on=typeof item==="object"&&!!item.on, at=typeof item==="object"&&!!item.attuned; const bs={fontSize:10,fontWeight:800,padding:"2px 5px",borderRadius:5,border:"1px solid",flexShrink:0,cursor:"pointer"};
                           return (<>
                             <button title={on?"On — its effects apply":"Off"} aria-pressed={on} style={{...bs,background:on?"rgba(34,197,94,0.12)":"var(--input)",borderColor:on?"rgba(34,197,94,0.4)":"var(--border)",color:on?"var(--green)":"var(--muted)"}} onClick={()=>updateJwl({on:!on})}>ON</button>
@@ -32253,6 +32266,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.jewelryItems||[])];a.splice(idx,1);return {...p,jewelryItems:a};})}>X</button>
                       </div>
+                      {jwlEntry&&typeof item==="object"&&!!item.on&&libStoreList(jwlEntry,item,updateJwl,"jw"+idx)}
+                      </React.Fragment>
                     );
                   })}
                 </div>
@@ -40265,7 +40280,15 @@ const LIB_SEED_BONUS={ mi_ioun_agility:_lbA("DEX"), mi_ioun_fortitude:_lbA("CON"
   // Ring of Resistance: the damage type is chosen per ring, on its Gear row (dmg:"choice"); the ten types are the ones the book lists
   jw_ring_resist:{activeBonus:[{type:"resist",kind:"Resistance",dmg:"choice",opts:["Acid","Cold","Fire","Force","Lightning","Necrotic","Poison","Psychic","Radiant","Thunder"]}]} };
 // Magic items that hold spells cast into them (entry.storeSpells = how many spell levels fit). What is stored lives on the Gear row: item.stored=[{name,lvl}].
-const LIB_SEED_STORE={ mi_ioun_reserve:3 };
+const LIB_SEED_STORE={ mi_ioun_reserve:3, jw_ring_spell_store:5 };
+// Built-in rings that cast spells, from each ring's own Library text
+Object.assign(LIB_SEED_SPELLS,{
+  jw_ring_3wishes:{spells:["Wish"],spellUse:{mode:"charges",charges:3,reset:"never"}},
+  jw_ring_telekin:{spells:["Telekinesis"]},
+  jw_ring_jumping:{spells:["Jump"]},
+  jw_ring_animal_influence:{spells:["Animal Friendship","Fear","Speak with Animals"],spellUse:_lsC(3,"1d3"),spellDC:13},
+  jw_ring_shooting_stars:{spells:["Faerie Fire"],spellUse:_lsC(6,"1d6"),spellCost:{"Faerie Fire":2},spellDC:15},
+});
 const libSeedSpells=list=>list.map(e=>{ if(!e) return e; let o=e; if(LIB_SEED_SPELLS[e.id]&&e.spells==null) o={...o,...LIB_SEED_SPELLS[e.id]}; if(LIB_SEED_BONUS[e.id]&&e.activeBonus==null) o={...o,...LIB_SEED_BONUS[e.id]}; if(LIB_SEED_STORE[e.id]&&e.storeSpells==null) o={...o,storeSpells:LIB_SEED_STORE[e.id]}; return o; });
 const libNeedsAttune=e=>{ const t=((e&&e.notes)||"")+" "+((e&&e.desc)||""); return /attune(ment)?:\s*(?!no\b)\S/i.test(t)||/requires attunement/i.test(t); };
 const libBonusText=b=>b.type==="ability"?b.ab+" +"+b.n+(b.max?" (max "+b.max+")":""):b.type==="prof"?"Proficiency bonus +"+b.n:b.type==="ac"?"AC +"+b.n:b.type==="save"?"Saving throws +"+b.n:b.type==="resist"?(b.dmg?(b.kind||"Resistance")+": "+(b.dmg==="choice"?"type chosen on the Gear tab":b.dmg):""):"";
@@ -41124,13 +41147,14 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                       <option value="dawn">Comes back at dawn (each day)</option>
                                       <option value="longRest">Comes back on a long rest</option>
                                       <option value="shortRest">Comes back on a short rest</option>
+                                      <option value="never">Never comes back</option>
                                     </select>
                                   </div>}
                                   {mode==="charges" && <div style={{display:"flex",gap:6,alignItems:"center"}}><span style={{flex:1,fontSize:12,color:"var(--muted)"}}>Charges regained (blank = all of them)</span><input className="lp-in" style={{width:90}} placeholder="1d6+1" aria-label="Charges regained" value={su.regain||""} onChange={e=>setSU({regain:e.target.value})}/></div>}
                                   <div style={{display:"flex",gap:6,alignItems:"center"}}><span style={{flex:1,fontSize:12,color:"var(--muted)"}}>Item's own save DC (blank = your spell DC)</span><input className="lp-in" type="number" min="1" style={{width:64}} aria-label="Item save DC" value={entry.spellDC||""} onChange={e=>upd(entry.id,"spellDC",parseInt(e.target.value)||null)}/></div>
                                 </>); })()}
                             </div> ); })()}
-                          {entry.category==="Magic Item" && <div style={{border:"1px dashed var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                          {(entry.category==="Magic Item"||entry.category==="Jewelry") && <div style={{border:"1px dashed var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
                             <span style={{flex:1,minWidth:170,fontSize:12,fontWeight:700,color:"var(--text)"}}>Stores spells <span style={{fontWeight:400,color:"var(--muted)"}}>(spell levels it can hold, 0 = it doesn't)</span></span>
                             <input className="lp-in" type="number" min="0" style={{width:64}} aria-label="Spell levels it can store" value={parseInt(entry.storeSpells)||0} onChange={e=>upd(entry.id,"storeSpells",Math.max(0,parseInt(e.target.value)||0))}/>
                           </div>}
