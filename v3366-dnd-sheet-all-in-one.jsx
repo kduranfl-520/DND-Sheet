@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3365";
+const SHEET_VERSION = "v3366";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32976,6 +32976,17 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               style={{flex:1,minWidth:0,padding:"4px 8px",fontSize:13}}/>
                             <input value={tWorth} onChange={e=>updParts("worth",e.target.value)} placeholder="Worth" className="gi"
                               style={{width:92,flexShrink:0,padding:"4px 6px",fontSize:13}}/>
+                            {(()=>{ // info button when the loot name matches a Library item (exact name, ignoring case; or without a plural "s")
+                              const nm=String(tName||"").trim().toLowerCase(); if(!nm) return <span style={{width:18,flexShrink:0}}/>;
+                              const one=w=>/(ches|shes|xes|sses)$/.test(w)?w.slice(0,-2):w.slice(0,-1); // torches→torch, daggers→dagger
+                              const ws=nm.split(/\s+/); const cands=[nm,...ws.map((w,k)=>w.length>3&&/s$/.test(w)?ws.map((x,j)=>j===k?one(x):x).join(" "):null).filter(Boolean)];
+                              const le=cands.map(c=>libEntries.find(e=>e&&e.title&&LIB_ITEM_CATS.has(e.category)&&e.title.toLowerCase()===c)).find(Boolean);
+                              if(!le) return <span style={{width:18,flexShrink:0}}/>;
+                              const ik="_loot_"+(item.id||ti);
+                              return (<div style={{position:"relative",flexShrink:0}}>
+                                <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===ik?null:ik);}}>i</span>
+                                {wearingInfo===ik&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><LibCardPopup key={le.id||le.title} entry={le} extra={libCardExtra(le,ik)} onClose={()=>setWearingInfo(null)}/></>)}
+                              </div>); })()}
                             <button onClick={()=>setCharSaving(p=>({...p,treasureItems:(p.treasureItems||[]).filter((_,j)=>j!==ti)}))}
                               style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 2px",lineHeight:1,flexShrink:0}}>X</button>
                           </div>
