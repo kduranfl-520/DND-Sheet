@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3336";
+const SHEET_VERSION = "v3337";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -30489,7 +30489,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               const _wA=(typeof item==="object"?item.abilityMod:"")||"STR", _tg=(le.tags||"").toLowerCase(), _rg=_tg.includes("ranged");
                               const _ab=_wA==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[_wA]||10);
                               const _atk={bonus:_ab+pb+((_rg&&hasFS(char,"Archery"))?2:0)+((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item),crit:critThreshold(char),ranged:_rg};
-                              return le&&le.interactive ? <LibItemCard compact atk={_atk} entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null; })()}
+                              return le&&le.interactive&&!le._rollAsDmg ? <LibItemCard compact atk={_atk} entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null; })()}
                             {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                               const inscriptions=char.runeKnightInscriptions||{};
                               const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
@@ -40210,7 +40210,16 @@ function libLoadSheet(){
     const own=e.notes||"", bn=(b.notes||"").replace(/\s*Dmg:[^.]*\./i,"").replace(/\s*Cost:[^.]*\./i,"");
     return {...e,_baseMerged:true,tags:bt+","+(e.tags||""),notes:own+" "+bn};
   });
-  _libBase=map; return out;
+  _libBase=map;
+  // A user-made weapon whose only damage is a plain Library dice roller (no "Dmg:" in its notes, no extra damage rows, no flat bonus):
+  // the roller IS the weapon's damage, so it fills the normal damage field everywhere instead of showing as a second roll button.
+  return out.map(e=>{
+    if(!e||e.category!=="Weapon"||e.phb) return e;
+    const r=e.interactive&&e.interactive.roll; if(!r||!r.dice||(r.extra&&r.extra.length)||r.save||(parseInt(r.bonus)||0)!==0||r.bonusAbility||/Dmg:/i.test(e.notes||"")) return e;
+    const c=Math.max(1,parseInt(r.count)||parseInt(String(r.dice).split("d")[0])||1), sd=parseInt(r.sides)||parseInt(String(r.dice).split("d")[1])||6;
+    const ty=String(r.type||"").replace(/\./g,"").trim().toLowerCase();
+    return {...e,_rollAsDmg:true,notes:"Dmg: "+c+"d"+sd+(ty?" "+ty:"")+". "+(e.notes||"")};
+  });
 }
 function libSave(entries) {
  try { localStorage.setItem(LIB_KEY, JSON.stringify(entries)); } catch(_) {}
