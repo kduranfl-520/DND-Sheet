@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3345";
+const SHEET_VERSION = "v3346";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6346,10 +6346,11 @@ function App({onHome}) {
    const bl=(Array.isArray(entry.activeBonus)?entry.activeBonus:[]).map(libBonusText).filter(Boolean); const note=(entry.activeNote||"").trim();
    const isAct=entry.category==="Magic Item"||entry.category==="Jewelry";
    const mi=isAct&&(bl.length||note)?(char[entry.category==="Jewelry"?"jewelryItems":"magicItemItems"]||[]).find(i=>i&&typeof i==="object"&&i.name===entry.title):null;
-   const live=!!mi&&!!mi.on&&(!libNeedsAttune(entry)||!!mi.attuned);
+   const worn=isAct&&(bl.length||note)?["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"].flatMap(k=>Array.isArray(char[k])?char[k]:[]).find(i=>i&&typeof i==="object"&&i.name===entry.title&&i.eq):null;
+   const live=(!!mi&&!!mi.on&&(!libNeedsAttune(entry)||!!mi.attuned))||(!!worn&&(!libNeedsAttune(entry)||!!worn.at));
    const bon=isAct&&(bl.length||note)?(
      <div style={{background:"var(--card)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:8,padding:"7px 9px",fontSize:12,lineHeight:1.5}}>
-       <span style={{fontSize:10,fontWeight:700,color:live?"var(--green)":"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>{live?"On — applied now":mi&&mi.on?"On, but not attuned — not applied":"While on"}</span>
+       <span style={{fontSize:10,fontWeight:700,color:live?"var(--green)":"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>{live?"On — applied now":(mi&&mi.on)||worn?"On, but not attuned — not applied":"While on or equipped"}</span>
        {bl.length>0&&<div style={{fontWeight:700}}>{bl.join(" · ")}</div>}
        {note&&<div style={{color:"var(--muted)"}}>{note}</div>}
      </div>):null;
@@ -30716,7 +30717,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_head"])?p["wearing_head"]: [])];arr.splice(idx,1);return {...p,"wearing_head":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -30824,7 +30825,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_neck"])?p["wearing_neck"]: [])];arr.splice(idx,1);return {...p,"wearing_neck":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -30932,7 +30933,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_shoulders"])?p["wearing_shoulders"]: [])];arr.splice(idx,1);return {...p,"wearing_shoulders":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31040,7 +31041,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_body"])?p["wearing_body"]: [])];arr.splice(idx,1);return {...p,"wearing_body":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31147,7 +31148,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_skin"])?p["wearing_skin"]: [])];arr.splice(idx,1);return {...p,"wearing_skin":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31266,7 +31267,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_arms"])?p["wearing_arms"]: [])];arr.splice(idx,1);return {...p,"wearing_arms":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31385,7 +31386,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hands"])?p["wearing_hands"]: [])];arr.splice(idx,1);return {...p,"wearing_hands":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31493,7 +31494,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hips"])?p["wearing_hips"]: [])];arr.splice(idx,1);return {...p,"wearing_hips":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31601,7 +31602,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_feet"])?p["wearing_feet"]: [])];arr.splice(idx,1);return {...p,"wearing_feet":arr};})}>X</button>
                         </div>
-                        {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&entry?.interactive && <LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                         </div>
                       );
                     })}
@@ -31840,7 +31841,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             </div> ); })}
                           {left>0 ? <SpellSearchPick key={st.length} maxL={left} onPick={n=>updateMi({stored:[...st,{name:n,lvl:SPELL_DATA[n].level}]})}/> : <div style={{fontSize:11,color:"var(--muted)",fontStyle:"italic"}}>Full — use or remove a spell to make room.</div>}
                         </div> ); })()}
-                      {miEntry?.interactive && <LibItemCard entry={miEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                      {miEntry?.interactive && <LibItemCard noText noAct entry={miEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                       </div>
                     );
                   })}
@@ -40259,6 +40260,14 @@ function libActiveBonus(char,libEntries){
     if(!i||typeof i!=="object"||!i.on||!i.name) return;
     const e=(libEntries||[]).find(x=>x.title===i.name&&x.category===cat); if(!e||!Array.isArray(e.activeBonus)) return;
     if(libNeedsAttune(e)&&!i.attuned) return;
+    e.activeBonus.forEach(b=>{ const n=parseInt(b&&b.n)||0; if(!n) return;
+      if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
+      else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
+  }));
+  ["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"].forEach(key=>(Array.isArray(char&&char[key])?char[key]:[]).forEach(i=>{
+    if(!i||typeof i!=="object"||!i.eq||!i.name) return;
+    const e=(libEntries||[]).find(x=>x.title===i.name&&(x.category==="Magic Item"||x.category==="Jewelry")); if(!e||!Array.isArray(e.activeBonus)) return;
+    if(libNeedsAttune(e)&&!i.at) return;
     e.activeBonus.forEach(b=>{ const n=parseInt(b&&b.n)||0; if(!n) return;
       if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
       else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
