@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3368";
+const SHEET_VERSION = "v3369";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32403,6 +32403,18 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             <option key={e.id} value={e.title}>{e.title}</option>
                           ))}
                         </GearPick>
+                        {jwlName&&<div style={{display:"flex",alignItems:"center",gap:2,flexShrink:0}}>
+                          <input type="number" min={0} aria-label="Worth in gp"
+ style={{width:46,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:600,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 3px",textAlign:"center",outline:"none",color:"var(--amber)"}}
+ value={(()=>{ // worth: what you typed, else the Library entry's value or cost
+ const stored = typeof item==="object"?item.gp:"";
+ if(stored!==undefined&&stored!==null&&stored!=="") return stored;
+ const m = (jwlEntry?.notes||"").match(/(?:Value|Cost):\s*([\d,]+)\s*gp/i);
+ return m?m[1].replace(/,/g,""):"";
+                            })()}
+ onChange={e=>updateJwl({gp:e.target.value})}/>
+                          <span style={{fontSize:10,fontWeight:700,color:"var(--amber)",flexShrink:0}}>gp</span>
+                        </div>}
                         {jwlName&&jwlEntry&&<LibResPick entry={jwlEntry} item={item} onPick={v=>updateJwl({resType:v})}/>}
                         {jwlName&&jwlEntry&&(()=>{
  const infoKey = "_jwi_"+idx;
