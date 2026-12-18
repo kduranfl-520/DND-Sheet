@@ -2702,8 +2702,8 @@ const magicExtraRoll=(name,onMap,d20,isCrit,wType)=>{
   return out;
 };
 const MAGIC_DMG_TYPE={"Sun Blade *":"radiant"};
-const magicBaseName=(item)=>{ if(!item||typeof item!=="object") return ""; return item.baseWeapon||MAGIC_BASE[item.name]||""; };
-const mergeMagicBase=(entry,baseEntry)=>{ if(!entry||!baseEntry) return entry; let bn=baseEntry.notes||""; const t=MAGIC_DMG_TYPE[entry.title]; if(t) bn=bn.replace(/(Dmg: \S+ )\S+/,"$1"+t); return {...entry,tags:(baseEntry.tags||"")+","+(entry.tags||""),notes:bn+" "+(entry.notes||"")}; };
+const magicBaseName=(item)=>{ if(!item||typeof item!=="object") return ""; return item.baseWeapon||MAGIC_BASE[item.name]||_libBase[item.name]||""; };
+const mergeMagicBase=(entry,baseEntry)=>{ if(!entry||!baseEntry||entry._baseMerged) return entry; let bn=baseEntry.notes||""; const t=MAGIC_DMG_TYPE[entry.title]; if(t) bn=bn.replace(/(Dmg: \S+ )\S+/,"$1"+t); return {...entry,tags:(baseEntry.tags||"")+","+(entry.tags||""),notes:bn+" "+(entry.notes||"")}; };
 // Warlock patron Expanded Spell Lists: [spell level, [spells]] (PHB)
 const WAR_PATRON_SPELLS={
  "The Archfey (Warlock)":[[1,["Faerie Fire","Sleep"]],[2,["Calm Emotions","Phantasmal Force"]],[3,["Blink","Plant Growth"]],[4,["Dominate Beast","Greater Invisibility"]],[5,["Dominate Person","Seeming"]]],
@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3308";
+const SHEET_VERSION = "v3309";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6729,7 +6729,7 @@ function App({onHome}) {
  // Dice color is saved on the character, so each character keeps its own choice (older device-wide choice is used until one is picked)
  const diceColor = DICE_COLOR_IDS.includes(char.diceColor) ? char.diceColor : (()=>{ try{ const v=localStorage.getItem("dnd5e_dice_color"); return DICE_COLOR_IDS.includes(v)?v:"blue"; }catch(e){ return "blue"; } })();
  const setDiceColor = (c)=>setCharSaving(p=>({...p,diceColor:c}));
- const [libEntries, setLibEntries] = useState(() => libLoad());
+ const [libEntries, setLibEntries] = useState(() => libLoadSheet());
  const [xpAdd, setXpAdd] = useState("");
  const [levelUpMsg, setLevelUpMsg] = useState("");
  const [levelUpPending, setLevelUpPending] = useState(null); // {newLvl, primaryClass, multiClass}
@@ -6867,7 +6867,7 @@ function App({onHome}) {
 
   // Re-read library from localStorage whenever the panel opens or closes
  const toggleLibrary = open => {
- if (!open) setLibEntries(libLoad()); // refresh sheet when library closes
+ if (!open) setLibEntries(libLoadSheet()); // refresh sheet when library closes
  setShowLibrary(open);
   };
 
@@ -9483,7 +9483,7 @@ function App({onHome}) {
             if(tabBodyRef.current) tabScrollPositions.current[tab]=tabBodyRef.current.scrollTop;
             setTab(t);
             localStorage.setItem("dnd5e_tab",t);
-            if(t==="features") setLibEntries(libLoad());
+            if(t==="features") setLibEntries(libLoadSheet());
           }}>
             {t.charAt(0).toUpperCase()+t.slice(1)}{t==="spells"&&hasSpells&&<span style={{color:"var(--accent)",fontWeight:900,fontSize:14}}>*</span>}
           </button>
@@ -32606,7 +32606,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
 
             {cardScan && cardScan.srcs[cardScan.i] && <CardScanModal key={cardScan.i+"-"+cardScan.srcs[cardScan.i].length} src={cardScan.srcs[cardScan.i]}
               onClose={()=>setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null)}
-              onSaved={()=>{ setLibEntries(libLoad()); setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null); }}/>}
+              onSaved={()=>{ setLibEntries(libLoadSheet()); setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null); }}/>}
             {/* mediaLightbox pop-out */}
             {mediaLightbox&&(
               <div className="lightbox-backdrop" onClick={()=>setMediaLightbox(null)}>
@@ -39978,6 +39978,21 @@ function libLoad() {
   } catch(_) {}
  return LIB_SEED;
 }
+// A custom weapon entry can name a base weapon (e.g. a named whip → "Whip"). For the sheet, the base weapon's type, damage and
+// properties are folded in, so the Gear tab shows its details and proficiency is checked against the base weapon's name.
+let _libBase={};
+function libLoadSheet(){
+  const list=libLoad(); const byT={}; list.forEach(e=>{ if(e&&e.category==="Weapon"&&e.phb) byT[e.title]=e; });
+  const map={};
+  const out=list.map(e=>{
+    if(!e||e.category!=="Weapon"||e.phb||!e.baseWeapon||!byT[e.baseWeapon]) return e;
+    const b=byT[e.baseWeapon]; map[e.title]=e.baseWeapon;
+    const bt=libRangeOf(e.tags)?libRangeSet(b.tags,""):(b.tags||"");
+    const own=e.notes||"", bn=b.notes||"";
+    return {...e,_baseMerged:true,tags:bt+","+(e.tags||""),notes:/Dmg:/i.test(own)?own+" "+bn:bn+" "+own};
+  });
+  _libBase=map; return out;
+}
 function libSave(entries) {
  try { localStorage.setItem(LIB_KEY, JSON.stringify(entries)); } catch(_) {}
 }
@@ -40288,6 +40303,8 @@ function CardScanModal({src, onClose, onSaved}){
   const [f,setF]=useState({title:"",rarity:"",attune:false,desc:""});
   const [book,setBook]=useState("Magic Item");
   const [wRange,setWRange]=useState("melee");
+  const [wBase,setWBase]=useState("");
+  const baseList=React.useMemo(()=>libLoad().filter(x=>x.category==="Weapon"&&x.phb).map(x=>x.title).sort(),[]);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     let dead=false;
@@ -40309,7 +40326,7 @@ function CardScanModal({src, onClose, onSaved}){
     const title=(f.title||"").trim(); if(!title) return;
     const id="c_"+Date.now();
     const bits=[]; if(f.rarity) bits.push("Rarity: "+f.rarity); bits.push("Attune: "+(f.attune?"Yes":"No"));
-    const entry={id,title,category:book||"Magic Item",phb:false,tags:book==="Weapon"?wRange:"",desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
+    const entry={id,title,category:book||"Magic Item",phb:false,tags:book==="Weapon"?wRange:"",...(book==="Weapon"&&wBase?{baseWeapon:wBase}:{}),desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
     try{ libSave([...libLoad(),entry]); libPhotoSet(id,src); }catch(e){ setErr("Could not save: "+((e&&e.message)||"storage full")); return; }
     onSaved&&onSaved(entry);
   };
@@ -40332,6 +40349,10 @@ function CardScanModal({src, onClose, onSaved}){
           {book==="Weapon" && <div style={{display:"flex",gap:8,alignItems:"center"}}>
             <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Weapon type</span>
             <select style={{...inp,flex:1}} value={wRange} onChange={e=>setWRange(e.target.value)}><option value="melee">Melee</option><option value="ranged">Ranged</option></select>
+          </div>}
+          {book==="Weapon" && <div style={{display:"flex",gap:8,alignItems:"center"}}>
+            <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Base weapon</span>
+            <select style={{...inp,flex:1}} value={wBase} onChange={e=>{ const v=e.target.value; setWBase(v); const b=libLoad().find(x=>x.title===v&&x.category==="Weapon"); const r=libRangeOf(b&&b.tags); if(r) setWRange(r); }}><option value="">Not set</option>{baseList.map(t=><option key={t} value={t}>{t}</option>)}</select>
           </div>}
           <input style={inp} placeholder="Item name" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/>
           <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
@@ -40512,6 +40533,10 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  onChange={e=>{upd(entry.id,"category",e.target.value); setOpenCat(e.target.value);}}>
                             {LIB_CATS.map(c=><option key={c} value={c}>{c}</option>)}
                           </select>
+                          {entry.category==="Weapon" && <select className="lp-in" aria-label="Base weapon" value={entry.baseWeapon||""} onChange={e=>upd(entry.id,"baseWeapon",e.target.value)}>
+                            <option value="">Base weapon (not set)</option>
+                            {entries.filter(x=>x.category==="Weapon"&&x.phb&&x.id!==entry.id).map(x=>x.title).sort().map(t=><option key={t} value={t}>{t}</option>)}
+                          </select>}
                           {entry.category==="Weapon" && <select className="lp-in" aria-label="Melee or ranged weapon" value={libRangeOf(entry.tags)} onChange={e=>upd(entry.id,"tags",libRangeSet(entry.tags,e.target.value))}>
                             <option value="">Melee or ranged? (not set)</option><option value="melee">Melee weapon</option><option value="ranged">Ranged weapon</option>
                           </select>}
