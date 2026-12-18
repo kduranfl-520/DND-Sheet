@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3369";
+const SHEET_VERSION = "v3370";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7072,7 +7072,7 @@ function App({onHome}) {
  };
  const sessDragEnd = () => { sessDrag.current=null; setSessDragI(null); };   // which item spell is expanded inside an info popup
  // Make a new Library entry straight from a Gear-tab search box ("+ Create")
- const libCreate = (title,category,tags) => { try{ libSave([...libLoad(),{id:"c_"+Date.now(),title,category,phb:false,desc:"",notes:"",tags:tags||""}]); }catch(_){} setLibEntries(libLoadSheet()); };
+ const libCreate = (title,category,tags) => { try{ libSave([...libLoad(),{id:"c_"+Date.now(),title,category,phb:false,desc:"",notes:"",tags:tags||""}]); }catch(_){} refreshLib(); };
  const [xpAdd, setXpAdd] = useState("");
  const [levelUpMsg, setLevelUpMsg] = useState("");
  const [levelUpPending, setLevelUpPending] = useState(null); // {newLvl, primaryClass, multiClass}
@@ -7208,9 +7208,22 @@ function App({onHome}) {
  const cardsRef = useRef();
  const docsRef = useRef();
 
+  // Re-read the Library; entries renamed since the last read have their new name carried onto this character and every saved character
+ const libEntriesRef = React.useRef(libEntries); libEntriesRef.current = libEntries;
+ const refreshLib = () => {
+   const next=libLoadSheet(); const prev=libEntriesRef.current||[]; const map={};
+   const byId={}; next.forEach(e=>{ if(e&&e.id) byId[e.id]=e; });
+   prev.forEach(e=>{ const n=e&&e.id&&byId[e.id]; if(n&&n.title&&e.title&&n.title!==e.title&&!next.some(x=>x&&x.title===e.title)) map[e.title]=n.title; });
+   if(Object.keys(map).length){
+     setCharSaving(p=>charRenameItems(p,map));
+     try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k===CHAR_KEY||!(k.startsWith("dnd5e_char_")||k==="dnd5e_character_v1")) continue;
+       let o=null; try{ o=JSON.parse(localStorage.getItem(k)); }catch(_){} if(!o||typeof o!=="object") continue; const r=charRenameItems(o,map); if(r!==o) localStorage.setItem(k,JSON.stringify(r)); } }catch(_){}
+   }
+   setLibEntries(next);
+ };
   // Re-read library from localStorage whenever the panel opens or closes
  const toggleLibrary = open => {
- if (!open) setLibEntries(libLoadSheet()); // refresh sheet when library closes
+ if (!open) refreshLib(); // refresh sheet when library closes
  setShowLibrary(open);
   };
 
@@ -9829,7 +9842,7 @@ function App({onHome}) {
             if(tabBodyRef.current) tabScrollPositions.current[tab]=tabBodyRef.current.scrollTop;
             setTab(t);
             localStorage.setItem("dnd5e_tab",t);
-            if(t==="features") setLibEntries(libLoadSheet());
+            if(t==="features") refreshLib();
           }}>
             {t.charAt(0).toUpperCase()+t.slice(1)}{t==="spells"&&hasSpells&&<span style={{color:"var(--accent)",fontWeight:900,fontSize:14}}>*</span>}
           </button>
@@ -33067,7 +33080,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
 
             {cardScan && cardScan.srcs[cardScan.i] && <CardScanModal key={cardScan.i+"-"+cardScan.srcs[cardScan.i].length} src={cardScan.srcs[cardScan.i]}
               onClose={()=>setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null)}
-              onSaved={()=>{ setLibEntries(libLoadSheet()); setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null); }}/>}
+              onSaved={()=>{ refreshLib(); setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null); }}/>}
             {/* mediaLightbox pop-out */}
             {mediaLightbox&&(()=>{
               const lbList=char[mediaLightbox.section]||[]; const lbN=lbList.length;
@@ -40485,6 +40498,28 @@ function LibResPick({entry,item,onPick}){
     <option value="">{(b.kind||"Resistance")} type…</option>{opts.map(t=><option key={t} value={t}>{t}</option>)}
   </select>);
 }
+// Library renames: carry a renamed entry's new name onto every Gear row, stored item and loot row that used the old name.
+function charRenameItems(c,map){
+  if(!c||typeof c!=="object") return c; let changed=false;
+  const fixObj=o=>{ if(!o||typeof o!=="object") return o; let n=o;
+    ["name","lib","baseWeapon"].forEach(k=>{ if(typeof n[k]==="string"&&map[n[k]]){ n=n===o?{...o}:n; n[k]=map[n[k]]; changed=true; } });
+    if(Array.isArray(n.held)){ const h=n.held.map(fixObj); if(h.some((x,i)=>x!==n.held[i])){ n=n===o?{...o}:n; n.held=h; } }
+    return n; };
+  const out={...c};
+  Object.keys(c).forEach(k=>{ if(!Array.isArray(c[k])||!(/Items$/.test(k)||/^wearing_/.test(k))) return;
+    const a=c[k].map(it=>typeof it==="string"?(map[it]?(changed=true,map[it]):it):fixObj(it));
+    if(a.some((x,i)=>x!==c[k][i])) out[k]=a; });
+  return changed?out:c;
+}
+// Library opened from the Home screen: compare with the snapshot taken on open and carry renames onto every saved character.
+function libRenameSaved(snap){
+  if(!Array.isArray(snap)) return; let next=[]; try{ next=libLoad(); }catch(_){ return; }
+  const byId={}; next.forEach(e=>{ if(e&&e.id) byId[e.id]=e; }); const map={};
+  snap.forEach(([id,t])=>{ const n=byId[id]; if(n&&n.title&&t&&n.title!==t&&!next.some(x=>x&&x.title===t)) map[t]=n.title; });
+  if(!Object.keys(map).length) return;
+  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||!(k.startsWith("dnd5e_char_")||k==="dnd5e_character_v1")) continue;
+    let o=null; try{ o=JSON.parse(localStorage.getItem(k)); }catch(_){} if(!o||typeof o!=="object") continue; const r=charRenameItems(o,map); if(r!==o) localStorage.setItem(k,JSON.stringify(r)); } }catch(_){}
+}
 // Equipment named with its count ("Caltrops (bag of 20)", "Spikes, Iron (10)", "Rations (10 days)") → plain name and that count, for Tools & Equipment.
 // Lengths, weights and prices ("(50 ft)", "(1 oz bottle)", "(100 gp each)") are left alone.
 function eqCountSplit(nm){
@@ -41807,7 +41842,7 @@ function HomeScreen({roster,upd,onOpen}){
               <span className="hs-pen">✎</span>
             </div>
             <div className="hs-bt">
-              <button className="hs-lb" aria-label="Open library" onClick={()=>{closeAll();setLibOpen(true);}}>📚</button>
+              <button className="hs-lb" aria-label="Open library" onClick={()=>{closeAll();try{ window.__libSnap=libLoad().map(e=>[e.id,e.title]); }catch(_){ window.__libSnap=null; }setLibOpen(true);}}>📚</button>
               <button className="hs-mb" aria-label="Menu" onClick={()=>setMenu(m=>!m)}>⋮</button>
             </div>
             {menu&&<><div className="hs-bd" onClick={()=>setMenu(false)}/>
@@ -41866,7 +41901,7 @@ function HomeScreen({roster,upd,onOpen}){
       {libOpen&&<>
         <div className="lib-backdrop" onClick={()=>setLibOpen(false)}/>
         <div className="lib-panel">
-          <LibraryPanel onClose={()=>setLibOpen(false)} char={dummy} setF={noop} setCharSaving={noop} setSkillRoll={noop} openFeat={openFeat} setOpenFeat={setOpenFeat}/>
+          <LibraryPanel onClose={()=>{ libRenameSaved(window.__libSnap); window.__libSnap=null; setLibOpen(false); }} char={dummy} setF={noop} setCharSaving={noop} setSkillRoll={noop} openFeat={openFeat} setOpenFeat={setOpenFeat}/>
         </div></>}
     </div>
   );
