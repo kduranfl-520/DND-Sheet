@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3334";
+const SHEET_VERSION = "v3335";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32785,13 +32785,20 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               onClose={()=>setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null)}
               onSaved={()=>{ setLibEntries(libLoadSheet()); setCardScan(c=>c&&c.i+1<c.srcs.length?{...c,i:c.i+1}:null); }}/>}
             {/* mediaLightbox pop-out */}
-            {mediaLightbox&&(
+            {mediaLightbox&&(()=>{
+              const lbList=char[mediaLightbox.section]||[]; const lbN=lbList.length;
+              const lbGo=d=>{ if(lbN<2) return; const ni=(mediaLightbox.index+d+lbN)%lbN; const it=lbList[ni]; setMediaLightbox({src:typeof it==="string"?it:it.src,type:typeof it==="string"?"image":it.type,section:mediaLightbox.section,index:ni}); };
+              const lbArrow=side=>({position:"absolute",top:"40%",[side]:-6,transform:"translateY(-50%)",width:40,height:56,borderRadius:10,border:"1px solid rgba(255,255,255,0.3)",background:"rgba(0,0,0,0.55)",color:"#fff",fontSize:22,fontWeight:700,cursor:"pointer",zIndex:2,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit",lineHeight:1});
+              return (
               <div className="lightbox-backdrop" onClick={()=>setMediaLightbox(null)}>
-                <div className="lightbox-panel" onClick={e=>e.stopPropagation()} style={{maxWidth:"min(90vw,700px)",lineHeight:"normal",background:"transparent",boxShadow:"none",borderRadius:0,overflow:"visible"}}>
+                <div className="lightbox-panel" onClick={e=>e.stopPropagation()} style={{maxWidth:"min(90vw,700px)",lineHeight:"normal",background:"transparent",boxShadow:"none",borderRadius:0,overflow:"visible",animation:"none"}}>
                   {mediaLightbox.type==="pdf"
-                    ? <PdfViewer src={mediaLightbox.src}/>
-                    : <ZoomableImage src={mediaLightbox.src} alt="Media"/>
+                    ? <PdfViewer key={mediaLightbox.section+mediaLightbox.index} src={mediaLightbox.src}/>
+                    : <ZoomableImage key={mediaLightbox.section+mediaLightbox.index} src={mediaLightbox.src} alt="Media"/>
                   }
+                  {lbN>1 && <button aria-label="Previous" style={lbArrow("left")} onClick={()=>lbGo(-1)}>‹</button>}
+                  {lbN>1 && <button aria-label="Next" style={lbArrow("right")} onClick={()=>lbGo(1)}>›</button>}
+                  {lbN>1 && <div style={{textAlign:"center",fontSize:12,color:"rgba(255,255,255,0.75)",marginTop:6}}>{mediaLightbox.index+1} of {lbN}</div>}
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:10,flexWrap:"wrap",gap:8}}>
                     <span style={{fontSize:12,color:"rgba(255,255,255,0.5)"}}>
                       {mediaLightbox.type==="pdf" ? "Use Prev / Next to page through the document" : "Scroll or pinch to zoom · Double-tap to reset"}
@@ -32808,7 +32815,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   </div>
                 </div>
               </div>
-            )}
+              ); })()}
 
             {/* Hidden file inputs */}
             <input ref={photoRef} type="file" accept="image/*" multiple style={{display:"none"}} onChange={e=>{
