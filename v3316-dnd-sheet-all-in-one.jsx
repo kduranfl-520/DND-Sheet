@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3315";
+const SHEET_VERSION = "v3316";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3762,7 +3762,9 @@ function libRollDice(roll, char){
   (roll&&roll.higher||[]).forEach(t=>{ if(t && t.level<=lvl && t.count>0 && t.level>0) count=Math.max(count,t.count); });
   return {count, sides:b.sides, dice:count+"d"+b.sides};
 }
-function libRollExtras(roll){ return ((roll&&roll.extra)||[]).map(x=>({count:Math.max(1,parseInt(x&&x.count)||1),sides:parseInt(x&&x.sides)||6,bonus:parseInt(x&&x.bonus)||0,type:(x&&x.type)||"",per:!!(x&&x.per)})); }
+// If the first roll's label is not a damage type (e.g. "Petals", "Darts", "Rays"), it is a count: every extra row is then rolled once per point of it.
+const LIB_DMG_WORDS=/^(acid|bludg\w*|cold|fire|force|lightning|necrotic|pierc\w*|poison|psychic|radiant|slash\w*|thunder|heal\w*|hp|temp(orary)? ?hp|damage|dmg)?$/i;
+function libRollExtras(roll){ const cnt=!LIB_DMG_WORDS.test(String((roll&&roll.type)||"").trim()); return ((roll&&roll.extra)||[]).map(x=>({count:Math.max(1,parseInt(x&&x.count)||1),sides:parseInt(x&&x.sides)||6,bonus:parseInt(x&&x.bonus)||0,type:(x&&x.type)||"",per:cnt||!!(x&&x.per)})); }
 function libRollDC(roll, char){
   const sv=roll&&roll.save; if(!sv||!sv.ability) return null;
   let dc;
