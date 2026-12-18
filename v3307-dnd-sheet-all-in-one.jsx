@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3306";
+const SHEET_VERSION = "v3307";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3762,6 +3762,7 @@ function libRollDice(roll, char){
   (roll&&roll.higher||[]).forEach(t=>{ if(t && t.level<=lvl && t.count>0 && t.level>0) count=Math.max(count,t.count); });
   return {count, sides:b.sides, dice:count+"d"+b.sides};
 }
+function libRollExtras(roll){ return ((roll&&roll.extra)||[]).map(x=>({count:Math.max(1,parseInt(x&&x.count)||1),sides:parseInt(x&&x.sides)||6,bonus:parseInt(x&&x.bonus)||0,type:(x&&x.type)||""})); }
 function libRollDC(roll, char){
   const sv=roll&&roll.save; if(!sv||!sv.ability) return null;
   let dc;
@@ -3791,8 +3792,11 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
     const rd=libRollDice(itv.roll,char), rsv=libRollDC(itv.roll,char);
     const count=rd.count, sides=rd.sides;
     const rolls=Array.from({length:count},()=>Math.floor(Math.random()*sides)+1);
+    // Extra damage types (e.g. 1d8 slashing + 1d6 fire): each is rolled on its own and shown on the separate bonus line
+    const ex=libRollExtras(itv.roll).map(x=>{ const r=Array.from({length:x.count},()=>Math.floor(Math.random()*x.sides)+1); return {...x,rolls:r,total:r.reduce((a,b)=>a+b,0)+(x.bonus||0)}; });
+    const exP=ex.length?{bonusDmg:ex.reduce((a,x)=>a+x.total,0),bonusDmgRolls:ex.flatMap(x=>x.rolls),bonusDmgType:ex.map(x=>x.type).filter(Boolean).join(" + "),bonusDmgLabel:ex.map(x=>x.count+"d"+x.sides+(x.bonus?(x.bonus>0?"+"+x.bonus:x.bonus):"")+(x.type?" "+x.type:"")).join(" + ")}:{};
     const bonus=itv.roll.bonus||0, total=rolls.reduce((a,b)=>a+b,0)+bonus, dmgType=itv.roll.type||"";
-    setSkillRoll({label:entry.title+" ("+rd.dice+(bonus?(bonus>0?"+"+bonus:bonus):"")+")",roll:rolls[0],bonus,total,isCrit:false,isFail:false,sides,r1:rolls[0],r2:rolls[1]||null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:bonus,dmgType,dmgDice:rd.dice,diceSides:sides,baseDiceCount:count,saveDC:rsv?rsv.dc:null,saveType:rsv?rsv.ab:null,spiritShield:false});
+    setSkillRoll({label:entry.title+" ("+rd.dice+(bonus?(bonus>0?"+"+bonus:bonus):"")+")",roll:rolls[0],bonus,total,isCrit:false,isFail:false,sides,r1:rolls[0],r2:rolls[1]||null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:bonus,dmgType,dmgDice:rd.dice,diceSides:sides,baseDiceCount:count,saveDC:rsv?rsv.dc:null,saveType:rsv?rsv.ab:null,spiritShield:false,...exP});
     if(hasUses) updateState({usesUsed:(state.usesUsed||0)+1});
   };
   const doToggle = () => {
@@ -3838,7 +3842,7 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
         {hasRoll ? (
           <button disabled={hasUses&&usesLeft<=0} onClick={doRoll}
             style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+color.border,background:color.bg,color:color.fg,cursor:(hasUses&&usesLeft<=0)?"not-allowed":"pointer",opacity:(hasUses&&usesLeft<=0)?0.4:1,fontFamily:"inherit"}}>
-            🎲 Roll {libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}
+            🎲 Roll {libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>" + "+x.count+"d"+x.sides+(x.type?" "+x.type:"")).join("")}
           </button>
         ) : hasToggle ? (
           <button disabled={!state.active&&hasUses&&usesLeft<=0} onClick={doToggle}
@@ -39217,6 +39221,14 @@ const genieFlyOnR = isCls(char,"Warlock")&&char.warPatron==="The Genie (Warlock)
                         </div>
                       )}
                     </div>
+                    {skillRoll.bonusDmg>0&&(<>
+                      <div style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"6px 10px",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.25)",borderRadius:8,flexWrap:"wrap"}}>
+                        <span style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".03em"}}>{skillRoll.bonusDmgLabel||"Bonus Damage"}</span>
+                        <span style={{fontSize:12,color:"var(--muted)"}}>{(skillRoll.bonusDmgRolls||[]).join("+")}</span>
+                        <span style={{fontFamily:"'DM Mono',monospace",fontSize:17,fontWeight:900,color:"var(--accent)"}}>{skillRoll.bonusDmg}</span>
+                      </div>
+                      <div style={{fontSize:12,color:"var(--muted)",textAlign:"center"}}>Total damage <b style={{fontFamily:"'DM Mono',monospace",fontSize:17,color:"var(--text)"}}>{(skillRoll.dmgTotal||0)+skillRoll.bonusDmg}</b></div>
+                    </>)}
                     {skillRoll.spiritShield?(
                       <div style={{background:"var(--input)",borderRadius:8,padding:"8px 10px",display:"flex",flexDirection:"column",gap:3}}>
                         <div style={{fontSize:12,color:"var(--text)"}}>Reduce ally damage by <b style={{color:"var(--accent)"}}>{skillRoll.dmgTotal}</b></div>
@@ -40552,6 +40564,18 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                     <input className="lp-in" type="number" style={{width:58}} placeholder="Bonus" value={rl.bonus||0} onChange={e=>setRoll({bonus:parseInt(e.target.value)||0})}/>
                                     <input className="lp-in" style={{flex:1,minWidth:90}} placeholder="Damage type" value={rl.type||""} onChange={e=>setRoll({type:e.target.value})}/>
                                   </div>
+                                  {(rl.extra||[]).map((x,xi)=>{ const setX=p=>setRoll({extra:(rl.extra||[]).map((y,yi)=>yi===xi?{...y,...p}:y)}); return (
+                                  <div key={xi} style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                                    <input className="lp-in" type="number" min="1" style={{width:58}} aria-label="Number of extra dice" value={x.count||1} onChange={e=>setX({count:Math.max(1,parseInt(e.target.value)||1)})}/>
+                                    <select className="lp-in" style={{width:76}} aria-label="Extra dice type" value={x.sides||6} onChange={e=>setX({sides:parseInt(e.target.value)})}>
+                                      {[4,6,8,10,12,20,100].map(n=><option key={n} value={n}>d{n}</option>)}
+                                    </select>
+                                    <span style={{fontSize:12,color:"var(--muted)"}}>+</span>
+                                    <input className="lp-in" type="number" style={{width:58}} placeholder="Bonus" value={x.bonus||0} onChange={e=>setX({bonus:parseInt(e.target.value)||0})}/>
+                                    <input className="lp-in" style={{flex:1,minWidth:70}} placeholder="Damage type" value={x.type||""} onChange={e=>setX({type:e.target.value})}/>
+                                    <button onClick={()=>{ const n=(rl.extra||[]).filter((_,yi)=>yi!==xi); if(n.length) setRoll({extra:n}); else { const m={...rl}; delete m.extra; updItv({roll:m}); } }} aria-label="Remove this damage type" style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 4px"}}>X</button>
+                                  </div> ); })}
+                                  <button onClick={()=>setRoll({extra:[...(rl.extra||[]),{count:1,sides:6,bonus:0,type:""}]})} style={{alignSelf:"flex-start",fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.08)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add another damage type</button>
                                   <label style={lab}>
                                     <input type="checkbox" checked={!!rl.save} onChange={e=>e.target.checked?setRoll({save:{ability:"DEX",dcMode:"auto",dcAbility:"INT",dc:13,half:false}}):(()=>{const n={...rl};delete n.save;updItv({roll:n});})()}/>
                                     Saving throw (DC)
