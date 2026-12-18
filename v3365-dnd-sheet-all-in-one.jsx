@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3364";
+const SHEET_VERSION = "v3365";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6430,13 +6430,13 @@ function App({onHome}) {
    const dk=to.sec||to.key; const one=to.sec&&NOQTY(to.sec)&&q>1;
    if(one){ const o=typeof it==="object"?{...it}:{name:it}; o.qty=q-1; src[srcIdx]=o; } else src[srcIdx]=null;
    if(to.sec){ get(to.sec).push(buildFor(to.sec,nm,rest,one?1:q)); }
-   else { const ca=get(to.key); const ct=ca[to.idx]; if(!ct) return p; const co=typeof ct==="object"?{...ct}:{name:ct}; co.held=[...(Array.isArray(co.held)?co.held:[]),{qty:q,name:nm,w:rest}]; ca[to.idx]=co; }
+   else { const ca=get(to.key); const ct=ca[to.idx]; if(!ct) return p; const co=typeof ct==="object"?{...ct}:{name:ct}; const {notes:nn,...rw}=rest; co.held=[...(Array.isArray(co.held)?co.held:[]),{qty:q,name:nm,w:rw,...(nn?{notes:nn}:{})}]; ca[to.idx]=co; }
    Object.keys(arrs).forEach(k=>{ arrs[k]=arrs[k].filter(x=>x!==null); });
    return fixDerived(p,arrs); });
  // Stored row → a section (takes the whole stack, or one if that section has no quantity)
  const takeOut=(h,toSec,update,held,hi)=>{ const q=Math.max(1,parseInt(h.qty)||1); const one=NOQTY(toSec)&&q>1;
    update({held:one?held.map((x,j)=>j===hi?{...x,qty:q-1}:x):held.filter((_,j)=>j!==hi)});
-   setCharSaving(p=>fixDerived(p,{[toSec]:[...(Array.isArray(p[toSec])?p[toSec]:[]),buildFor(toSec,h.name,h.w||{},one?1:q)]})); };
+   setCharSaving(p=>fixDerived(p,{[toSec]:[...(Array.isArray(p[toSec])?p[toSec]:[]),buildFor(toSec,h.name,{...(h.w||{}),...(h.notes?{notes:h.notes}:{})},one?1:q)]})); };
  // ⬇ button on a section row: move it to another section that fits, or put it away in a storage item
  const moveBtn=(srcKey,idx,nm)=>{ if(!nm) return null; const pk="_mv_"+srcKey+"_"+idx;
    return (<div style={{position:"relative",flexShrink:0}}>
@@ -6470,6 +6470,7 @@ function App({onHome}) {
              <option value="">-- stored item --</option>
              {holdOpts().map(t=><option key={t} value={t}>{t}</option>)}
            </GearPick>
+           <input className="gi gi-sm" aria-label="Notes for stored item" placeholder="Notes..." style={{flex:1,minWidth:40,fontSize:12}} value={h.notes||""} onChange={e=>set(held.map((x,j)=>j===hi?{...x,notes:e.target.value}:x))}/>
            {h.name&&(()=>{ const he=libEntries.find(e=>e.title===h.name&&e.category==="Weapon"); return he?storedWeaponRoll(he,"_holdw_"+name+"_"+hi):null; })()}
            {h.name&&(()=>{ const ds=destsFor(h.name); if(!ds.length) return null; const tk="_tko_"+name+"_"+hi;
              const bt={flexShrink:0,fontSize:11,fontWeight:700,padding:"2px 7px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.08)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"};
