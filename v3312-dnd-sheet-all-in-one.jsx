@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3311";
+const SHEET_VERSION = "v3312";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39981,8 +39981,8 @@ function libLoad() {
   } catch(_) {}
  return LIB_SEED;
 }
-// A custom weapon entry can name a base weapon (e.g. a named whip → "Whip"). For the sheet, the base weapon's type, damage and
-// properties are folded in, so the Gear tab shows its details and proficiency is checked against the base weapon's name.
+// A custom weapon entry can name a base weapon (e.g. a named whip → "Whip"). For the sheet, the base weapon's type and
+// properties are folded in (not its damage), and proficiency is checked against the base weapon's name.
 let _libBase={};
 function libLoadSheet(){
   const list=libLoad(); const byT={}; list.forEach(e=>{ if(e&&e.category==="Weapon"&&e.phb) byT[e.title]=e; });
@@ -39991,8 +39991,9 @@ function libLoadSheet(){
     if(!e||e.category!=="Weapon"||e.phb||!e.baseWeapon||!byT[e.baseWeapon]) return e;
     const b=byT[e.baseWeapon]; map[e.title]=e.baseWeapon;
     const bt=libRangeOf(e.tags)?libRangeSet(b.tags,""):(b.tags||"");
-    const own=e.notes||"", bn=b.notes||"";
-    return {...e,_baseMerged:true,tags:bt+","+(e.tags||""),notes:/Dmg:/i.test(own)?own+" "+bn:bn+" "+own};
+    // Only the base weapon's type (melee/ranged, simple/martial) and properties carry over — never its damage or cost
+    const own=e.notes||"", bn=(b.notes||"").replace(/\s*Dmg:[^.]*\./i,"").replace(/\s*Cost:[^.]*\./i,"");
+    return {...e,_baseMerged:true,tags:bt+","+(e.tags||""),notes:own+" "+bn};
   });
   _libBase=map; return out;
 }
