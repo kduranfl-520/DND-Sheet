@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3304";
+const SHEET_VERSION = "v3305";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39936,14 +39936,26 @@ function libSave(entries) {
 // ---- Item pop-out card (Library) ----
 const LIB_ITEM_CATS = new Set(["Magic Item","Armor","Shield","Weapon","Equipment","Tools & Kits","Potion","Scroll","Wand & Rod","Jewelry","Gem","Component"]);
 const LIB_PHOTO_KEY = "dnd5e_libphotos_v1";
-function libPhotoGet(id){ try{ const m=JSON.parse(localStorage.getItem(LIB_PHOTO_KEY)||"{}"); return m[id]||""; }catch(_){ return ""; } }
+// Library item photos live in the browser's big database (IndexedDB), not the small 5 MB localStorage, so adding card photos doesn't fill the device storage.
+// A copy is kept in memory so reads stay instant. Photos saved by older versions are moved over automatically and their old space is freed.
+let _libPhotos=(()=>{ try{ return JSON.parse(localStorage.getItem(LIB_PHOTO_KEY)||"{}")||{}; }catch(_){ return {}; } })();
+const _libPhotoGone=new Set();
+function _mediaDb(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open("dnd5e_media_db",1); r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains("kv")) r.result.createObjectStore("kv"); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); }
+function _mediaPut(k,v){ return _mediaDb().then(db=>new Promise((res,rej)=>{ const tx=db.transaction("kv","readwrite"); tx.objectStore("kv").put(v,k); tx.oncomplete=()=>{db.close();res(true);}; tx.onerror=()=>{db.close();rej(tx.error);}; tx.onabort=()=>{db.close();rej(tx.error);}; })); }
+function _mediaGet(k){ return _mediaDb().then(db=>new Promise((res,rej)=>{ const rq=db.transaction("kv","readonly").objectStore("kv").get(k); rq.onsuccess=()=>{db.close();res(rq.result);}; rq.onerror=()=>{db.close();rej(rq.error);}; })); }
+const _libPhotosReady=_mediaGet("libphotos").then(saved=>{
+  const merged={...(saved||{}),..._libPhotos}; _libPhotoGone.forEach(id=>{ delete merged[id]; }); _libPhotos=merged;
+  return _mediaPut("libphotos",_libPhotos).then(()=>{ try{ localStorage.removeItem(LIB_PHOTO_KEY); }catch(_){} return true; });
+}).catch(()=>false);
+function libPhotoGet(id){ return _libPhotos[id]||""; }
 function libPhotoSet(id,url){
-  try{
-    const m=JSON.parse(localStorage.getItem(LIB_PHOTO_KEY)||"{}");
-    if(url) m[id]=url; else delete m[id];
-    localStorage.setItem(LIB_PHOTO_KEY,JSON.stringify(m));
-    return true;
-  }catch(_){ try{window.alert("Couldn't save the photo - the device storage is full.");}catch(__){} return false; }
+  if(url){ _libPhotos={..._libPhotos,[id]:url}; _libPhotoGone.delete(id); } else { const m={..._libPhotos}; delete m[id]; _libPhotos=m; _libPhotoGone.add(id); }
+  const snap=_libPhotos;
+  _libPhotosReady.then(()=>_mediaPut("libphotos",snap)).then(()=>{ try{ localStorage.removeItem(LIB_PHOTO_KEY); }catch(_){} }).catch(()=>{
+    // No big database on this browser: fall back to the old small storage
+    try{ localStorage.setItem(LIB_PHOTO_KEY,JSON.stringify(snap)); }catch(_){ try{window.alert("Couldn't save the photo - the device storage is full.");}catch(__){} }
+  });
+  return true;
 }
 const LC_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Almendra+SC&display=swap');
@@ -40201,6 +40213,7 @@ function CardScanModal({src, onClose, onSaved}){
   const [st,setSt]=useState("Loading reader…");
   const [err,setErr]=useState("");
   const [f,setF]=useState({title:"",rarity:"",attune:false,desc:""});
+  const [book,setBook]=useState("Magic Item");
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     let dead=false;
@@ -40222,7 +40235,7 @@ function CardScanModal({src, onClose, onSaved}){
     const title=(f.title||"").trim(); if(!title) return;
     const id="c_"+Date.now();
     const bits=[]; if(f.rarity) bits.push("Rarity: "+f.rarity); bits.push("Attune: "+(f.attune?"Yes":"No"));
-    const entry={id,title,category:"Magic Item",phb:false,tags:"",desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
+    const entry={id,title,category:book||"Magic Item",phb:false,tags:"",desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
     try{ libSave([...libLoad(),entry]); libPhotoSet(id,src); }catch(e){ setErr("Could not save: "+((e&&e.message)||"storage full")); return; }
     onSaved&&onSaved(entry);
   };
@@ -40236,6 +40249,12 @@ function CardScanModal({src, onClose, onSaved}){
         {err && <div style={{fontSize:12,color:"var(--red)"}}>{err}</div>}
         {ready && (<>
           <div style={{fontSize:11,color:"var(--muted)"}}>Check the details and fix any wrong words, then add it.</div>
+          <div style={{display:"flex",gap:8,alignItems:"center"}}>
+            <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Library book</span>
+            <select style={{...inp,flex:1}} value={book} onChange={e=>setBook(e.target.value)}>
+              {LIB_CATS.map(c=><option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
           <input style={inp} placeholder="Item name" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/>
           <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
             <select style={{...inp,width:"auto",flex:1}} value={f.rarity} onChange={e=>setF({...f,rarity:e.target.value})}>
