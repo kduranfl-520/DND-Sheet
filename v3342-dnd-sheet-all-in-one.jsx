@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3341";
+const SHEET_VERSION = "v3342";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3742,7 +3742,7 @@ function resetLibItemUses(char, libEntries, restType){
   let changed = false;
   // Item spells with a daily limit or charges (entry.spellUse): give them back on the matching rest (dawn counts as a long rest)
   (libEntries||[]).forEach(e=>{
-    const su=e.spellUse; if(!su||!su.mode||su.mode==="free") return;
+    const su=e.spellUse||{}; const perSpell=e.spellMode&&Object.values(e.spellMode).some(m=>m==="each"); if((!su.mode||su.mode==="free")&&!perSpell) return;
     const on=su.reset||"dawn";
     const ok = restType==="long" ? true : restType==="short" ? on==="shortRest" : false;
     if(ok && state[e.id] && (state[e.id].spSpent || (state[e.id].spUsed&&Object.keys(state[e.id].spUsed).length))){ const back=su.mode==="charges"&&su.regain?libRegainRoll(su.regain):null; state[e.id]={...state[e.id],spSpent:back==null?0:Math.max(0,(state[e.id].spSpent||0)-back),spUsed:{}}; changed=true; }
@@ -6315,17 +6315,24 @@ function App({onHome}) {
    const lvlOf=n=>{ const b=SPELL_DATA[n].level, l=parseInt((entry.spellLevel||{})[n])||0; return l>b?Math.min(9,l):null; };
    const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
    const when=su.reset==="shortRest"?"short rest":su.reset==="longRest"?"long rest":"dawn";
+   // Per-spell override (entry.spellMode[name]): "free" at will, "always" constant effect, "each" once then recharges, "once" one time only (never comes back). Blank = the item's own setting.
+   const modeOf=n=>{ const m=(entry.spellMode||{})[n]; return m==="free"||m==="always"||m==="each"||m==="once"?m:mode; };
+   const spGone=st.spGone||{};
+   const usedOf=n=>modeOf(n)==="each"?!!spUsed[n]:modeOf(n)==="once"?!!spGone[n]:false;
+   const tagOf=n=>{ const m=(entry.spellMode||{})[n]; return m==="always"?" · always":m==="once"?" · one use":m==="each"&&mode!=="each"?" · 1/"+(when==="dawn"?"day":when):""; };
    return (
      <div onClick={e=>e.stopPropagation()} style={{display:"flex",flexWrap:"wrap",gap:5,alignItems:"center",background:"var(--card)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:8,padding:"7px 9px",fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left",fontSize:12,lineHeight:1.4}}>
        <span style={{fontSize:10,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>{mode==="charges"?"Charges ("+(max-spent)+"/"+max+")":"Spells"}</span>
-       {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; const used=mode==="each"&&!!spUsed[n]; const cost=costOf(n);
+       {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; const used=usedOf(n); const cost=costOf(n);
          return (
          <span key={k} style={{position:"relative"}}>
-           <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",opacity:used?0.5:1,textDecoration:used?"line-through":"none",outline:libSpOpen===k?"2px solid var(--accent)":"none"}} onClick={e=>{e.stopPropagation();setLibSpOpen(libSpOpen===k?null:k);}}>{n}{lvlOf(n)?" · "+ord(lvlOf(n)):""}{mode==="charges"&&cost>1?" ("+cost+")":""}</button>
+           <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",opacity:used?0.5:1,textDecoration:used?"line-through":"none",outline:libSpOpen===k?"2px solid var(--accent)":"none"}} onClick={e=>{e.stopPropagation();setLibSpOpen(libSpOpen===k?null:k);}}>{n}{lvlOf(n)?" · "+ord(lvlOf(n)):""}{tagOf(n)}{modeOf(n)==="charges"&&cost>1?" ("+cost+")":""}</button>
          </span> ); })}
        {mode==="charges"&&spent>0&&<button onClick={()=>updSt(()=>({spSpent:0}))} style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",fontFamily:"inherit"}}>↺ Reset</button>}
-       {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; if(libSpOpen!==k) return null; const used=mode==="each"&&!!spUsed[n]; const cost=costOf(n);
-         const item=mode==="each"?{used,label:"once per "+(when==="dawn"?"day":when),canUse:!used,onUse:()=>updSt(c=>({spUsed:{...(c.spUsed||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spUsed||{})};delete u[n];return {spUsed:u};}):null}
+       {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; if(libSpOpen!==k) return null; const used=usedOf(n); const cost=costOf(n); const mode=modeOf(n);
+         const item=mode==="always"?{used:false,noUse:true,label:"Always active while you have the item — nothing to use up"}
+           :mode==="once"?{used,label:"One time only — it does not come back",canUse:!used,onUse:()=>updSt(c=>({spGone:{...(c.spGone||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spGone||{})};delete u[n];return {spGone:u};}):null}
+           :mode==="each"?{used,label:"once per "+(when==="dawn"?"day":when),canUse:!used,onUse:()=>updSt(c=>({spUsed:{...(c.spUsed||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spUsed||{})};delete u[n];return {spUsed:u};}):null}
            :mode==="charges"?{used:false,label:cost+" charge"+(cost>1?"s":"")+" · "+(max-spent)+" of "+max+" left · "+(su.regain?"regains "+su.regain+" at ":"back at ")+when,canUse:max-spent>=cost,onUse:()=>updSt(c=>({spSpent:Math.min(max,(c.spSpent||0)+cost)})),onUndo:spent>0?()=>updSt(c=>({spSpent:Math.max(0,(c.spSpent||0)-cost)})):null}
            :null;
          return <div key={"d"+k} style={{flexBasis:"100%",borderTop:"1px solid var(--divider)",paddingTop:6,marginTop:2}}>{SPELL_DATA[n].atkType!=="save"&&<div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{n}</div>}{gearSpellCast(n,k,{item,dc:parseInt(entry.spellDC)||null,...(lvlOf(n)?{atLevel:lvlOf(n)}:{})})}</div>; })}
@@ -6337,9 +6344,10 @@ function App({onHome}) {
    const itv=entry.interactive; const hasBox=!!itv&&entry.category!=="Weapon"&&!!((itv.uses&&itv.uses.max>0)||(itv.roll&&itv.roll.dice)||(itv.duration&&itv.duration.total>0)||itv.toggle);
    const sp=libSpellPanel(entry,kb);
    const bl=(Array.isArray(entry.activeBonus)?entry.activeBonus:[]).map(libBonusText).filter(Boolean); const note=(entry.activeNote||"").trim();
-   const mi=entry.category==="Magic Item"&&(bl.length||note)?(char.magicItemItems||[]).find(i=>i&&typeof i==="object"&&i.name===entry.title):null;
+   const isAct=entry.category==="Magic Item"||entry.category==="Jewelry";
+   const mi=isAct&&(bl.length||note)?(char[entry.category==="Jewelry"?"jewelryItems":"magicItemItems"]||[]).find(i=>i&&typeof i==="object"&&i.name===entry.title):null;
    const live=!!mi&&!!mi.on&&(!libNeedsAttune(entry)||!!mi.attuned);
-   const bon=entry.category==="Magic Item"&&(bl.length||note)?(
+   const bon=isAct&&(bl.length||note)?(
      <div style={{background:"var(--card)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:8,padding:"7px 9px",fontSize:12,lineHeight:1.5}}>
        <span style={{fontSize:10,fontWeight:700,color:live?"var(--green)":"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>{live?"On — applied now":mi&&mi.on?"On, but not attuned — not applied":"While on"}</span>
        {bl.length>0&&<div style={{fontWeight:700}}>{bl.join(" · ")}</div>}
@@ -6394,7 +6402,7 @@ function App({onHome}) {
            <span style={{fontSize:10,color:"var(--muted)"}}>{o.item.label}</span>
            <div style={{display:"flex",gap:6,alignItems:"center"}}>
              {o.item.onUndo&&<button style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:"var(--subtle)",fontFamily:"inherit",padding:0}} onClick={o.item.onUndo}>↺ Undo</button>}
-             {o.item.used?<span style={{fontSize:11,fontWeight:700,color:"var(--muted)"}}>✓ Used</span>
+             {o.item.noUse?null:o.item.used?<span style={{fontSize:11,fontWeight:700,color:"var(--muted)"}}>✓ Used</span>
                :<button disabled={!o.item.canUse} style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)",opacity:o.item.canUse?1:0.4,cursor:o.item.canUse?"pointer":"not-allowed"}} onClick={o.item.onUse}>{o.item.canUse?"✓ Use":"No charges left"}</button>}
            </div>
          </div>
@@ -26568,9 +26576,10 @@ const FC=({label,minLvl,headerBadge,children})=>{
                   })()}
 
                   {(()=>{
-                    const asiEntries = Object.entries(char.asiChoices||{}).filter(([,v])=>v.choice==="feat"&&v.feat);
+                    // Multiclass: this block is drawn once per class, so each class lists only the feats taken at its own levels (second class = "asi_mc_lvl" keys)
+                    const asiEntries = Object.entries(char.asiChoices||{}).filter(([k,v])=>v.choice==="feat"&&v.feat&&(String(k).startsWith("asi_mc_lvl")===!!char.__mcView));
                     // Add Variant Human feat as synthetic entry
-                    const vhFeat = char.variantHumanFeat&&char.subrace==="Human (Variant)"?[["vh",{choice:"feat",feat:char.variantHumanFeat}]]:[];
+                    const vhFeat = !char.__mcView&&char.variantHumanFeat&&char.subrace==="Human (Variant)"?[["vh",{choice:"feat",feat:char.variantHumanFeat}]]:[];
                     const allFeatEntries = [...asiEntries, ...vhFeat];
                     if(!allFeatEntries.length) return null;
                     return allFeatEntries.map(([k,v])=>{
@@ -30592,7 +30601,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   const attunedArmor=(char.armorItems||[]).filter(i=>typeof i==="object"&&i.attuned).length;
                   const attunedShield=(char.shieldItems||[]).filter(i=>typeof i==="object"&&i.attuned).length;
                   const attunedWeapons=(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&!i.pact&&i.attuned).length+((char.warBladeBond&&char.warBladeBond.attuned)?1:0);
-                  const attunedMagic=(char.magicItemItems||[]).filter(i=>typeof i==="object"&&i&&i.name&&i.attuned).length;
+                  const attunedMagic=[...(char.magicItemItems||[]),...(char.jewelryItems||[])].filter(i=>typeof i==="object"&&i&&i.name&&i.attuned).length;
                   const totalAttuned=attunedArmor+attunedShield+attunedFromWearing+attunedWeapons+attunedMagic;
                   const overLimit=totalAttuned>3;
                   return (
@@ -31806,6 +31815,28 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.magicItemItems||[])];a.splice(idx,1);return {...p,magicItemItems:a};})}>X</button>
                       </div>
+                      {miEntry&&parseInt(miEntry.storeSpells)>0&&(()=>{
+                        const cap=parseInt(miEntry.storeSpells); const st=(typeof item==="object"&&Array.isArray(item.stored)?item.stored:[]).filter(x=>x&&SPELL_DATA[x.name]);
+                        const usedL=st.reduce((a,x)=>a+(parseInt(x.lvl)||SPELL_DATA[x.name].level),0); const left=Math.max(0,cap-usedL);
+                        const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+                        return (
+                        <div style={{margin:"0 0 6px 34px",paddingLeft:8,borderLeft:"2px solid var(--border)",display:"flex",flexDirection:"column",gap:4}}>
+                          <div style={{fontSize:10,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>Stored spells · {usedL}/{cap} levels</div>
+                          {st.map((x,si)=>{ const lv=parseInt(x.lvl)||SPELL_DATA[x.name].level; const base=SPELL_DATA[x.name].level; const ik="_mst_"+idx+"_"+si; const drop=()=>updateMi({stored:st.filter((_,j)=>j!==si)});
+                            return (
+                            <div key={si} style={{display:"flex",gap:5,alignItems:"center"}}>
+                              <span style={{flex:1,minWidth:0,fontSize:12,color:"var(--text)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>↳ {x.name}</span>
+                              <select className="gi gi-sm" aria-label={x.name+" stored at level"} style={{width:"auto",flexShrink:0,fontSize:11}} value={lv} onChange={e=>updateMi({stored:st.map((y,j)=>j===si?{...y,lvl:parseInt(e.target.value)}:y)})}>
+                                {Array.from({length:Math.max(1,Math.min(9,lv+left)-base+1)},(_,i)=>base+i).map(l=><option key={l} value={l}>{ord(l)}</option>)}
+                              </select>
+                              <div style={{position:"relative",flexShrink:0}}>
+                                <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===ik?null:ik);}}>i</span>
+                                {wearingInfo===ik&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={<div><div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{x.name}</div>{gearSpellCast(x.name,ik,{atLevel:lv,item:{used:false,label:"Stored in "+miName+" · using it removes it from storage",canUse:true,onUse:()=>{setWearingInfo(null);drop();}}})}</div>}/></>)}
+                              </div>
+                              <button aria-label={"Remove "+x.name+" from storage"} style={{fontSize:13,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}} onClick={drop}>X</button>
+                            </div> ); })}
+                          {left>0 ? <SpellSearchPick key={st.length} maxL={left} onPick={n=>updateMi({stored:[...st,{name:n,lvl:SPELL_DATA[n].level}]})}/> : <div style={{fontSize:11,color:"var(--muted)",fontStyle:"italic"}}>Full — use or remove a spell to make room.</div>}
+                        </div> ); })()}
                       {miEntry?.interactive && <LibItemCard entry={miEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                       </div>
                     );
@@ -32172,6 +32203,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     });
  return (
                       <div key={idx} style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}>
+                        {jwlName&&(()=>{ const on=typeof item==="object"&&!!item.on, at=typeof item==="object"&&!!item.attuned; const bs={fontSize:10,fontWeight:800,padding:"2px 5px",borderRadius:5,border:"1px solid",flexShrink:0,cursor:"pointer"};
+                          return (<>
+                            <button title={on?"On — its effects apply":"Off"} aria-pressed={on} style={{...bs,background:on?"rgba(34,197,94,0.12)":"var(--input)",borderColor:on?"rgba(34,197,94,0.4)":"var(--border)",color:on?"var(--green)":"var(--muted)"}} onClick={()=>updateJwl({on:!on})}>ON</button>
+                            <button title={at?"Attuned":"Not attuned"} aria-pressed={at} style={{...bs,background:at?"rgba(220,38,38,0.12)":"var(--input)",borderColor:at?"rgba(220,38,38,0.4)":"var(--border)",color:at?"#dc2626":"var(--muted)"}} onClick={()=>updateJwl({attuned:!at})}>AT</button>
+                          </>); })()}
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateJwl({qty:Math.max(1,Number(e.target.value)||1)})}/>
@@ -40208,20 +40244,22 @@ const LIB_SEED_SPELLS={
 // Each bonus: {type:"ability",ab,n,max} | {type:"prof",n} | {type:"ac",n} | {type:"save",n}. Built-in Ioun stones are pre-filled from their own text.
 const _lbA=ab=>({activeBonus:[{type:"ability",ab,n:2,max:20}]});
 const LIB_SEED_BONUS={ mi_ioun_agility:_lbA("DEX"), mi_ioun_fortitude:_lbA("CON"), mi_ioun_insight:_lbA("WIS"), mi_ioun_intellect:_lbA("INT"), mi_ioun_leadership:_lbA("CHA"), mi_ioun_strength:_lbA("STR"), mi_ioun_mastery:{activeBonus:[{type:"prof",n:1}]} };
-const libSeedSpells=list=>list.map(e=>{ if(!e) return e; let o=e; if(LIB_SEED_SPELLS[e.id]&&e.spells==null) o={...o,...LIB_SEED_SPELLS[e.id]}; if(LIB_SEED_BONUS[e.id]&&e.activeBonus==null) o={...o,...LIB_SEED_BONUS[e.id]}; return o; });
+// Magic items that hold spells cast into them (entry.storeSpells = how many spell levels fit). What is stored lives on the Gear row: item.stored=[{name,lvl}].
+const LIB_SEED_STORE={ mi_ioun_reserve:3 };
+const libSeedSpells=list=>list.map(e=>{ if(!e) return e; let o=e; if(LIB_SEED_SPELLS[e.id]&&e.spells==null) o={...o,...LIB_SEED_SPELLS[e.id]}; if(LIB_SEED_BONUS[e.id]&&e.activeBonus==null) o={...o,...LIB_SEED_BONUS[e.id]}; if(LIB_SEED_STORE[e.id]&&e.storeSpells==null) o={...o,storeSpells:LIB_SEED_STORE[e.id]}; return o; });
 const libNeedsAttune=e=>{ const t=((e&&e.notes)||"")+" "+((e&&e.desc)||""); return /attune(ment)?:\s*(?!no\b)\S/i.test(t)||/requires attunement/i.test(t); };
 const libBonusText=b=>b.type==="ability"?b.ab+" +"+b.n+(b.max?" (max "+b.max+")":""):b.type==="prof"?"Proficiency bonus +"+b.n:b.type==="ac"?"AC +"+b.n:b.type==="save"?"Saving throws +"+b.n:"";
 // Totals from every magic item that is On (and attuned, when it needs attunement).
 function libActiveBonus(char,libEntries){
   const out={ab:[],prof:0,ac:[],save:0};
-  ((char&&char.magicItemItems)||[]).forEach(i=>{
+  [["magicItemItems","Magic Item"],["jewelryItems","Jewelry"]].forEach(([key,cat])=>((char&&char[key])||[]).forEach(i=>{
     if(!i||typeof i!=="object"||!i.on||!i.name) return;
-    const e=(libEntries||[]).find(x=>x.title===i.name&&x.category==="Magic Item"); if(!e||!Array.isArray(e.activeBonus)) return;
+    const e=(libEntries||[]).find(x=>x.title===i.name&&x.category===cat); if(!e||!Array.isArray(e.activeBonus)) return;
     if(libNeedsAttune(e)&&!i.attuned) return;
     e.activeBonus.forEach(b=>{ const n=parseInt(b&&b.n)||0; if(!n) return;
       if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
       else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
-  });
+  }));
   return out;
 }
 // Roll a "regains" amount such as "1d6+1", "1d3" or "1".
@@ -40951,7 +40989,18 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                               {ql && hits.length===0 && <div style={{fontSize:11,color:"var(--muted)"}}>No spell with that name.</div>}
                               {list.length>0 && (()=>{ const su=entry.spellUse||{}; const mode=su.mode||"free"; const setSU=p=>upd(entry.id,"spellUse",{...su,...p}); const cost=entry.spellCost||{};
                                 const slv=entry.spellLevel||{}; const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+                                const smd=entry.spellMode||{}; const anyEach=Object.entries(smd).some(([n,m])=>m==="each"&&list.includes(n));
                                 return (<>
+                                  {list.map(n=><div key={"m"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
+                                    <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span>
+                                    <select className="lp-in" style={{width:210,maxWidth:"60%"}} aria-label={n+" use"} value={smd[n]||""} onChange={e=>{ const m={...smd}; if(e.target.value) m[n]=e.target.value; else delete m[n]; upd(entry.id,"spellMode",m); }}>
+                                      <option value="">Uses the item's setting</option>
+                                      <option value="free">At will</option>
+                                      <option value="always">Always on (constant)</option>
+                                      <option value="each">Once, then it recharges</option>
+                                      <option value="once">One time only (never returns)</option>
+                                    </select>
+                                  </div>)}
                                   {list.filter(n=>SPELL_DATA[n]&&SPELL_DATA[n].level>0&&SPELL_DATA[n].level<9).map(n=><div key={"l"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
                                     <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span><span style={{fontSize:12,color:"var(--muted)"}}>cast at</span>
                                     <select className="lp-in" style={{width:120}} aria-label={n+" cast at level"} value={slv[n]||SPELL_DATA[n].level} onChange={e=>{ const v=parseInt(e.target.value); const m={...slv}; if(v>SPELL_DATA[n].level) m[n]=v; else delete m[n]; upd(entry.id,"spellLevel",m); }}>
@@ -40959,11 +41008,11 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                     </select>
                                   </div>)}
                                   <select className="lp-in" aria-label="How the spells are used" value={mode} onChange={e=>setSU({mode:e.target.value})}>
-                                    <option value="free">No limit on casting</option>
-                                    <option value="each">Each spell once, then it must recharge</option>
-                                    <option value="charges">Shared charges</option>
+                                    <option value="free">Item setting: no limit on casting</option>
+                                    <option value="each">Item setting: each spell once, then it must recharge</option>
+                                    <option value="charges">Item setting: shared charges</option>
                                   </select>
-                                  {mode!=="free" && <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                                  {(mode!=="free"||anyEach) && <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
                                     {mode==="charges" && <><span style={{fontSize:12,color:"var(--muted)"}}>Charges</span><input className="lp-in" type="number" min="1" style={{width:64}} aria-label="Number of charges" value={su.charges||1} onChange={e=>setSU({charges:Math.max(1,parseInt(e.target.value)||1)})}/></>}
                                     <select className="lp-in" style={{flex:1,minWidth:150}} aria-label="When they come back" value={su.reset||"dawn"} onChange={e=>setSU({reset:e.target.value})}>
                                       <option value="dawn">Comes back at dawn (each day)</option>
@@ -40979,7 +41028,11 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                   </div>)}
                                 </>); })()}
                             </div> ); })()}
-                          {entry.category==="Magic Item" && (()=>{
+                          {entry.category==="Magic Item" && <div style={{border:"1px dashed var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                            <span style={{flex:1,minWidth:170,fontSize:12,fontWeight:700,color:"var(--text)"}}>Stores spells <span style={{fontWeight:400,color:"var(--muted)"}}>(spell levels it can hold, 0 = it doesn't)</span></span>
+                            <input className="lp-in" type="number" min="0" style={{width:64}} aria-label="Spell levels it can store" value={parseInt(entry.storeSpells)||0} onChange={e=>upd(entry.id,"storeSpells",Math.max(0,parseInt(e.target.value)||0))}/>
+                          </div>}
+                          {(entry.category==="Magic Item"||entry.category==="Jewelry") && (()=>{
  const bl=Array.isArray(entry.activeBonus)?entry.activeBonus:[]; const setB=n=>upd(entry.id,"activeBonus",n);
  const setAt=(i,p)=>setB(bl.map((b,j)=>j===i?{...b,...p}:b));
  return (
