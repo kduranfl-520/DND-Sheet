@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3348";
+const SHEET_VERSION = "v3349";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6374,7 +6374,7 @@ function App({onHome}) {
    const isAtk=sd.atkType==="melee"||sd.atkType==="ranged";
    const rollDmg=()=>{
      const n=dm?parseInt(dm[1]):1, sides=dm?parseInt(dm[2]):6; const rolls=[]; for(let i=0;i<n;i++) rolls.push(Math.floor(Math.random()*sides)+1);
-     const total=rolls.reduce((a,b)=>a+b,0); setWearingInfo(null); if(sc&&!sc.used) sc.onUse();
+     const total=rolls.reduce((a,b)=>a+b,0);  if(sc&&!sc.used) sc.onUse();
      setSkillRoll({label:name+" ("+sd.dmg+(sd.dmgType?" "+sd.dmgType:"")+")",roll:rolls[0],bonus:0,total,isCrit:false,isFail:false,sides,r1:rolls[0],r2:null,isSpellDmg:true,dmgTotal:total,allDmgRolls:rolls,dmgRolls:rolls,dmgBonus:0,dmgType:sd.dmgType,dmgDice:sd.dmg,diceSides:sides,baseDiceCount:n});
    };
    const btn={fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,cursor:"pointer",fontFamily:"inherit"};
@@ -6389,12 +6389,12 @@ function App({onHome}) {
        <div style={{fontSize:10,color:"var(--muted)"}}>{lvlLbl(base.level)} {base.school}{lvl>base.level?" · cast at "+lvlLbl(lvl):""} · No slot used</div>
        {sc&&lvl>0&&lvl>hiSlot&&<div style={{fontSize:10,color:"var(--amber)",lineHeight:1.4}}>⚠ Above your highest spell slot (level {hiSlot||0}): make a {activeSpellAbility||"spellcasting"} check, DC {10+lvl}. On a failure the spell is lost and the scroll is used up.</div>}
        {sc&&!onList&&<div style={{fontSize:10,color:"var(--red)",lineHeight:1.4}}>⚠ Not on your class's spell list, so you can't cast it from a scroll.</div>}
-       {isSave?<SpellSaveBox name={name} sd={sd} dc={o.dc||spDCFor(name)} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={v=>{setWearingInfo(null);if(sc&&!sc.used) sc.onUse();setSkillRoll(v);}}/>:(
+       {isSave?<SpellSaveBox name={name} sd={sd} dc={o.dc||spDCFor(name)} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={v=>{if(sc&&!sc.used) sc.onUse();setSkillRoll(v);}}/>:(
          <div style={{fontSize:11,color:"var(--text)",lineHeight:1.5}}>{sd.desc}</div>
        )}
        {!isSave&&(isAtk||sd.dmg)&&(
          <div style={{display:"flex",gap:6,flexWrap:"wrap",justifyContent:"flex-end"}}>
-           {isAtk&&spModFor(name)!=null&&<button style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)"}} onClick={()=>{setWearingInfo(null);if(sc&&!sc.used) sc.onUse();rollCheck(name+" (Spell Attack)",spModFor(name));}}>🎲 Attack {spModFor(name)>=0?"+":""}{spModFor(name)}</button>}
+           {isAtk&&spModFor(name)!=null&&<button style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)"}} onClick={()=>{if(sc&&!sc.used) sc.onUse();rollCheck(name+" (Spell Attack)",spModFor(name));}}>🎲 Attack {spModFor(name)>=0?"+":""}{spModFor(name)}</button>}
            {sd.dmg&&<button style={{...btn,border:"1px solid "+col.border,background:col.bg,color:col.fg}} onClick={rollDmg}>🎲 {sd.dmg}{sd.dmgType?" "+sd.dmgType:""}</button>}
          </div>
        )}
@@ -40279,7 +40279,7 @@ function libActiveBonus(char,libEntries){
 // Roll a "regains" amount such as "1d6+1", "1d3" or "1".
 function libRegainRoll(r){ const m=String(r||"").replace(/\s/g,"").match(/^(?:(\d+)d(\d+))?(?:\+?(\d+))?$/i); if(!m||(!m[1]&&!m[3])) return null; let t=parseInt(m[3])||0; for(let i=0;i<(parseInt(m[1])||0);i++) t+=Math.floor(Math.random()*parseInt(m[2]))+1; return t; }
 // Tapping a number box in the Library selects what is in it, so the next digit typed replaces it instead of being added on.
-const libNumFocus=e=>{ const t=e.target; if(t&&t.tagName==="INPUT"&&t.type==="number"){ try{ t.select(); }catch(x){} setTimeout(()=>{ try{ if(document.activeElement===t) t.select(); }catch(x){} },0); } };
+const libNumFocus=e=>{ const t=e.target; if(t&&t.tagName==="INPUT"&&t.type==="number"){ const v0=t.value; try{ t.select(); }catch(x){} setTimeout(()=>{ try{ if(document.activeElement===t&&t.value===v0) t.select(); }catch(x){} },0); } };
 // Magic level set on a Library entry (entry.magicLvl: 0 = magical with no bonus, 1-3 = +1/+2/+3); null when not set.
 const libMagicLvl=e=>e&&e.magicLvl!=null&&e.magicLvl!==""?Math.max(0,Math.min(3,parseInt(e.magicLvl)||0)):null;
 // AC from a carried shield: 2, plus the magic level of the best equipped shield that has one set in the Library.
@@ -40288,6 +40288,12 @@ function libShieldAC(char,libEntries){
   let best=0; (char.shieldItems||[]).forEach(i=>{ if(!i||typeof i!=="object"||!i.equipped||!i.name) return; const l=libMagicLvl((libEntries||[]).find(e=>e.title===i.name&&e.category==="Shield")); if(l>best) best=l; });
   return 2+best;
 }
+// Armor: the sheet reads an armor's kind and AC from its notes ("Type: Medium. AC: 14+DEX(max2)."). These read and rewrite that part, so the editor can offer plain fields.
+const libArmorGet=notes=>{ const n=notes||""; const t=(n.match(/Type:\s*(Light|Medium|Heavy)/i)||[])[1]||""; const a=(n.match(/AC:\s*([^.]+)/)||[])[1]||""; const ac=parseInt(a)||0;
+  return {type:t?t[0].toUpperCase()+t.slice(1).toLowerCase():"",ac,mod:/DEX\(max2\)/i.test(a)?"dex2":/\+\s*DEX/i.test(a)?"dex":""}; };
+const libArmorSet=(notes,p)=>{ const cur={...libArmorGet(notes),...p}; const rest=(notes||"").replace(/\s*Type:\s*(Light|Medium|Heavy)\.?/i,"").replace(/\s*AC:\s*[^.]*\.?/,"").trim();
+  const head=(cur.type?"Type: "+cur.type+". ":"")+(cur.ac>0?"AC: "+cur.ac+(cur.mod==="dex2"?"+DEX(max2)":cur.mod==="dex"?"+DEX":"")+". ":"");
+  return (head+rest).trim(); };
 // Built-in (book) entries can be edited in the Library. An edited one is marked _edited so later sheet updates don't overwrite it; "Restore original" puts the book version back.
 let _libSeedIds=null;
 const libIsSeed=id=>{ if(!_libSeedIds) _libSeedIds=new Set(LIB_SEED.map(e=>e.id)); return _libSeedIds.has(id); };
@@ -40652,6 +40658,7 @@ function CardScanModal({src, onClose, onSaved}){
   const [wRange,setWRange]=useState("melee");
   const [wBase,setWBase]=useState("");
   const [wMagic,setWMagic]=useState("");
+  const [arm,setArm]=useState({type:"",ac:0,mod:""});
   const [spOpen,setSpOpen]=useState(false);
   const [spList,setSpList]=useState([]);
   const [spFind,setSpFind]=useState("");
@@ -40683,6 +40690,7 @@ function CardScanModal({src, onClose, onSaved}){
     const id="c_"+Date.now();
     const bits=[]; if(f.rarity) bits.push("Rarity: "+f.rarity); bits.push("Attune: "+(f.attune?"Yes":"No"));
     const entry={id,title,category:book||"Magic Item",phb:false,tags:book==="Weapon"?wRange:"",...(book==="Weapon"&&wBase?{baseWeapon:wBase}:{}),...(["Weapon","Armor","Shield"].includes(book)&&wMagic!==""?{magicLvl:parseInt(wMagic)}:{}),desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
+    if(book==="Armor"&&(arm.type||arm.ac>0)) entry.notes=libArmorSet(entry.notes,arm);
     if(spList.length){ entry.spells=spList.slice(); { const lv={}; spList.forEach(n=>{ const v=parseInt(spLvl[n])||0; if(SPELL_DATA[n]&&v>SPELL_DATA[n].level) lv[n]=v; }); if(Object.keys(lv).length) entry.spellLevel=lv; } if(spUse.mode!=="free"){ entry.spellUse={mode:spUse.mode,charges:Math.max(1,parseInt(spUse.charges)||1),reset:spUse.reset||"dawn"}; if(spUse.mode==="charges"){ const c={}; spList.forEach(n=>{ if((parseInt(spCost[n])||1)>1) c[n]=parseInt(spCost[n]); }); if(Object.keys(c).length) entry.spellCost=c; } } }
     if(rl){ const c=Math.max(1,parseInt(rl.count)||1), sd=parseInt(rl.sides)||6; const ex=(rl.extra||[]).map(x=>({count:Math.max(1,parseInt(x.count)||1),sides:parseInt(x.sides)||6,bonus:0,type:(x.type||"").trim()})); entry.interactive={activation:"",roll:{dice:c+"d"+sd,count:c,sides:sd,bonus:0,type:(rl.type||"").trim(),...(ex.length?{extra:ex}:{})}}; }
     try{ libSave([...libLoad(),entry]); libPhotoSet(id,src); }catch(e){ setErr("Could not save: "+((e&&e.message)||"storage full")); return; }
@@ -40711,6 +40719,12 @@ function CardScanModal({src, onClose, onSaved}){
           {book==="Weapon" && <div style={{display:"flex",gap:8,alignItems:"center"}}>
             <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Base weapon</span>
             <select style={{...inp,flex:1}} value={wBase} onChange={e=>{ const v=e.target.value; setWBase(v); const b=libLoad().find(x=>x.title===v&&x.category==="Weapon"); const r=libRangeOf(b&&b.tags); if(r) setWRange(r); }}><option value="">Not set</option>{baseList.map(t=><option key={t} value={t}>{t}</option>)}</select>
+          </div>}
+          {book==="Armor" && <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+            <select style={{...inp,flex:"1 1 120px",width:"auto"}} aria-label="Armor type" value={arm.type} onChange={e=>setArm({...arm,type:e.target.value})}><option value="">Armor type</option><option value="Light">Light</option><option value="Medium">Medium</option><option value="Heavy">Heavy</option></select>
+            <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Base AC</span>
+            <input style={{...inp,width:60,flexShrink:0}} type="number" min="0" aria-label="Base AC" value={arm.ac||""} onChange={e=>setArm({...arm,ac:Math.max(0,parseInt(e.target.value)||0)})}/>
+            <select style={{...inp,flex:"1 1 130px",width:"auto"}} aria-label="AC modifier" value={arm.mod} onChange={e=>setArm({...arm,mod:e.target.value})}><option value="">No modifier</option><option value="dex">+ DEX</option><option value="dex2">+ DEX (max 2)</option></select>
           </div>}
           {["Weapon","Armor","Shield"].includes(book) && <div style={{display:"flex",gap:8,alignItems:"center"}}>
             <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Magic bonus</span>
@@ -40974,6 +40988,13 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                             <option value="">Base weapon (not set)</option>
                             {entries.filter(x=>x.category==="Weapon"&&x.phb&&x.id!==entry.id).map(x=>x.title).sort().map(t=><option key={t} value={t}>{t}</option>)}
                           </select>}
+                          {entry.category==="Armor" && (()=>{ const a=libArmorGet(entry.notes); const set=pt=>upd(entry.id,"notes",libArmorSet(entry.notes,pt)); return (
+                            <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                              <select className="lp-in" style={{flex:"1 1 120px",minWidth:0}} aria-label="Armor type" value={a.type} onChange={e=>set({type:e.target.value})}><option value="">Armor type (not set)</option><option value="Light">Light armor</option><option value="Medium">Medium armor</option><option value="Heavy">Heavy armor</option></select>
+                              <span style={{fontSize:12,color:"var(--muted)"}}>Base AC</span>
+                              <input className="lp-in" type="number" min="0" style={{width:60}} aria-label="Base AC" value={a.ac||""} placeholder="AC" onChange={e=>set({ac:Math.max(0,parseInt(e.target.value)||0)})}/>
+                              <select className="lp-in" style={{flex:"1 1 130px",minWidth:0}} aria-label="AC modifier" value={a.mod} onChange={e=>set({mod:e.target.value})}><option value="">No modifier</option><option value="dex">+ DEX modifier</option><option value="dex2">+ DEX modifier (max 2)</option></select>
+                            </div> ); })()}
                           {["Weapon","Armor","Shield"].includes(entry.category) && (()=>{ const w=entry.category.toLowerCase(); return <select className="lp-in" aria-label={"Magic "+w+" bonus"} value={entry.magicLvl==null?"":String(entry.magicLvl)} onChange={e=>upd(entry.id,"magicLvl",e.target.value===""?null:parseInt(e.target.value))}>
                             <option value="">Magic {w}? (not set)</option><option value="0">Magical, no bonus</option><option value="1">+1 magic {w}</option><option value="2">+2 magic {w}</option><option value="3">+3 magic {w}</option>
                           </select>; })()}
