@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3360";
+const SHEET_VERSION = "v3361";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6398,6 +6398,18 @@ function App({onHome}) {
          dmgRolls:rolls,dmgBonus:dB,dmgTotal:tot,dmgDice:cnt+"d"+sides,dmgType:ty,sides:20,roll:d20,bonus:atk.bonus,total:d20+atk.bonus,r1:d20,r2:null,isAdv:false,isDis:false,allDmgRolls:rolls,diceSides:sides,baseDiceCount:cnt,brutalDice:0,isMelee:!ranged}); }}>
      🎲 {atk.bonus>=0?"+":""}{atk.bonus} · {cnt}d{sides}{dB?(dB>0?"+":"")+dB:""}</button>);
  };
+ // Storage items this character has, anywhere on the Gear tab (for "Put away")
+ const HOLD_SECS=[["armorItems","Armor"],["shieldItems","Shield"],["weaponItems","Weapon"],["magicItemItems","Magic Item"],["jewelryItems","Jewelry"],
+   ...["head","neck","shoulders","body","skin","arms","hands","hips","feet"].map(k=>["wearing_"+k,null])];
+ const holdContainers=(c,skip)=>{ const out=[]; HOLD_SECS.forEach(([key,cat])=>((Array.isArray(c&&c[key])?c[key]:[])).forEach((it,i)=>{ const nm=typeof it==="object"&&it?it.name:it; if(!nm) return; if(skip&&skip.key===key&&skip.idx===i) return;
+   const en=libEntries.find(e=>e.title===nm&&(cat?e.category===cat:LIB_ITEM_CATS.has(e.category))); if(libHoldsItems(en,nm)) out.push({key,idx:i,name:nm,where:key.startsWith("wearing_")?key.slice(8):cat}); })); return out; };
+ // Weapon row → into a storage item (keeps the row's settings so Take out restores them)
+ const putAwayWeapon=(wIdx,to)=>setCharSaving(p=>{ const ws=[...(p.weaponItems||[])]; const w=ws[wIdx]; if(!w) return p; const wo=typeof w==="object"?w:{name:w};
+   const {name:wn,qty:wq,equipped:_e,...rest}=wo; ws.splice(wIdx,1);
+   const fix=to.key==="weaponItems"&&to.idx>wIdx?to.idx-1:to.idx;
+   const src=to.key==="weaponItems"?ws:[...(p[to.key]||[])]; const ct=src[fix]; if(!ct) return p; const co=typeof ct==="object"?{...ct}:{name:ct};
+   co.held=[...(Array.isArray(co.held)?co.held:[]),{qty:Math.max(1,parseInt(wq)||1),name:wn,w:rest}]; src[fix]=co;
+   return to.key==="weaponItems"?{...p,weaponItems:src}:{...p,weaponItems:ws,[to.key]:src}; });
  const libHoldList=(entry,item,update,name,style)=>{ if(!name||!libHoldsItems(entry,name)) return null;
    const held=(item&&typeof item==="object"&&Array.isArray(item.held))?item.held:[]; const set=h=>update({held:h});
    return (
@@ -6415,6 +6427,8 @@ function App({onHome}) {
              {holdOpts().map(t=><option key={t} value={t}>{t}</option>)}
            </GearPick>
            {h.name&&(()=>{ const he=libEntries.find(e=>e.title===h.name&&e.category==="Weapon"); return he?storedWeaponRoll(he,"_holdw_"+name+"_"+hi):null; })()}
+           {h.name&&libEntries.some(e=>e.title===h.name&&e.category==="Weapon")&&<button title="Take it out: it moves up to Weapons, equipped, with its settings" style={{flexShrink:0,fontSize:11,fontWeight:700,padding:"2px 7px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.08)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}
+             onClick={e=>{ e.stopPropagation(); set(held.filter((_,j)=>j!==hi)); setCharSaving(p=>({...p,weaponItems:[...(p.weaponItems||[]),{...(h.w||{}),name:h.name,equipped:true,...((parseInt(h.qty)||1)>1?{qty:parseInt(h.qty)}:{})}]})); setOpenGearWeapons(true); }}>⬆ Take out</button>}
            {h.name&&(()=>{ const he=libEntries.find(e=>e.title===h.name&&LIB_ITEM_CATS.has(e.category)); if(!he) return null; const ik="_hold_"+name+"_"+hi;
              return (<div style={{position:"relative",flexShrink:0}}>
                <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===ik?null:ik);}}>i</span>
@@ -30663,6 +30677,17 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               </div>
                             );
                           })()}
+                            {name&&!isAmmo&&!(typeof item==="object"&&(item.pact||item.source==="class"))&&(()=>{ const pk="_wput_"+idx;
+                              return (<div style={{position:"relative",flexShrink:0}}>
+                                <button title="Put away in a storage item" aria-label="Put away" style={{fontSize:11,fontWeight:700,padding:"2px 6px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}
+                                  onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===pk?null:pk);}}>⬇</button>
+                                {wearingInfo===pk&&(()=>{ const cs=holdContainers(char,{key:"weaponItems",idx}); return (<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
+                                  <SmartPopup desc={<div style={{display:"flex",flexDirection:"column",gap:4,minWidth:180}}>
+                                    <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",textTransform:"uppercase",letterSpacing:".05em"}}>Put {name} away in…</div>
+                                    {cs.length===0&&<div style={{fontSize:12,color:"var(--muted)"}}>No storage item on this character yet. Add one (a bag, bracers of storage…) and it will be listed here.</div>}
+                                    {cs.map(c=><button key={c.key+c.idx} onClick={ev=>{ev.stopPropagation();setWearingInfo(null);putAwayWeapon(idx,c);}} style={{textAlign:"left",fontSize:12,padding:"6px 8px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--text)",cursor:"pointer",fontFamily:"inherit"}}>{c.name} <span style={{color:"var(--muted)",fontSize:11}}>· {c.where}</span></button>)}
+                                  </div>}/></>); })()}
+                              </div>); })()}
                             <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.weaponItems||[])];a.splice(idx,1);return {...p,weaponItems:a};})}>X</button>
                             {MAGIC_EXTRA[name]&&<div style={{flexBasis:"100%",display:"flex",gap:6,flexWrap:"wrap",paddingLeft:2}}>
