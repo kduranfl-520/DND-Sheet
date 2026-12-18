@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3362";
+const SHEET_VERSION = "v3363";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6353,6 +6353,8 @@ function App({onHome}) {
    if(!entry) return null;
    const itv=entry.interactive; const hasBox=!!itv&&entry.category!=="Weapon"&&!!((itv.uses&&itv.uses.max>0)||(itv.roll&&itv.roll.dice)||(itv.duration&&itv.duration.total>0)||itv.toggle);
    const sp=libSpellPanel(entry,kb);
+   // Weapons: the roll (to hit first, then damage) sits in the card's corner; it uses the character's weapon row settings when the weapon is on the sheet
+   const wRoll=entry.category==="Weapon"?storedWeaponRoll(entry,kb,(char.weaponItems||[]).find(i=>i&&typeof i==="object"&&i.name===entry.title)):null;
    const bl=(Array.isArray(entry.activeBonus)?entry.activeBonus:[]).map(libBonusText).filter(Boolean); const note=(entry.activeNote||"").trim();
    const isAct=entry.category==="Magic Item"||entry.category==="Jewelry";
    const mi=isAct&&(bl.length||note)?(char[entry.category==="Jewelry"?"jewelryItems":"magicItemItems"]||[]).find(i=>i&&typeof i==="object"&&i.name===entry.title):null;
@@ -6364,9 +6366,10 @@ function App({onHome}) {
        {bl.length>0&&<div style={{fontWeight:700}}>{bl.join(" · ")}</div>}
        {note&&<div style={{color:"var(--muted)"}}>{note}</div>}
      </div>):null;
-   if(!hasBox&&!sp&&!bon) return null;
+   if(!hasBox&&!sp&&!bon&&!wRoll) return null;
    return (<div onClick={e=>e.stopPropagation()} style={{display:"flex",flexDirection:"column",gap:6,fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left"}}>
      {hasBox && <div style={{marginTop:-6}}><LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/></div>}
+     {wRoll && <div style={{display:"flex",justifyContent:"flex-end",marginTop:-2}}><span style={{display:"inline-flex",background:"var(--card)",borderRadius:6}}>{wRoll}</span></div>}
      {bon}
      {sp}
    </div>);
@@ -6377,13 +6380,14 @@ function App({onHome}) {
  const holdOpts=()=>{ if(!_holdOpts){ const seen=new Set(); _holdOpts=libEntries.filter(e=>e&&e.title&&LIB_ITEM_CATS.has(e.category)&&!seen.has(e.title)&&seen.add(e.title)).map(e=>e.title).sort((a,b)=>a.localeCompare(b)); } return _holdOpts; };
  // Roll button for a weapon kept inside a storage item: d20 to hit first, then its damage — same numbers as an equipped weapon row
  // (STR, DEX for ranged, the better of the two for finesse; proficiency bonus; the Library magic level; Archery for ranged).
- const storedWeaponRoll=(he,kb)=>{
+ const storedWeaponRoll=(he,kb,wi)=>{
    if(!he||he.category!=="Weapon") return null;
    const tg=(he.tags||"").toLowerCase(), nt=he.notes||"";
    const ranged=tg.includes("ranged")||/type:[^.]*ranged/i.test(nt);
    const mS=abilityMod(eff.STR||10), mD=abilityMod(eff.DEX||10);
-   const mod=ranged?mD:(tg.includes("finesse")||/finesse/i.test(nt))?Math.max(mS,mD):mS;
-   const mag=libMagicLvl(he)||0;
+   const wA=wi&&typeof wi==="object"?wi.abilityMod:"";
+   const mod=wA==="DEX/STR"?Math.max(mS,mD):wA&&eff[wA]!=null?abilityMod(eff[wA]||10):ranged?mD:(tg.includes("finesse")||/finesse/i.test(nt))?Math.max(mS,mD):mS;
+   const mag=wi&&typeof wi==="object"&&(!wi.pact||wi.bonded)&&Number(wi.magicBonus)?Number(wi.magicBonus):(libMagicLvl(he)||0);
    const atk={bonus:mod+pb+mag+((ranged&&hasFS(char,"Archery"))?2:0),crit:critThreshold(char),ranged};
    if(he.interactive&&!he._rollAsDmg&&he.interactive.roll&&he.interactive.roll.dice) return <LibItemCard compact atk={atk} entry={he} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>;
    const dm=(nt.match(/Dmg:\s*([^.]+)/i)||[])[1]||""; const dd=dm.match(/(\d+)d(\d+)/i); if(!dd) return null;
