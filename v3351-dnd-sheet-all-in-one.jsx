@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3350";
+const SHEET_VERSION = "v3351";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40248,7 +40248,10 @@ const LIB_SEED_SPELLS={
 // Bonuses a magic item gives while it is switched On on the Gear tab (entry.activeBonus), plus an optional reminder line (entry.activeNote).
 // Each bonus: {type:"ability",ab,n,max} | {type:"prof",n} | {type:"ac",n} | {type:"save",n}. Built-in Ioun stones are pre-filled from their own text.
 const _lbA=ab=>({activeBonus:[{type:"ability",ab,n:2,max:20}]});
-const LIB_SEED_BONUS={ mi_ioun_agility:_lbA("DEX"), mi_ioun_fortitude:_lbA("CON"), mi_ioun_insight:_lbA("WIS"), mi_ioun_intellect:_lbA("INT"), mi_ioun_leadership:_lbA("CHA"), mi_ioun_strength:_lbA("STR"), mi_ioun_mastery:{activeBonus:[{type:"prof",n:1}]} };
+const LIB_SEED_BONUS={ mi_ioun_agility:_lbA("DEX"), mi_ioun_fortitude:_lbA("CON"), mi_ioun_insight:_lbA("WIS"), mi_ioun_intellect:_lbA("INT"), mi_ioun_leadership:_lbA("CHA"), mi_ioun_strength:_lbA("STR"), mi_ioun_mastery:{activeBonus:[{type:"prof",n:1}]},
+  // From Kelly's Library export (2026-12-18): her edits to book entries, built in
+  jw_ring_protection:{activeBonus:[{type:"ac",n:1},{type:"save",n:1}]},
+  jw_ring_resist:{activeBonus:[{type:"resist",kind:"Resistance",dmg:"Fire"}]} };
 // Magic items that hold spells cast into them (entry.storeSpells = how many spell levels fit). What is stored lives on the Gear row: item.stored=[{name,lvl}].
 const LIB_SEED_STORE={ mi_ioun_reserve:3 };
 const libSeedSpells=list=>list.map(e=>{ if(!e) return e; let o=e; if(LIB_SEED_SPELLS[e.id]&&e.spells==null) o={...o,...LIB_SEED_SPELLS[e.id]}; if(LIB_SEED_BONUS[e.id]&&e.activeBonus==null) o={...o,...LIB_SEED_BONUS[e.id]}; if(LIB_SEED_STORE[e.id]&&e.storeSpells==null) o={...o,storeSpells:LIB_SEED_STORE[e.id]}; return o; });
