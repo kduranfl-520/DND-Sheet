@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3367";
+const SHEET_VERSION = "v3368";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7040,6 +7040,11 @@ function App({onHome}) {
  const diceColor = DICE_COLOR_IDS.includes(char.diceColor) ? char.diceColor : (()=>{ try{ const v=localStorage.getItem("dnd5e_dice_color"); return DICE_COLOR_IDS.includes(v)?v:"blue"; }catch(e){ return "blue"; } })();
  const setDiceColor = (c)=>setCharSaving(p=>({...p,diceColor:c}));
  const [libEntries, setLibEntries] = useState(() => libLoadSheet());
+ // Tools & Equipment: an item saved with its count in the name becomes the plain name with that count in the quantity (the Library title is kept in lib for its card)
+ React.useEffect(()=>{
+   const ts=charRaw&&charRaw.toolItems; if(!Array.isArray(ts)||!ts.some(i=>i&&typeof i==="object"&&!i.lib&&eqCountSplit(i.name))) return;
+   setCharSaving(p=>({...p,toolItems:(p.toolItems||[]).map(i=>{ if(!i||typeof i!=="object"||i.lib) return i; const sp=eqCountSplit(i.name); if(!sp) return i; return {...i,name:sp.base,qty:Math.max(1,parseInt(i.qty)||1)*sp.n,lib:i.name}; })}));
+ },[charRaw&&charRaw.toolItems]);
  const libAct = libActiveBonus(char, libEntries);
  _libPbAdd = libAct.prof;
  React.useEffect(()=>()=>{ _libPbAdd=0; },[]);
@@ -32211,15 +32216,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       equip.forEach((entry,ei)=>{
                         if(entry.type==="fixed"){
                           if(chosen.includes("fixed_"+ei)&&!isGpItem(entry.item)){
-                            const {qty,name}=parseQty(entry.item);
-                            const desc=bgItemDesc(name);
+                            const {qty:q0,name:n0}=parseQty(entry.item); const sp=eqCountSplit(n0); const qty=sp?q0*sp.n:q0, name=sp?sp.base:n0;
+                            const desc=bgItemDesc(n0)||bgItemDesc(name);
                             autoRows.push({key:"bgeq__fixed__"+ei, name, defaultQty:qty, badge:"BG", badgeColor:"var(--mana)", badgeBg:"rgba(59,130,246,0.1)", badgeBorder:"rgba(59,130,246,0.3)", rowBg:"rgba(59,130,246,0.07)", rowBorder:"rgba(59,130,246,0.25)", desc});
                           }
                         } else {
                           entry.options.forEach((opt,oi)=>{
                             if(chosen.includes("choice_"+ei+"_"+oi)){
-                              const {qty,name}=parseQty(opt);
-                              const desc=bgItemDesc(name);
+                              const {qty:q0,name:n0}=parseQty(opt); const sp=eqCountSplit(n0); const qty=sp?q0*sp.n:q0, name=sp?sp.base:n0;
+                              const desc=bgItemDesc(n0)||bgItemDesc(name);
                               autoRows.push({key:"bgeq__choice__"+ei+"__"+oi, name, defaultQty:qty, badge:"BG", badgeColor:"var(--mana)", badgeBg:"rgba(59,130,246,0.1)", badgeBorder:"rgba(59,130,246,0.3)", rowBg:"rgba(59,130,246,0.07)", rowBorder:"rgba(59,130,246,0.25)", desc});
                             }
                           });
@@ -32264,7 +32269,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  const tlName = typeof item==="object"?item.name:item;
  const qty = typeof item==="object"?(item.qty||1):1;
  const isPackItem = typeof item==="object"&&item.isPackItem;
- const tlEntry = tlName?libEntries.find(e=>e.title===tlName&&(e.category==="Tools & Kits"||e.category==="Tool"||e.category==="Equipment")):null;
+ const tlLib = typeof item==="object"&&item.lib?item.lib:tlName;
+ const tlEntry = tlName?(libEntries.find(e=>e.title===tlLib&&(e.category==="Tools & Kits"||e.category==="Tool"||e.category==="Equipment"))||libEntries.find(e=>e.title===tlName&&(e.category==="Tools & Kits"||e.category==="Tool"||e.category==="Equipment"))):null;
  const updateTl = (patch) => setCharSaving(p=>{
  const a=[...(p.toolItems||[])];
  a[idx]={...(typeof a[idx]==="object"?a[idx]:{name:"",qty:1}), ...patch};
@@ -40466,6 +40472,14 @@ function LibResPick({entry,item,onPick}){
   return (<select className="gi gi-sm" aria-label={(b.kind||"Resistance")+" type"} style={{flex:"0 0 auto",width:"auto",maxWidth:120,fontSize:12,color:v?"var(--text)":"var(--subtle)"}} value={v} onChange={e=>onPick(e.target.value)}>
     <option value="">{(b.kind||"Resistance")} type…</option>{opts.map(t=><option key={t} value={t}>{t}</option>)}
   </select>);
+}
+// Equipment named with its count ("Caltrops (bag of 20)", "Spikes, Iron (10)", "Rations (10 days)") → plain name and that count, for Tools & Equipment.
+// Lengths, weights and prices ("(50 ft)", "(1 oz bottle)", "(100 gp each)") are left alone.
+function eqCountSplit(nm){
+  const m=String(nm||"").match(/^(.*?\S)\s*\(\s*(?:a\s+)?(?:bag|box|pack|set|bundle|case|pouch|quiver|flask|jar)?\s*(?:of\s+)?x?\s*([\d,]+)\s*(days?|sheets?|pieces?|sticks?)?\s*\)\s*$/i);
+  if(!m) return null; const n=parseInt(m[2].replace(/,/g,""),10); if(!(n>=1)) return null;
+  let base=m[1].replace(/[,\s]+$/,""); const inv=base.match(/^([^,]+),\s*([^,]+)$/); if(inv) base=inv[2]+" "+inv[1]; // "Spikes, Iron" → "Iron Spikes"
+  return {base,n};
 }
 // Items that hold other items (bags, bracers of storage…). entry.storeItems: true / false set in the Library editor; when not set, the item's name and text decide.
 const LIB_HOLD_RE=/\bstorage\b|bag of holding|haversack|portable hole|many pouches|quiver of ehlonna/i;
