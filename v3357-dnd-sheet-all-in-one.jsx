@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3356";
+const SHEET_VERSION = "v3357";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6759,6 +6759,7 @@ function App({onHome}) {
  const [openShield, setOpenShield] = useState(false);
   const [openDefensesSection, setOpenDefensesSection] = useState(false);
   const [openWearingSection, setOpenWearingSection] = useState(false);
+  const [openInvSection, setOpenInvSection] = useState(true);
   const [openWearing_wearing_head, setOpenWearing_wearing_head] = useState(false);
   const [openWearing_wearing_neck, setOpenWearing_wearing_neck] = useState(false);
   const [openWearing_wearing_shoulders, setOpenWearing_wearing_shoulders] = useState(false);
@@ -31686,8 +31687,13 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
 
               </div>}
             </div>
-            <SecHead icon="🎒" title="Inventory"/>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+            <div role="button" aria-expanded={openInvSection} style={{display:"flex",alignItems:"center",gap:7,margin:"12px 0 8px",cursor:"pointer"}} onClick={()=>setOpenInvSection(o=>!o)}>
+              <span style={{fontSize:14,color:"var(--accent)"}}>🎒</span>
+              <span style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)"}}>Inventory</span>
+              <div style={{flex:1,height:1,background:"var(--divider)"}}/>
+              <span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{openInvSection?"^":"v"}</span>
+            </div>
+            {openInvSection && <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
               {/* Left column */}
               <div style={{display:"flex",flexDirection:"column",gap:8}}>
                 {(()=>{
@@ -32537,7 +32543,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
         )}
 
