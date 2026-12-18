@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3357";
+const SHEET_VERSION = "v3358";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5014,6 +5014,15 @@ function SmartPopup({desc}) {
 // Defining these inside App recreated their function type every render, which
 // forced React to unmount/remount the subtree and stole focus from inputs.
 const Card = ({children,style={}}) => <div className="card-wrap" style={style}>{children}</div>;
+// Open/closed state of a collapsible section that is remembered on this device (one shared map in localStorage, keyed by section).
+const UI_OPEN_KEY="dnd5e_ui_open_v1";
+let _uiOpen=null;
+const _uiOpenMap=()=>{ if(!_uiOpen){ try{ const o=JSON.parse(localStorage.getItem(UI_OPEN_KEY)||"{}"); _uiOpen=o&&typeof o==="object"?o:{}; }catch(e){ _uiOpen={}; } } return _uiOpen; };
+function usePersistOpen(key,def){
+  const [v,setV]=React.useState(()=>{ const m=_uiOpenMap(); return typeof m[key]==="boolean"?m[key]:def; });
+  const set=React.useCallback(n=>setV(prev=>{ const nv=!!(typeof n==="function"?n(prev):n); const m=_uiOpenMap(); m[key]=nv; try{ localStorage.setItem(UI_OPEN_KEY,JSON.stringify(m)); }catch(e){} return nv; }),[key]);
+  return [v,set];
+}
 const SecHead = ({icon,title,style={}}) => (
   <div className="sec-head" style={style}><span className="sec-rune">{icon||"*"}</span><span className="sec-title">{title}</span><div className="sec-rule"/></div>
 );
@@ -6283,7 +6292,7 @@ function App({onHome}) {
  const featPanelRef = useRef(null);
  const tabBodyRef = useRef(null);
  const tabScrollPositions = useRef({});
- const [hdrOpen, setHdrOpen] = useState(false);
+ const [hdrOpen, setHdrOpen] = usePersistOpen("hdrOpen",false);
  const [skillRoll, setSkillRoll] = useState(null);
  const [hpAmount, setHpAmount]   = useState("");
 
@@ -6745,7 +6754,7 @@ function App({onHome}) {
  const [openActionSections, setOpenActionSections] = useState({actionUsed:false,bonusActionUsed:false,reactionUsed:false});
   const [actionPickerOpen, setActionPickerOpen] = useState(null);
   const [compPickerOpen, setCompPickerOpen] = useState(null);
-  const [beastsSeenOpen, setBeastsSeenOpen] = useState(false);
+  const [beastsSeenOpen, setBeastsSeenOpen] = usePersistOpen("beastsSeenOpen",false);
   const [roundsSpellPopup, setRoundsSpellPopup] = useState(null);
   const [roundsSpellRoll, setRoundsSpellRoll] = useState({});
  const roundsSpellRollRef = React.useRef(roundsSpellRoll);
@@ -6753,29 +6762,29 @@ function App({onHome}) {
   const [roundsSaveResult, setRoundsSaveResult] = useState({}); // {itemId: "saved"|"failed"}
   const [actionDmgFilter, setActionDmgFilter] = useState({});
   const [wearingInfo, setWearingInfo] = useState(null);
- const [openCurrency, setOpenCurrency] = useState(false);
+ const [openCurrency, setOpenCurrency] = usePersistOpen("openCurrency",false);
  const [curBuf, setCurBuf] = React.useState({PP:"",GP:"",EP:"",SP:"",CP:""});
- const [openArmor, setOpenArmor] = useState(false);
- const [openShield, setOpenShield] = useState(false);
-  const [openDefensesSection, setOpenDefensesSection] = useState(false);
-  const [openWearingSection, setOpenWearingSection] = useState(false);
-  const [openInvSection, setOpenInvSection] = useState(true);
-  const [openWearing_wearing_head, setOpenWearing_wearing_head] = useState(false);
-  const [openWearing_wearing_neck, setOpenWearing_wearing_neck] = useState(false);
-  const [openWearing_wearing_shoulders, setOpenWearing_wearing_shoulders] = useState(false);
-  const [openWearing_wearing_body, setOpenWearing_wearing_body] = useState(false);
-  const [openWearing_wearing_skin, setOpenWearing_wearing_skin] = useState(false);
-  const [openWearing_wearing_arms, setOpenWearing_wearing_arms] = useState(false);
-  const [openWearing_wearing_hands, setOpenWearing_wearing_hands] = useState(false);
-  const [openWearing_wearing_hips, setOpenWearing_wearing_hips] = useState(false);
-  const [openWearing_wearing_feet, setOpenWearing_wearing_feet] = useState(false);
- const [openGearWeapons, setOpenGearWeapons] = useState(false);
- const [openBackstory, setOpenBackstory] = useState(true);
- const [openCharBg, setOpenCharBg] = useState(true);
- const [openPartyMembers, setOpenPartyMembers] = useState(true);
- const [openPartyTreasure, setOpenPartyTreasure] = useState(true);
- const [openFaction, setOpenFaction] = useState(true);
- const [openDeity, setOpenDeity] = useState(true);
+ const [openArmor, setOpenArmor] = usePersistOpen("openArmor",false);
+ const [openShield, setOpenShield] = usePersistOpen("openShield",false);
+  const [openDefensesSection, setOpenDefensesSection] = usePersistOpen("openDefensesSection",false);
+  const [openWearingSection, setOpenWearingSection] = usePersistOpen("openWearingSection",false);
+  const [openInvSection, setOpenInvSection] = usePersistOpen("openInvSection",true);
+  const [openWearing_wearing_head, setOpenWearing_wearing_head] = usePersistOpen("openWearing_wearing_head",false);
+  const [openWearing_wearing_neck, setOpenWearing_wearing_neck] = usePersistOpen("openWearing_wearing_neck",false);
+  const [openWearing_wearing_shoulders, setOpenWearing_wearing_shoulders] = usePersistOpen("openWearing_wearing_shoulders",false);
+  const [openWearing_wearing_body, setOpenWearing_wearing_body] = usePersistOpen("openWearing_wearing_body",false);
+  const [openWearing_wearing_skin, setOpenWearing_wearing_skin] = usePersistOpen("openWearing_wearing_skin",false);
+  const [openWearing_wearing_arms, setOpenWearing_wearing_arms] = usePersistOpen("openWearing_wearing_arms",false);
+  const [openWearing_wearing_hands, setOpenWearing_wearing_hands] = usePersistOpen("openWearing_wearing_hands",false);
+  const [openWearing_wearing_hips, setOpenWearing_wearing_hips] = usePersistOpen("openWearing_wearing_hips",false);
+  const [openWearing_wearing_feet, setOpenWearing_wearing_feet] = usePersistOpen("openWearing_wearing_feet",false);
+ const [openGearWeapons, setOpenGearWeapons] = usePersistOpen("openGearWeapons",false);
+ const [openBackstory, setOpenBackstory] = usePersistOpen("openBackstory",true);
+ const [openCharBg, setOpenCharBg] = usePersistOpen("openCharBg",true);
+ const [openPartyMembers, setOpenPartyMembers] = usePersistOpen("openPartyMembers",true);
+ const [openPartyTreasure, setOpenPartyTreasure] = usePersistOpen("openPartyTreasure",true);
+ const [openFaction, setOpenFaction] = usePersistOpen("openFaction",true);
+ const [openDeity, setOpenDeity] = usePersistOpen("openDeity",true);
  // Open/closed Features-tab cards survive a reload (so a new sheet version keeps your open cards); switching class collapses them all
  const [openTraitSet, setOpenTraitSet] = useState(()=>{try{const a=JSON.parse(localStorage.getItem("dnd5e_open_traits")||"[]");return new Set(Array.isArray(a)?a:[]);}catch(e){return new Set();}});
  React.useEffect(()=>{try{localStorage.setItem("dnd5e_open_traits",JSON.stringify([...openTraitSet]));}catch(e){}},[openTraitSet]);
@@ -6790,8 +6799,8 @@ function App({onHome}) {
   const [spFilter, setSpFilter] = useState({school:"",cast:"",range:"",dmgType:""});
   const [spQ, setSpQ] = useState("");
   const [sbQ, setSbQ] = useState({});
-  const [slotsOpen, setSlotsOpen] = useState(true);
-  const [bookOpen, setBookOpen] = useState(true);
+  const [slotsOpen, setSlotsOpen] = usePersistOpen("slotsOpen",true);
+  const [bookOpen, setBookOpen] = usePersistOpen("bookOpen",true);
   const [spellPopup, setSpellPopup] = useState(null);
   React.useEffect(()=>{ if(!isCls(char,"Wizard")||char.wizTradition!=="School of Transmutation (Wizard)") return; const wl=clsLevelOf(char,"Wizard"); if(wl<10) return; if((char.wizSpellbook||[]).includes("Polymorph")) return; setCharSaving(p=>({...p,wizSpellbook:[...(Array.isArray(p.wizSpellbook)?p.wizSpellbook:[]),"Polymorph"]})); },[char.charClass,char.wizTradition,char.level,char.classLevel,char.multiClassLevel,char.wizSpellbook]);
  React.useEffect(()=>{ if(!isCls(char,"Wizard")||char.wizTradition!=="School of Necromancy (Wizard)") return; const wl=clsLevelOf(char,"Wizard"); if(wl<6) return; if((char.wizSpellbook||[]).includes("Animate Dead")) return; setCharSaving(p=>({...p,wizSpellbook:[...(Array.isArray(p.wizSpellbook)?p.wizSpellbook:[]),"Animate Dead"]})); },[char.charClass,char.wizTradition,char.level,char.classLevel,char.multiClassLevel,char.wizSpellbook]);
