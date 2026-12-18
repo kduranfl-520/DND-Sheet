@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3342";
+const SHEET_VERSION = "v3343";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -26575,6 +26575,678 @@ const FC=({label,minLvl,headerBadge,children})=>{
                     );
                   })()}
 
+                  </React.Fragment>);
+                  const _mv = mcView(char);
+                  const _mvCls = _mv ? clsFor(_mv) : null;
+                  return (<>{renderClsBlock(char,cls,"")}{_mvCls&&_mvCls.features?renderClsBlock(_mv,_mvCls,"mc"):null}</>);
+                  })()}
+
+                  {/* Multiclass card */}
+                  {char.multiClass&&char.multiClassLevel>0&&CLASSES[char.multiClass]&&!CLASSES[char.multiClass].features&&(()=>{
+ const isOpen = openTrait("mc");
+ const libMc = libEntries.find(e=>e.category==="Class"&&e.title===char.multiClass);
+ return (
+                      <div className="ft-card ft-card-race">
+                        <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
+ onClick={()=>setOpenTrait("mc")}>
+                          <span>Multiclass — {char.multiClass} {char.multiClassLevel}</span>
+                          <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
+                        </div>
+                        {isOpen&&(
+                          <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
+                            {libMc?.desc&&<div className="ft-lib-desc">{libMc.desc}</div>}
+                            {libMc?.notes&&<NoteTags notes={libMc.notes} traits={[]} exclude={["Hit Die","Primary","Saves","Multiclass Prereq","Multiclass Gains","Spellcasting","Armor","Weapons","Weapon","Tools","Key Features"]}/>}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Background card */}
+                  {char.background&&(()=>{
+ const bg = libEntries.find(e=>e.category==="Background"&&e.title===char.background);
+ const isOpen = openTrait("bg");
+ return (
+                      <div className="ft-card ft-card-race ft-card-background" data-book={bookOf(bg)||undefined}>
+                        <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
+ onClick={()=>setOpenTrait("bg")}>
+                          <span>Background — {char.background}{char.bgVariant&&BG_VARIANTS[char.background]?` (${BG_VARIANTS[char.background].name})`:""}</span>
+                          <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
+                        </div>
+                        {isOpen&&bg&&(
+                          <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
+                            {bg.desc&&<div className="ft-lib-desc">{(char.bgVariant&&BG_VARIANTS[char.background]?.variantDesc)||bg.desc}</div>}
+                            {bg.notes&&<NoteTags notes={bg.notes} traits={[]} exclude={["Languages","Feature","Equipment","Tools","Skills"]}/>}
+                            {/* Skills + Tools — single line, label text + pills */}
+                            {(()=>{
+                              const v=char.bgVariant?BG_VARIANTS[char.background]:null;
+                              const fixedSkills=(v?.variantSkills)||BG_SKILLS[char.background]||[];
+                              const isCS=char.background==="Cloistered Scholar";
+                              const isFA=char.background==="Faction Agent";
+                              const isIH=char.background==="Inheritor";
+                              const isKO=char.background==="Knight of the Order";
+                              const isUBH=char.background==="Urban Bounty Hunter";
+                              const chosenSkill=isCS?char.bgSkillChoice:isFA?char.bgFactionSkill:isIH?char.bgSkillChoice:isKO?char.bgKnightSkill:"";
+                              const allSkills=[...fixedSkills,...(chosenSkill?[chosenSkill]:[])];
+                              const fixedTools=BG_TOOLS[char.background]||[];
+                              const choiceDef=(!["Noble","Outlander","Soldier"].includes(char.background)&&!isUBH)&&BG_TOOL_CHOICE[char.background];
+                              const chosenTool=char.bgToolChoice||"";
+                              const allTools=[...fixedTools,...(chosenTool&&choiceDef?[chosenTool]:[])];
+                              const hasTools=fixedTools.length>0||!!choiceDef||isUBH;
+                              const effSkillSet=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...(char.skilledChoices||[]).filter(Boolean)]);
+                              const pillStyle={fontSize:12,padding:"2px 8px",borderRadius:5,background:"var(--input)",border:"1px solid var(--border)",color:"var(--text)"};
+                              const labelStyle={fontSize:11,fontWeight:700,color:"var(--muted)",whiteSpace:"nowrap"};
+                              return(
+                                <div style={{marginTop:6,display:"flex",flexWrap:"wrap",gap:4,alignItems:"center"}}>
+                                  <span style={labelStyle}>Skills:</span>
+                                  {fixedSkills.map(s=>{
+                                    const alreadyProf=effSkillSet.has(s);
+                                    return <span key={s} style={{fontSize:12,padding:"2px 8px",borderRadius:5,background:alreadyProf?"var(--input)":"rgba(59,130,246,0.1)",border:alreadyProf?"1px solid var(--border)":"1px solid rgba(59,130,246,0.4)",color:alreadyProf?"var(--subtle)":"var(--mana)",opacity:alreadyProf?0.45:1}}>{s}</span>;
+                                  })}
+                                  {isCS&&(
+                                    <>
+                                      {["Arcana","Nature","Religion"].map(s=>{
+                                        const chosen=char.bgSkillChoice===s;
+                                        const alreadyProf=effSkillSet.has(s);
+                                        return(
+                                          <span key={s} onClick={()=>setF("bgSkillChoice",chosen?"":s)}
+                                            style={{fontSize:12,padding:"2px 8px",borderRadius:5,cursor:"pointer",transition:"all .15s",
+                                              background:chosen?"rgba(59,130,246,0.18)":"var(--input)",
+                                              border:chosen?"1px solid rgba(59,130,246,0.6)":"1px solid var(--border)",
+                                              color:alreadyProf?"var(--subtle)":chosen?"var(--mana)":"var(--text)",
+                                              opacity:alreadyProf?0.45:1,
+                                              textDecoration:alreadyProf?"line-through":"none"}}>{s}</span>
+                                        );
+                                      })}
+                                    </>
+                                  )}
+                                  {isIH&&(
+                                    <>
+                                      {["Arcana","History","Religion"].map(s=>{
+                                        const chosen=char.bgSkillChoice===s;
+                                        const alreadyProf=effSkillSet.has(s);
+                                        return(
+                                          <span key={s} onClick={()=>setF("bgSkillChoice",chosen?"":s)}
+                                            style={{fontSize:12,padding:"2px 8px",borderRadius:5,cursor:"pointer",transition:"all .15s",
+                                              background:chosen?"rgba(59,130,246,0.18)":"var(--input)",
+                                              border:chosen?"1px solid rgba(59,130,246,0.6)":"1px solid var(--border)",
+                                              color:alreadyProf?"var(--subtle)":chosen?"var(--mana)":"var(--text)",
+                                              opacity:alreadyProf?0.45:1,
+                                              textDecoration:alreadyProf?"line-through":"none"}}>{s}</span>
+                                        );
+                                      })}
+                                    </>
+                                  )}
+                                  {isKO&&char.bgKnightSkill&&<span style={{...pillStyle,background:"rgba(59,130,246,0.08)",border:"1px solid rgba(59,130,246,0.3)",color:"var(--mana)",opacity:effSkillSet.has(char.bgKnightSkill)?0.45:1}}>{char.bgKnightSkill}</span>}
+                                  {isFA&&char.bgFactionSkill&&<span style={{...pillStyle,background:"rgba(59,130,246,0.08)",border:"1px solid rgba(59,130,246,0.3)",color:"var(--mana)",opacity:effSkillSet.has(char.bgFactionSkill)?0.45:1}}>{char.bgFactionSkill}</span>}
+                                  {isUBH&&(
+                                    <>
+                                      {(char.bgUBHSkills||[]).length<2&&<span style={{...labelStyle,fontStyle:"italic",fontWeight:400}}>choose 2:</span>}
+                                      {["Deception","Insight","Persuasion","Stealth"].map(s=>{
+                                        const ubhChosen=(char.bgUBHSkills||[]).includes(s);
+                                        const alreadyProf=effSkillSet.has(s);
+                                        const maxReached=(char.bgUBHSkills||[]).length>=2&&!ubhChosen;
+                                        return(
+                                          <span key={s}
+                                            onClick={()=>{
+                                              if(maxReached) return;
+                                              setCharSaving(p=>{
+                                                const arr=[...(p.bgUBHSkills||[])];
+                                                const i=arr.indexOf(s);
+                                                if(i>=0) arr.splice(i,1); else arr.push(s);
+                                                return {...p,bgUBHSkills:arr};
+                                              });
+                                            }}
+                                            style={{fontSize:12,padding:"2px 8px",borderRadius:5,cursor:maxReached?"default":"pointer",transition:"all .15s",
+                                              background:ubhChosen?"rgba(59,130,246,0.18)":"var(--input)",
+                                              border:ubhChosen?"1px solid rgba(59,130,246,0.6)":"1px solid var(--border)",
+                                              color:alreadyProf?"var(--subtle)":ubhChosen?"var(--mana)":"var(--text)",
+                                              opacity:alreadyProf?0.45:maxReached?0.35:1,
+                                              textDecoration:alreadyProf?"line-through":"none"}}>{s}</span>
+                                        );
+                                      })}
+                                    </>
+                                  )}
+                                  {(allSkills.length>0||isCS||isIH)&&hasTools&&<span style={{color:"var(--divider)",margin:"0 2px"}}>·</span>}
+                                  {hasTools&&<><span style={labelStyle}>Tool Proficiency:</span>
+                                    {fixedTools.map(t=><span key={t} style={pillStyle}>{t}</span>)}
+                                    {choiceDef&&<span style={{...pillStyle,color:chosenTool?"var(--text)":"var(--muted)",fontStyle:chosenTool?"normal":"italic"}}>{chosenTool||choiceDef.label}</span>}
+                                    {isUBH&&(()=>{
+                                      const ubhTools=char.bgUBHTools||[];
+                                      if(ubhTools.length>0){
+                                        return ubhTools.map(t=><span key={t} style={pillStyle}>{t}</span>);
+                                      }
+                                      return <span style={{...pillStyle,color:"var(--muted)",fontStyle:"italic"}}>Two of: one gaming set, one musical instrument, or Thieves' tools</span>;
+                                    })()}
+                                  </>}
+                                </div>
+                              );
+                            })()}
+                            {/* Variant toggle */}
+                            {BG_VARIANTS[char.background]&&(()=>{
+                              const v=BG_VARIANTS[char.background];
+                              return(
+                                <div style={{marginTop:8,display:"flex",alignItems:"center",gap:8}}>
+                                  <button
+                                    onClick={()=>setCharSaving(p=>({...p,bgVariant:!p.bgVariant,bgEquipChosen:[],bgVariantTool:""}))}
+                                    style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,cursor:"pointer",fontFamily:"inherit",
+                                      background:char.bgVariant?"rgba(245,158,11,0.15)":"rgba(var(--accent-rgb),0.06)",
+                                      border:char.bgVariant?"1px solid rgba(245,158,11,0.5)":"1px solid rgba(var(--accent-rgb),0.2)",
+                                      color:char.bgVariant?"var(--amber)":"var(--muted)"}}>
+                                    {char.bgVariant?`✓ Variant: ${v.name}`:`Variant: ${v.name}`}
+                                  </button>
+                                  {char.bgVariant&&<span style={{fontSize:11,color:"var(--amber)",fontStyle:"italic"}}>Using {v.name} rules</span>}
+                                </div>
+                              );
+                            })()}
+                            {/* Guild Merchant variant tool proficiency picker */}
+                            {char.background==="Guild Artisan"&&char.bgVariant&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Tool Proficiency</div>
+                                <div style={{fontSize:12,color:"var(--muted)",marginBottom:6}}>Instead of artisan's tools, choose one:</div>
+                                <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                                  {["Navigator's tools","One additional language"].map(opt=>(
+                                    <span key={opt}
+                                      onClick={()=>setF("bgVariantTool",char.bgVariantTool===opt?"":opt)}
+                                      style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:6,cursor:"pointer",
+                                        background:char.bgVariantTool===opt?"rgba(59,130,246,0.18)":"rgba(59,130,246,0.06)",
+                                        border:char.bgVariantTool===opt?"1px solid rgba(59,130,246,0.6)":"1px solid rgba(59,130,246,0.2)",
+                                        color:char.bgVariantTool===opt?"var(--mana)":"var(--text)",
+                                        transition:"all .15s"}}>{opt}</span>
+                                  ))}
+                                </div>
+                                {char.bgVariantTool==="One additional language"&&(()=>{
+                                  const knownLangsBgVar=[...(char.languages||[]),...(RACE_LANGUAGES[char.species]||[]),...(char.bgLangChoices||[]).filter((l,i)=>i!==0),...(char.linguistLangs||[])].filter(Boolean);
+                                  const availBgVar=ALL_LANGUAGES.filter(l=>!knownLangsBgVar.includes(l));
+                                  return (
+                                    <select
+                                      value={(char.bgLangChoices||[])[0]||""}
+                                      onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[0]=e.target.value;setF("bgLangChoices",cur);}}
+                                      style={{width:"100%",marginTop:6,padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[0]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[0]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                      <option value="">— Choose a language —</option>
+                                      {availBgVar.map(l=><option key={l} value={l}>{l}</option>)}
+                                    </select>
+                                  );
+                                })()}
+                              </div>
+                            )}
+                            {(BG_EQUIP[char.background]||(char.bgVariant&&BG_VARIANTS[char.background]?.variantEquip))&&(()=>{
+                              const variant=char.bgVariant?BG_VARIANTS[char.background]:null;
+                              const equip=(variant?.variantEquip)||BG_EQUIP[char.background];
+                              const chosen = char.bgEquipChosen||[];
+                              const extractGP=(str)=>{const m=str.match(/\((\d+)\s*gp\)/i)||str.match(/^(\d+)\s*gp$/i);return m?parseInt(m[1]):0;};
+                              const isPureGP=(str)=>!!str.match(/^(\d+)\s*gp$/i);                              const toggle=(key,itemName)=>setCharSaving(p=>{
+                                const arr=[...(p.bgEquipChosen||[])];
+                                const i=arr.indexOf(key);
+                                const nowChosen=i<0;
+                                if(i>=0) arr.splice(i,1); else arr.push(key);
+                                const gp=extractGP(itemName||"");
+                                const newCurrency={...(p.currency||{CP:0,SP:0,EP:0,GP:0,PP:0})};
+                                if(gp){newCurrency.GP=Math.max(0,(Number(newCurrency.GP)||0)+(nowChosen?gp:-gp));}
+                                return {...p,bgEquipChosen:arr,currency:newCurrency};
+                              });
+                              return(
+                                <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                  <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:8}}>Equipment</div>
+                                  <div style={{display:"flex",flexDirection:"column",gap:6}}>
+                                    <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+                                      {equip.filter(e=>e.type==="fixed").map((entry,ei)=>{
+                                        const realEi=equip.indexOf(entry);
+                                        const isChosen=chosen.includes("fixed_"+realEi);
+                                        const isGP=isPureGP(entry.item);
+                                        return(
+                                          <span key={realEi}
+                                            onClick={()=>toggle("fixed_"+realEi,entry.item)}
+                                            style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:6,cursor:"pointer",
+                                              background:isChosen?(isGP?"rgba(34,197,94,0.18)":"rgba(59,130,246,0.18)"):(isGP?"rgba(34,197,94,0.06)":"rgba(59,130,246,0.06)"),
+                                              border:isChosen?(isGP?"1px solid rgba(34,197,94,0.6)":"1px solid rgba(59,130,246,0.6)"):(isGP?"1px solid rgba(34,197,94,0.2)":"1px solid rgba(59,130,246,0.2)"),
+                                              color:isChosen?(isGP?"var(--green)":"var(--mana)"):"var(--text)",
+                                              transition:"all .15s"}}>{entry.item}</span>
+                                        );
+                                      })}
+                                    </div>
+                                    {equip.filter(e=>e.type==="choice").map((entry,ci)=>{
+                                      const realEi=equip.indexOf(entry);
+                                      return(
+                                        <div key={ci} style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4}}>
+                                          <span style={{fontSize:11,color:"var(--muted)",fontStyle:"italic",whiteSpace:"nowrap"}}>{entry.label}</span>
+                                          {entry.options.map((opt,oi)=>{
+                                            const key="choice_"+realEi+"_"+oi;
+                                            const isChosen=chosen.includes(key);
+                                            return(
+                                              <span key={oi}
+                                                onClick={()=>{
+                                                  setCharSaving(p=>{
+                                                    let arr=[...(p.bgEquipChosen||[])];
+                                                    arr=arr.filter(k=>!k.startsWith("choice_"+realEi+"_"));
+                                                    if(!isChosen) arr.push(key);
+                                                    return {...p,bgEquipChosen:arr};
+                                                  });
+                                                }}
+                                                style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:6,cursor:"pointer",
+                                                  background:isChosen?"rgba(59,130,246,0.18)":"rgba(59,130,246,0.06)",
+                                                  border:isChosen?"1px solid rgba(59,130,246,0.6)":"1px solid rgba(59,130,246,0.2)",
+                                                  color:isChosen?"var(--mana)":"var(--text)",
+                                                  transition:"all .15s"}}>{opt}</span>
+                                            );
+                                          })}
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })()}
+                            {(BG_FEATURES[char.background]||BG_VARIANTS[char.background])&&(()=>{
+                              const base=BG_FEATURES[char.background];
+                              const v=BG_VARIANTS[char.background];
+                              const name=char.bgVariant&&v?.featureName?v.featureName:base?.name;
+                              const summary=char.bgVariant&&v?.featureSummary?v.featureSummary:base?.summary;
+                              if(!name||!summary) return null;
+                              return(
+                                <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                  <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:4}}>Feature: {name}</div>
+                                  <div style={{fontSize:13,color:"var(--muted)",lineHeight:1.6}}>{summary}</div>
+                                </div>
+                              );
+                            })()}
+                            {char.background==="Charlatan"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Favorite Scheme</span>
+                                  <button
+                                    style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{
+                                      const schemes=["I cheat at games of chance","I shave coins or forge documents","I insinuate myself into people's lives to prey on their weakness","I put on new identities like clothes","I run sleight-of-hand cons on street corners","I convince people that worthless junk is worth their hard-earned money"];
+                                      setF("bgScheme",schemes[Math.floor(Math.random()*6)]);
+                                    }}>🎲 d6</button>
+                                </div>
+                                <select
+                                  value={char.bgScheme||""}
+                                  onChange={e=>setF("bgScheme",e.target.value)}
+                                  style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgScheme?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgScheme?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  <option value="I cheat at games of chance">1 — I cheat at games of chance</option>
+                                  <option value="I shave coins or forge documents">2 — I shave coins or forge documents</option>
+                                  <option value="I insinuate myself into people's lives to prey on their weakness">3 — I insinuate myself into people's lives to prey on their weakness</option>
+                                  <option value="I put on new identities like clothes">4 — I put on new identities like clothes</option>
+                                  <option value="I run sleight-of-hand cons on street corners">5 — I run sleight-of-hand cons on street corners</option>
+                                  <option value="I convince people that worthless junk is worth their hard-earned money">6 — I convince people that worthless junk is worth their hard-earned money</option>
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Criminal"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Criminal Specialty</span>
+                                  <button
+                                    style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{
+                                      const specs=["Blackmailer","Burglar","Enforcer","Fence","Highway Robber","Hired Killer","Pickpocket","Smuggler"];
+                                      setF("bgCrimSpec",specs[Math.floor(Math.random()*8)]);
+                                    }}>🎲 d8</button>
+                                </div>
+                                <select
+                                  value={char.bgCrimSpec||""}
+                                  onChange={e=>setF("bgCrimSpec",e.target.value)}
+                                  style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgCrimSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgCrimSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  <option value="Blackmailer">1 — Blackmailer</option>
+                                  <option value="Burglar">2 — Burglar</option>
+                                  <option value="Enforcer">3 — Enforcer</option>
+                                  <option value="Fence">4 — Fence</option>
+                                  <option value="Highway Robber">5 — Highway Robber</option>
+                                  <option value="Hired Killer">6 — Hired Killer</option>
+                                  <option value="Pickpocket">7 — Pickpocket</option>
+                                  <option value="Smuggler">8 — Smuggler</option>
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Entertainer"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Entertainer Routine</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{const r=["Actor","Dancer","Fire-eater","Jester","Juggler","Instrumentalist","Poet","Singer","Storyteller","Tumbler"];setF("bgRoutine",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
+                                </div>
+                                <select value={char.bgRoutine||""} onChange={e=>setF("bgRoutine",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgRoutine?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgRoutine?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  <option value="Actor">1 — Actor</option>
+                                  <option value="Dancer">2 — Dancer</option>
+                                  <option value="Fire-eater">3 — Fire-eater</option>
+                                  <option value="Jester">4 — Jester</option>
+                                  <option value="Juggler">5 — Juggler</option>
+                                  <option value="Instrumentalist">6 — Instrumentalist</option>
+                                  <option value="Poet">7 — Poet</option>
+                                  <option value="Singer">8 — Singer</option>
+                                  <option value="Storyteller">9 — Storyteller</option>
+                                  <option value="Tumbler">10 — Tumbler</option>
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Folk Hero"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Defining Event</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{const r=["I stood up to a tyrant's agents","I saved people during a natural disaster","I stood alone against a terrible monster","I stole from a corrupt merchant to help the poor","I led a militia to fight off an invading army","I broke into a tyrant's castle and stole weapons to arm the people","I trained the peasantry to use farm implements as weapons","A lord rescinded an unpopular decree after I led a protest","A celestial, fey, or similar creature gave me a blessing or revealed my secret origin","Recruited into a lord's army, I rose to leadership and was commended for my heroism"];setF("bgDefEvent",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
+                                </div>
+                                <select value={char.bgDefEvent||""} onChange={e=>setF("bgDefEvent",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgDefEvent?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgDefEvent?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  <option value="I stood up to a tyrant's agents">1 — I stood up to a tyrant's agents</option>
+                                  <option value="I saved people during a natural disaster">2 — I saved people during a natural disaster</option>
+                                  <option value="I stood alone against a terrible monster">3 — I stood alone against a terrible monster</option>
+                                  <option value="I stole from a corrupt merchant to help the poor">4 — I stole from a corrupt merchant to help the poor</option>
+                                  <option value="I led a militia to fight off an invading army">5 — I led a militia to fight off an invading army</option>
+                                  <option value="I broke into a tyrant's castle and stole weapons to arm the people">6 — I broke into a tyrant's castle and stole weapons to arm the people</option>
+                                  <option value="I trained the peasantry to use farm implements as weapons">7 — I trained the peasantry to use farm implements as weapons</option>
+                                  <option value="A lord rescinded an unpopular decree after I led a protest">8 — A lord rescinded an unpopular decree after I led a protest</option>
+                                  <option value="A celestial, fey, or similar creature gave me a blessing or revealed my secret origin">9 — A celestial, fey, or similar creature gave me a blessing or revealed my secret origin</option>
+                                  <option value="Recruited into a lord's army, I rose to leadership and was commended for my heroism">10 — Recruited into a lord's army, I rose to leadership and was commended for my heroism</option>
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Guild Artisan"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Guild Business</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{const r=["Alchemists and apothecaries","Armorers, locksmiths, and finesmiths","Brewers, distillers, and vintners","Calligraphers, scribes, and scriveners","Carpenters, roofers, and plasterers","Cartographers, surveyors, and chart-makers","Cobblers and shoemakers","Cooks and bakers","Diplomats and envoys","Engineers, architects, and drafters","Jewelers and gemcutters","Leatherworkers, skinners, and tanners","Masons and stonecutters","Painters, limners, and sign-makers","Physicians and surgeons","Potters and tile-makers","Sailors, rivermen, and ferriers","Smiths and metal-workers","Tinkers, pewterers, and casters","Wagon-makers and wheelwrights"];setF("bgGuildBiz",r[Math.floor(Math.random()*20)]);}}>🎲 d20</button>
+                                </div>
+                                <select value={char.bgGuildBiz||""} onChange={e=>setF("bgGuildBiz",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgGuildBiz?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgGuildBiz?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  {["Alchemists and apothecaries","Armorers, locksmiths, and finesmiths","Brewers, distillers, and vintners","Calligraphers, scribes, and scriveners","Carpenters, roofers, and plasterers","Cartographers, surveyors, and chart-makers","Cobblers and shoemakers","Cooks and bakers","Diplomats and envoys","Engineers, architects, and drafters","Jewelers and gemcutters","Leatherworkers, skinners, and tanners","Masons and stonecutters","Painters, limners, and sign-makers","Physicians and surgeons","Potters and tile-makers","Sailors, rivermen, and ferriers","Smiths and metal-workers","Tinkers, pewterers, and casters","Wagon-makers and wheelwrights"].map((o,i)=>(
+                                    <option key={i} value={o}>{i+1} — {o}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Hermit"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Life of Seclusion</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{const r=["I was searching for spiritual enlightenment","I was partaking of communal living in accordance with the dictates of a religious order","I was exiled for a crime I didn't commit","I retreated from society after a life-altering event","I needed a quiet place to work on my art, music, writing, or manifesto","I needed to commune with nature, far from civilization","I was the caretaker of an ancient ruin or relic","I was a pilgrim in search of a person, place, or relic of spiritual significance"];setF("bgSeclusion",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
+                                </div>
+                                <select value={char.bgSeclusion||""} onChange={e=>setF("bgSeclusion",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSeclusion?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSeclusion?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  <option value="I was searching for spiritual enlightenment">1 — I was searching for spiritual enlightenment</option>
+                                  <option value="I was partaking of communal living in accordance with the dictates of a religious order">2 — I was partaking of communal living in accordance with the dictates of a religious order</option>
+                                  <option value="I was exiled for a crime I didn't commit">3 — I was exiled for a crime I didn't commit</option>
+                                  <option value="I retreated from society after a life-altering event">4 — I retreated from society after a life-altering event</option>
+                                  <option value="I needed a quiet place to work on my art, music, writing, or manifesto">5 — I needed a quiet place to work on my art, music, writing, or manifesto</option>
+                                  <option value="I needed to commune with nature, far from civilization">6 — I needed to commune with nature, far from civilization</option>
+                                  <option value="I was the caretaker of an ancient ruin or relic">7 — I was the caretaker of an ancient ruin or relic</option>
+                                  <option value="I was a pilgrim in search of a person, place, or relic of spiritual significance">8 — I was a pilgrim in search of a person, place, or relic of spiritual significance</option>
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Outlander"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Outlander Origin</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{const r=["Forester","Trapper","Homesteader","Guide","Exile or outcast","Bounty hunter","Pilgrim","Tribal nomad","Hunter-gatherer","Tribal marauder"];setF("bgOutlanderOrigin",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
+                                </div>
+                                <select value={char.bgOutlanderOrigin||""} onChange={e=>setF("bgOutlanderOrigin",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgOutlanderOrigin?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgOutlanderOrigin?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  <option value="Forester">1 — Forester</option>
+                                  <option value="Trapper">2 — Trapper</option>
+                                  <option value="Homesteader">3 — Homesteader</option>
+                                  <option value="Guide">4 — Guide</option>
+                                  <option value="Exile or outcast">5 — Exile or outcast</option>
+                                  <option value="Bounty hunter">6 — Bounty hunter</option>
+                                  <option value="Pilgrim">7 — Pilgrim</option>
+                                  <option value="Tribal nomad">8 — Tribal nomad</option>
+                                  <option value="Hunter-gatherer">9 — Hunter-gatherer</option>
+                                  <option value="Tribal marauder">10 — Tribal marauder</option>
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Sage"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Sage Specialty</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{const r=["Alchemist","Astronomer","Discredited academic","Librarian","Professor","Researcher","Wizard's apprentice","Scribe"];setF("bgSageSpec",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
+                                </div>
+                                <select value={char.bgSageSpec||""} onChange={e=>setF("bgSageSpec",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSageSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSageSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  <option value="Alchemist">1 — Alchemist</option>
+                                  <option value="Astronomer">2 — Astronomer</option>
+                                  <option value="Discredited academic">3 — Discredited academic</option>
+                                  <option value="Librarian">4 — Librarian</option>
+                                  <option value="Professor">5 — Professor</option>
+                                  <option value="Researcher">6 — Researcher</option>
+                                  <option value="Wizard's apprentice">7 — Wizard's apprentice</option>
+                                  <option value="Scribe">8 — Scribe</option>
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Soldier"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Military Specialty</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{const r=["Officer","Scout","Infantry","Cavalry","Healer","Quartermaster","Standard bearer","Support staff (cook, blacksmith, etc.)"];setF("bgSoldierSpec",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
+                                </div>
+                                <select value={char.bgSoldierSpec||""} onChange={e=>setF("bgSoldierSpec",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSoldierSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSoldierSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  <option value="Officer">1 — Officer</option>
+                                  <option value="Scout">2 — Scout</option>
+                                  <option value="Infantry">3 — Infantry</option>
+                                  <option value="Cavalry">4 — Cavalry</option>
+                                  <option value="Healer">5 — Healer</option>
+                                  <option value="Quartermaster">6 — Quartermaster</option>
+                                  <option value="Standard bearer">7 — Standard bearer</option>
+                                  <option value="Support staff (cook, blacksmith, etc.)">8 — Support staff (cook, blacksmith, etc.)</option>
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Faction Agent"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Faction</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>{
+                                      const r=["Harpers","Order of the Gauntlet","Emerald Enclave","Lords' Alliance","Zhentarim"];
+                                      const faction=r[Math.floor(Math.random()*5)];
+                                      const fd=FACTION_DATA[faction];
+                                      const effSkillSet=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...(BG_SKILLS[char.background]||[]),...(char.skilledChoices||[]).filter(Boolean)]);
+                                      const autoSkill=fd&&!effSkillSet.has(fd.defaultSkill)?fd.defaultSkill:"";
+                                      const factionLibTitle={"Harpers":"The Harpers","Order of the Gauntlet":"The Order of the Gauntlet","Emerald Enclave":"The Emerald Enclave","Lords' Alliance":"The Lord's Alliance","Zhentarim":"The Zhentarim"}[faction]||faction;
+                                      setCharSaving(p=>({...p,bgFactionSpec:faction,bgFactionSkill:autoSkill,charFaction:{...(p.charFaction||{}),choice:factionLibTitle}}));
+                                    }}>🎲 d5</button>
+                                </div>
+                                <select value={char.bgFactionSpec||""} onChange={e=>{
+                                  const faction=e.target.value;
+                                  const fd=FACTION_DATA[faction];
+                                  const effSkillSet=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...(BG_SKILLS[char.background]||[]),...(char.skilledChoices||[]).filter(Boolean)]);
+                                  const autoSkill=fd&&!effSkillSet.has(fd.defaultSkill)?fd.defaultSkill:"";
+                                  const factionLibTitle={"Harpers":"The Harpers","Order of the Gauntlet":"The Order of the Gauntlet","Emerald Enclave":"The Emerald Enclave","Lords' Alliance":"The Lord's Alliance","Zhentarim":"The Zhentarim"}[faction]||faction;
+                                  setCharSaving(p=>({...p,bgFactionSpec:faction,bgFactionSkill:autoSkill,charFaction:{...(p.charFaction||{}),choice:faction?factionLibTitle:(p.charFaction?.choice||"")}}));
+                                }} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFactionSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFactionSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose a faction —</option>
+                                  <option value="Harpers">Harpers</option>
+                                  <option value="Order of the Gauntlet">Order of the Gauntlet</option>
+                                  <option value="Emerald Enclave">Emerald Enclave</option>
+                                  <option value="Lords' Alliance">Lords' Alliance</option>
+                                  <option value="Zhentarim">Zhentarim</option>
+                                </select>
+                                {char.bgFactionSpec&&FACTION_DATA[char.bgFactionSpec]&&(()=>{
+                                  const fd=FACTION_DATA[char.bgFactionSpec];
+                                  const effSkillSet=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...bgSkills,...(char.skilledChoices||[]).filter(Boolean)]);
+                                  return(
+                                    <div style={{marginTop:8}}>
+                                      <div style={{fontSize:12,color:"var(--muted)",lineHeight:1.6,marginBottom:8,fontStyle:"italic"}}>{fd.summary}</div>
+                                      <div style={{fontSize:11,fontWeight:700,color:"var(--muted)",marginBottom:4}}>Suggested Skill (choose one):</div>
+                                      <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+                                        {fd.skills.map(s=>{
+                                          const chosen=char.bgFactionSkill===s;
+                                          const alreadyProf=effSkillSet.has(s);
+                                          return(
+                                            <span key={s} onClick={()=>setF("bgFactionSkill",chosen?"":s)}
+                                              style={{fontSize:12,padding:"3px 10px",borderRadius:6,cursor:"pointer",transition:"all .15s",
+                                                background:chosen?"rgba(59,130,246,0.18)":s===fd.defaultSkill?"rgba(59,130,246,0.06)":"var(--input)",
+                                                border:chosen?"1px solid rgba(59,130,246,0.6)":s===fd.defaultSkill?"1px solid rgba(59,130,246,0.35)":"1px solid var(--border)",
+                                                color:alreadyProf?"var(--subtle)":chosen?"var(--mana)":s===fd.defaultSkill?"var(--mana)":"var(--text)",
+                                                opacity:alreadyProf?0.45:1,
+                                                textDecoration:alreadyProf?"line-through":"none"}}>{s}{s===fd.defaultSkill?" ★":""}</span>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
+                              </div>
+                            )}
+                            {char.background==="Inheritor"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Your Inheritance</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>setF("bgInheritItem",INHERITOR_ITEMS[Math.floor(Math.random()*8)].value)}>🎲 d8</button>
+                                </div>
+                                <select value={char.bgInheritItem||""} onChange={e=>setF("bgInheritItem",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgInheritItem?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgInheritItem?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  {INHERITOR_ITEMS.map(it=><option key={it.value} value={it.value}>{it.label}</option>)}
+                                </select>
+                              </div>
+                            )}
+                            {char.background==="Knight of the Order"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Order</div>
+                                <select value={char.bgKnightOrder||""} onChange={e=>{
+                                  const ord=e.target.value;
+                                  const sk=KNIGHT_ORDERS_DATA[ord]?.skill||"";
+                                  setCharSaving(p=>({...p,bgKnightOrder:ord,bgKnightSkill:sk}));
+                                }} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgKnightOrder?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgKnightOrder?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose an order —</option>
+                                  {Object.keys(KNIGHT_ORDERS_DATA).map(o=><option key={o} value={o}>{o}</option>)}
+                                </select>
+                                {char.bgKnightOrder&&KNIGHT_ORDERS_DATA[char.bgKnightOrder]&&(()=>{
+                                  const od=KNIGHT_ORDERS_DATA[char.bgKnightOrder];
+                                  return(
+                                    <div style={{marginTop:8}}>
+                                      <div style={{fontSize:12,color:"var(--muted)",lineHeight:1.6,fontStyle:"italic",marginBottom:8}}>{od.summary}</div>
+                                      <div style={{fontSize:11,fontWeight:700,color:"var(--muted)",marginBottom:4}}>Skill Proficiency (choose one):</div>
+                                      <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
+                                        {["Arcana","History","Nature","Religion"].map(s=>{
+                                          const chosen=char.bgKnightSkill===s;
+                                          const alreadyProf=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...(char.skilledChoices||[]).filter(Boolean)]).has(s);
+                                          return(
+                                            <span key={s} onClick={()=>setF("bgKnightSkill",chosen?"":s)}
+                                              style={{fontSize:12,padding:"3px 10px",borderRadius:6,cursor:"pointer",transition:"all .15s",
+                                                background:chosen?"rgba(59,130,246,0.18)":s===od.skill?"rgba(59,130,246,0.06)":"var(--input)",
+                                                border:chosen?"1px solid rgba(59,130,246,0.6)":s===od.skill?"1px solid rgba(59,130,246,0.35)":"1px solid var(--border)",
+                                                color:alreadyProf?"var(--subtle)":chosen?"var(--mana)":s===od.skill?"var(--mana)":"var(--text)",
+                                                opacity:alreadyProf?0.45:1,textDecoration:alreadyProf?"line-through":"none"}}>{s}{s===od.skill?" ★":""}</span>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
+                              </div>
+                            )}
+                            {char.background==="Uthgardt Tribe Member"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Tribe</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>setF("bgUthgardtTribe",Object.keys(UTHGARDT_TRIBES)[Math.floor(Math.random()*Object.keys(UTHGARDT_TRIBES).length)])}>🎲 d13</button>
+                                </div>
+                                <select value={char.bgUthgardtTribe||""} onChange={e=>setF("bgUthgardtTribe",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgUthgardtTribe?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgUthgardtTribe?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose a tribe —</option>
+                                  {Object.keys(UTHGARDT_TRIBES).map(t=><option key={t} value={t}>{t}</option>)}
+                                </select>
+                                {char.bgUthgardtTribe&&UTHGARDT_TRIBES[char.bgUthgardtTribe]&&(
+                                  <div style={{fontSize:12,color:"var(--muted)",fontStyle:"italic",lineHeight:1.6,marginTop:6}}>{UTHGARDT_TRIBES[char.bgUthgardtTribe].summary}</div>
+                                )}
+                              </div>
+                            )}
+                            {char.background==="Far Traveler"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                                  <span>Why Are You Here?</span>
+                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
+                                    onClick={()=>setF("bgFarWhy",FAR_TRAVELER_WHY[Math.floor(Math.random()*6)].value)}>🎲 d6</button>
+                                </div>
+                                <select value={char.bgFarWhy||""} onChange={e=>setF("bgFarWhy",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFarWhy?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFarWhy?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  {FAR_TRAVELER_WHY.map(w=><option key={w.value} value={w.value}>{w.label}</option>)}
+                                </select>
+                                {char.bgFarWhy&&(()=>{
+                                  const why=FAR_TRAVELER_WHY.find(w=>w.value===char.bgFarWhy);
+                                  return why?<div style={{fontSize:12,color:"var(--muted)",fontStyle:"italic",lineHeight:1.6,marginTop:5}}>{why.desc}</div>:null;
+                                })()}
+                              </div>
+                            )}
+                            {char.background==="Far Traveler"&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Where Are You From?</div>
+                                <select value={char.bgFarFrom||""} onChange={e=>setF("bgFarFrom",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFarFrom?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFarFrom?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                  <option value="">— Choose one —</option>
+                                  {Object.keys(FAR_TRAVELER_FROM).map(place=><option key={place} value={place}>{place}</option>)}
+                                </select>
+                                {char.bgFarFrom&&FAR_TRAVELER_FROM[char.bgFarFrom]&&(
+                                  <div style={{fontSize:12,color:"var(--muted)",fontStyle:"italic",lineHeight:1.6,marginTop:5}}>{FAR_TRAVELER_FROM[char.bgFarFrom]}</div>
+                                )}
+                              </div>
+                            )}
+                            {(BG_LANG_COUNT[char.background]||0)>0&&(
+                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
+                                {char.background==="Clan Crafter"&&(()=>{
+                                  // Check if character already knows Dwarvish
+                                  const knownLangs=[...(char.languages||[]),...(RACE_LANGUAGES[char.species]||[]),...(char.bgLangChoices||[])].map(l=>l.toLowerCase());
+                                  const knowsDwarvish=knownLangs.includes("dwarvish");
+                                  if(!knowsDwarvish){
+                                    return(
+                                      <div>
+                                        <div style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:4}}>Language</div>
+                                        <span style={{fontSize:12,padding:"2px 8px",borderRadius:5,background:"var(--input)",border:"1px solid var(--border)",color:"var(--text)"}}>Dwarvish</span>
+                                        <div style={{fontSize:11,color:"var(--muted)",marginTop:4,fontStyle:"italic"}}>Granted automatically — you do not already speak Dwarvish.</div>
+                                      </div>
+                                    );
+                                  }
+                                  return(
+                                    <div>
+                                      <div style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Language <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,fontSize:11}}>(1 of your choice — you already speak Dwarvish)</span></div>
+                                      <select
+                                        value={(char.bgLangChoices||[])[0]||""}
+                                        onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[0]=e.target.value;setF("bgLangChoices",cur);}}
+                                        style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[0]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[0]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                        <option value="">— Choose a language —</option>
+                                        {ALL_LANGUAGES.filter(l=>l!=="Dwarvish").map(l=><option key={l} value={l}>{l}</option>)}
+                                      </select>
+                                    </div>
+                                  );
+                                })()}
+                                {char.background!=="Clan Crafter"&&(
+                                  <>
+                                    <div style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Language{(BG_LANG_COUNT[char.background]||0)>1?"s":""} <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,fontSize:11}}>({BG_LANG_COUNT[char.background]} of your choice)</span></div>
+                                    <div style={{display:"flex",flexDirection:"column",gap:5}}>
+                                      {Array.from({length:BG_LANG_COUNT[char.background]},(_,i)=>(
+                                        <select key={i}
+                                          value={(char.bgLangChoices||[])[i]||""}
+                                          onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[i]=e.target.value;setF("bgLangChoices",cur);}}
+                                          style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[i]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[i]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
+                                          <option value="">— Choose a language —</option>
+                                          {ALL_LANGUAGES.filter(l=>l!==(i===0?(char.bgLangChoices||[])[1]:(char.bgLangChoices||[])[0])).map(l=><option key={l} value={l}>{l}</option>)}
+                                        </select>
+                                      ))}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                  {/* Feats — listed after the Background card (main class first, then the second class) */}
+                  {(()=>{ const _fv=mcView(char); const _fvCls=_fv?clsFor(_fv):null; return [[char,cls,""],...(_fvCls&&_fvCls.features?[[_fv,_fvCls,"mc"]]:[])].map(([char,cls,sfx])=>(<React.Fragment key={"feats"+sfx}>
                   {(()=>{
                     // Multiclass: this block is drawn once per class, so each class lists only the feats taken at its own levels (second class = "asi_mc_lvl" keys)
                     const asiEntries = Object.entries(char.asiChoices||{}).filter(([k,v])=>v.choice==="feat"&&v.feat&&(String(k).startsWith("asi_mc_lvl")===!!char.__mcView));
@@ -28220,676 +28892,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                       );
                     });
                   })()}
-                  </React.Fragment>);
-                  const _mv = mcView(char);
-                  const _mvCls = _mv ? clsFor(_mv) : null;
-                  return (<>{renderClsBlock(char,cls,"")}{_mvCls&&_mvCls.features?renderClsBlock(_mv,_mvCls,"mc"):null}</>);
-                  })()}
-
-                  {/* Multiclass card */}
-                  {char.multiClass&&char.multiClassLevel>0&&CLASSES[char.multiClass]&&!CLASSES[char.multiClass].features&&(()=>{
- const isOpen = openTrait("mc");
- const libMc = libEntries.find(e=>e.category==="Class"&&e.title===char.multiClass);
- return (
-                      <div className="ft-card ft-card-race">
-                        <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
- onClick={()=>setOpenTrait("mc")}>
-                          <span>Multiclass — {char.multiClass} {char.multiClassLevel}</span>
-                          <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
-                        </div>
-                        {isOpen&&(
-                          <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                            {libMc?.desc&&<div className="ft-lib-desc">{libMc.desc}</div>}
-                            {libMc?.notes&&<NoteTags notes={libMc.notes} traits={[]} exclude={["Hit Die","Primary","Saves","Multiclass Prereq","Multiclass Gains","Spellcasting","Armor","Weapons","Weapon","Tools","Key Features"]}/>}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
-
-                  {/* Background card */}
-                  {char.background&&(()=>{
- const bg = libEntries.find(e=>e.category==="Background"&&e.title===char.background);
- const isOpen = openTrait("bg");
- return (
-                      <div className="ft-card ft-card-race ft-card-background" data-book={bookOf(bg)||undefined}>
-                        <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
- onClick={()=>setOpenTrait("bg")}>
-                          <span>Background — {char.background}{char.bgVariant&&BG_VARIANTS[char.background]?` (${BG_VARIANTS[char.background].name})`:""}</span>
-                          <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
-                        </div>
-                        {isOpen&&bg&&(
-                          <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                            {bg.desc&&<div className="ft-lib-desc">{(char.bgVariant&&BG_VARIANTS[char.background]?.variantDesc)||bg.desc}</div>}
-                            {bg.notes&&<NoteTags notes={bg.notes} traits={[]} exclude={["Languages","Feature","Equipment","Tools","Skills"]}/>}
-                            {/* Skills + Tools — single line, label text + pills */}
-                            {(()=>{
-                              const v=char.bgVariant?BG_VARIANTS[char.background]:null;
-                              const fixedSkills=(v?.variantSkills)||BG_SKILLS[char.background]||[];
-                              const isCS=char.background==="Cloistered Scholar";
-                              const isFA=char.background==="Faction Agent";
-                              const isIH=char.background==="Inheritor";
-                              const isKO=char.background==="Knight of the Order";
-                              const isUBH=char.background==="Urban Bounty Hunter";
-                              const chosenSkill=isCS?char.bgSkillChoice:isFA?char.bgFactionSkill:isIH?char.bgSkillChoice:isKO?char.bgKnightSkill:"";
-                              const allSkills=[...fixedSkills,...(chosenSkill?[chosenSkill]:[])];
-                              const fixedTools=BG_TOOLS[char.background]||[];
-                              const choiceDef=(!["Noble","Outlander","Soldier"].includes(char.background)&&!isUBH)&&BG_TOOL_CHOICE[char.background];
-                              const chosenTool=char.bgToolChoice||"";
-                              const allTools=[...fixedTools,...(chosenTool&&choiceDef?[chosenTool]:[])];
-                              const hasTools=fixedTools.length>0||!!choiceDef||isUBH;
-                              const effSkillSet=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...(char.skilledChoices||[]).filter(Boolean)]);
-                              const pillStyle={fontSize:12,padding:"2px 8px",borderRadius:5,background:"var(--input)",border:"1px solid var(--border)",color:"var(--text)"};
-                              const labelStyle={fontSize:11,fontWeight:700,color:"var(--muted)",whiteSpace:"nowrap"};
-                              return(
-                                <div style={{marginTop:6,display:"flex",flexWrap:"wrap",gap:4,alignItems:"center"}}>
-                                  <span style={labelStyle}>Skills:</span>
-                                  {fixedSkills.map(s=>{
-                                    const alreadyProf=effSkillSet.has(s);
-                                    return <span key={s} style={{fontSize:12,padding:"2px 8px",borderRadius:5,background:alreadyProf?"var(--input)":"rgba(59,130,246,0.1)",border:alreadyProf?"1px solid var(--border)":"1px solid rgba(59,130,246,0.4)",color:alreadyProf?"var(--subtle)":"var(--mana)",opacity:alreadyProf?0.45:1}}>{s}</span>;
-                                  })}
-                                  {isCS&&(
-                                    <>
-                                      {["Arcana","Nature","Religion"].map(s=>{
-                                        const chosen=char.bgSkillChoice===s;
-                                        const alreadyProf=effSkillSet.has(s);
-                                        return(
-                                          <span key={s} onClick={()=>setF("bgSkillChoice",chosen?"":s)}
-                                            style={{fontSize:12,padding:"2px 8px",borderRadius:5,cursor:"pointer",transition:"all .15s",
-                                              background:chosen?"rgba(59,130,246,0.18)":"var(--input)",
-                                              border:chosen?"1px solid rgba(59,130,246,0.6)":"1px solid var(--border)",
-                                              color:alreadyProf?"var(--subtle)":chosen?"var(--mana)":"var(--text)",
-                                              opacity:alreadyProf?0.45:1,
-                                              textDecoration:alreadyProf?"line-through":"none"}}>{s}</span>
-                                        );
-                                      })}
-                                    </>
-                                  )}
-                                  {isIH&&(
-                                    <>
-                                      {["Arcana","History","Religion"].map(s=>{
-                                        const chosen=char.bgSkillChoice===s;
-                                        const alreadyProf=effSkillSet.has(s);
-                                        return(
-                                          <span key={s} onClick={()=>setF("bgSkillChoice",chosen?"":s)}
-                                            style={{fontSize:12,padding:"2px 8px",borderRadius:5,cursor:"pointer",transition:"all .15s",
-                                              background:chosen?"rgba(59,130,246,0.18)":"var(--input)",
-                                              border:chosen?"1px solid rgba(59,130,246,0.6)":"1px solid var(--border)",
-                                              color:alreadyProf?"var(--subtle)":chosen?"var(--mana)":"var(--text)",
-                                              opacity:alreadyProf?0.45:1,
-                                              textDecoration:alreadyProf?"line-through":"none"}}>{s}</span>
-                                        );
-                                      })}
-                                    </>
-                                  )}
-                                  {isKO&&char.bgKnightSkill&&<span style={{...pillStyle,background:"rgba(59,130,246,0.08)",border:"1px solid rgba(59,130,246,0.3)",color:"var(--mana)",opacity:effSkillSet.has(char.bgKnightSkill)?0.45:1}}>{char.bgKnightSkill}</span>}
-                                  {isFA&&char.bgFactionSkill&&<span style={{...pillStyle,background:"rgba(59,130,246,0.08)",border:"1px solid rgba(59,130,246,0.3)",color:"var(--mana)",opacity:effSkillSet.has(char.bgFactionSkill)?0.45:1}}>{char.bgFactionSkill}</span>}
-                                  {isUBH&&(
-                                    <>
-                                      {(char.bgUBHSkills||[]).length<2&&<span style={{...labelStyle,fontStyle:"italic",fontWeight:400}}>choose 2:</span>}
-                                      {["Deception","Insight","Persuasion","Stealth"].map(s=>{
-                                        const ubhChosen=(char.bgUBHSkills||[]).includes(s);
-                                        const alreadyProf=effSkillSet.has(s);
-                                        const maxReached=(char.bgUBHSkills||[]).length>=2&&!ubhChosen;
-                                        return(
-                                          <span key={s}
-                                            onClick={()=>{
-                                              if(maxReached) return;
-                                              setCharSaving(p=>{
-                                                const arr=[...(p.bgUBHSkills||[])];
-                                                const i=arr.indexOf(s);
-                                                if(i>=0) arr.splice(i,1); else arr.push(s);
-                                                return {...p,bgUBHSkills:arr};
-                                              });
-                                            }}
-                                            style={{fontSize:12,padding:"2px 8px",borderRadius:5,cursor:maxReached?"default":"pointer",transition:"all .15s",
-                                              background:ubhChosen?"rgba(59,130,246,0.18)":"var(--input)",
-                                              border:ubhChosen?"1px solid rgba(59,130,246,0.6)":"1px solid var(--border)",
-                                              color:alreadyProf?"var(--subtle)":ubhChosen?"var(--mana)":"var(--text)",
-                                              opacity:alreadyProf?0.45:maxReached?0.35:1,
-                                              textDecoration:alreadyProf?"line-through":"none"}}>{s}</span>
-                                        );
-                                      })}
-                                    </>
-                                  )}
-                                  {(allSkills.length>0||isCS||isIH)&&hasTools&&<span style={{color:"var(--divider)",margin:"0 2px"}}>·</span>}
-                                  {hasTools&&<><span style={labelStyle}>Tool Proficiency:</span>
-                                    {fixedTools.map(t=><span key={t} style={pillStyle}>{t}</span>)}
-                                    {choiceDef&&<span style={{...pillStyle,color:chosenTool?"var(--text)":"var(--muted)",fontStyle:chosenTool?"normal":"italic"}}>{chosenTool||choiceDef.label}</span>}
-                                    {isUBH&&(()=>{
-                                      const ubhTools=char.bgUBHTools||[];
-                                      if(ubhTools.length>0){
-                                        return ubhTools.map(t=><span key={t} style={pillStyle}>{t}</span>);
-                                      }
-                                      return <span style={{...pillStyle,color:"var(--muted)",fontStyle:"italic"}}>Two of: one gaming set, one musical instrument, or Thieves' tools</span>;
-                                    })()}
-                                  </>}
-                                </div>
-                              );
-                            })()}
-                            {/* Variant toggle */}
-                            {BG_VARIANTS[char.background]&&(()=>{
-                              const v=BG_VARIANTS[char.background];
-                              return(
-                                <div style={{marginTop:8,display:"flex",alignItems:"center",gap:8}}>
-                                  <button
-                                    onClick={()=>setCharSaving(p=>({...p,bgVariant:!p.bgVariant,bgEquipChosen:[],bgVariantTool:""}))}
-                                    style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,cursor:"pointer",fontFamily:"inherit",
-                                      background:char.bgVariant?"rgba(245,158,11,0.15)":"rgba(var(--accent-rgb),0.06)",
-                                      border:char.bgVariant?"1px solid rgba(245,158,11,0.5)":"1px solid rgba(var(--accent-rgb),0.2)",
-                                      color:char.bgVariant?"var(--amber)":"var(--muted)"}}>
-                                    {char.bgVariant?`✓ Variant: ${v.name}`:`Variant: ${v.name}`}
-                                  </button>
-                                  {char.bgVariant&&<span style={{fontSize:11,color:"var(--amber)",fontStyle:"italic"}}>Using {v.name} rules</span>}
-                                </div>
-                              );
-                            })()}
-                            {/* Guild Merchant variant tool proficiency picker */}
-                            {char.background==="Guild Artisan"&&char.bgVariant&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Tool Proficiency</div>
-                                <div style={{fontSize:12,color:"var(--muted)",marginBottom:6}}>Instead of artisan's tools, choose one:</div>
-                                <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
-                                  {["Navigator's tools","One additional language"].map(opt=>(
-                                    <span key={opt}
-                                      onClick={()=>setF("bgVariantTool",char.bgVariantTool===opt?"":opt)}
-                                      style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:6,cursor:"pointer",
-                                        background:char.bgVariantTool===opt?"rgba(59,130,246,0.18)":"rgba(59,130,246,0.06)",
-                                        border:char.bgVariantTool===opt?"1px solid rgba(59,130,246,0.6)":"1px solid rgba(59,130,246,0.2)",
-                                        color:char.bgVariantTool===opt?"var(--mana)":"var(--text)",
-                                        transition:"all .15s"}}>{opt}</span>
-                                  ))}
-                                </div>
-                                {char.bgVariantTool==="One additional language"&&(()=>{
-                                  const knownLangsBgVar=[...(char.languages||[]),...(RACE_LANGUAGES[char.species]||[]),...(char.bgLangChoices||[]).filter((l,i)=>i!==0),...(char.linguistLangs||[])].filter(Boolean);
-                                  const availBgVar=ALL_LANGUAGES.filter(l=>!knownLangsBgVar.includes(l));
-                                  return (
-                                    <select
-                                      value={(char.bgLangChoices||[])[0]||""}
-                                      onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[0]=e.target.value;setF("bgLangChoices",cur);}}
-                                      style={{width:"100%",marginTop:6,padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[0]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[0]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                      <option value="">— Choose a language —</option>
-                                      {availBgVar.map(l=><option key={l} value={l}>{l}</option>)}
-                                    </select>
-                                  );
-                                })()}
-                              </div>
-                            )}
-                            {(BG_EQUIP[char.background]||(char.bgVariant&&BG_VARIANTS[char.background]?.variantEquip))&&(()=>{
-                              const variant=char.bgVariant?BG_VARIANTS[char.background]:null;
-                              const equip=(variant?.variantEquip)||BG_EQUIP[char.background];
-                              const chosen = char.bgEquipChosen||[];
-                              const extractGP=(str)=>{const m=str.match(/\((\d+)\s*gp\)/i)||str.match(/^(\d+)\s*gp$/i);return m?parseInt(m[1]):0;};
-                              const isPureGP=(str)=>!!str.match(/^(\d+)\s*gp$/i);                              const toggle=(key,itemName)=>setCharSaving(p=>{
-                                const arr=[...(p.bgEquipChosen||[])];
-                                const i=arr.indexOf(key);
-                                const nowChosen=i<0;
-                                if(i>=0) arr.splice(i,1); else arr.push(key);
-                                const gp=extractGP(itemName||"");
-                                const newCurrency={...(p.currency||{CP:0,SP:0,EP:0,GP:0,PP:0})};
-                                if(gp){newCurrency.GP=Math.max(0,(Number(newCurrency.GP)||0)+(nowChosen?gp:-gp));}
-                                return {...p,bgEquipChosen:arr,currency:newCurrency};
-                              });
-                              return(
-                                <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                  <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:8}}>Equipment</div>
-                                  <div style={{display:"flex",flexDirection:"column",gap:6}}>
-                                    <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
-                                      {equip.filter(e=>e.type==="fixed").map((entry,ei)=>{
-                                        const realEi=equip.indexOf(entry);
-                                        const isChosen=chosen.includes("fixed_"+realEi);
-                                        const isGP=isPureGP(entry.item);
-                                        return(
-                                          <span key={realEi}
-                                            onClick={()=>toggle("fixed_"+realEi,entry.item)}
-                                            style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:6,cursor:"pointer",
-                                              background:isChosen?(isGP?"rgba(34,197,94,0.18)":"rgba(59,130,246,0.18)"):(isGP?"rgba(34,197,94,0.06)":"rgba(59,130,246,0.06)"),
-                                              border:isChosen?(isGP?"1px solid rgba(34,197,94,0.6)":"1px solid rgba(59,130,246,0.6)"):(isGP?"1px solid rgba(34,197,94,0.2)":"1px solid rgba(59,130,246,0.2)"),
-                                              color:isChosen?(isGP?"var(--green)":"var(--mana)"):"var(--text)",
-                                              transition:"all .15s"}}>{entry.item}</span>
-                                        );
-                                      })}
-                                    </div>
-                                    {equip.filter(e=>e.type==="choice").map((entry,ci)=>{
-                                      const realEi=equip.indexOf(entry);
-                                      return(
-                                        <div key={ci} style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:4}}>
-                                          <span style={{fontSize:11,color:"var(--muted)",fontStyle:"italic",whiteSpace:"nowrap"}}>{entry.label}</span>
-                                          {entry.options.map((opt,oi)=>{
-                                            const key="choice_"+realEi+"_"+oi;
-                                            const isChosen=chosen.includes(key);
-                                            return(
-                                              <span key={oi}
-                                                onClick={()=>{
-                                                  setCharSaving(p=>{
-                                                    let arr=[...(p.bgEquipChosen||[])];
-                                                    arr=arr.filter(k=>!k.startsWith("choice_"+realEi+"_"));
-                                                    if(!isChosen) arr.push(key);
-                                                    return {...p,bgEquipChosen:arr};
-                                                  });
-                                                }}
-                                                style={{fontSize:12,fontWeight:600,padding:"3px 10px",borderRadius:6,cursor:"pointer",
-                                                  background:isChosen?"rgba(59,130,246,0.18)":"rgba(59,130,246,0.06)",
-                                                  border:isChosen?"1px solid rgba(59,130,246,0.6)":"1px solid rgba(59,130,246,0.2)",
-                                                  color:isChosen?"var(--mana)":"var(--text)",
-                                                  transition:"all .15s"}}>{opt}</span>
-                                            );
-                                          })}
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              );
-                            })()}
-                            {(BG_FEATURES[char.background]||BG_VARIANTS[char.background])&&(()=>{
-                              const base=BG_FEATURES[char.background];
-                              const v=BG_VARIANTS[char.background];
-                              const name=char.bgVariant&&v?.featureName?v.featureName:base?.name;
-                              const summary=char.bgVariant&&v?.featureSummary?v.featureSummary:base?.summary;
-                              if(!name||!summary) return null;
-                              return(
-                                <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                  <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:4}}>Feature: {name}</div>
-                                  <div style={{fontSize:13,color:"var(--muted)",lineHeight:1.6}}>{summary}</div>
-                                </div>
-                              );
-                            })()}
-                            {char.background==="Charlatan"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Favorite Scheme</span>
-                                  <button
-                                    style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{
-                                      const schemes=["I cheat at games of chance","I shave coins or forge documents","I insinuate myself into people's lives to prey on their weakness","I put on new identities like clothes","I run sleight-of-hand cons on street corners","I convince people that worthless junk is worth their hard-earned money"];
-                                      setF("bgScheme",schemes[Math.floor(Math.random()*6)]);
-                                    }}>🎲 d6</button>
-                                </div>
-                                <select
-                                  value={char.bgScheme||""}
-                                  onChange={e=>setF("bgScheme",e.target.value)}
-                                  style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgScheme?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgScheme?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  <option value="I cheat at games of chance">1 — I cheat at games of chance</option>
-                                  <option value="I shave coins or forge documents">2 — I shave coins or forge documents</option>
-                                  <option value="I insinuate myself into people's lives to prey on their weakness">3 — I insinuate myself into people's lives to prey on their weakness</option>
-                                  <option value="I put on new identities like clothes">4 — I put on new identities like clothes</option>
-                                  <option value="I run sleight-of-hand cons on street corners">5 — I run sleight-of-hand cons on street corners</option>
-                                  <option value="I convince people that worthless junk is worth their hard-earned money">6 — I convince people that worthless junk is worth their hard-earned money</option>
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Criminal"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Criminal Specialty</span>
-                                  <button
-                                    style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{
-                                      const specs=["Blackmailer","Burglar","Enforcer","Fence","Highway Robber","Hired Killer","Pickpocket","Smuggler"];
-                                      setF("bgCrimSpec",specs[Math.floor(Math.random()*8)]);
-                                    }}>🎲 d8</button>
-                                </div>
-                                <select
-                                  value={char.bgCrimSpec||""}
-                                  onChange={e=>setF("bgCrimSpec",e.target.value)}
-                                  style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgCrimSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgCrimSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  <option value="Blackmailer">1 — Blackmailer</option>
-                                  <option value="Burglar">2 — Burglar</option>
-                                  <option value="Enforcer">3 — Enforcer</option>
-                                  <option value="Fence">4 — Fence</option>
-                                  <option value="Highway Robber">5 — Highway Robber</option>
-                                  <option value="Hired Killer">6 — Hired Killer</option>
-                                  <option value="Pickpocket">7 — Pickpocket</option>
-                                  <option value="Smuggler">8 — Smuggler</option>
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Entertainer"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Entertainer Routine</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{const r=["Actor","Dancer","Fire-eater","Jester","Juggler","Instrumentalist","Poet","Singer","Storyteller","Tumbler"];setF("bgRoutine",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
-                                </div>
-                                <select value={char.bgRoutine||""} onChange={e=>setF("bgRoutine",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgRoutine?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgRoutine?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  <option value="Actor">1 — Actor</option>
-                                  <option value="Dancer">2 — Dancer</option>
-                                  <option value="Fire-eater">3 — Fire-eater</option>
-                                  <option value="Jester">4 — Jester</option>
-                                  <option value="Juggler">5 — Juggler</option>
-                                  <option value="Instrumentalist">6 — Instrumentalist</option>
-                                  <option value="Poet">7 — Poet</option>
-                                  <option value="Singer">8 — Singer</option>
-                                  <option value="Storyteller">9 — Storyteller</option>
-                                  <option value="Tumbler">10 — Tumbler</option>
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Folk Hero"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Defining Event</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{const r=["I stood up to a tyrant's agents","I saved people during a natural disaster","I stood alone against a terrible monster","I stole from a corrupt merchant to help the poor","I led a militia to fight off an invading army","I broke into a tyrant's castle and stole weapons to arm the people","I trained the peasantry to use farm implements as weapons","A lord rescinded an unpopular decree after I led a protest","A celestial, fey, or similar creature gave me a blessing or revealed my secret origin","Recruited into a lord's army, I rose to leadership and was commended for my heroism"];setF("bgDefEvent",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
-                                </div>
-                                <select value={char.bgDefEvent||""} onChange={e=>setF("bgDefEvent",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgDefEvent?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgDefEvent?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  <option value="I stood up to a tyrant's agents">1 — I stood up to a tyrant's agents</option>
-                                  <option value="I saved people during a natural disaster">2 — I saved people during a natural disaster</option>
-                                  <option value="I stood alone against a terrible monster">3 — I stood alone against a terrible monster</option>
-                                  <option value="I stole from a corrupt merchant to help the poor">4 — I stole from a corrupt merchant to help the poor</option>
-                                  <option value="I led a militia to fight off an invading army">5 — I led a militia to fight off an invading army</option>
-                                  <option value="I broke into a tyrant's castle and stole weapons to arm the people">6 — I broke into a tyrant's castle and stole weapons to arm the people</option>
-                                  <option value="I trained the peasantry to use farm implements as weapons">7 — I trained the peasantry to use farm implements as weapons</option>
-                                  <option value="A lord rescinded an unpopular decree after I led a protest">8 — A lord rescinded an unpopular decree after I led a protest</option>
-                                  <option value="A celestial, fey, or similar creature gave me a blessing or revealed my secret origin">9 — A celestial, fey, or similar creature gave me a blessing or revealed my secret origin</option>
-                                  <option value="Recruited into a lord's army, I rose to leadership and was commended for my heroism">10 — Recruited into a lord's army, I rose to leadership and was commended for my heroism</option>
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Guild Artisan"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Guild Business</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{const r=["Alchemists and apothecaries","Armorers, locksmiths, and finesmiths","Brewers, distillers, and vintners","Calligraphers, scribes, and scriveners","Carpenters, roofers, and plasterers","Cartographers, surveyors, and chart-makers","Cobblers and shoemakers","Cooks and bakers","Diplomats and envoys","Engineers, architects, and drafters","Jewelers and gemcutters","Leatherworkers, skinners, and tanners","Masons and stonecutters","Painters, limners, and sign-makers","Physicians and surgeons","Potters and tile-makers","Sailors, rivermen, and ferriers","Smiths and metal-workers","Tinkers, pewterers, and casters","Wagon-makers and wheelwrights"];setF("bgGuildBiz",r[Math.floor(Math.random()*20)]);}}>🎲 d20</button>
-                                </div>
-                                <select value={char.bgGuildBiz||""} onChange={e=>setF("bgGuildBiz",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgGuildBiz?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgGuildBiz?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  {["Alchemists and apothecaries","Armorers, locksmiths, and finesmiths","Brewers, distillers, and vintners","Calligraphers, scribes, and scriveners","Carpenters, roofers, and plasterers","Cartographers, surveyors, and chart-makers","Cobblers and shoemakers","Cooks and bakers","Diplomats and envoys","Engineers, architects, and drafters","Jewelers and gemcutters","Leatherworkers, skinners, and tanners","Masons and stonecutters","Painters, limners, and sign-makers","Physicians and surgeons","Potters and tile-makers","Sailors, rivermen, and ferriers","Smiths and metal-workers","Tinkers, pewterers, and casters","Wagon-makers and wheelwrights"].map((o,i)=>(
-                                    <option key={i} value={o}>{i+1} — {o}</option>
-                                  ))}
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Hermit"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Life of Seclusion</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{const r=["I was searching for spiritual enlightenment","I was partaking of communal living in accordance with the dictates of a religious order","I was exiled for a crime I didn't commit","I retreated from society after a life-altering event","I needed a quiet place to work on my art, music, writing, or manifesto","I needed to commune with nature, far from civilization","I was the caretaker of an ancient ruin or relic","I was a pilgrim in search of a person, place, or relic of spiritual significance"];setF("bgSeclusion",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
-                                </div>
-                                <select value={char.bgSeclusion||""} onChange={e=>setF("bgSeclusion",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSeclusion?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSeclusion?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  <option value="I was searching for spiritual enlightenment">1 — I was searching for spiritual enlightenment</option>
-                                  <option value="I was partaking of communal living in accordance with the dictates of a religious order">2 — I was partaking of communal living in accordance with the dictates of a religious order</option>
-                                  <option value="I was exiled for a crime I didn't commit">3 — I was exiled for a crime I didn't commit</option>
-                                  <option value="I retreated from society after a life-altering event">4 — I retreated from society after a life-altering event</option>
-                                  <option value="I needed a quiet place to work on my art, music, writing, or manifesto">5 — I needed a quiet place to work on my art, music, writing, or manifesto</option>
-                                  <option value="I needed to commune with nature, far from civilization">6 — I needed to commune with nature, far from civilization</option>
-                                  <option value="I was the caretaker of an ancient ruin or relic">7 — I was the caretaker of an ancient ruin or relic</option>
-                                  <option value="I was a pilgrim in search of a person, place, or relic of spiritual significance">8 — I was a pilgrim in search of a person, place, or relic of spiritual significance</option>
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Outlander"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Outlander Origin</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{const r=["Forester","Trapper","Homesteader","Guide","Exile or outcast","Bounty hunter","Pilgrim","Tribal nomad","Hunter-gatherer","Tribal marauder"];setF("bgOutlanderOrigin",r[Math.floor(Math.random()*10)]);}}>🎲 d10</button>
-                                </div>
-                                <select value={char.bgOutlanderOrigin||""} onChange={e=>setF("bgOutlanderOrigin",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgOutlanderOrigin?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgOutlanderOrigin?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  <option value="Forester">1 — Forester</option>
-                                  <option value="Trapper">2 — Trapper</option>
-                                  <option value="Homesteader">3 — Homesteader</option>
-                                  <option value="Guide">4 — Guide</option>
-                                  <option value="Exile or outcast">5 — Exile or outcast</option>
-                                  <option value="Bounty hunter">6 — Bounty hunter</option>
-                                  <option value="Pilgrim">7 — Pilgrim</option>
-                                  <option value="Tribal nomad">8 — Tribal nomad</option>
-                                  <option value="Hunter-gatherer">9 — Hunter-gatherer</option>
-                                  <option value="Tribal marauder">10 — Tribal marauder</option>
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Sage"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Sage Specialty</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{const r=["Alchemist","Astronomer","Discredited academic","Librarian","Professor","Researcher","Wizard's apprentice","Scribe"];setF("bgSageSpec",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
-                                </div>
-                                <select value={char.bgSageSpec||""} onChange={e=>setF("bgSageSpec",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSageSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSageSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  <option value="Alchemist">1 — Alchemist</option>
-                                  <option value="Astronomer">2 — Astronomer</option>
-                                  <option value="Discredited academic">3 — Discredited academic</option>
-                                  <option value="Librarian">4 — Librarian</option>
-                                  <option value="Professor">5 — Professor</option>
-                                  <option value="Researcher">6 — Researcher</option>
-                                  <option value="Wizard's apprentice">7 — Wizard's apprentice</option>
-                                  <option value="Scribe">8 — Scribe</option>
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Soldier"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Military Specialty</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{const r=["Officer","Scout","Infantry","Cavalry","Healer","Quartermaster","Standard bearer","Support staff (cook, blacksmith, etc.)"];setF("bgSoldierSpec",r[Math.floor(Math.random()*8)]);}}>🎲 d8</button>
-                                </div>
-                                <select value={char.bgSoldierSpec||""} onChange={e=>setF("bgSoldierSpec",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgSoldierSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgSoldierSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  <option value="Officer">1 — Officer</option>
-                                  <option value="Scout">2 — Scout</option>
-                                  <option value="Infantry">3 — Infantry</option>
-                                  <option value="Cavalry">4 — Cavalry</option>
-                                  <option value="Healer">5 — Healer</option>
-                                  <option value="Quartermaster">6 — Quartermaster</option>
-                                  <option value="Standard bearer">7 — Standard bearer</option>
-                                  <option value="Support staff (cook, blacksmith, etc.)">8 — Support staff (cook, blacksmith, etc.)</option>
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Faction Agent"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Faction</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>{
-                                      const r=["Harpers","Order of the Gauntlet","Emerald Enclave","Lords' Alliance","Zhentarim"];
-                                      const faction=r[Math.floor(Math.random()*5)];
-                                      const fd=FACTION_DATA[faction];
-                                      const effSkillSet=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...(BG_SKILLS[char.background]||[]),...(char.skilledChoices||[]).filter(Boolean)]);
-                                      const autoSkill=fd&&!effSkillSet.has(fd.defaultSkill)?fd.defaultSkill:"";
-                                      const factionLibTitle={"Harpers":"The Harpers","Order of the Gauntlet":"The Order of the Gauntlet","Emerald Enclave":"The Emerald Enclave","Lords' Alliance":"The Lord's Alliance","Zhentarim":"The Zhentarim"}[faction]||faction;
-                                      setCharSaving(p=>({...p,bgFactionSpec:faction,bgFactionSkill:autoSkill,charFaction:{...(p.charFaction||{}),choice:factionLibTitle}}));
-                                    }}>🎲 d5</button>
-                                </div>
-                                <select value={char.bgFactionSpec||""} onChange={e=>{
-                                  const faction=e.target.value;
-                                  const fd=FACTION_DATA[faction];
-                                  const effSkillSet=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...(BG_SKILLS[char.background]||[]),...(char.skilledChoices||[]).filter(Boolean)]);
-                                  const autoSkill=fd&&!effSkillSet.has(fd.defaultSkill)?fd.defaultSkill:"";
-                                  const factionLibTitle={"Harpers":"The Harpers","Order of the Gauntlet":"The Order of the Gauntlet","Emerald Enclave":"The Emerald Enclave","Lords' Alliance":"The Lord's Alliance","Zhentarim":"The Zhentarim"}[faction]||faction;
-                                  setCharSaving(p=>({...p,bgFactionSpec:faction,bgFactionSkill:autoSkill,charFaction:{...(p.charFaction||{}),choice:faction?factionLibTitle:(p.charFaction?.choice||"")}}));
-                                }} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFactionSpec?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFactionSpec?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose a faction —</option>
-                                  <option value="Harpers">Harpers</option>
-                                  <option value="Order of the Gauntlet">Order of the Gauntlet</option>
-                                  <option value="Emerald Enclave">Emerald Enclave</option>
-                                  <option value="Lords' Alliance">Lords' Alliance</option>
-                                  <option value="Zhentarim">Zhentarim</option>
-                                </select>
-                                {char.bgFactionSpec&&FACTION_DATA[char.bgFactionSpec]&&(()=>{
-                                  const fd=FACTION_DATA[char.bgFactionSpec];
-                                  const effSkillSet=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...bgSkills,...(char.skilledChoices||[]).filter(Boolean)]);
-                                  return(
-                                    <div style={{marginTop:8}}>
-                                      <div style={{fontSize:12,color:"var(--muted)",lineHeight:1.6,marginBottom:8,fontStyle:"italic"}}>{fd.summary}</div>
-                                      <div style={{fontSize:11,fontWeight:700,color:"var(--muted)",marginBottom:4}}>Suggested Skill (choose one):</div>
-                                      <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
-                                        {fd.skills.map(s=>{
-                                          const chosen=char.bgFactionSkill===s;
-                                          const alreadyProf=effSkillSet.has(s);
-                                          return(
-                                            <span key={s} onClick={()=>setF("bgFactionSkill",chosen?"":s)}
-                                              style={{fontSize:12,padding:"3px 10px",borderRadius:6,cursor:"pointer",transition:"all .15s",
-                                                background:chosen?"rgba(59,130,246,0.18)":s===fd.defaultSkill?"rgba(59,130,246,0.06)":"var(--input)",
-                                                border:chosen?"1px solid rgba(59,130,246,0.6)":s===fd.defaultSkill?"1px solid rgba(59,130,246,0.35)":"1px solid var(--border)",
-                                                color:alreadyProf?"var(--subtle)":chosen?"var(--mana)":s===fd.defaultSkill?"var(--mana)":"var(--text)",
-                                                opacity:alreadyProf?0.45:1,
-                                                textDecoration:alreadyProf?"line-through":"none"}}>{s}{s===fd.defaultSkill?" ★":""}</span>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  );
-                                })()}
-                              </div>
-                            )}
-                            {char.background==="Inheritor"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Your Inheritance</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>setF("bgInheritItem",INHERITOR_ITEMS[Math.floor(Math.random()*8)].value)}>🎲 d8</button>
-                                </div>
-                                <select value={char.bgInheritItem||""} onChange={e=>setF("bgInheritItem",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgInheritItem?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgInheritItem?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  {INHERITOR_ITEMS.map(it=><option key={it.value} value={it.value}>{it.label}</option>)}
-                                </select>
-                              </div>
-                            )}
-                            {char.background==="Knight of the Order"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Order</div>
-                                <select value={char.bgKnightOrder||""} onChange={e=>{
-                                  const ord=e.target.value;
-                                  const sk=KNIGHT_ORDERS_DATA[ord]?.skill||"";
-                                  setCharSaving(p=>({...p,bgKnightOrder:ord,bgKnightSkill:sk}));
-                                }} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgKnightOrder?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgKnightOrder?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose an order —</option>
-                                  {Object.keys(KNIGHT_ORDERS_DATA).map(o=><option key={o} value={o}>{o}</option>)}
-                                </select>
-                                {char.bgKnightOrder&&KNIGHT_ORDERS_DATA[char.bgKnightOrder]&&(()=>{
-                                  const od=KNIGHT_ORDERS_DATA[char.bgKnightOrder];
-                                  return(
-                                    <div style={{marginTop:8}}>
-                                      <div style={{fontSize:12,color:"var(--muted)",lineHeight:1.6,fontStyle:"italic",marginBottom:8}}>{od.summary}</div>
-                                      <div style={{fontSize:11,fontWeight:700,color:"var(--muted)",marginBottom:4}}>Skill Proficiency (choose one):</div>
-                                      <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
-                                        {["Arcana","History","Nature","Religion"].map(s=>{
-                                          const chosen=char.bgKnightSkill===s;
-                                          const alreadyProf=new Set([...(char.skillProficiencies||[]),...(char.classSkills||[]),...(char.skilledChoices||[]).filter(Boolean)]).has(s);
-                                          return(
-                                            <span key={s} onClick={()=>setF("bgKnightSkill",chosen?"":s)}
-                                              style={{fontSize:12,padding:"3px 10px",borderRadius:6,cursor:"pointer",transition:"all .15s",
-                                                background:chosen?"rgba(59,130,246,0.18)":s===od.skill?"rgba(59,130,246,0.06)":"var(--input)",
-                                                border:chosen?"1px solid rgba(59,130,246,0.6)":s===od.skill?"1px solid rgba(59,130,246,0.35)":"1px solid var(--border)",
-                                                color:alreadyProf?"var(--subtle)":chosen?"var(--mana)":s===od.skill?"var(--mana)":"var(--text)",
-                                                opacity:alreadyProf?0.45:1,textDecoration:alreadyProf?"line-through":"none"}}>{s}{s===od.skill?" ★":""}</span>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  );
-                                })()}
-                              </div>
-                            )}
-                            {char.background==="Uthgardt Tribe Member"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Tribe</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>setF("bgUthgardtTribe",Object.keys(UTHGARDT_TRIBES)[Math.floor(Math.random()*Object.keys(UTHGARDT_TRIBES).length)])}>🎲 d13</button>
-                                </div>
-                                <select value={char.bgUthgardtTribe||""} onChange={e=>setF("bgUthgardtTribe",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgUthgardtTribe?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgUthgardtTribe?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose a tribe —</option>
-                                  {Object.keys(UTHGARDT_TRIBES).map(t=><option key={t} value={t}>{t}</option>)}
-                                </select>
-                                {char.bgUthgardtTribe&&UTHGARDT_TRIBES[char.bgUthgardtTribe]&&(
-                                  <div style={{fontSize:12,color:"var(--muted)",fontStyle:"italic",lineHeight:1.6,marginTop:6}}>{UTHGARDT_TRIBES[char.bgUthgardtTribe].summary}</div>
-                                )}
-                              </div>
-                            )}
-                            {char.background==="Far Traveler"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                                  <span>Why Are You Here?</span>
-                                  <button style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(59,130,246,0.35)",background:"rgba(59,130,246,0.08)",color:"var(--mana)",cursor:"pointer",fontFamily:"inherit"}}
-                                    onClick={()=>setF("bgFarWhy",FAR_TRAVELER_WHY[Math.floor(Math.random()*6)].value)}>🎲 d6</button>
-                                </div>
-                                <select value={char.bgFarWhy||""} onChange={e=>setF("bgFarWhy",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFarWhy?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFarWhy?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  {FAR_TRAVELER_WHY.map(w=><option key={w.value} value={w.value}>{w.label}</option>)}
-                                </select>
-                                {char.bgFarWhy&&(()=>{
-                                  const why=FAR_TRAVELER_WHY.find(w=>w.value===char.bgFarWhy);
-                                  return why?<div style={{fontSize:12,color:"var(--muted)",fontStyle:"italic",lineHeight:1.6,marginTop:5}}>{why.desc}</div>:null;
-                                })()}
-                              </div>
-                            )}
-                            {char.background==="Far Traveler"&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Where Are You From?</div>
-                                <select value={char.bgFarFrom||""} onChange={e=>setF("bgFarFrom",e.target.value)} style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+(char.bgFarFrom?"rgba(59,130,246,0.4)":"var(--border)"),color:char.bgFarFrom?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                  <option value="">— Choose one —</option>
-                                  {Object.keys(FAR_TRAVELER_FROM).map(place=><option key={place} value={place}>{place}</option>)}
-                                </select>
-                                {char.bgFarFrom&&FAR_TRAVELER_FROM[char.bgFarFrom]&&(
-                                  <div style={{fontSize:12,color:"var(--muted)",fontStyle:"italic",lineHeight:1.6,marginTop:5}}>{FAR_TRAVELER_FROM[char.bgFarFrom]}</div>
-                                )}
-                              </div>
-                            )}
-                            {(BG_LANG_COUNT[char.background]||0)>0&&(
-                              <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid var(--divider)"}}>
-                                {char.background==="Clan Crafter"&&(()=>{
-                                  // Check if character already knows Dwarvish
-                                  const knownLangs=[...(char.languages||[]),...(RACE_LANGUAGES[char.species]||[]),...(char.bgLangChoices||[])].map(l=>l.toLowerCase());
-                                  const knowsDwarvish=knownLangs.includes("dwarvish");
-                                  if(!knowsDwarvish){
-                                    return(
-                                      <div>
-                                        <div style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:4}}>Language</div>
-                                        <span style={{fontSize:12,padding:"2px 8px",borderRadius:5,background:"var(--input)",border:"1px solid var(--border)",color:"var(--text)"}}>Dwarvish</span>
-                                        <div style={{fontSize:11,color:"var(--muted)",marginTop:4,fontStyle:"italic"}}>Granted automatically — you do not already speak Dwarvish.</div>
-                                      </div>
-                                    );
-                                  }
-                                  return(
-                                    <div>
-                                      <div style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Language <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,fontSize:11}}>(1 of your choice — you already speak Dwarvish)</span></div>
-                                      <select
-                                        value={(char.bgLangChoices||[])[0]||""}
-                                        onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[0]=e.target.value;setF("bgLangChoices",cur);}}
-                                        style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[0]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[0]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                        <option value="">— Choose a language —</option>
-                                        {ALL_LANGUAGES.filter(l=>l!=="Dwarvish").map(l=><option key={l} value={l}>{l}</option>)}
-                                      </select>
-                                    </div>
-                                  );
-                                })()}
-                                {char.background!=="Clan Crafter"&&(
-                                  <>
-                                    <div style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--mana)",marginBottom:6}}>Language{(BG_LANG_COUNT[char.background]||0)>1?"s":""} <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,fontSize:11}}>({BG_LANG_COUNT[char.background]} of your choice)</span></div>
-                                    <div style={{display:"flex",flexDirection:"column",gap:5}}>
-                                      {Array.from({length:BG_LANG_COUNT[char.background]},(_,i)=>(
-                                        <select key={i}
-                                          value={(char.bgLangChoices||[])[i]||""}
-                                          onChange={e=>{const cur=[...(char.bgLangChoices||[])];cur[i]=e.target.value;setF("bgLangChoices",cur);}}
-                                          style={{width:"100%",padding:"4px 6px",borderRadius:7,background:"var(--input)",border:"1px solid "+((char.bgLangChoices||[])[i]?"rgba(59,130,246,0.4)":"var(--border)"),color:(char.bgLangChoices||[])[i]?"var(--mana)":"var(--subtle)",fontSize:12,cursor:"pointer",fontFamily:"inherit",outline:"none"}}>
-                                          <option value="">— Choose a language —</option>
-                                          {ALL_LANGUAGES.filter(l=>l!==(i===0?(char.bgLangChoices||[])[1]:(char.bgLangChoices||[])[0])).map(l=><option key={l} value={l}>{l}</option>)}
-                                        </select>
-                                      ))}
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
+                  </React.Fragment>)); })()}
 
                 </div>)
             }
