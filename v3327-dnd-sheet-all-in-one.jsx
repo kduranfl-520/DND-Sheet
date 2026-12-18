@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3326";
+const SHEET_VERSION = "v3327";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4961,27 +4961,38 @@ function AlignmentSelect({ value, onChange }) {
 
 function SmartPopup({desc}) {
  const ref = React.useRef(null);
+  // Placed next to the icon that opened it, and kept fully on screen: if the content grows (e.g. a spell is opened inside it)
+  // the popup moves up / gets wider, and scrolls inside itself when it is taller than the screen.
   React.useEffect(()=>{
  if(!ref.current) return;
  const popup = ref.current;
  const parent = popup.parentElement;
  if(!parent) return;
- const anchor = parent.getBoundingClientRect();
- const vw = window.innerWidth;
- const ph = popup.offsetHeight;
- const pw = Math.min(260, vw - 16);
- popup.style.width = pw+"px";
- var top = anchor.top - ph - 6;
- if(top < 8) top = anchor.bottom + 6;
- var left = anchor.left + anchor.width/2 - pw/2;
- if(left < 8) left = 8;
- if(left + pw > vw - 8) left = vw - pw - 8;
- popup.style.top = top+"px";
- popup.style.left = left+"px";
- popup.style.transform = "none";
+ const place=()=>{
+   const anchor = parent.getBoundingClientRect();
+   const vw = window.innerWidth, vh = window.innerHeight;
+   popup.style.maxHeight = Math.max(120, vh-16)+"px";
+   const tall = popup.scrollHeight > 320;
+   const pw = Math.min(tall?340:260, vw - 16);
+   popup.style.width = pw+"px";
+   const ph = popup.offsetHeight;
+   var top = anchor.top - ph - 6;
+   if(top < 8) top = anchor.bottom + 6;
+   if(top + ph > vh - 8) top = Math.max(8, vh - 8 - ph);
+   var left = anchor.left + anchor.width/2 - pw/2;
+   if(left < 8) left = 8;
+   if(left + pw > vw - 8) left = vw - pw - 8;
+   popup.style.top = top+"px";
+   popup.style.left = left+"px";
+   popup.style.transform = "none";
+ };
+ place();
+ let ro=null; try{ ro=new ResizeObserver(()=>place()); if(popup.firstElementChild) ro.observe(popup.firstElementChild); }catch(_){}
+ window.addEventListener("resize",place);
+ return ()=>{ try{ ro&&ro.disconnect(); }catch(_){} window.removeEventListener("resize",place); };
   },[]);
   return (
-    <div ref={ref} className="ft-info-popup">
+    <div ref={ref} className="ft-info-popup" style={{WebkitOverflowScrolling:"touch",overscrollBehavior:"contain"}}>
       <div className="ft-info-popup-body">{desc}</div>
     </div>
   );
@@ -6832,7 +6843,22 @@ function App({onHome}) {
  const diceColor = DICE_COLOR_IDS.includes(char.diceColor) ? char.diceColor : (()=>{ try{ const v=localStorage.getItem("dnd5e_dice_color"); return DICE_COLOR_IDS.includes(v)?v:"blue"; }catch(e){ return "blue"; } })();
  const setDiceColor = (c)=>setCharSaving(p=>({...p,diceColor:c}));
  const [libEntries, setLibEntries] = useState(() => libLoadSheet());
- const [libSpOpen, setLibSpOpen] = useState(null);   // which item spell is expanded inside an info popup
+ const [libSpOpen, setLibSpOpen] = useState(null);
+ // Session notes: drag the ≡ handle to reorder. Works with touch and mouse (pointer events), scrolling the page when dragged near the top or bottom.
+ const sessDrag = useRef(null);
+ const [sessDragI, setSessDragI] = useState(null);
+ const sessDragStart = (ev,i) => { ev.stopPropagation(); ev.preventDefault(); sessDrag.current={i}; try{ ev.currentTarget.setPointerCapture(ev.pointerId); }catch(_){} setSessDragI(i); };
+ const sessDragMove = ev => {
+   const d=sessDrag.current; if(!d) return;
+   const sc=document.querySelector(".tab-body"); if(sc){ const r=sc.getBoundingClientRect(); if(ev.clientY<r.top+50) sc.scrollTop-=14; else if(ev.clientY>Math.min(r.bottom,window.innerHeight)-50) sc.scrollTop+=14; }
+   const el=document.elementFromPoint(ev.clientX,ev.clientY); const card=el&&el.closest?el.closest("[data-sess-i]"):null; if(!card) return;
+   const to=parseInt(card.getAttribute("data-sess-i")); if(isNaN(to)||to===d.i) return;
+   const r=card.getBoundingClientRect(), mid=r.top+r.height/2;
+   if(to>d.i ? ev.clientY>mid : ev.clientY<mid) return;   // newest is shown first, so a higher number sits higher on the page
+   const from=d.i; d.i=to; setSessDragI(to);
+   setCharSaving(p=>{ const a=[...(p.sessions||[])]; if(from<0||from>=a.length||to<0||to>=a.length) return p; const [m]=a.splice(from,1); a.splice(to,0,m); return {...p,sessions:a}; });
+ };
+ const sessDragEnd = () => { sessDrag.current=null; setSessDragI(null); };   // which item spell is expanded inside an info popup
  // Make a new Library entry straight from a Gear-tab search box ("+ Create")
  const libCreate = (title,category,tags) => { try{ libSave([...libLoad(),{id:"c_"+Date.now(),title,category,phb:false,desc:"",notes:"",tags:tags||""}]); }catch(_){} setLibEntries(libLoadSheet()); };
  const [xpAdd, setXpAdd] = useState("");
@@ -32382,9 +32408,13 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               const i=(char.sessions||[]).length-1-ri;
               const upd=(field,val)=>setCharSaving(p=>{const s=[...(p.sessions||[])];s[i]={...s[i],[field]:val};return{...p,sessions:s};});
               return(
-              <Card key={sess.id||i} style={{marginBottom:12,padding:0,overflow:"hidden"}}>
+              <div key={sess.id||i} data-sess-i={i}>
+              <Card style={{marginBottom:12,padding:0,overflow:"hidden",...(sessDragI===i?{outline:"2px solid var(--accent)",opacity:.85}:{})}}>
                 {/* Session header */}
                 <div onClick={()=>upd("collapsed",!sess.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",cursor:"pointer",background:"var(--surface)",borderBottom:sess.collapsed?"none":"1px solid var(--divider)",userSelect:"none"}}>
+                  <span role="button" aria-label={"Drag to reorder session "+(i+1)} onClick={e=>e.stopPropagation()}
+                    onPointerDown={e=>sessDragStart(e,i)} onPointerMove={sessDragMove} onPointerUp={sessDragEnd} onPointerCancel={sessDragEnd}
+                    style={{flexShrink:0,cursor:"grab",touchAction:"none",fontSize:18,lineHeight:1,color:"var(--muted)",padding:"8px 4px",userSelect:"none",WebkitUserSelect:"none"}}>≡</span>
                   <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,flexShrink:0}}>
                     <span style={{fontSize:12,fontWeight:900,color:"var(--accent)",opacity:.7}}>{"#"+(i+1)}</span>
                     <button onClick={e=>{e.stopPropagation();if(window.confirm("Delete: "+(sess.title||"Session "+(i+1))+"?"))setCharSaving(p=>{const s=[...(p.sessions||[])];s.splice(i,1);return{...p,sessions:s};});}} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:15,padding:"2px 6px",lineHeight:1,flexShrink:0}}>X</button>
@@ -32456,6 +32486,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 </div>
                 )}
               </Card>
+              </div>
               );
             })}
             <div style={{height:4}}/>
