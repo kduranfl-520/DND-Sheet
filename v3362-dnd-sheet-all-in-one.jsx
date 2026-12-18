@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3361";
+const SHEET_VERSION = "v3362";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6403,13 +6403,53 @@ function App({onHome}) {
    ...["head","neck","shoulders","body","skin","arms","hands","hips","feet"].map(k=>["wearing_"+k,null])];
  const holdContainers=(c,skip)=>{ const out=[]; HOLD_SECS.forEach(([key,cat])=>((Array.isArray(c&&c[key])?c[key]:[])).forEach((it,i)=>{ const nm=typeof it==="object"&&it?it.name:it; if(!nm) return; if(skip&&skip.key===key&&skip.idx===i) return;
    const en=libEntries.find(e=>e.title===nm&&(cat?e.category===cat:LIB_ITEM_CATS.has(e.category))); if(libHoldsItems(en,nm)) out.push({key,idx:i,name:nm,where:key.startsWith("wearing_")?key.slice(8):cat}); })); return out; };
- // Weapon row → into a storage item (keeps the row's settings so Take out restores them)
- const putAwayWeapon=(wIdx,to)=>setCharSaving(p=>{ const ws=[...(p.weaponItems||[])]; const w=ws[wIdx]; if(!w) return p; const wo=typeof w==="object"?w:{name:w};
-   const {name:wn,qty:wq,equipped:_e,...rest}=wo; ws.splice(wIdx,1);
-   const fix=to.key==="weaponItems"&&to.idx>wIdx?to.idx-1:to.idx;
-   const src=to.key==="weaponItems"?ws:[...(p[to.key]||[])]; const ct=src[fix]; if(!ct) return p; const co=typeof ct==="object"?{...ct}:{name:ct};
-   co.held=[...(Array.isArray(co.held)?co.held:[]),{qty:Math.max(1,parseInt(wq)||1),name:wn,w:rest}]; src[fix]=co;
-   return to.key==="weaponItems"?{...p,weaponItems:src}:{...p,weaponItems:ws,[to.key]:src}; });
+ // Moving items between Gear sections and storage items. Sections an item can live in come from its Library book and wear tags.
+ const WEAR_SLOT_FITS={head:e=>((e.tags||"").toLowerCase().includes("wear:head")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("helm")||e.title.toLowerCase().includes("hat")||e.title.toLowerCase().includes("head")||e.title.toLowerCase().includes("crown")||e.title.toLowerCase().includes("circlet")||e.title.toLowerCase().includes("hood")||(e.title.toLowerCase().includes("eye")&&!e.title.toLowerCase().includes("robe"))||e.title.toLowerCase().includes("goggle"))),neck:e=>((e.tags||"").toLowerCase().includes("wear:neck")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("necklace")||e.title.toLowerCase().includes("amulet")||e.title.toLowerCase().includes("neck")||e.title.toLowerCase().includes("pendant")||e.title.toLowerCase().includes("medallion")||e.title.toLowerCase().includes("periapt")||e.title.toLowerCase().includes("scarab"))),shoulders:e=>((e.tags||"").toLowerCase().includes("wear:shoulders")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("shoulder")||e.title.toLowerCase().includes("mantle")||e.title.toLowerCase().includes("pauldron")||e.title.toLowerCase().includes("cloak")||e.title.toLowerCase().includes("cape"))),body:e=>((e.tags||"").toLowerCase().includes("wear:body")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("robe"))),skin:e=>((e.tags||"").toLowerCase().includes("wear:skin")||e.category==="Magic Item"&&e.tags&&e.tags.toLowerCase().includes("tattoo")),arms:e=>((e.tags||"").toLowerCase().includes("wear:arms")||(e.category==="Magic Item"||e.category==="Jewelry")&&((/\barm\b/i.test(e.title))||e.title.toLowerCase().includes("bracer")||e.title.toLowerCase().includes("sleeve")||e.title.toLowerCase().includes("vambrace"))),hands:e=>((e.tags||"").toLowerCase().includes("wear:hands")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("glove")||e.title.toLowerCase().includes("gauntlet")||(/\bhand\b/i.test(e.title))||(/\bring\b/i.test(e.title))||e.title.toLowerCase().includes("mitten"))),hips:e=>((e.tags||"").toLowerCase().includes("wear:hips")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("belt")||e.title.toLowerCase().includes("girdle")||(/\bhip\b/i.test(e.title)))),feet:e=>((e.tags||"").toLowerCase().includes("wear:feet")||(e.category==="Magic Item"||e.category==="Jewelry")&&(e.title.toLowerCase().includes("boot")||e.title.toLowerCase().includes("slipper")||(/\bshoe\b/i.test(e.title))||e.title.toLowerCase().includes("sandal")))};
+ const SEC_BY_CAT={"Weapon":"weaponItems","Armor":"armorItems","Shield":"shieldItems","Potion":"potionItems","Scroll":"scrollItems","Wand & Rod":"wandItems","Jewelry":"jewelryItems","Magic Item":"magicItemItems","Gem":"gemItems","Component":"componentItems","Tools & Kits":"toolItems"};
+ const SEC_LABEL={weaponItems:"Weapons",armorItems:"Armor",shieldItems:"Shield",potionItems:"Potions",scrollItems:"Scrolls",wandItems:"Wands & Rods",jewelryItems:"Jewelry",magicItemItems:"Magic Items",gemItems:"Gems",componentItems:"Components",toolItems:"Tools"};
+ const secLabel=k=>SEC_LABEL[k]||(k.startsWith("wearing_")?"Wear · "+k.slice(8)[0].toUpperCase()+k.slice(9):k);
+ const destsFor=nm=>{ const es=libEntries.filter(e=>e&&e.title===nm&&LIB_ITEM_CATS.has(e.category)); const out=[];
+   es.forEach(e=>{ const k=SEC_BY_CAT[e.category]; if(k&&!out.includes(k)) out.push(k); Object.keys(WEAR_SLOT_FITS).forEach(sl=>{ try{ if(WEAR_SLOT_FITS[sl](e)&&!out.includes("wearing_"+sl)) out.push("wearing_"+sl); }catch(_){} }); });
+   return out; };
+ const NOQTY=k=>k.startsWith("wearing_")||k==="armorItems"||k==="shieldItems";
+ const buildFor=(k,nm,rest,q)=>{ const r={...rest}; const att=!!(r.attuned||r.at); delete r.at; delete r.attuned; delete r.on; delete r.eq;
+   if(k.startsWith("wearing_")) return {...r,name:nm,eq:true,at:att};
+   if(k==="weaponItems") return {...r,name:nm,equipped:true,...(att?{attuned:true}:{}),...(q>1?{qty:q}:{})};
+   if(k==="armorItems"||k==="shieldItems") return {...r,name:nm,equipped:false,...(att?{attuned:true}:{})};
+   return {...r,name:nm,qty:q,...(att?{attuned:true}:{})}; };
+ const splitItem=it=>{ const o=typeof it==="object"&&it?{...it}:{name:it}; const {name:nm,qty:q,equipped:_e,...rest}=o; return {nm,q:Math.max(1,parseInt(q)||1),rest}; };
+ const fixDerived=(p,o)=>{ const n={...p,...o}; if(o.armorItems) n.armor=(o.armorItems||[]).filter(i=>typeof i==="object"?i.equipped&&i.name:i).map(i=>typeof i==="object"?i.name:i).join(", "); if(o.shieldItems) n.shield=(o.shieldItems||[]).some(i=>typeof i==="object"?i.equipped:false); return n; };
+ // Section row → another section, or into a storage item (to={key,idx} is a storage item; to={sec} is a section)
+ const moveItem=(srcKey,srcIdx,to)=>setCharSaving(p=>{
+   const arrs={}; const get=k=>arrs[k]||(arrs[k]=[...(Array.isArray(p[k])?p[k]:[])]);
+   const src=get(srcKey); const it=src[srcIdx]; if(!it) return p; const {nm,q,rest}=splitItem(it);
+   const dk=to.sec||to.key; const one=to.sec&&NOQTY(to.sec)&&q>1;
+   if(one){ const o=typeof it==="object"?{...it}:{name:it}; o.qty=q-1; src[srcIdx]=o; } else src[srcIdx]=null;
+   if(to.sec){ get(to.sec).push(buildFor(to.sec,nm,rest,one?1:q)); }
+   else { const ca=get(to.key); const ct=ca[to.idx]; if(!ct) return p; const co=typeof ct==="object"?{...ct}:{name:ct}; co.held=[...(Array.isArray(co.held)?co.held:[]),{qty:q,name:nm,w:rest}]; ca[to.idx]=co; }
+   Object.keys(arrs).forEach(k=>{ arrs[k]=arrs[k].filter(x=>x!==null); });
+   return fixDerived(p,arrs); });
+ // Stored row → a section (takes the whole stack, or one if that section has no quantity)
+ const takeOut=(h,toSec,update,held,hi)=>{ const q=Math.max(1,parseInt(h.qty)||1); const one=NOQTY(toSec)&&q>1;
+   update({held:one?held.map((x,j)=>j===hi?{...x,qty:q-1}:x):held.filter((_,j)=>j!==hi)});
+   setCharSaving(p=>fixDerived(p,{[toSec]:[...(Array.isArray(p[toSec])?p[toSec]:[]),buildFor(toSec,h.name,h.w||{},one?1:q)]})); };
+ // ⬇ button on a section row: move it to another section that fits, or put it away in a storage item
+ const moveBtn=(srcKey,idx,nm)=>{ if(!nm) return null; const pk="_mv_"+srcKey+"_"+idx;
+   return (<div style={{position:"relative",flexShrink:0}}>
+     <button title="Move or put away" aria-label="Move or put away" style={{fontSize:11,fontWeight:700,padding:"2px 6px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}
+       onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===pk?null:pk);}}>⬇</button>
+     {wearingInfo===pk&&(()=>{ const cs=holdContainers(char,{key:srcKey,idx}); const ds=destsFor(nm).filter(k=>k!==srcKey);
+       const bs={textAlign:"left",fontSize:12,padding:"6px 8px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--text)",cursor:"pointer",fontFamily:"inherit"};
+       const hd={fontSize:11,fontWeight:700,color:"var(--accent)",textTransform:"uppercase",letterSpacing:".05em",marginTop:2};
+       return (<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
+       <SmartPopup desc={<div style={{display:"flex",flexDirection:"column",gap:4,minWidth:190}}>
+         {ds.length>0&&<div style={hd}>Move {nm} to…</div>}
+         {ds.map(k=><button key={k} style={bs} onClick={ev=>{ev.stopPropagation();setWearingInfo(null);moveItem(srcKey,idx,{sec:k});}}>{secLabel(k)}</button>)}
+         <div style={hd}>Put away in…</div>
+         {cs.length===0&&<div style={{fontSize:12,color:"var(--muted)"}}>No storage item on this character yet. Add one (a bag, bracers of storage…) and it will be listed here.</div>}
+         {cs.map(c=><button key={c.key+c.idx} style={bs} onClick={ev=>{ev.stopPropagation();setWearingInfo(null);moveItem(srcKey,idx,{key:c.key,idx:c.idx});}}>{c.name} <span style={{color:"var(--muted)",fontSize:11}}>· {c.where}</span></button>)}
+       </div>}/></>); })()}
+   </div>); };
  const libHoldList=(entry,item,update,name,style)=>{ if(!name||!libHoldsItems(entry,name)) return null;
    const held=(item&&typeof item==="object"&&Array.isArray(item.held))?item.held:[]; const set=h=>update({held:h});
    return (
@@ -6427,8 +6467,15 @@ function App({onHome}) {
              {holdOpts().map(t=><option key={t} value={t}>{t}</option>)}
            </GearPick>
            {h.name&&(()=>{ const he=libEntries.find(e=>e.title===h.name&&e.category==="Weapon"); return he?storedWeaponRoll(he,"_holdw_"+name+"_"+hi):null; })()}
-           {h.name&&libEntries.some(e=>e.title===h.name&&e.category==="Weapon")&&<button title="Take it out: it moves up to Weapons, equipped, with its settings" style={{flexShrink:0,fontSize:11,fontWeight:700,padding:"2px 7px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.08)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}
-             onClick={e=>{ e.stopPropagation(); set(held.filter((_,j)=>j!==hi)); setCharSaving(p=>({...p,weaponItems:[...(p.weaponItems||[]),{...(h.w||{}),name:h.name,equipped:true,...((parseInt(h.qty)||1)>1?{qty:parseInt(h.qty)}:{})}]})); setOpenGearWeapons(true); }}>⬆ Take out</button>}
+           {h.name&&(()=>{ const ds=destsFor(h.name); if(!ds.length) return null; const tk="_tko_"+name+"_"+hi;
+             const bt={flexShrink:0,fontSize:11,fontWeight:700,padding:"2px 7px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.08)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"};
+             return (<div style={{position:"relative",flexShrink:0}}>
+               <button title={ds.length===1?"Take it out to "+secLabel(ds[0]):"Take it out"} style={bt} onClick={e=>{ e.stopPropagation(); if(ds.length===1){ takeOut(h,ds[0],update,held,hi); if(ds[0]==="weaponItems") setOpenGearWeapons(true); } else setWearingInfo(wearingInfo===tk?null:tk); }}>⬆ Take out</button>
+               {wearingInfo===tk&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={<div style={{display:"flex",flexDirection:"column",gap:4,minWidth:170}}>
+                 <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",textTransform:"uppercase",letterSpacing:".05em"}}>Take {h.name} out to…</div>
+                 {ds.map(k=><button key={k} onClick={ev=>{ev.stopPropagation();setWearingInfo(null);takeOut(h,k,update,held,hi);}} style={{textAlign:"left",fontSize:12,padding:"6px 8px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--text)",cursor:"pointer",fontFamily:"inherit"}}>{secLabel(k)}</button>)}
+               </div>}/></>)}
+             </div>); })()}
            {h.name&&(()=>{ const he=libEntries.find(e=>e.title===h.name&&LIB_ITEM_CATS.has(e.category)); if(!he) return null; const ik="_hold_"+name+"_"+hi;
              return (<div style={{position:"relative",flexShrink:0}}>
                <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===ik?null:ik);}}>i</span>
@@ -30154,6 +30201,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               </div>
                             );
                           })()}
+                          {name&&moveBtn("armorItems",idx,name)}
                           <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.armorItems||[])];a.splice(idx,1);return {...p,armorItems:a,armor:a.filter(i=>(typeof i==="object"?i.equipped&&i.name:i)).map(i=>typeof i==="object"?i.name:i).join(", ")};})}>X</button>
                         </div>
@@ -30279,6 +30327,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               </div>
                             );
                           })()}
+                          {name&&moveBtn("shieldItems",idx,name)}
                           <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.shieldItems||[])];a.splice(idx,1);return {...p,shieldItems:a,shield:a.some(i=>typeof i==="object"?i.equipped:false)};})}>X</button>
                         </div>
@@ -30677,17 +30726,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               </div>
                             );
                           })()}
-                            {name&&!isAmmo&&!(typeof item==="object"&&(item.pact||item.source==="class"))&&(()=>{ const pk="_wput_"+idx;
-                              return (<div style={{position:"relative",flexShrink:0}}>
-                                <button title="Put away in a storage item" aria-label="Put away" style={{fontSize:11,fontWeight:700,padding:"2px 6px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}
-                                  onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===pk?null:pk);}}>⬇</button>
-                                {wearingInfo===pk&&(()=>{ const cs=holdContainers(char,{key:"weaponItems",idx}); return (<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  <SmartPopup desc={<div style={{display:"flex",flexDirection:"column",gap:4,minWidth:180}}>
-                                    <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",textTransform:"uppercase",letterSpacing:".05em"}}>Put {name} away in…</div>
-                                    {cs.length===0&&<div style={{fontSize:12,color:"var(--muted)"}}>No storage item on this character yet. Add one (a bag, bracers of storage…) and it will be listed here.</div>}
-                                    {cs.map(c=><button key={c.key+c.idx} onClick={ev=>{ev.stopPropagation();setWearingInfo(null);putAwayWeapon(idx,c);}} style={{textAlign:"left",fontSize:12,padding:"6px 8px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--text)",cursor:"pointer",fontFamily:"inherit"}}>{c.name} <span style={{color:"var(--muted)",fontSize:11}}>· {c.where}</span></button>)}
-                                  </div>}/></>); })()}
-                              </div>); })()}
+                            {name&&!isAmmo&&!(typeof item==="object"&&(item.pact||item.source==="class"))&&moveBtn("weaponItems",idx,name)}
                             <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.weaponItems||[])];a.splice(idx,1);return {...p,weaponItems:a};})}>X</button>
                             {MAGIC_EXTRA[name]&&<div style={{flexBasis:"100%",display:"flex",gap:6,flexWrap:"wrap",paddingLeft:2}}>
@@ -30831,6 +30870,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_head",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_head"])?p["wearing_head"]: [])];arr.splice(idx,1);return {...p,"wearing_head":arr};})}>X</button>
                         </div>
@@ -30942,6 +30982,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_neck",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_neck"])?p["wearing_neck"]: [])];arr.splice(idx,1);return {...p,"wearing_neck":arr};})}>X</button>
                         </div>
@@ -31053,6 +31094,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_shoulders",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_shoulders"])?p["wearing_shoulders"]: [])];arr.splice(idx,1);return {...p,"wearing_shoulders":arr};})}>X</button>
                         </div>
@@ -31164,6 +31206,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_body",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_body"])?p["wearing_body"]: [])];arr.splice(idx,1);return {...p,"wearing_body":arr};})}>X</button>
                         </div>
@@ -31274,6 +31317,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_skin",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_skin"])?p["wearing_skin"]: [])];arr.splice(idx,1);return {...p,"wearing_skin":arr};})}>X</button>
                         </div>
@@ -31396,6 +31440,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_arms",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_arms"])?p["wearing_arms"]: [])];arr.splice(idx,1);return {...p,"wearing_arms":arr};})}>X</button>
                         </div>
@@ -31518,6 +31563,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_hands",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hands"])?p["wearing_hands"]: [])];arr.splice(idx,1);return {...p,"wearing_hands":arr};})}>X</button>
                         </div>
@@ -31629,6 +31675,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_hips",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hips"])?p["wearing_hips"]: [])];arr.splice(idx,1);return {...p,"wearing_hips":arr};})}>X</button>
                         </div>
@@ -31740,6 +31787,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               )}
                             </div>
                           )}
+                          {itemName&&moveBtn("wearing_feet",idx,itemName)}
                           <button style={{fontSize:10,padding:"2px 6px",borderRadius:5,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",flexShrink:0}}
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_feet"])?p["wearing_feet"]: [])];arr.splice(idx,1);return {...p,"wearing_feet":arr};})}>X</button>
                         </div>
@@ -31965,6 +32013,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             </div>
                           );
                         })()}
+                        {miName&&moveBtn("magicItemItems",idx,miName)}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.magicItemItems||[])];a.splice(idx,1);return {...p,magicItemItems:a};})}>X</button>
                       </div>
@@ -32369,6 +32418,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             </div>
                           );
                         })()}
+                        {jwlName&&moveBtn("jewelryItems",idx,jwlName)}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.jewelryItems||[])];a.splice(idx,1);return {...p,jewelryItems:a};})}>X</button>
                       </div>
@@ -32424,6 +32474,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             </div>
                           );
                         })()}
+                        {wdName&&moveBtn("wandItems",idx,wdName)}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.wandItems||[])];a.splice(idx,1);return {...p,wandItems:a};})}>X</button>
                       </div>
@@ -32479,6 +32530,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             </div>
                           );
                         })()}
+                        {potName&&moveBtn("potionItems",idx,potName)}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.potionItems||[])];a.splice(idx,1);return {...p,potionItems:a};})}>X</button>
                       </div>
@@ -32552,6 +32604,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         })()}
                         {isSpellScroll&&<button className="ri-add-btn" style={{padding:"1px 6px",fontSize:10,flexShrink:0}}
  onClick={()=>updateSc({spells:[...scSpells,""]})}>+ Spell</button>}
+                        {scName&&moveBtn("scrollItems",idx,scName)}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.scrollItems||[])];a.splice(idx,1);return {...p,scrollItems:a};})}>X</button>
                       </div>
