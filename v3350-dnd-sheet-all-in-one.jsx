@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3349";
+const SHEET_VERSION = "v3350";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40362,6 +40362,13 @@ const _libPhotosReady=_mediaGet("libphotos").then(saved=>{
   return _mediaPut("libphotos",_libPhotos).then(()=>{ try{ localStorage.removeItem(LIB_PHOTO_KEY); }catch(_){} return true; });
 }).catch(()=>false);
 function libPhotoGet(id){ return _libPhotos[id]||""; }
+// Add several photos at once (Library import): one save for the whole batch.
+function libPhotoSetMany(map){
+  const add={}; Object.keys(map||{}).forEach(id=>{ if(typeof map[id]==="string"&&map[id].startsWith("data:")){ add[id]=map[id]; _libPhotoGone.delete(id); } });
+  if(!Object.keys(add).length) return Promise.resolve(true);
+  _libPhotos={..._libPhotos,...add}; const snap=_libPhotos;
+  return _libPhotosReady.then(()=>_mediaPut("libphotos",snap)).then(()=>true).catch(()=>{ try{ localStorage.setItem(LIB_PHOTO_KEY,JSON.stringify(snap)); return true; }catch(_){ return false; } });
+}
 function libPhotoSet(id,url){
   if(url){ _libPhotos={..._libPhotos,[id]:url}; _libPhotoGone.delete(id); } else { const m={..._libPhotos}; delete m[id]; _libPhotos=m; _libPhotoGone.add(id); }
   const snap=_libPhotos;
@@ -40843,6 +40850,41 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  const upd = (id, k, v) => commit(entries.map(e => e.id===id ? {...e,[k]:v,...mark(id)} : e));
  const updMany = (id, patch) => commit(entries.map(e => e.id===id ? {...e,...patch,...mark(id)} : e));
  const restore = id => { const o=libSeedOriginal(id); if(o) commit(entries.map(e => e.id===id ? o : e)); };
+ // Backup: everything you made or changed (your own entries, edited book entries, their photos and crops) in one file.
+ const [ioMsg, setIoMsg] = useState("");
+ const ioRef = React.useRef(null);
+ const exportLib = () => {
+   const mine=entries.filter(e=>e&&(!libIsSeed(e.id)||e._edited));
+   if(!mine.length){ setIoMsg("Nothing to export yet — you have no entries of your own and no edited book entries."); return; }
+   _libPhotosReady.then(()=>{
+     const photos={}, crops={}; let allCrops={}; try{ allCrops=JSON.parse(localStorage.getItem(LIB_CROP_KEY)||"{}")||{}; }catch(_){}
+     mine.forEach(e=>{ const k=e.id||e.title; const ph=libPhotoGet(k); if(ph) photos[k]=ph; if(allCrops[k]) crops[k]=allCrops[k]; });
+     const d=new Date(); const stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+     dlFile("dnd-library-"+stamp+".json",JSON.stringify({app:"dnd-sheet-library",version:1,exported:d.toISOString(),entries:mine,photos,crops}));
+     setIoMsg("Exported "+mine.length+" entr"+(mine.length===1?"y":"ies")+" and "+Object.keys(photos).length+" photo"+(Object.keys(photos).length===1?"":"s")+".");
+   });
+ };
+ const importLib = file => {
+   if(!file) return;
+   const rd=new FileReader();
+   rd.onerror=()=>setIoMsg("Couldn't read that file.");
+   rd.onload=()=>{
+     let o=null; try{ o=JSON.parse(String(rd.result||"")); }catch(_){}
+     if(!o||o.app!=="dnd-sheet-library"||!Array.isArray(o.entries)){ setIoMsg("That isn't a Library backup file."); return; }
+     const inc=o.entries.filter(e=>e&&e.id&&e.title&&e.category);
+     let next=entries.slice(), added=0, replaced=0;
+     inc.forEach(e=>{
+       const i=next.findIndex(x=>x.id===e.id);
+       if(i>=0){ next[i]=e; replaced++; return; }
+       const j=next.findIndex(x=>!libIsSeed(x.id)&&x.title===e.title&&x.category===e.category);
+       if(j>=0){ next[j]=e; replaced++; } else { next.push(e); added++; }
+     });
+     commit(next);
+     Object.keys(o.crops||{}).forEach(k=>{ try{ libCropSet(k,o.crops[k]); }catch(_){} });
+     libPhotoSetMany(o.photos||{}).then(ok=>setIoMsg("Imported: "+added+" new, "+replaced+" updated"+(Object.keys(o.photos||{}).length?", "+Object.keys(o.photos).length+" photo"+(Object.keys(o.photos).length===1?"":"s")+(ok?"":" (photos could not be saved — storage full)"):"")+"."));
+   };
+   rd.readAsText(file);
+ };
  const scanCard = async (entry, file) => {
    if(!file) return;
    try{
@@ -40899,8 +40941,12 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
         <div>
           <div className="lp-title">📚 D&amp;D Library</div>
           <div className="lp-sub">{entries.length} entries</div>
+          {ioMsg && <div className="lp-sub" style={{color:"var(--accent)",marginTop:2}}>{ioMsg}</div>}
         </div>
-        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+        <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap",justifyContent:"flex-end"}}>
+          <button className="lp-btn" style={{padding:"6px 9px",fontSize:12}} title="Save your own and edited entries to a backup file" onClick={exportLib}>⬇ Export</button>
+          <button className="lp-btn" style={{padding:"6px 9px",fontSize:12}} title="Load a Library backup file" onClick={()=>ioRef.current&&ioRef.current.click()}>⬆ Import</button>
+          <input ref={ioRef} type="file" accept=".json,application/json" style={{display:"none"}} onChange={e=>{ importLib(e.target.files&&e.target.files[0]); e.target.value=""; }}/>
           <button className="lp-add" onClick={addNew}>+ New</button>
           <button className="lp-close" onClick={onClose}>X</button>
         </div>
