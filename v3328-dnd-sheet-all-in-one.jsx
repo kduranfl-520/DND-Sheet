@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3327";
+const SHEET_VERSION = "v3328";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4968,14 +4968,19 @@ function SmartPopup({desc}) {
  const popup = ref.current;
  const parent = popup.parentElement;
  if(!parent) return;
+ let wide=false, lastKey="";
  const place=()=>{
    const anchor = parent.getBoundingClientRect();
    const vw = window.innerWidth, vh = window.innerHeight;
    popup.style.maxHeight = Math.max(120, vh-16)+"px";
-   const tall = popup.scrollHeight > 320;
-   const pw = Math.min(tall?340:260, vw - 16);
-   popup.style.width = pw+"px";
+   // Once the popup has gone wide for long content it stays wide — switching back and forth made it flicker
+   if(!wide && popup.scrollHeight > 320) wide=true;
+   const pw = Math.min(wide?340:260, vw - 16);
+   if(popup.style.width !== pw+"px") popup.style.width = pw+"px";
    const ph = popup.offsetHeight;
+   const key=pw+"|"+ph+"|"+Math.round(anchor.top)+"|"+Math.round(anchor.left)+"|"+vw+"|"+vh;
+   if(key===lastKey) return;   // nothing changed: don't touch the layout again
+   lastKey=key;
    var top = anchor.top - ph - 6;
    if(top < 8) top = anchor.bottom + 6;
    if(top + ph > vh - 8) top = Math.max(8, vh - 8 - ph);
