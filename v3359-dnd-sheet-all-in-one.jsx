@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3358";
+const SHEET_VERSION = "v3359";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5276,7 +5276,7 @@ const TrinketRow = ({idx,value,onFlush,onWails,onAsk,wailsLabel,btnStyle,wStyle}
 };
 // Gear-tab item picker with search (same idea as the spell book's "Search for a spell"). While nothing is picked it is a search box
 // whose list filters as you type; once an item is picked it is the normal dropdown again. Takes the same props/options as a <select>.
-const GearPick = ({children, value, onChange, onCreate, style, className, ...rest}) => {
+const GearPick = ({children, value, onChange, onCreate, createLabel, style, className, ...rest}) => {
   const [q,setQ]=useState(""); const [open,setOpen]=useState(false); const [pos,setPos]=useState(null);
   const boxRef=useRef(null); const tRef=useRef(0); const placeRef=useRef(null);
   // Keep the floating list attached to the box while the page scrolls or the keyboard resizes the screen
@@ -5307,7 +5307,7 @@ const GearPick = ({children, value, onChange, onCreate, style, className, ...res
         style={{...st,flex:undefined,width:"100%",minWidth:0,boxSizing:"border-box",color:"var(--text)"}}/>
       {open&&pos&&(hits.length>0||canCreate)&&<div data-gearpick-list="1" style={{position:"fixed",left:pos.left,top:pos.top,bottom:pos.bottom,minWidth:Math.max(pos.w,200),width:"max-content",maxWidth:"min(86vw,340px)",zIndex:9000,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,maxHeight:220,overflowY:"auto",boxShadow:"0 4px 16px rgba(0,0,0,0.3)"}}>
         {hits.map(o=><div key={o.v} onClick={()=>pick(o.v)} style={{padding:"7px 10px",fontSize:12,cursor:"pointer",borderBottom:"1px solid var(--divider)",color:"var(--text)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{o.l}</div>)}
-        {canCreate&&<div onClick={()=>{ onCreate(newName); pick(newName); }} style={{padding:"7px 10px",fontSize:12,fontWeight:700,cursor:"pointer",color:"var(--accent)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>+ Create “{newName}”</div>}
+        {canCreate&&<div onClick={()=>{ onCreate(newName); pick(newName); }} style={{padding:"7px 10px",fontSize:12,fontWeight:700,cursor:"pointer",color:"var(--accent)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{createLabel||"+ Create"} “{newName}”</div>}
       </div>}
       {open&&pos&&ql&&hits.length===0&&!canCreate&&<div style={{position:"fixed",left:pos.left,top:pos.top,bottom:pos.bottom,minWidth:Math.max(pos.w,160),zIndex:9000,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,padding:"7px 10px",fontSize:12,color:"var(--muted)",whiteSpace:"nowrap"}}>No match</div>}
     </div>
@@ -6372,6 +6372,9 @@ function App({onHome}) {
    </div>);
  };
  // Child list under an item that holds other items; the contents live on the Gear row as item.held=[{qty,name}].
+ // Every item-type Library entry (any book), by name, for the "Stored inside" search
+ let _holdOpts=null;
+ const holdOpts=()=>{ if(!_holdOpts){ const seen=new Set(); _holdOpts=libEntries.filter(e=>e&&e.title&&LIB_ITEM_CATS.has(e.category)&&!seen.has(e.title)&&seen.add(e.title)).map(e=>e.title).sort((a,b)=>a.localeCompare(b)); } return _holdOpts; };
  const libHoldList=(entry,item,update,name,style)=>{ if(!name||!libHoldsItems(entry,name)) return null;
    const held=(item&&typeof item==="object"&&Array.isArray(item.held))?item.held:[]; const set=h=>update({held:h});
    return (
@@ -6384,7 +6387,15 @@ function App({onHome}) {
          <div key={hi} style={{display:"flex",gap:5,alignItems:"center"}}>
            <span style={{fontSize:12,color:"var(--muted)",flexShrink:0}}>↳</span>
            <input type="number" min={1} className="gi gi-sm" aria-label="Quantity stored" style={{width:44,flexShrink:0,textAlign:"center",padding:"3px 4px"}} value={h.qty||1} onFocus={e=>e.target.select()} onChange={e=>set(held.map((x,j)=>j===hi?{...x,qty:Math.max(1,parseInt(e.target.value)||1)}:x))}/>
-           <input className="gi gi-sm" aria-label="Stored item" placeholder="Item stored here" style={{flex:1,minWidth:60,fontSize:12}} value={h.name||""} onChange={e=>set(held.map((x,j)=>j===hi?{...x,name:e.target.value}:x))}/>
+           <GearPick className="gi gi-sm" aria-label="Stored item" style={{flex:1,minWidth:60,fontSize:12}} value={h.name||""} onChange={e=>set(held.map((x,j)=>j===hi?{...x,name:e.target.value}:x))} onCreate={()=>{}} createLabel="Use">
+             <option value="">-- stored item --</option>
+             {holdOpts().map(t=><option key={t} value={t}>{t}</option>)}
+           </GearPick>
+           {h.name&&(()=>{ const he=libEntries.find(e=>e.title===h.name&&LIB_ITEM_CATS.has(e.category)); if(!he) return null; const ik="_hold_"+name+"_"+hi;
+             return (<div style={{position:"relative",flexShrink:0}}>
+               <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===ik?null:ik);}}>i</span>
+               {wearingInfo===ik&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><LibCardPopup key={he.id||he.title} entry={he} extra={libCardExtra(he,ik)} onClose={()=>setWearingInfo(null)}/></>)}
+             </div>); })()}
            <button aria-label="Remove stored item" style={{fontSize:13,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}} onClick={()=>set(held.filter((_,j)=>j!==hi))}>X</button>
          </div>))}
      </div>);
