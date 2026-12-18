@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3343";
+const SHEET_VERSION = "v3344";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40994,22 +40994,21 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                 const slv=entry.spellLevel||{}; const ord=l=>l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
                                 const smd=entry.spellMode||{}; const anyEach=Object.entries(smd).some(([n,m])=>m==="each"&&list.includes(n));
                                 return (<>
-                                  {list.map(n=><div key={"m"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
-                                    <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span>
-                                    <select className="lp-in" style={{width:210,maxWidth:"60%"}} aria-label={n+" use"} value={smd[n]||""} onChange={e=>{ const m={...smd}; if(e.target.value) m[n]=e.target.value; else delete m[n]; upd(entry.id,"spellMode",m); }}>
-                                      <option value="">Uses the item's setting</option>
+                                  {list.map(n=>{ const sd=SPELL_DATA[n]; const canLvl=sd&&sd.level>0&&sd.level<9; return (
+                                  <div key={"r"+n} style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                                    <span style={{flex:"1 1 90px",minWidth:80,fontSize:12,color:"var(--text)"}}>{n}</span>
+                                    {canLvl && <select className="lp-in" style={{flex:"0 1 118px",minWidth:0}} aria-label={n+" cast at level"} value={slv[n]||sd.level} onChange={e=>{ const v=parseInt(e.target.value); const m={...slv}; if(v>sd.level) m[n]=v; else delete m[n]; upd(entry.id,"spellLevel",m); }}>
+                                      {Array.from({length:10-sd.level},(_,i)=>sd.level+i).map(l=><option key={l} value={l}>Cast at {ord(l)}</option>)}
+                                    </select>}
+                                    <select className="lp-in" style={{flex:"0 1 150px",minWidth:0}} aria-label={n+" use"} value={smd[n]||""} onChange={e=>{ const m={...smd}; if(e.target.value) m[n]=e.target.value; else delete m[n]; upd(entry.id,"spellMode",m); }}>
+                                      <option value="">Item's setting</option>
                                       <option value="free">At will</option>
-                                      <option value="always">Always on (constant)</option>
-                                      <option value="each">Once, then it recharges</option>
-                                      <option value="once">One time only (never returns)</option>
+                                      <option value="always">Always on</option>
+                                      <option value="each">Once, recharges</option>
+                                      <option value="once">One time only</option>
                                     </select>
-                                  </div>)}
-                                  {list.filter(n=>SPELL_DATA[n]&&SPELL_DATA[n].level>0&&SPELL_DATA[n].level<9).map(n=><div key={"l"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
-                                    <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span><span style={{fontSize:12,color:"var(--muted)"}}>cast at</span>
-                                    <select className="lp-in" style={{width:120}} aria-label={n+" cast at level"} value={slv[n]||SPELL_DATA[n].level} onChange={e=>{ const v=parseInt(e.target.value); const m={...slv}; if(v>SPELL_DATA[n].level) m[n]=v; else delete m[n]; upd(entry.id,"spellLevel",m); }}>
-                                      {Array.from({length:10-SPELL_DATA[n].level},(_,i)=>SPELL_DATA[n].level+i).map(l=><option key={l} value={l}>{ord(l)} level{l===SPELL_DATA[n].level?" (normal)":""}</option>)}
-                                    </select>
-                                  </div>)}
+                                    {mode==="charges" && !smd[n] && <><span style={{fontSize:12,color:"var(--muted)"}}>costs</span><input className="lp-in" type="number" min="1" style={{width:54}} aria-label={"Charges "+n+" costs"} value={cost[n]||1} onChange={e=>upd(entry.id,"spellCost",{...cost,[n]:Math.max(1,parseInt(e.target.value)||1)})}/></>}
+                                  </div> ); })}
                                   <select className="lp-in" aria-label="How the spells are used" value={mode} onChange={e=>setSU({mode:e.target.value})}>
                                     <option value="free">Item setting: no limit on casting</option>
                                     <option value="each">Item setting: each spell once, then it must recharge</option>
@@ -41025,10 +41024,6 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                   </div>}
                                   {mode==="charges" && <div style={{display:"flex",gap:6,alignItems:"center"}}><span style={{flex:1,fontSize:12,color:"var(--muted)"}}>Charges regained (blank = all of them)</span><input className="lp-in" style={{width:90}} placeholder="1d6+1" aria-label="Charges regained" value={su.regain||""} onChange={e=>setSU({regain:e.target.value})}/></div>}
                                   <div style={{display:"flex",gap:6,alignItems:"center"}}><span style={{flex:1,fontSize:12,color:"var(--muted)"}}>Item's own save DC (blank = your spell DC)</span><input className="lp-in" type="number" min="1" style={{width:64}} aria-label="Item save DC" value={entry.spellDC||""} onChange={e=>upd(entry.id,"spellDC",parseInt(e.target.value)||null)}/></div>
-                                  {mode==="charges" && list.map(n=><div key={"c"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
-                                    <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span><span style={{fontSize:12,color:"var(--muted)"}}>costs</span>
-                                    <input className="lp-in" type="number" min="1" style={{width:58}} aria-label={"Charges "+n+" costs"} value={cost[n]||1} onChange={e=>upd(entry.id,"spellCost",{...cost,[n]:Math.max(1,parseInt(e.target.value)||1)})}/>
-                                  </div>)}
                                 </>); })()}
                             </div> ); })()}
                           {entry.category==="Magic Item" && <div style={{border:"1px dashed var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
