@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3314";
+const SHEET_VERSION = "v3315";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3824,7 +3824,7 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
   if(compact) return hasRoll ? (
     <button disabled={hasUses&&usesLeft<=0} onClick={doRoll}
       style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+color.border,background:color.bg,color:color.fg,cursor:(hasUses&&usesLeft<=0)?"not-allowed":"pointer",opacity:(hasUses&&usesLeft<=0)?0.4:1,fontFamily:"inherit",flexShrink:0}}>
-      🎲 {atk?"Hit "+((atk.bonus||0)>=0?"+":"")+(atk.bonus||0)+" · ":""}{libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
+      🎲 {libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
     </button>
   ) : null;
 
