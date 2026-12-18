@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3329";
+const SHEET_VERSION = "v3330";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3783,7 +3783,7 @@ function libRollDC(roll, char){
   }
   return {dc, ab:sv.ability, half:!!sv.half};
 }
-function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat, compact, atk}){
+function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, setOpenFeat, compact, atk, noText}){
   const itv = entry.interactive;
   if(!itv) return null;
   const state = (char.libItemState && char.libItemState[entry.id]) || {usesUsed:0, active:false};
@@ -3837,15 +3837,16 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
     </button>
   ) : null;
 
+  if(noText && !hasUses && !hasRoll && !hasDuration && !hasToggle && !itv.activation) return null;
   return (
     <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px",marginTop:6}}>
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:(hasDuration||entry.desc)?4:0}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:(hasDuration||(entry.desc&&!noText))?4:0}}>
         <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase"}}>
-          {entry.title}{itv.activation?" — "+itv.activation:""}
+          {noText?(itv.activation||""):entry.title+(itv.activation?" — "+itv.activation:"")}
         </div>
         {hasDuration && <DurationBadge id={durId} short={itv.duration.total+" "+itv.duration.unit} full={"Duration: "+itv.duration.total+" "+itv.duration.unit+"."} total={itv.duration.total} unit={itv.duration.unit} openFeat={openFeat} setOpenFeat={setOpenFeat} char={char} setF={setF}/>}
       </div>
-      {entry.desc && <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>{entry.desc}</div>}
+      {entry.desc && !noText && <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>{entry.desc}</div>}
       {hasRoll && (()=>{ const sv=libRollDC(itv.roll,char); const hi=(itv.roll.higher||[]).filter(t=>t&&t.level>0&&t.count>0).sort((a,b)=>a.level-b.level);
         if(!sv&&!hi.length) return null;
         return <div style={{fontSize:11,color:"var(--muted)",lineHeight:1.5,marginBottom:6}}>
@@ -40469,6 +40470,13 @@ function CardScanModal({src, onClose, onSaved}){
   const [book,setBook]=useState("Magic Item");
   const [wRange,setWRange]=useState("melee");
   const [wBase,setWBase]=useState("");
+  const [spOpen,setSpOpen]=useState(false);
+  const [spList,setSpList]=useState([]);
+  const [spFind,setSpFind]=useState("");
+  const [spUse,setSpUse]=useState({mode:"free",charges:1,reset:"dawn"});
+  const [spCost,setSpCost]=useState({});
+  const [rlOpen,setRlOpen]=useState(false);
+  const [rl,setRl]=useState(null);
   const baseList=React.useMemo(()=>libLoad().filter(x=>x.category==="Weapon"&&x.phb).map(x=>x.title).sort(),[]);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
@@ -40492,6 +40500,8 @@ function CardScanModal({src, onClose, onSaved}){
     const id="c_"+Date.now();
     const bits=[]; if(f.rarity) bits.push("Rarity: "+f.rarity); bits.push("Attune: "+(f.attune?"Yes":"No"));
     const entry={id,title,category:book||"Magic Item",phb:false,tags:book==="Weapon"?wRange:"",...(book==="Weapon"&&wBase?{baseWeapon:wBase}:{}),desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
+    if(spList.length){ entry.spells=spList.slice(); if(spUse.mode!=="free"){ entry.spellUse={mode:spUse.mode,charges:Math.max(1,parseInt(spUse.charges)||1),reset:spUse.reset||"dawn"}; if(spUse.mode==="charges"){ const c={}; spList.forEach(n=>{ if((parseInt(spCost[n])||1)>1) c[n]=parseInt(spCost[n]); }); if(Object.keys(c).length) entry.spellCost=c; } } }
+    if(rl){ const c=Math.max(1,parseInt(rl.count)||1), sd=parseInt(rl.sides)||6; const ex=(rl.extra||[]).map(x=>({count:Math.max(1,parseInt(x.count)||1),sides:parseInt(x.sides)||6,bonus:0,type:(x.type||"").trim()})); entry.interactive={activation:"",roll:{dice:c+"d"+sd,count:c,sides:sd,bonus:0,type:(rl.type||"").trim(),...(ex.length?{extra:ex}:{})}}; }
     try{ libSave([...libLoad(),entry]); libPhotoSet(id,src); }catch(e){ setErr("Could not save: "+((e&&e.message)||"storage full")); return; }
     onSaved&&onSaved(entry);
   };
@@ -40528,6 +40538,72 @@ function CardScanModal({src, onClose, onSaved}){
             <label style={{display:"flex",alignItems:"center",gap:6,fontSize:13,cursor:"pointer"}}><input type="checkbox" checked={f.attune} onChange={e=>setF({...f,attune:e.target.checked})}/>Requires attunement</label>
           </div>
           <textarea rows={6} style={{...inp,resize:"vertical"}} placeholder="Description" value={f.desc} onChange={e=>setF({...f,desc:e.target.value})}/>
+          {(()=>{
+            const box={border:"1px dashed var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",flexDirection:"column",gap:6};
+            const head={display:"flex",alignItems:"center",gap:6,fontSize:12,fontWeight:700,color:"var(--text)",cursor:"pointer",background:"none",border:"none",padding:0,fontFamily:"inherit",textAlign:"left",width:"100%"};
+            const sub={fontWeight:400,color:"var(--muted)"};
+            const num={...inp,width:60,flexShrink:0};
+            const ql=spFind.trim().toLowerCase();
+            const hits=ql?Object.keys(SPELL_DATA).filter(n=>n.toLowerCase().includes(ql)&&!spList.includes(n)).sort().slice(0,8):[];
+            const lv=l=>l===0?"Cantrip":l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+            const dice=[4,6,8,10,12,20,100];
+            const rlSum=rl?[(Math.max(1,parseInt(rl.count)||1))+"d"+rl.sides+(rl.type?" "+rl.type:"")].concat((rl.extra||[]).map(x=>(Math.max(1,parseInt(x.count)||1))+"d"+x.sides+(x.type?" "+x.type:""))).join(" + "):"";
+            return (<>
+              <div style={box}>
+                <button type="button" style={head} aria-expanded={spOpen} onClick={()=>setSpOpen(o=>!o)}><span style={{width:12}}>{spOpen?"▾":"▸"}</span><span style={{flex:1}}>Spells this item can cast <span style={sub}>{spList.length?"· "+spList.join(", "):"(optional)"}</span></span></button>
+                {spOpen && (<>
+                  {spList.length>0 && <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
+                    {spList.map((n,i)=><span key={n} className="ft-note-tag" style={{display:"inline-flex",alignItems:"center",gap:5}}>{n}<button type="button" aria-label={"Remove "+n} onClick={()=>setSpList(spList.filter((_,j)=>j!==i))} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:12,padding:0,lineHeight:1}}>X</button></span>)}
+                  </div>}
+                  <input style={inp} type="search" placeholder="Search for a spell to add" value={spFind} onChange={e=>setSpFind(e.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false}/>
+                  {hits.length>0 && <div style={{border:"1px solid var(--border)",borderRadius:6,overflow:"hidden"}}>
+                    {hits.map(n=><div key={n} onClick={()=>{ setSpList([...spList,n]); setSpFind(""); }} style={{display:"flex",justifyContent:"space-between",gap:8,padding:"8px 10px",fontSize:13,cursor:"pointer",borderBottom:"1px solid var(--divider)",background:"var(--surface)"}}><span style={{color:"var(--text)"}}>{n}</span><span style={{color:"var(--muted)",fontSize:11}}>{lv(SPELL_DATA[n].level)}</span></div>)}
+                  </div>}
+                  {ql && hits.length===0 && <div style={{fontSize:11,color:"var(--muted)"}}>No spell with that name.</div>}
+                  {spList.length>0 && (<>
+                    <select style={inp} aria-label="How the spells are used" value={spUse.mode} onChange={e=>setSpUse({...spUse,mode:e.target.value})}>
+                      <option value="free">No limit on casting</option>
+                      <option value="each">Each spell once, then it must recharge</option>
+                      <option value="charges">Shared charges</option>
+                    </select>
+                    {spUse.mode!=="free" && <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                      {spUse.mode==="charges" && <><span style={{fontSize:12,color:"var(--muted)"}}>Charges</span><input style={num} type="number" min="1" aria-label="Number of charges" value={spUse.charges} onChange={e=>setSpUse({...spUse,charges:e.target.value})}/></>}
+                      <select style={{...inp,flex:1,minWidth:150,width:"auto"}} aria-label="When they come back" value={spUse.reset} onChange={e=>setSpUse({...spUse,reset:e.target.value})}>
+                        <option value="dawn">Comes back at dawn (each day)</option>
+                        <option value="longRest">Comes back on a long rest</option>
+                        <option value="shortRest">Comes back on a short rest</option>
+                      </select>
+                    </div>}
+                    {spUse.mode==="charges" && spList.map(n=><div key={"c"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
+                      <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span><span style={{fontSize:12,color:"var(--muted)"}}>costs</span>
+                      <input style={num} type="number" min="1" aria-label={"Charges "+n+" costs"} value={spCost[n]==null?1:spCost[n]} onChange={e=>setSpCost({...spCost,[n]:e.target.value})}/>
+                    </div>)}
+                  </>)}
+                </>)}
+              </div>
+              <div style={box}>
+                <button type="button" style={head} aria-expanded={rlOpen} onClick={()=>{ if(!rlOpen&&!rl) setRl({count:1,sides:6,type:"",extra:[]}); setRlOpen(o=>!o); }}><span style={{width:12}}>{rlOpen?"▾":"▸"}</span><span style={{flex:1}}>Dice roller <span style={sub}>{rl?"· "+rlSum:"(optional)"}</span></span></button>
+                {rlOpen && rl && (<>
+                  <div style={{display:"flex",gap:6,alignItems:"center"}}>
+                    <input style={num} type="number" min="1" aria-label="Number of dice" value={rl.count} onChange={e=>setRl({...rl,count:e.target.value})}/>
+                    <select style={{...inp,width:78,flexShrink:0}} aria-label="Dice type" value={rl.sides} onChange={e=>setRl({...rl,sides:parseInt(e.target.value)})}>{dice.map(n=><option key={n} value={n}>d{n}</option>)}</select>
+                    <input style={{...inp,flex:1,minWidth:0,width:"auto"}} placeholder="Damage type" aria-label="Damage type" value={rl.type} onChange={e=>setRl({...rl,type:e.target.value})}/>
+                  </div>
+                  {(rl.extra||[]).map((x,xi)=>{ const setX=p=>setRl({...rl,extra:rl.extra.map((y,yi)=>yi===xi?{...y,...p}:y)}); return (
+                    <div key={xi} style={{display:"flex",gap:6,alignItems:"center"}}>
+                      <input style={num} type="number" min="1" aria-label="Number of extra dice" value={x.count} onChange={e=>setX({count:e.target.value})}/>
+                      <select style={{...inp,width:78,flexShrink:0}} aria-label="Extra dice type" value={x.sides} onChange={e=>setX({sides:parseInt(e.target.value)})}>{dice.map(n=><option key={n} value={n}>d{n}</option>)}</select>
+                      <input style={{...inp,flex:1,minWidth:0,width:"auto"}} placeholder="Damage type" aria-label="Extra damage type" value={x.type} onChange={e=>setX({type:e.target.value})}/>
+                      <button type="button" aria-label="Remove this damage type" onClick={()=>setRl({...rl,extra:rl.extra.filter((_,yi)=>yi!==xi)})} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 4px"}}>X</button>
+                    </div> ); })}
+                  <div style={{display:"flex",gap:8,justifyContent:"space-between",flexWrap:"wrap"}}>
+                    <button type="button" className="lp-btn" style={{padding:"4px 10px",fontSize:12}} onClick={()=>setRl({...rl,extra:[...(rl.extra||[]),{count:1,sides:6,type:""}]})}>+ Add another damage type</button>
+                    <button type="button" className="lp-btn" style={{padding:"4px 10px",fontSize:12,color:"var(--red)"}} onClick={()=>{ setRl(null); setRlOpen(false); }}>Remove roller</button>
+                  </div>
+                </>)}
+              </div>
+            </>);
+          })()}
         </>)}
         <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
           <button className="lp-btn" style={{padding:"8px 14px"}} onClick={onClose}>Cancel</button>
@@ -40902,7 +40978,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                           {isExpanded && (
                             <div className="lp-entry-body">
                               <LibBody entry={entry}/>
-                              {entry.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                              {entry.interactive && <LibItemCard noText entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                               {entry.tags  && (
                                 <div className="lp-tags">
                                   {entry.tags.split(",").map(t=>t.trim()).filter(Boolean).map(t=>(
