@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3318";
+const SHEET_VERSION = "v3319";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5237,10 +5237,11 @@ const TrinketRow = ({idx,value,onFlush,onWails,onAsk,wailsLabel,btnStyle,wStyle}
 };
 // Gear-tab item picker with search (same idea as the spell book's "Search for a spell"). While nothing is picked it is a search box
 // whose list filters as you type; once an item is picked it is the normal dropdown again. Takes the same props/options as a <select>.
-const GearPick = ({children, value, onChange, style, className, ...rest}) => {
+const GearPick = ({children, value, onChange, onCreate, style, className, ...rest}) => {
   const [q,setQ]=useState(""); const [open,setOpen]=useState(false); const [pos,setPos]=useState(null);
-  const boxRef=useRef(null); const tRef=useRef(0);
-  React.useEffect(()=>{ if(!open) return; const h=ev=>{ if(ev.target&&ev.target.closest&&ev.target.closest("[data-gearpick-list]")) return; setOpen(false); }; window.addEventListener("scroll",h,true); return ()=>window.removeEventListener("scroll",h,true); },[open]);
+  const boxRef=useRef(null); const tRef=useRef(0); const placeRef=useRef(null);
+  // Keep the floating list attached to the box while the page scrolls or the keyboard resizes the screen
+  React.useEffect(()=>{ if(!open) return; const h=ev=>{ if(ev&&ev.target&&ev.target.closest&&ev.target.closest("[data-gearpick-list]")) return; placeRef.current&&placeRef.current(); }; window.addEventListener("scroll",h,true); window.addEventListener("resize",h); return ()=>{ window.removeEventListener("scroll",h,true); window.removeEventListener("resize",h); }; },[open]);
   if(value) return <select className={className} style={style} value={value} onChange={onChange} {...rest}>{children}</select>;
   const opts=[]; let blank="";
   const txt=c=>Array.isArray(c)?c.map(txt).join(""):(c==null||c===false||c===true)?"":(typeof c==="object"?txt(c.props&&c.props.children):String(c));
@@ -5250,8 +5251,12 @@ const GearPick = ({children, value, onChange, style, className, ...rest}) => {
   const ql=q.trim().toLowerCase();
   const hits=(ql?opts.filter(o=>o.l.toLowerCase().includes(ql)):opts).slice(0,ql?40:300);
   const st=style||{};
+  // onCreate (optional): offer to make a brand-new Library entry from what was typed, when nothing has exactly that name
+  const newName=q.trim().replace(/\s+/g," ");
+  const canCreate=!!onCreate&&newName.length>0&&!opts.some(o=>o.l.toLowerCase()===newName.toLowerCase()||o.v.toLowerCase()===newName.toLowerCase());
   // The list is placed with fixed coordinates so the section's rounded card can't cut it off
   const place=()=>{ try{ const r=boxRef.current.getBoundingClientRect(); const up=r.bottom+230>window.innerHeight&&r.top>240; setPos({left:Math.max(6,Math.min(r.left,window.innerWidth-240)),w:r.width,...(up?{bottom:window.innerHeight-r.top+2}:{top:r.bottom+2})}); }catch(_){} };
+  placeRef.current=place;
   const pick=v=>{ setQ(""); setOpen(false); onChange&&onChange({target:{value:v},currentTarget:{value:v},stopPropagation(){},preventDefault(){}}); };
   return (
     <div ref={boxRef} style={{position:"relative",flex:st.flex,minWidth:st.minWidth!=null?st.minWidth:0,width:st.width,flexShrink:st.flexShrink}} onClick={e=>e.stopPropagation()}>
@@ -5260,10 +5265,11 @@ const GearPick = ({children, value, onChange, style, className, ...rest}) => {
         onFocus={()=>{ clearTimeout(tRef.current); place(); setOpen(true); }}
         onBlur={()=>{ tRef.current=setTimeout(()=>setOpen(false),250); }}
         style={{...st,flex:undefined,width:"100%",minWidth:0,boxSizing:"border-box",color:"var(--text)"}}/>
-      {open&&pos&&hits.length>0&&<div data-gearpick-list="1" style={{position:"fixed",left:pos.left,top:pos.top,bottom:pos.bottom,minWidth:Math.max(pos.w,200),width:"max-content",maxWidth:"min(86vw,340px)",zIndex:9000,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,maxHeight:220,overflowY:"auto",boxShadow:"0 4px 16px rgba(0,0,0,0.3)"}}>
+      {open&&pos&&(hits.length>0||canCreate)&&<div data-gearpick-list="1" style={{position:"fixed",left:pos.left,top:pos.top,bottom:pos.bottom,minWidth:Math.max(pos.w,200),width:"max-content",maxWidth:"min(86vw,340px)",zIndex:9000,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,maxHeight:220,overflowY:"auto",boxShadow:"0 4px 16px rgba(0,0,0,0.3)"}}>
         {hits.map(o=><div key={o.v} onClick={()=>pick(o.v)} style={{padding:"7px 10px",fontSize:12,cursor:"pointer",borderBottom:"1px solid var(--divider)",color:"var(--text)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{o.l}</div>)}
+        {canCreate&&<div onClick={()=>{ onCreate(newName); pick(newName); }} style={{padding:"7px 10px",fontSize:12,fontWeight:700,cursor:"pointer",color:"var(--accent)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>+ Create “{newName}”</div>}
       </div>}
-      {open&&pos&&ql&&hits.length===0&&<div style={{position:"fixed",left:pos.left,top:pos.top,bottom:pos.bottom,minWidth:Math.max(pos.w,160),zIndex:9000,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,padding:"7px 10px",fontSize:12,color:"var(--muted)",whiteSpace:"nowrap"}}>No match</div>}
+      {open&&pos&&ql&&hits.length===0&&!canCreate&&<div style={{position:"fixed",left:pos.left,top:pos.top,bottom:pos.bottom,minWidth:Math.max(pos.w,160),zIndex:9000,background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,padding:"7px 10px",fontSize:12,color:"var(--muted)",whiteSpace:"nowrap"}}>No match</div>}
     </div>
   );
 };
@@ -31700,6 +31706,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  value={qty} onChange={e=>updateCp({qty:Math.max(1,Number(e.target.value)||1)})}/>
                         <GearPick className="gi gi-sm" style={{flex:1,color:cpName?"var(--text)":"var(--subtle)",fontSize:cpName&&cpName.length>18?9:cpName&&cpName.length>14?10:12}}
  value={cpName||""}
+ onCreate={nm=>{ try{ libSave([...libLoad(),{id:"c_"+Date.now(),title:nm,category:"Component",phb:false,desc:"",notes:"",tags:""}]); }catch(_){} setLibEntries(libLoadSheet()); }}
  onChange={e=>updateCp({name:e.target.value})}>
                           <option value="">-- Pick component --</option>
                           {libEntries.filter(e=>e.category==="Component").sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
