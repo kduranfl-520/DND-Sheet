@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3305";
+const SHEET_VERSION = "v3306";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4504,6 +4504,7 @@ const RACE_SKILLS = {
 };
 
 function charLoad() {
+ if(_mediaState[CHAR_KEY]) _mediaState[CHAR_KEY].hyd=false;   // pictures must be re-loaded before they may be re-saved
  try {
  const raw = localStorage.getItem(CHAR_KEY);
  if (raw) {
@@ -4655,7 +4656,34 @@ function shrinkImage(file,maxDim,quality){
   });
 }
 let _saveWarned=false;
+// ---- Photos-tab pictures (photos, cards, documents) are kept in the browser's big database (IndexedDB) so many can be saved. ----
+// The small localStorage (about 5 MB) keeps only the character itself. Pictures saved by older versions are moved over the first time a character is opened.
+const _mediaState={};   // per character key: {hyd:true once its pictures are loaded, refs:[photos,cards,documents] last written}
+let _mediaDbBad=false;  // true if this browser has no usable big database: fall back to the old storage
+const charMediaKey=key=>"charmedia:"+key;
+function charMediaHydrate(key,cur){
+  if(_mediaDbBad) return Promise.resolve(null);
+  return _mediaGet(charMediaKey(key)).then(m=>{ m=m||{};
+    const legacy=k=>Array.isArray(cur[k])&&cur[k].length>0;
+    const out={}; ["photos","cards","documents"].forEach(k=>{ out[k]={legacy:legacy(k),list:legacy(k)?cur[k]:(Array.isArray(m[k])?m[k]:[])}; });
+    _mediaState[key]={hyd:true,refs:null};
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(_){}
+    return out;
+  }).catch(()=>{ _mediaDbBad=true; return null; });
+}
 function charSave(c) {
+  const key=CHAR_KEY, st=_mediaState[key];
+  if(_mediaDbBad||!st||!st.hyd) return charSaveInline(c);
+  const {photos,cards,documents,...rest}=c;
+  try{ localStorage.setItem(key, JSON.stringify(rest)); }
+  catch(e){ return charSaveInline(c); }
+  if(st.refs&&st.refs[0]===photos&&st.refs[1]===cards&&st.refs[2]===documents) return;
+  st.refs=[photos,cards,documents];
+  _mediaPut(charMediaKey(key),{photos:photos||[],cards:cards||[],documents:documents||[]})
+    .then(()=>{ ["_photos","_cards","_docs"].forEach(sfx=>{ try{ localStorage.removeItem(key+sfx); }catch(_){} }); })
+    .catch(()=>{ _mediaDbBad=true; const prev=CHAR_KEY; CHAR_KEY=key; try{ charSaveInline(c); }finally{ CHAR_KEY=prev; } });
+}
+function charSaveInline(c) {
   const warn=(m)=>{if(_saveWarned)return;_saveWarned=true;try{window.alert(m);}catch(_){}};
   try {
     localStorage.setItem(CHAR_KEY, JSON.stringify(c));
@@ -6148,6 +6176,15 @@ function App({onHome}) {
  return next;
     });
   }, []);
+ // Load this character's Photos-tab pictures from the big database (and move over any saved the old way)
+ React.useEffect(()=>{
+   const key=CHAR_KEY; let dead=false;
+   charMediaHydrate(key,{photos:charRaw.photos,cards:charRaw.cards,documents:charRaw.documents}).then(out=>{
+     if(dead||!out||CHAR_KEY!==key) return;
+     setCharSaving(p=>{ const n={...p}; ["photos","cards","documents"].forEach(k=>{ n[k]=out[k].legacy?(p[k]||[]):[...out[k].list,...(p[k]||[])]; }); return n; });
+   });
+   return ()=>{ dead=true; };
+ },[]);
  const [tab, setTab] = useState(()=>localStorage.getItem("dnd5e_tab")||"core");
  const gearPanelRef = useRef(null);
  const featPanelRef = useRef(null);
@@ -39971,7 +40008,10 @@ const LC_CSS = `
 .lc-body{position:relative;z-index:2;padding:60px 30px 38px;display:flex;flex-direction:column}
 .lc-strip{position:absolute;top:50px;left:50%;transform:translateX(-50%);width:60%;height:12px;background:repeating-linear-gradient(90deg,#d6a45c 0 4px,#bf8a45 4px 9px);border:1.5px solid #5c3810;border-radius:1px;box-shadow:inset 0 0 4px rgba(60,30,0,.6)}
 .lc-photo{position:relative;margin:10px 26px 0;height:250px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
-.lc-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(60,25,0,.55))}
+.lc-photo img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.lc-photo.lc-cropping{cursor:grab;touch-action:none;outline:2px dashed #5e3a12;outline-offset:-2px}
+.lc-crop-bar{display:flex;align-items:center;gap:8px;margin:4px 26px 0;font-size:12px;color:#5e3a12}
+.lc-crop-bar input{flex:1}
 .lc-ph-empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#6e4318;font-size:14px;border:2px dashed #9d6a2c;border-radius:10px;padding:30px 24px;background:rgba(255,255,255,.14)}
 .lc-ph-empty b{font-size:28px;line-height:1}
 .lc-photo-act{display:flex;justify-content:center;gap:12px;margin-top:2px;min-height:18px}
@@ -40023,8 +40063,21 @@ function lcItalic(text){
   if(!_lcRe||!text) return text;
   return text.split(_lcRe).map((t,i)=>i%2?<i key={i}>{t}</i>:t);
 }
+// How each Library card photo is cropped: x / y = which part of the picture is centered (0-100), z = zoom. Tiny, so it stays in normal storage.
+const LIB_CROP_KEY = "dnd5e_libphotocrop_v1";
+function libCropGet(id){ try{ const c=(JSON.parse(localStorage.getItem(LIB_CROP_KEY)||"{}")||{})[id]; return c?{x:+c.x||50,y:+c.y||50,z:Math.max(1,+c.z||1)}:{x:50,y:50,z:1}; }catch(_){ return {x:50,y:50,z:1}; } }
+function libCropSet(id,c){ try{ const m=JSON.parse(localStorage.getItem(LIB_CROP_KEY)||"{}")||{}; if(c) m[id]=c; else delete m[id]; localStorage.setItem(LIB_CROP_KEY,JSON.stringify(m)); }catch(_){} }
 function LibCardPopup({ entry, onClose }) {
   const [photo, setPhoto] = useState(() => libPhotoGet(entry.id||entry.title));
+  const [crop, setCrop] = useState(() => libCropGet(entry.id||entry.title));
+  const [cropping, setCropping] = useState(false);
+  const dragRef = useRef(null);
+  const clamp = v => Math.max(0, Math.min(100, v));
+  const cropDown = ev => { if(!cropping) return; ev.preventDefault(); const r=ev.currentTarget.getBoundingClientRect(); dragRef.current={px:ev.clientX,py:ev.clientY,x:crop.x,y:crop.y,w:r.width,h:r.height}; try{ ev.currentTarget.setPointerCapture(ev.pointerId); }catch(_){} };
+  const cropMove = ev => { const d=dragRef.current; if(!cropping||!d) return; setCrop(c=>({...c,x:clamp(d.x-(ev.clientX-d.px)/d.w*100/Math.max(1,c.z)*1.5),y:clamp(d.y-(ev.clientY-d.py)/d.h*100/Math.max(1,c.z)*1.5)})); };
+  const cropUp = () => { dragRef.current=null; };
+  const cropDone = () => { libCropSet(entry.id||entry.title, crop); setCropping(false); };
+  const cropReset = () => setCrop({x:50,y:50,z:1});
   const fileRef = useRef(null);
   const rtxt = (entry.notes||"")+" "+(entry.tags||"");
   const rm = rtxt.match(/rarity:\s*(very rare|legendary|uncommon|rare|common|artifact|varies)/i) || (entry.tags||"").match(/\b(very rare|legendary|uncommon|rare|common|artifact)\b/i);
@@ -40036,12 +40089,12 @@ function LibCardPopup({ entry, onClose }) {
     ev.target.value = "";
     if (!f) return;
     const url = await shrinkImage(f, 800, 0.82);
-    if (url && libPhotoSet(entry.id||entry.title, url)) setPhoto(url);
+    if (url && libPhotoSet(entry.id||entry.title, url)) { setPhoto(url); setCrop({x:50,y:50,z:1}); libCropSet(entry.id||entry.title, null); }
   };
-  const remove = () => { libPhotoSet(entry.id||entry.title, ""); setPhoto(""); };
+  const remove = () => { libPhotoSet(entry.id||entry.title, ""); libCropSet(entry.id||entry.title, null); setPhoto(""); setCropping(false); setCrop({x:50,y:50,z:1}); };
   const rv={}; 
   return (
-    <div className="lc-back" onClick={onClose}>
+    <div className="lc-back" onClick={()=>{ if(!cropping) onClose(); }}>
       <style>{LC_CSS}</style>
       <div className="lc-card" style={{"--glow":LC_GLOW[(rarity||"").toLowerCase()]||"#aeb6c0","--m1":(LC_METAL[(rarity||"").toLowerCase()]||LC_METAL.common)[0],"--m2":(LC_METAL[(rarity||"").toLowerCase()]||LC_METAL.common)[1],"--m3":(LC_METAL[(rarity||"").toLowerCase()]||LC_METAL.common)[2],"--m4":(LC_METAL[(rarity||"").toLowerCase()]||LC_METAL.common)[3]}} onClick={e=>e.stopPropagation()}>
         <div className="lc-frame" style={LC_ST.frame}/>
@@ -40059,14 +40112,19 @@ function LibCardPopup({ entry, onClose }) {
         </div>
         <div className="lc-body">
           <div className="lc-strip"/>
-          <div className="lc-photo" onClick={()=>fileRef.current&&fileRef.current.click()}>
+          <div className={"lc-photo"+(cropping?" lc-cropping":"")} onClick={()=>{ if(!photo&&fileRef.current) fileRef.current.click(); }}
+            onPointerDown={cropDown} onPointerMove={cropMove} onPointerUp={cropUp} onPointerCancel={cropUp}>
             {photo
-              ? <img src={photo} alt={entry.title||"Item"}/>
+              ? <img src={photo} alt={entry.title||"Item"} draggable={false} style={{objectPosition:crop.x+"% "+crop.y+"%",transform:"scale("+crop.z+")",transformOrigin:crop.x+"% "+crop.y+"%"}}/>
               : <div className="lc-ph-empty"><b>📷</b><span>Tap to add a photo</span></div>}
           </div>
+          {photo && cropping && <div className="lc-crop-bar"><span>Zoom</span><input type="range" min="1" max="4" step="0.05" value={crop.z} onChange={e=>setCrop(c=>({...c,z:parseFloat(e.target.value)||1}))}/><span>Drag the photo to move it</span></div>}
           <div className="lc-photo-act">
-            {photo && <button onClick={()=>fileRef.current&&fileRef.current.click()}>Change photo</button>}
-            {photo && <button onClick={remove}>Remove photo</button>}
+            {photo && !cropping && <button onClick={()=>setCropping(true)}>Crop photo</button>}
+            {photo && !cropping && <button onClick={()=>fileRef.current&&fileRef.current.click()}>Change photo</button>}
+            {photo && !cropping && <button onClick={remove}>Remove photo</button>}
+            {photo && cropping && <button onClick={cropReset}>Reset</button>}
+            {photo && cropping && <button onClick={cropDone} style={{fontWeight:700}}>Done</button>}
           </div>
           <input ref={fileRef} type="file" accept="image/*" style={{display:"none"}} onChange={onFile}/>
           <div className="lc-desc">
@@ -40639,7 +40697,16 @@ function charPeek(key){try{return JSON.parse(localStorage.getItem(key)||"null")|
 const CHAR_SUFFIX=["","_photos","_cards","_docs"];
 function charBundle(key){const o={};CHAR_SUFFIX.forEach(s=>{const v=localStorage.getItem(key+s);if(v!=null)o[s]=v;});return o;}
 function charUnbundle(key,o){CHAR_SUFFIX.forEach(s=>{if(o&&typeof o[s]==="string")localStorage.setItem(key+s,o[s]);});}
-function charRemove(key){CHAR_SUFFIX.forEach(s=>localStorage.removeItem(key+s));}
+function charRemove(key){CHAR_SUFFIX.forEach(s=>localStorage.removeItem(key+s)); _mediaDb().then(db=>{ const tx=db.transaction("kv","readwrite"); tx.objectStore("kv").delete(charMediaKey(key)); tx.oncomplete=()=>db.close(); }).catch(()=>{}); delete _mediaState[key];}
+// Backups and copies must include the pictures kept in the big database
+function charBundleAsync(key){ const b=charBundle(key); return _mediaGet(charMediaKey(key)).then(m=>{ if(m){ [["_photos","photos"],["_cards","cards"],["_docs","documents"]].forEach(([sfx,k])=>{ if(b[sfx]==null&&Array.isArray(m[k])&&m[k].length) b[sfx]=JSON.stringify(m[k]); }); } return b; }).catch(()=>b); }
+function charUnbundleAsync(key,o){
+  let main={}; try{ main=JSON.parse(o[""]||"{}")||{}; }catch(_){ return Promise.resolve(charUnbundle(key,o)); }
+  const arr=(sfx,k)=>{ if(Array.isArray(main[k])&&main[k].length) return main[k]; try{ const a=JSON.parse(o[sfx]||"[]"); return Array.isArray(a)?a:[]; }catch(_){ return []; } };
+  const media={photos:arr("_photos","photos"),cards:arr("_cards","cards"),documents:arr("_docs","documents")};
+  const {photos,cards,documents,...rest}=main;
+  return _mediaPut(charMediaKey(key),media).then(()=>{ localStorage.setItem(key,JSON.stringify(rest)); }).catch(()=>{ charUnbundle(key,o); });
+}
 function newCharId(){return "c"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
 function dlFile(name,text){const b=new Blob([text],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(u);},800);}
 const HS_COLORS={blue:"#60a5fa",purple:"#a78bfa",red:"#f87171",green:"#34d399",black:"#9ca3af",gold:"#e7c777",white:"#e5e7eb",pink:"#f472b6",teal:"#2dd4bf",orange:"#fb923c"};
@@ -40751,17 +40818,21 @@ function HomeScreen({roster,upd,onOpen}){
     onOpen(id,key);
   };
   const exportOne=(it)=>{
-    const o={app:"dnd-sheet",version:1,exported:new Date().toISOString(),characters:[{fav:!!it.c.fav,data:charBundle(it.c.key)}]};
+    charBundleAsync(it.c.key).then(data=>{
+    const o={app:"dnd-sheet",version:1,exported:new Date().toISOString(),characters:[{fav:!!it.c.fav,data}]};
     const nm=String(it.p.name||"character").replace(/[^a-z0-9]+/gi,"-").replace(/^-+|-+$/g,"")||"character";
     dlFile(nm+".dnd-character.json",JSON.stringify(o));
     setMode("");flash((it.p.name||"Character")+" exported");
+    });
   };
   const exportAll=()=>{
     setMenu(false);
-    const o={app:"dnd-sheet",version:1,exported:new Date().toISOString(),characters:roster.chars.map(c=>({fav:!!c.fav,data:charBundle(c.key)}))};
+    Promise.all(roster.chars.map(c=>charBundleAsync(c.key).then(data=>({fav:!!c.fav,data})))).then(characters=>{
+    const o={app:"dnd-sheet",version:1,exported:new Date().toISOString(),characters};
     dlFile("dnd-characters-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(o));
     upd(r=>({...r,lastBackup:Date.now()}));
     flash("All characters exported");
+    });
   };
   const doImport=(file)=>{
     if(!file)return;
@@ -40770,16 +40841,18 @@ function HomeScreen({roster,upd,onOpen}){
       try{
         const o=JSON.parse(rd.result);
         if(!o||o.app!=="dnd-sheet"||!Array.isArray(o.characters)||!o.characters.length)throw new Error("bad");
-        const add=[];
+        const add=[],jobs=[];
         o.characters.forEach(ch=>{
           if(!ch||!ch.data||typeof ch.data[""]!=="string")return;
           const id=newCharId(),key="dnd5e_char_"+id;
-          charUnbundle(key,ch.data);
+          jobs.push(charUnbundleAsync(key,ch.data));
           add.push({id,key,fav:!!ch.fav,last:Date.now()});
         });
         if(!add.length)throw new Error("bad");
-        upd(r=>({...r,chars:[...r.chars,...add]}));
-        flash("Imported "+add.length+" character"+(add.length>1?"s":""));
+        Promise.all(jobs).then(()=>{
+          upd(r=>({...r,chars:[...r.chars,...add]}));
+          flash("Imported "+add.length+" character"+(add.length>1?"s":""));
+        }).catch(()=>flash("Couldn’t import — the device storage is full."));
       }catch(e){flash("That file isn’t a character backup.");}
     };
     rd.readAsText(file);
@@ -40787,11 +40860,13 @@ function HomeScreen({roster,upd,onOpen}){
   const pick=(it)=>{
     if(mode==="dup"){
       const id=newCharId(),key="dnd5e_char_"+id;
-      const b=charBundle(it.c.key);
+      charBundleAsync(it.c.key).then(b=>{
       try{const m=JSON.parse(b[""]||"{}");m.name=(m.name||"Character")+" (copy)";b[""]=JSON.stringify(m);}catch(e){}
-      charUnbundle(key,b);
+      return charUnbundleAsync(key,b);
+      }).then(()=>{
       upd(r=>({...r,chars:[...r.chars,{id,key,fav:false,last:Date.now()}]}));
       setMode("");flash((it.p.name||"Character")+" duplicated");
+      }).catch(()=>flash("Couldn’t duplicate — the device storage is full."));
       return true;
     }
     if(mode==="del"){
