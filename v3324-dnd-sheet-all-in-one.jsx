@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3323";
+const SHEET_VERSION = "v3324";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3738,6 +3738,13 @@ const COMPANION_NAMES = Object.keys(COMPANION_DATA);
 function resetLibItemUses(char, libEntries, restType){
   const state = {...(char.libItemState||{})};
   let changed = false;
+  // Item spells with a daily limit or charges (entry.spellUse): give them back on the matching rest (dawn counts as a long rest)
+  (libEntries||[]).forEach(e=>{
+    const su=e.spellUse; if(!su||!su.mode||su.mode==="free") return;
+    const on=su.reset||"dawn";
+    const ok = restType==="long" ? true : restType==="short" ? on==="shortRest" : false;
+    if(ok && state[e.id] && (state[e.id].spSpent || (state[e.id].spUsed&&Object.keys(state[e.id].spUsed).length))){ state[e.id]={...state[e.id],spSpent:0,spUsed:{}}; changed=true; }
+  });
   (libEntries||[]).forEach(e=>{
     const itv = e.interactive;
     if(!itv || !itv.uses) return;
@@ -6273,6 +6280,31 @@ function App({onHome}) {
  const wizSurgeCur=()=>Math.min(wizSurgeMax(),char.wizSurges==null?1:Math.max(0,char.wizSurges));
  const wizInBook=(n)=>Array.isArray(char.wizSpellbook)&&char.wizSpellbook.includes(n);
  // Gear-tab spell card (spell books + scrolls): shown in the "i" popup, casts without a slot. Scroll spells get a Used step with Undo.
+ // Spells a Library item can cast (entry.spells): shown as tappable pills under the item on the Gear tab; each opens the spell's details and roller.
+ // entry.spellUse = {mode:"free" | "each" (each spell once per day) | "charges" (shared pool), charges, reset}; entry.spellCost = {spell: charges it costs}.
+ // What has been used lives in char.libItemState[entry.id] = {spUsed:{spell:true}, spSpent:n} and comes back on a rest.
+ const libSpellChips=(entry,kb)=>{
+   const sp=(entry&&Array.isArray(entry.spells)?entry.spells:[]).filter(n=>n&&SPELL_DATA[n]); if(!sp.length) return null;
+   const su=entry.spellUse||{}; const mode=su.mode||"free"; const max=Math.max(1,parseInt(su.charges)||1);
+   const st=(char.libItemState&&char.libItemState[entry.id])||{}; const spUsed=st.spUsed||{}; const spent=Math.max(0,Math.min(max,st.spSpent||0));
+   const updSt=fn=>setCharSaving(p=>{ const all=p.libItemState||{}; const cur=all[entry.id]||{}; return {...p,libItemState:{...all,[entry.id]:{...cur,...fn(cur)}}}; });
+   const costOf=n=>Math.max(1,parseInt((entry.spellCost||{})[n])||1);
+   const when=su.reset==="shortRest"?"short rest":su.reset==="longRest"?"long rest":"dawn";
+   return (
+     <div style={{display:"flex",flexWrap:"wrap",gap:4,alignItems:"center",flexBasis:"100%",margin:"0 0 6px 2px"}}>
+       <span style={{fontSize:10,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>{mode==="charges"?"Charges ("+(max-spent)+"/"+max+")":"Spells"}</span>
+       {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; const used=mode==="each"&&!!spUsed[n]; const cost=costOf(n);
+         const item=mode==="each"?{used,label:"once per "+(when==="dawn"?"day":when),canUse:!used,onUse:()=>updSt(c=>({spUsed:{...(c.spUsed||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spUsed||{})};delete u[n];return {spUsed:u};}):null}
+           :mode==="charges"?{used:false,label:cost+" charge"+(cost>1?"s":"")+" · "+(max-spent)+" of "+max+" left · back at "+when,canUse:max-spent>=cost,onUse:()=>updSt(c=>({spSpent:Math.min(max,(c.spSpent||0)+cost)})),onUndo:spent>0?()=>updSt(c=>({spSpent:Math.max(0,(c.spSpent||0)-cost)})):null}
+           :null;
+         return (
+         <span key={k} style={{position:"relative"}}>
+           <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",opacity:used?0.5:1,textDecoration:used?"line-through":"none"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}}>{n}{mode==="charges"&&cost>1?" ("+cost+")":""}</button>
+           {wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={gearSpellCast(n,k,{item})}/></>)}
+         </span> ); })}
+       {mode==="charges"&&spent>0&&<button onClick={()=>updSt(()=>({spSpent:0}))} style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",fontFamily:"inherit"}}>↺ Reset</button>}
+     </div> );
+ };
  const gearSpellCast=(name,key,o={})=>{
    const base=SPELL_DATA[name]; if(!base) return null;
    const lvlLbl=l=>l===0?"Cantrip":l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
@@ -6308,6 +6340,16 @@ function App({onHome}) {
          <div style={{display:"flex",gap:6,flexWrap:"wrap",justifyContent:"flex-end"}}>
            {isAtk&&spModFor(name)!=null&&<button style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)"}} onClick={()=>{setWearingInfo(null);if(sc&&!sc.used) sc.onUse();rollCheck(name+" (Spell Attack)",spModFor(name));}}>🎲 Attack {spModFor(name)>=0?"+":""}{spModFor(name)}</button>}
            {sd.dmg&&<button style={{...btn,border:"1px solid "+col.border,background:col.bg,color:col.fg}} onClick={rollDmg}>🎲 {sd.dmg}{sd.dmgType?" "+sd.dmgType:""}</button>}
+         </div>
+       )}
+       {o.item&&(
+         <div style={{display:"flex",gap:8,alignItems:"center",justifyContent:"space-between",flexWrap:"wrap"}}>
+           <span style={{fontSize:10,color:"var(--muted)"}}>{o.item.label}</span>
+           <div style={{display:"flex",gap:6,alignItems:"center"}}>
+             {o.item.onUndo&&<button style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:"var(--subtle)",fontFamily:"inherit",padding:0}} onClick={o.item.onUndo}>↺ Undo</button>}
+             {o.item.used?<span style={{fontSize:11,fontWeight:700,color:"var(--muted)"}}>✓ Used</span>
+               :<button disabled={!o.item.canUse} style={{...btn,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)",opacity:o.item.canUse?1:0.4,cursor:o.item.canUse?"pointer":"not-allowed"}} onClick={o.item.onUse}>{o.item.canUse?"✓ Use":"No charges left"}</button>}
+           </div>
          </div>
        )}
        {sc&&(
@@ -30399,6 +30441,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               const _ab=_wA==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[_wA]||10);
                               const _atk={bonus:_ab+pb+((_rg&&hasFS(char,"Archery"))?2:0)+((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item),crit:critThreshold(char),ranged:_rg};
                               return le&&le.interactive ? <LibItemCard compact atk={_atk} entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null; })()}
+                            {name&&!isAmmo&&libSpellChips(libEntries.find(e=>e.title===name&&e.category==="Weapon"),"wp"+idx)}
                             {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                               const inscriptions=char.runeKnightInscriptions||{};
                               const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
@@ -30586,6 +30629,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_head"])?p["wearing_head"]: [])];arr.splice(idx,1);return {...p,"wearing_head":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr0_"+idx)}
                         </div>
                       );
                     })}
@@ -30694,6 +30738,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_neck"])?p["wearing_neck"]: [])];arr.splice(idx,1);return {...p,"wearing_neck":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr1_"+idx)}
                         </div>
                       );
                     })}
@@ -30802,6 +30847,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_shoulders"])?p["wearing_shoulders"]: [])];arr.splice(idx,1);return {...p,"wearing_shoulders":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr2_"+idx)}
                         </div>
                       );
                     })}
@@ -30910,6 +30956,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_body"])?p["wearing_body"]: [])];arr.splice(idx,1);return {...p,"wearing_body":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr3_"+idx)}
                         </div>
                       );
                     })}
@@ -31017,6 +31064,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_skin"])?p["wearing_skin"]: [])];arr.splice(idx,1);return {...p,"wearing_skin":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr4_"+idx)}
                         </div>
                       );
                     })}
@@ -31136,6 +31184,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_arms"])?p["wearing_arms"]: [])];arr.splice(idx,1);return {...p,"wearing_arms":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr5_"+idx)}
                         </div>
                       );
                     })}
@@ -31255,6 +31304,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hands"])?p["wearing_hands"]: [])];arr.splice(idx,1);return {...p,"wearing_hands":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr6_"+idx)}
                         </div>
                       );
                     })}
@@ -31363,6 +31413,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hips"])?p["wearing_hips"]: [])];arr.splice(idx,1);return {...p,"wearing_hips":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr7_"+idx)}
                         </div>
                       );
                     })}
@@ -31471,6 +31522,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_feet"])?p["wearing_feet"]: [])];arr.splice(idx,1);return {...p,"wearing_feet":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                        {itemName&&libSpellChips(entry,"wr8_"+idx)}
                         </div>
                       );
                     })}
@@ -31682,6 +31734,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.magicItemItems||[])];a.splice(idx,1);return {...p,magicItemItems:a};})}>X</button>
                       </div>
+                      {libSpellChips(miEntry,"mi"+idx)}
                       {miEntry?.interactive && <LibItemCard entry={miEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                       </div>
                     );
@@ -32099,7 +32152,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  return {...p,wandItems:a};
                     });
  return (
-                      <div key={idx} style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}>
+                      <div key={idx} style={{display:"flex",gap:4,alignItems:"center",marginBottom:4,flexWrap:"wrap"}}>
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateWd({qty:Math.max(1,Number(e.target.value)||1)})}/>
@@ -32128,6 +32181,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         })()}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.wandItems||[])];a.splice(idx,1);return {...p,wandItems:a};})}>X</button>
+                        {libSpellChips(wdEntry,"wd"+idx)}
                       </div>
                     );
                   })}
@@ -32151,7 +32205,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  return {...p,potionItems:a};
                     });
  return (
-                      <div key={idx} style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}>
+                      <div key={idx} style={{display:"flex",gap:4,alignItems:"center",marginBottom:4,flexWrap:"wrap"}}>
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updatePot({qty:Math.max(1,Number(e.target.value)||1)})}/>
@@ -32183,6 +32237,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         })()}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.potionItems||[])];a.splice(idx,1);return {...p,potionItems:a};})}>X</button>
+                        {libSpellChips(potEntry,"pt"+idx)}
                       </div>
                     );
                   })}
@@ -32256,6 +32311,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.scrollItems||[])];a.splice(idx,1);return {...p,scrollItems:a};})}>X</button>
                       </div>
+                      {libSpellChips(scEntry,"scl"+idx)}
                       {isSpellScroll&&scSpells.length>0&&(
                         <div style={{marginLeft:32,marginTop:3,borderLeft:"2px solid rgba(var(--accent-rgb),0.2)",paddingLeft:8}}>
                           {scSpells.map((spName,si)=>{
@@ -40455,6 +40511,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  const [expanded, setExpanded] = useState({});
  const [cardId, setCardId] = useState(null);
  const [scan, setScan] = useState(null);
+ const [spQ, setSpQ] = useState("");   // spell search in the entry editor
 
  const commit = updated => { setEntries(updated); libSave(updated); };
  const addNew = () => {
@@ -40619,6 +40676,42 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  value={entry.notes||""} onChange={e=>upd(entry.id,"notes",e.target.value)}/>
                           <input className="lp-in" placeholder="Tags (comma separated)"
  value={entry.tags||""} onChange={e=>upd(entry.id,"tags",e.target.value)}/>
+                          {["Magic Item","Wand & Rod","Scroll","Potion","Weapon"].includes(entry.category) && (()=>{
+ const list=Array.isArray(entry.spells)?entry.spells:[]; const ql=spQ.trim().toLowerCase();
+ const hits=ql?Object.keys(SPELL_DATA).filter(n=>n.toLowerCase().includes(ql)&&!list.includes(n)).sort().slice(0,8):[];
+ const lv=l=>l===0?"Cantrip":l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
+ return (
+                            <div style={{border:"1px dashed var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",flexDirection:"column",gap:6}}>
+                              <div style={{fontSize:12,fontWeight:700,color:"var(--text)"}}>Spells this item can cast <span style={{fontWeight:400,color:"var(--muted)"}}>(optional)</span></div>
+                              {list.length>0 && <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
+                                {list.map((n,i)=><span key={n+i} className="ft-note-tag" style={{display:"inline-flex",alignItems:"center",gap:5}}>{n}<button aria-label={"Remove "+n} onClick={()=>upd(entry.id,"spells",list.filter((_,j)=>j!==i))} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:12,padding:0,lineHeight:1}}>X</button></span>)}
+                              </div>}
+                              <input className="lp-in" type="search" placeholder="Search for a spell to add" value={spQ} onChange={e=>setSpQ(e.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false}/>
+                              {hits.length>0 && <div style={{border:"1px solid var(--border)",borderRadius:6,overflow:"hidden"}}>
+                                {hits.map(n=><div key={n} onClick={()=>{ upd(entry.id,"spells",[...list,n]); setSpQ(""); }} style={{display:"flex",justifyContent:"space-between",gap:8,padding:"7px 10px",fontSize:12,cursor:"pointer",borderBottom:"1px solid var(--divider)",background:"var(--surface)"}}><span style={{color:"var(--text)"}}>{n}</span><span style={{color:"var(--muted)",fontSize:10}}>{lv(SPELL_DATA[n].level)}</span></div>)}
+                              </div>}
+                              {ql && hits.length===0 && <div style={{fontSize:11,color:"var(--muted)"}}>No spell with that name.</div>}
+                              {list.length>0 && (()=>{ const su=entry.spellUse||{}; const mode=su.mode||"free"; const setSU=p=>upd(entry.id,"spellUse",{...su,...p}); const cost=entry.spellCost||{};
+                                return (<>
+                                  <select className="lp-in" aria-label="How the spells are used" value={mode} onChange={e=>setSU({mode:e.target.value})}>
+                                    <option value="free">No limit on casting</option>
+                                    <option value="each">Each spell once, then it must recharge</option>
+                                    <option value="charges">Shared charges</option>
+                                  </select>
+                                  {mode!=="free" && <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                                    {mode==="charges" && <><span style={{fontSize:12,color:"var(--muted)"}}>Charges</span><input className="lp-in" type="number" min="1" style={{width:64}} aria-label="Number of charges" value={su.charges||1} onChange={e=>setSU({charges:Math.max(1,parseInt(e.target.value)||1)})}/></>}
+                                    <select className="lp-in" style={{flex:1,minWidth:150}} aria-label="When they come back" value={su.reset||"dawn"} onChange={e=>setSU({reset:e.target.value})}>
+                                      <option value="dawn">Comes back at dawn (each day)</option>
+                                      <option value="longRest">Comes back on a long rest</option>
+                                      <option value="shortRest">Comes back on a short rest</option>
+                                    </select>
+                                  </div>}
+                                  {mode==="charges" && list.map(n=><div key={"c"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
+                                    <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span><span style={{fontSize:12,color:"var(--muted)"}}>costs</span>
+                                    <input className="lp-in" type="number" min="1" style={{width:58}} aria-label={"Charges "+n+" costs"} value={cost[n]||1} onChange={e=>upd(entry.id,"spellCost",{...cost,[n]:Math.max(1,parseInt(e.target.value)||1)})}/>
+                                  </div>)}
+                                </>); })()}
+                            </div> ); })()}
                           {(()=>{
  const itv = entry.interactive || null;
  const updItv = patch => upd(entry.id,"interactive", itv ? {...itv, ...patch} : {activation:"", ...patch});
