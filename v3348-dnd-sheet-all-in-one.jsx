@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3347";
+const SHEET_VERSION = "v3348";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -10583,6 +10583,7 @@ function App({onHome}) {
    ...((char.warTombOn&&warLvl>0&&warChosenInv.includes("Tomb of Levistus"))?[{type:"Vulnerability",damage:"Fire",racial:false,auto:true,label:"Tomb of Levistus"}]:[])
  ] : [];
  const allEntries = [
+                  ...libAct.res.filter((r,i,a)=>a.findIndex(x=>x.type===r.type&&x.damage===r.damage)===i&&!(char[r.type==="Resistance"?"resistances":r.type==="Immunity"?"immunities":"vulnerabilities"]||[]).some(d=>String(d).toLowerCase()===r.damage.toLowerCase())).map(r=>({type:r.type,damage:r.damage,racial:false,auto:true,item:true,label:r.label})),
                   ...warResistEntries,
                   ...sorcWindSoul.map(d=>({type:"Immunity",damage:d,racial:false,auto:true,label:"Wind Soul"})),
                   ...sorcHeartStorm.map(d=>({type:"Resistance",damage:d,racial:false,auto:true,label:"Heart of the Storm"})),
@@ -10655,7 +10656,7 @@ function App({onHome}) {
                       <div className="ri-empty">No resistances added.</div>
                     ) : (
                       <div className="ri-entries">
-                        {allEntries.map(({type,damage,racial,rage,auto,label})=>{
+                        {allEntries.map(({type,damage,racial,rage,auto,label,item})=>{
  const col = TYPE_COLORS[type];
  const racialStyle = racial?{background:"rgba(34,197,94,0.08)",border:"1px solid rgba(34,197,94,0.35)",color:"var(--green)"}
                               :rage?{background:"rgba(245,158,11,0.08)",border:"1px solid rgba(245,158,11,0.35)",color:"var(--amber)"}
@@ -10670,7 +10671,7 @@ function App({onHome}) {
                               {damage}
                               {racial?<span className="ri-tag-type" style={{marginLeft:2,opacity:0.7}}>RACE</span>
                               :rage?<span className="ri-tag-type" style={{marginLeft:2,opacity:0.9}}>🔥</span>
-                              :auto?<span className="ri-tag-type" style={{marginLeft:2,opacity:0.9}}>{label==="Infernal Constitution"?"😈":label==="Avatar of Battle"?"⚔️":label==="Soul of the Forge"||label==="Saint of Forge and Fire"?"🔥":label==="Full of Stars"?"✨":label==="Psychic Defenses"?"🧠":(label||"").startsWith("Elemental Affinity")?"🐉":"⛈"}</span>
+                              :auto?<span className="ri-tag-type" style={{marginLeft:2,opacity:0.9}}>{item?"💍":label==="Infernal Constitution"?"😈":label==="Avatar of Battle"?"⚔️":label==="Soul of the Forge"||label==="Saint of Forge and Fire"?"🔥":label==="Full of Stars"?"✨":label==="Psychic Defenses"?"🧠":(label||"").startsWith("Elemental Affinity")?"🐉":"⛈"}</span>
                               :<button className="ri-tag-x" onClick={ev=>{ev.stopPropagation();removeEntry(type,damage);}}>x</button>}
                               {wearingInfo===riKey&&(<><div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/><SmartPopup desc={"Source: "+riSource}/></>)}
                             </span>
@@ -40252,25 +40253,26 @@ const LIB_SEED_BONUS={ mi_ioun_agility:_lbA("DEX"), mi_ioun_fortitude:_lbA("CON"
 const LIB_SEED_STORE={ mi_ioun_reserve:3 };
 const libSeedSpells=list=>list.map(e=>{ if(!e) return e; let o=e; if(LIB_SEED_SPELLS[e.id]&&e.spells==null) o={...o,...LIB_SEED_SPELLS[e.id]}; if(LIB_SEED_BONUS[e.id]&&e.activeBonus==null) o={...o,...LIB_SEED_BONUS[e.id]}; if(LIB_SEED_STORE[e.id]&&e.storeSpells==null) o={...o,storeSpells:LIB_SEED_STORE[e.id]}; return o; });
 const libNeedsAttune=e=>{ const t=((e&&e.notes)||"")+" "+((e&&e.desc)||""); return /attune(ment)?:\s*(?!no\b)\S/i.test(t)||/requires attunement/i.test(t); };
-const libBonusText=b=>b.type==="ability"?b.ab+" +"+b.n+(b.max?" (max "+b.max+")":""):b.type==="prof"?"Proficiency bonus +"+b.n:b.type==="ac"?"AC +"+b.n:b.type==="save"?"Saving throws +"+b.n:"";
+const libBonusText=b=>b.type==="ability"?b.ab+" +"+b.n+(b.max?" (max "+b.max+")":""):b.type==="prof"?"Proficiency bonus +"+b.n:b.type==="ac"?"AC +"+b.n:b.type==="save"?"Saving throws +"+b.n:b.type==="resist"?(b.dmg?(b.kind||"Resistance")+": "+b.dmg:""):"";
 // Totals from every magic item that is On (and attuned, when it needs attunement).
 function libActiveBonus(char,libEntries){
-  const out={ab:[],prof:0,ac:[],save:0};
+  const out={ab:[],prof:0,ac:[],save:0,res:[]};
+  const add=e=>e.activeBonus.forEach(b=>{ if(!b) return;
+    if(b.type==="resist"){ if(b.dmg) out.res.push({type:b.kind==="Immunity"||b.kind==="Vulnerability"?b.kind:"Resistance",damage:b.dmg,label:e.title}); return; }
+    const n=parseInt(b.n)||0; if(!n) return;
+    if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
+    else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
   [["magicItemItems","Magic Item"],["jewelryItems","Jewelry"]].forEach(([key,cat])=>((char&&char[key])||[]).forEach(i=>{
     if(!i||typeof i!=="object"||!i.on||!i.name) return;
     const e=(libEntries||[]).find(x=>x.title===i.name&&x.category===cat); if(!e||!Array.isArray(e.activeBonus)) return;
     if(libNeedsAttune(e)&&!i.attuned) return;
-    e.activeBonus.forEach(b=>{ const n=parseInt(b&&b.n)||0; if(!n) return;
-      if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
-      else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
+    add(e);
   }));
   ["wearing_head","wearing_neck","wearing_shoulders","wearing_body","wearing_skin","wearing_arms","wearing_hands","wearing_hips","wearing_feet"].forEach(key=>(Array.isArray(char&&char[key])?char[key]:[]).forEach(i=>{
     if(!i||typeof i!=="object"||!i.eq||!i.name) return;
     const e=(libEntries||[]).find(x=>x.title===i.name&&(x.category==="Magic Item"||x.category==="Jewelry")); if(!e||!Array.isArray(e.activeBonus)) return;
     if(libNeedsAttune(e)&&!i.at) return;
-    e.activeBonus.forEach(b=>{ const n=parseInt(b&&b.n)||0; if(!n) return;
-      if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
-      else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
+    add(e);
   }));
   return out;
 }
@@ -41047,12 +41049,14 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                               <div style={{fontSize:12,fontWeight:700,color:"var(--text)"}}>Bonuses while active <span style={{fontWeight:400,color:"var(--muted)"}}>(optional — applied when the item is On on the Gear tab)</span></div>
                               {bl.map((b,i)=>(
                                 <div key={i} style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
-                                  <select className="lp-in" style={{flex:1,minWidth:130}} aria-label="Bonus type" value={b.type||"ability"} onChange={e=>setAt(i,e.target.value==="ability"?{type:"ability",ab:b.ab||"STR",max:b.max||20}:{type:e.target.value})}>
-                                    <option value="ability">Ability score</option><option value="prof">Proficiency bonus</option><option value="ac">AC</option><option value="save">Saving throws (all)</option>
+                                  <select className="lp-in" style={{flex:1,minWidth:130}} aria-label="Bonus type" value={b.type||"ability"} onChange={e=>setAt(i,e.target.value==="ability"?{type:"ability",ab:b.ab||"STR",max:b.max||20}:e.target.value==="resist"?{type:"resist",kind:b.kind||"Resistance"}:{type:e.target.value})}>
+                                    <option value="ability">Ability score</option><option value="prof">Proficiency bonus</option><option value="ac">AC</option><option value="save">Saving throws (all)</option><option value="resist">Resistance / immunity</option>
                                   </select>
+                                  {b.type==="resist" && <><select className="lp-in" style={{width:124}} aria-label="Resistance kind" value={b.kind||"Resistance"} onChange={e=>setAt(i,{kind:e.target.value})}><option>Resistance</option><option>Immunity</option><option>Vulnerability</option></select>
+                                    <select className="lp-in" style={{flex:1,minWidth:120}} aria-label="Damage type" value={b.dmg||""} onChange={e=>setAt(i,{dmg:e.target.value})}><option value="">Damage type…</option>{["Acid","Bludgeoning","Cold","Fire","Force","Lightning","Necrotic","Piercing","Poison","Psychic","Radiant","Slashing","Thunder","Non-magical B/P/S"].map(t=><option key={t} value={t}>{t}</option>)}</select></>}
                                   {(b.type||"ability")==="ability" && <select className="lp-in" style={{width:76}} aria-label="Ability" value={b.ab||"STR"} onChange={e=>setAt(i,{ab:e.target.value})}>{["STR","DEX","CON","INT","WIS","CHA"].map(a=><option key={a} value={a}>{a}</option>)}</select>}
-                                  <span style={{fontSize:12,color:"var(--muted)"}}>add</span>
-                                  <input className="lp-in" type="number" min="1" style={{width:58}} aria-label="Bonus amount" value={b.n||1} onChange={e=>setAt(i,{n:Math.max(1,parseInt(e.target.value)||1)})}/>
+                                  {b.type!=="resist" && <><span style={{fontSize:12,color:"var(--muted)"}}>add</span>
+                                  <input className="lp-in" type="number" min="1" style={{width:58}} aria-label="Bonus amount" value={b.n||1} onChange={e=>setAt(i,{n:Math.max(1,parseInt(e.target.value)||1)})}/></>}
                                   {(b.type||"ability")==="ability" && <><span style={{fontSize:12,color:"var(--muted)"}}>max</span><input className="lp-in" type="number" min="1" style={{width:58}} aria-label="Maximum score" value={b.max||20} onChange={e=>setAt(i,{max:Math.max(1,parseInt(e.target.value)||20)})}/></>}
                                   <button onClick={()=>setB(bl.filter((_,j)=>j!==i))} aria-label="Remove this bonus" style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 4px"}}>X</button>
                                 </div>))}
