@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3332";
+const SHEET_VERSION = "v3333";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3743,7 +3743,7 @@ function resetLibItemUses(char, libEntries, restType){
     const su=e.spellUse; if(!su||!su.mode||su.mode==="free") return;
     const on=su.reset||"dawn";
     const ok = restType==="long" ? true : restType==="short" ? on==="shortRest" : false;
-    if(ok && state[e.id] && (state[e.id].spSpent || (state[e.id].spUsed&&Object.keys(state[e.id].spUsed).length))){ state[e.id]={...state[e.id],spSpent:0,spUsed:{}}; changed=true; }
+    if(ok && state[e.id] && (state[e.id].spSpent || (state[e.id].spUsed&&Object.keys(state[e.id].spUsed).length))){ const back=su.mode==="charges"&&su.regain?libRegainRoll(su.regain):null; state[e.id]={...state[e.id],spSpent:back==null?0:Math.max(0,(state[e.id].spSpent||0)-back),spUsed:{}}; changed=true; }
   });
   (libEntries||[]).forEach(e=>{
     const itv = e.interactive;
@@ -6322,9 +6322,9 @@ function App({onHome}) {
        {mode==="charges"&&spent>0&&<button onClick={()=>updSt(()=>({spSpent:0}))} style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",fontFamily:"inherit"}}>↺ Reset</button>}
        {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; if(libSpOpen!==k) return null; const used=mode==="each"&&!!spUsed[n]; const cost=costOf(n);
          const item=mode==="each"?{used,label:"once per "+(when==="dawn"?"day":when),canUse:!used,onUse:()=>updSt(c=>({spUsed:{...(c.spUsed||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spUsed||{})};delete u[n];return {spUsed:u};}):null}
-           :mode==="charges"?{used:false,label:cost+" charge"+(cost>1?"s":"")+" · "+(max-spent)+" of "+max+" left · back at "+when,canUse:max-spent>=cost,onUse:()=>updSt(c=>({spSpent:Math.min(max,(c.spSpent||0)+cost)})),onUndo:spent>0?()=>updSt(c=>({spSpent:Math.max(0,(c.spSpent||0)-cost)})):null}
+           :mode==="charges"?{used:false,label:cost+" charge"+(cost>1?"s":"")+" · "+(max-spent)+" of "+max+" left · "+(su.regain?"regains "+su.regain+" at ":"back at ")+when,canUse:max-spent>=cost,onUse:()=>updSt(c=>({spSpent:Math.min(max,(c.spSpent||0)+cost)})),onUndo:spent>0?()=>updSt(c=>({spSpent:Math.max(0,(c.spSpent||0)-cost)})):null}
            :null;
-         return <div key={"d"+k} style={{flexBasis:"100%",borderTop:"1px solid var(--divider)",paddingTop:6,marginTop:2}}>{SPELL_DATA[n].atkType!=="save"&&<div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{n}</div>}{gearSpellCast(n,k,{item})}</div>; })}
+         return <div key={"d"+k} style={{flexBasis:"100%",borderTop:"1px solid var(--divider)",paddingTop:6,marginTop:2}}>{SPELL_DATA[n].atkType!=="save"&&<div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{n}</div>}{gearSpellCast(n,k,{item,dc:parseInt(entry.spellDC)||null})}</div>; })}
      </div> );
  };
  // What the pop-out item card shows under its text: the Library roller / uses box (not for weapons, whose row button rolls to hit first) and the item's spells.
@@ -6366,7 +6366,7 @@ function App({onHome}) {
        <div style={{fontSize:10,color:"var(--muted)"}}>{lvlLbl(base.level)} {base.school}{lvl>base.level?" · cast at "+lvlLbl(lvl):""} · No slot used</div>
        {sc&&lvl>0&&lvl>hiSlot&&<div style={{fontSize:10,color:"var(--amber)",lineHeight:1.4}}>⚠ Above your highest spell slot (level {hiSlot||0}): make a {activeSpellAbility||"spellcasting"} check, DC {10+lvl}. On a failure the spell is lost and the scroll is used up.</div>}
        {sc&&!onList&&<div style={{fontSize:10,color:"var(--red)",lineHeight:1.4}}>⚠ Not on your class's spell list, so you can't cast it from a scroll.</div>}
-       {isSave?<SpellSaveBox name={name} sd={sd} dc={spDCFor(name)} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={v=>{setWearingInfo(null);if(sc&&!sc.used) sc.onUse();setSkillRoll(v);}}/>:(
+       {isSave?<SpellSaveBox name={name} sd={sd} dc={o.dc||spDCFor(name)} saveKey={"gear_"+key} char={char} setCharSaving={setCharSaving} setSkillRoll={v=>{setWearingInfo(null);if(sc&&!sc.used) sc.onUse();setSkillRoll(v);}}/>:(
          <div style={{fontSize:11,color:"var(--text)",lineHeight:1.5}}>{sd.desc}</div>
        )}
        {!isSave&&(isAtk||sd.dmg)&&(
@@ -40139,6 +40139,34 @@ const LIB_KEY  = window.DND_LIBRARY?.LIB_KEY  || "dnd5e_library_v20";
 const LIB_CATS = window.DND_LIBRARY?.LIB_CATS || ["Race","Subrace","Class","Subclass","Feature","Background","Armor","Shield","Weapon","Equipment","Tools & Kits","Magic Item","Spells","Scroll","Potion","Wand & Rod","Jewelry","Gem","Component","Deity","Faction","Companion","Feat","Other"];
 const LIB_SEED = window.DND_LIBRARY?.LIB_SEED || [];
 const RITUAL_SPELLS = new Set(LIB_SEED.filter(e=>e.category==="Spells"&&(e.tags||"").includes("ritual")).map(e=>e.title));
+// Spells cast by built-in potions, wands, rods and staffs, taken from each entry's own Library text, so they show on the
+// Gear tab the same way as a user-made entry (entry.spells / spellUse / spellCost / spellDC). Applied on load to entries that have no spells set.
+const _lsC=(charges,regain)=>({mode:"charges",charges,reset:"dawn",...(regain?{regain}:{})});
+const LIB_SEED_SPELLS={
+  pt_speed:{spells:["Haste"]}, pt_heroism:{spells:["Bless"]}, pt_gaseous:{spells:["Gaseous Form"]},
+  pt_growth:{spells:["Enlarge/Reduce"]}, pt_diminution:{spells:["Enlarge/Reduce"]}, pt_clairvoyance:{spells:["Clairvoyance"]},
+  pt_mind_reading:{spells:["Detect Thoughts"],spellDC:13}, pt_comprehension:{spells:["Comprehend Languages"]},
+  pt_animal_friendship:{spells:["Animal Friendship"],spellDC:13}, pt_oil_slipperiness:{spells:["Freedom of Movement"]},
+  wd_magic_miss:{spells:["Magic Missile"],spellUse:_lsC(7,"1d6+1")},
+  wd_fireballs:{spells:["Fireball"],spellUse:_lsC(7,"1d6+1"),spellDC:15},
+  wd_lightning:{spells:["Lightning Bolt"],spellUse:_lsC(7),spellDC:15},
+  wd_polymorph:{spells:["Polymorph"],spellUse:_lsC(7),spellDC:15},
+  wd_fear:{spells:["Command"],spellUse:_lsC(7)},
+  wd_detect_magic:{spells:["Detect Magic"],spellUse:_lsC(3)},
+  wd_web:{spells:["Web"],spellUse:_lsC(7),spellDC:15},
+  rd_resurrection:{spells:["Resurrection"],spellUse:_lsC(5,"1")},
+  wr_staff_healing:{spells:["Cure Wounds","Lesser Restoration","Mass Cure Wounds"],spellUse:_lsC(10,"1d6+4"),spellCost:{"Lesser Restoration":2,"Mass Cure Wounds":5}},
+  wr_rod_alertness:{spells:["Detect Evil and Good","Detect Magic","Detect Poison and Disease","See Invisibility"],spellUse:{mode:"each",reset:"dawn"}},
+  wr_wand_pyrotechnics:{spells:["Pyrotechnics"],spellUse:_lsC(7,"1d6+1")},
+  wr_staff_charming:{spells:["Charm Person","Command","Comprehend Languages"],spellUse:_lsC(10,"1d8+2")},
+  wr_staff_fire:{spells:["Burning Hands","Fireball","Wall of Fire"],spellUse:_lsC(10,"1d6+4"),spellCost:{"Fireball":3,"Wall of Fire":4},spellDC:17},
+  wr_staff_frost:{spells:["Cone of Cold","Fog Cloud","Ice Storm","Wall of Ice"],spellUse:_lsC(10,"1d6+4"),spellCost:{"Cone of Cold":5,"Ice Storm":4,"Wall of Ice":4},spellDC:17},
+  wr_staff_swarming:{spells:["Giant Insect","Insect Plague"],spellUse:_lsC(10,"1d6+4"),spellCost:{"Giant Insect":4,"Insect Plague":5},spellDC:17},
+  wr_staff_woodlands:{spells:["Animal Friendship","Awaken","Barkskin","Locate Animals or Plants","Speak with Animals","Speak with Plants","Wall of Thorns"],spellUse:_lsC(10,"1d6+4"),spellCost:{"Awaken":5,"Barkskin":2,"Locate Animals or Plants":2,"Speak with Plants":3,"Wall of Thorns":6},spellDC:17},
+};
+const libSeedSpells=list=>list.map(e=>e&&LIB_SEED_SPELLS[e.id]&&e.spells==null?{...e,...LIB_SEED_SPELLS[e.id]}:e);
+// Roll a "regains" amount such as "1d6+1", "1d3" or "1".
+function libRegainRoll(r){ const m=String(r||"").replace(/\s/g,"").match(/^(?:(\d+)d(\d+))?(?:\+?(\d+))?$/i); if(!m||(!m[1]&&!m[3])) return null; let t=parseInt(m[3])||0; for(let i=0;i<(parseInt(m[1])||0);i++) t+=Math.floor(Math.random()*parseInt(m[2]))+1; return t; }
 function libLoad() {
  try {
  const raw = localStorage.getItem(LIB_KEY);
@@ -40150,10 +40178,10 @@ function libLoad() {
       // Also refresh any seed entries that have been updated (by id match)
  const seedById = Object.fromEntries(LIB_SEED.map(e => [e.id, e]));
  const refreshed = parsed.map(e => seedById[e.id] && (e.phb || /(^|,)(TCE|XGE|SCAG)(,|$)/.test(e.tags||"") || /^(cl_mystic|ft_mys|sc_mystic)/.test(e.id)) ? seedById[e.id] : e);
- return [...refreshed, ...missing];
+ return libSeedSpells([...refreshed, ...missing]);
     }
   } catch(_) {}
- return LIB_SEED;
+ return libSeedSpells(LIB_SEED);
 }
 // A custom weapon entry can name a base weapon (e.g. a named whip → "Whip"). For the sheet, the base weapon's type and
 // properties are folded in (not its damage), and proficiency is checked against the base weapon's name.
@@ -40833,6 +40861,8 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                       <option value="shortRest">Comes back on a short rest</option>
                                     </select>
                                   </div>}
+                                  {mode==="charges" && <div style={{display:"flex",gap:6,alignItems:"center"}}><span style={{flex:1,fontSize:12,color:"var(--muted)"}}>Charges regained (blank = all of them)</span><input className="lp-in" style={{width:90}} placeholder="1d6+1" aria-label="Charges regained" value={su.regain||""} onChange={e=>setSU({regain:e.target.value})}/></div>}
+                                  <div style={{display:"flex",gap:6,alignItems:"center"}}><span style={{flex:1,fontSize:12,color:"var(--muted)"}}>Item's own save DC (blank = your spell DC)</span><input className="lp-in" type="number" min="1" style={{width:64}} aria-label="Item save DC" value={entry.spellDC||""} onChange={e=>upd(entry.id,"spellDC",parseInt(e.target.value)||null)}/></div>
                                   {mode==="charges" && list.map(n=><div key={"c"+n} style={{display:"flex",gap:6,alignItems:"center"}}>
                                     <span style={{flex:1,fontSize:12,color:"var(--text)"}}>{n}</span><span style={{fontSize:12,color:"var(--muted)"}}>costs</span>
                                     <input className="lp-in" type="number" min="1" style={{width:58}} aria-label={"Charges "+n+" costs"} value={cost[n]||1} onChange={e=>upd(entry.id,"spellCost",{...cost,[n]:Math.max(1,parseInt(e.target.value)||1)})}/>
