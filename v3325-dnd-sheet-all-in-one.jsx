@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3324";
+const SHEET_VERSION = "v3325";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6283,7 +6283,7 @@ function App({onHome}) {
  // Spells a Library item can cast (entry.spells): shown as tappable pills under the item on the Gear tab; each opens the spell's details and roller.
  // entry.spellUse = {mode:"free" | "each" (each spell once per day) | "charges" (shared pool), charges, reset}; entry.spellCost = {spell: charges it costs}.
  // What has been used lives in char.libItemState[entry.id] = {spUsed:{spell:true}, spSpent:n} and comes back on a rest.
- const libSpellChips=(entry,kb)=>{
+ const libSpellPanel=(entry,kb)=>{
    const sp=(entry&&Array.isArray(entry.spells)?entry.spells:[]).filter(n=>n&&SPELL_DATA[n]); if(!sp.length) return null;
    const su=entry.spellUse||{}; const mode=su.mode||"free"; const max=Math.max(1,parseInt(su.charges)||1);
    const st=(char.libItemState&&char.libItemState[entry.id])||{}; const spUsed=st.spUsed||{}; const spent=Math.max(0,Math.min(max,st.spSpent||0));
@@ -6291,18 +6291,19 @@ function App({onHome}) {
    const costOf=n=>Math.max(1,parseInt((entry.spellCost||{})[n])||1);
    const when=su.reset==="shortRest"?"short rest":su.reset==="longRest"?"long rest":"dawn";
    return (
-     <div style={{display:"flex",flexWrap:"wrap",gap:4,alignItems:"center",flexBasis:"100%",margin:"0 0 6px 2px"}}>
+     <div onClick={e=>e.stopPropagation()} style={{display:"flex",flexWrap:"wrap",gap:5,alignItems:"center",background:"var(--card)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:8,padding:"7px 9px",fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left",fontSize:12,lineHeight:1.4}}>
        <span style={{fontSize:10,fontWeight:700,color:"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>{mode==="charges"?"Charges ("+(max-spent)+"/"+max+")":"Spells"}</span>
        {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; const used=mode==="each"&&!!spUsed[n]; const cost=costOf(n);
+         return (
+         <span key={k} style={{position:"relative"}}>
+           <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",opacity:used?0.5:1,textDecoration:used?"line-through":"none",outline:libSpOpen===k?"2px solid var(--accent)":"none"}} onClick={e=>{e.stopPropagation();setLibSpOpen(libSpOpen===k?null:k);}}>{n}{mode==="charges"&&cost>1?" ("+cost+")":""}</button>
+         </span> ); })}
+       {mode==="charges"&&spent>0&&<button onClick={()=>updSt(()=>({spSpent:0}))} style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",fontFamily:"inherit"}}>↺ Reset</button>}
+       {sp.map((n,i)=>{ const k="_lsp_"+kb+"_"+i; if(libSpOpen!==k) return null; const used=mode==="each"&&!!spUsed[n]; const cost=costOf(n);
          const item=mode==="each"?{used,label:"once per "+(when==="dawn"?"day":when),canUse:!used,onUse:()=>updSt(c=>({spUsed:{...(c.spUsed||{}),[n]:true}})),onUndo:used?()=>updSt(c=>{const u={...(c.spUsed||{})};delete u[n];return {spUsed:u};}):null}
            :mode==="charges"?{used:false,label:cost+" charge"+(cost>1?"s":"")+" · "+(max-spent)+" of "+max+" left · back at "+when,canUse:max-spent>=cost,onUse:()=>updSt(c=>({spSpent:Math.min(max,(c.spSpent||0)+cost)})),onUndo:spent>0?()=>updSt(c=>({spSpent:Math.max(0,(c.spSpent||0)-cost)})):null}
            :null;
-         return (
-         <span key={k} style={{position:"relative"}}>
-           <button className="ft-note-tag" style={{cursor:"pointer",fontFamily:"inherit",opacity:used?0.5:1,textDecoration:used?"line-through":"none"}} onClick={e=>{e.stopPropagation();setWearingInfo(wearingInfo===k?null:k);}}>{n}{mode==="charges"&&cost>1?" ("+cost+")":""}</button>
-           {wearingInfo===k&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/><SmartPopup desc={gearSpellCast(n,k,{item})}/></>)}
-         </span> ); })}
-       {mode==="charges"&&spent>0&&<button onClick={()=>updSt(()=>({spSpent:0}))} style={{fontSize:10,color:"var(--subtle)",background:"none",border:"none",cursor:"pointer",fontFamily:"inherit"}}>↺ Reset</button>}
+         return <div key={"d"+k} style={{flexBasis:"100%",borderTop:"1px solid var(--divider)",paddingTop:6,marginTop:2}}>{SPELL_DATA[n].atkType!=="save"&&<div style={{fontSize:12,fontWeight:700,color:"var(--accent)",marginBottom:3}}>{n}</div>}{gearSpellCast(n,k,{item})}</div>; })}
      </div> );
  };
  const gearSpellCast=(name,key,o={})=>{
@@ -6831,6 +6832,7 @@ function App({onHome}) {
  const diceColor = DICE_COLOR_IDS.includes(char.diceColor) ? char.diceColor : (()=>{ try{ const v=localStorage.getItem("dnd5e_dice_color"); return DICE_COLOR_IDS.includes(v)?v:"blue"; }catch(e){ return "blue"; } })();
  const setDiceColor = (c)=>setCharSaving(p=>({...p,diceColor:c}));
  const [libEntries, setLibEntries] = useState(() => libLoadSheet());
+ const [libSpOpen, setLibSpOpen] = useState(null);   // which item spell is expanded inside an info popup
  // Make a new Library entry straight from a Gear-tab search box ("+ Create")
  const libCreate = (title,category,tags) => { try{ libSave([...libLoad(),{id:"c_"+Date.now(),title,category,phb:false,desc:"",notes:"",tags:tags||""}]); }catch(_){} setLibEntries(libLoadSheet()); };
  const [xpAdd, setXpAdd] = useState("");
@@ -29956,7 +29958,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 {wearingInfo===infoKey&&(
                                   <>
                                     <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} onClose={()=>setWearingInfo(null)}/>}
+                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} extra={libSpellPanel(infoEntry,"c_"+(infoEntry.id||infoEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                   </>
                                 )}
                               </div>
@@ -30080,7 +30082,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 {wearingInfo===infoKey&&(
                                   <>
                                     <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} onClose={()=>setWearingInfo(null)}/>}
+                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} extra={libSpellPanel(infoEntry,"c_"+(infoEntry.id||infoEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                   </>
                                 )}
                               </div>
@@ -30382,7 +30384,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   {diceSides ? (
                                     <div className="ab-mod-hover-wrap" style={{position:"relative",flexShrink:0,display:"flex",alignItems:"center",gap:3}}>
                                     <span className="ft-info-icon" style={{cursor:"pointer"}} onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===wpInfoKey?null:wpInfoKey);}}>i</span>
-                                    {wearingInfo===wpInfoKey&&(<><div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/><SmartPopup desc={wpInfoLines}/></>)}
+                                    {wearingInfo===wpInfoKey&&(<><div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/><SmartPopup desc={(()=>{ const pn=libSpellPanel(libEntries.find(e=>e.title===name&&e.category==="Weapon"),"wp"+idx); return pn?<div style={{display:"flex",flexDirection:"column",gap:6}}><div>{wpInfoLines}</div>{pn}</div>:wpInfoLines; })()}/></>)}
                                     <button title={"Click to roll: d20 to hit"+(char.recklessActive?"(ADV) ":"")+dmgDice+" damage"+(bsVicB>0?" · +"+bsVicB+" Song of Victory":"")}
                                       style={{flexShrink:0,fontSize:11,fontWeight:700,color:char.recklessActive?"var(--green)":"var(--text)",background:"var(--input)",border:"1px solid "+(char.recklessActive?"rgba(34,197,94,0.4)":"var(--border)"),borderRadius:6,padding:"2px 5px",whiteSpace:"nowrap",fontFamily:"'DM Mono',monospace",cursor:"pointer",transition:"border-color .15s"}}
                                       onMouseEnter={e=>{e.currentTarget.style.borderColor="var(--accent)";e.currentTarget.style.color="var(--accent)";}}
@@ -30441,7 +30443,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               const _ab=_wA==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[_wA]||10);
                               const _atk={bonus:_ab+pb+((_rg&&hasFS(char,"Archery"))?2:0)+((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item),crit:critThreshold(char),ranged:_rg};
                               return le&&le.interactive ? <LibItemCard compact atk={_atk} entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null; })()}
-                            {name&&!isAmmo&&libSpellChips(libEntries.find(e=>e.title===name&&e.category==="Weapon"),"wp"+idx)}
                             {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                               const inscriptions=char.runeKnightInscriptions||{};
                               const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
@@ -30478,7 +30479,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 {wearingInfo===infoKey&&(
                                   <>
                                     <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} onClose={()=>setWearingInfo(null)}/>}
+                                    {infoEntry&&<LibCardPopup key={infoEntry.id||infoEntry.title} entry={infoEntry} extra={libSpellPanel(infoEntry,"c_"+(infoEntry.id||infoEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                   </>
                                 )}
                               </div>
@@ -30620,7 +30621,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30629,7 +30630,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_head"])?p["wearing_head"]: [])];arr.splice(idx,1);return {...p,"wearing_head":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr0_"+idx)}
                         </div>
                       );
                     })}
@@ -30729,7 +30729,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30738,7 +30738,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_neck"])?p["wearing_neck"]: [])];arr.splice(idx,1);return {...p,"wearing_neck":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr1_"+idx)}
                         </div>
                       );
                     })}
@@ -30838,7 +30837,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30847,7 +30846,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_shoulders"])?p["wearing_shoulders"]: [])];arr.splice(idx,1);return {...p,"wearing_shoulders":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr2_"+idx)}
                         </div>
                       );
                     })}
@@ -30947,7 +30945,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -30956,7 +30954,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_body"])?p["wearing_body"]: [])];arr.splice(idx,1);return {...p,"wearing_body":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr3_"+idx)}
                         </div>
                       );
                     })}
@@ -31055,7 +31052,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31064,7 +31061,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_skin"])?p["wearing_skin"]: [])];arr.splice(idx,1);return {...p,"wearing_skin":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr4_"+idx)}
                         </div>
                       );
                     })}
@@ -31175,7 +31171,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31184,7 +31180,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_arms"])?p["wearing_arms"]: [])];arr.splice(idx,1);return {...p,"wearing_arms":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr5_"+idx)}
                         </div>
                       );
                     })}
@@ -31295,7 +31290,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31304,7 +31299,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hands"])?p["wearing_hands"]: [])];arr.splice(idx,1);return {...p,"wearing_hands":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr6_"+idx)}
                         </div>
                       );
                     })}
@@ -31404,7 +31398,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31413,7 +31407,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_hips"])?p["wearing_hips"]: [])];arr.splice(idx,1);return {...p,"wearing_hips":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr7_"+idx)}
                         </div>
                       );
                     })}
@@ -31513,7 +31506,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} onClose={()=>setWearingInfo(null)}/>}
+                                  {entry&&<LibCardPopup key={entry.id||entry.title} entry={entry} extra={libSpellPanel(entry,"c_"+(entry.id||entry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31522,7 +31515,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             onClick={()=>setCharSaving(p=>{const arr=[...(Array.isArray(p["wearing_feet"])?p["wearing_feet"]: [])];arr.splice(idx,1);return {...p,"wearing_feet":arr};})}>X</button>
                         </div>
                         {itemName&&entry?.interactive && <LibItemCard entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
-                        {itemName&&libSpellChips(entry,"wr8_"+idx)}
                         </div>
                       );
                     })}
@@ -31646,7 +31638,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {gemEntry&&<LibCardPopup key={gemEntry.id||gemEntry.title} entry={gemEntry} onClose={()=>setWearingInfo(null)}/>}
+                                  {gemEntry&&<LibCardPopup key={gemEntry.id||gemEntry.title} entry={gemEntry} extra={libSpellPanel(gemEntry,"c_"+(gemEntry.id||gemEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31725,7 +31717,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {miEntry&&<LibCardPopup key={miEntry.id||miEntry.title} entry={miEntry} onClose={()=>setWearingInfo(null)}/>}
+                                  {miEntry&&<LibCardPopup key={miEntry.id||miEntry.title} entry={miEntry} extra={libSpellPanel(miEntry,"c_"+(miEntry.id||miEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -31734,7 +31726,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.magicItemItems||[])];a.splice(idx,1);return {...p,magicItemItems:a};})}>X</button>
                       </div>
-                      {libSpellChips(miEntry,"mi"+idx)}
                       {miEntry?.interactive && <LibItemCard entry={miEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                       </div>
                     );
@@ -31781,7 +31772,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {cpEntry&&<LibCardPopup key={cpEntry.id||cpEntry.title} entry={cpEntry} onClose={()=>setWearingInfo(null)}/>}
+                                  {cpEntry&&<LibCardPopup key={cpEntry.id||cpEntry.title} entry={cpEntry} extra={libSpellPanel(cpEntry,"c_"+(cpEntry.id||cpEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -32053,7 +32044,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {tlEntry&&<LibCardPopup key={tlEntry.id||tlEntry.title} entry={tlEntry} onClose={()=>setWearingInfo(null)}/>}
+                                  {tlEntry&&<LibCardPopup key={tlEntry.id||tlEntry.title} entry={tlEntry} extra={libSpellPanel(tlEntry,"c_"+(tlEntry.id||tlEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -32121,7 +32112,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {jwlEntry&&<LibCardPopup key={jwlEntry.id||jwlEntry.title} entry={jwlEntry} onClose={()=>setWearingInfo(null)}/>}
+                                  {jwlEntry&&<LibCardPopup key={jwlEntry.id||jwlEntry.title} entry={jwlEntry} extra={libSpellPanel(jwlEntry,"c_"+(jwlEntry.id||jwlEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -32173,7 +32164,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {wdEntry&&<LibCardPopup key={wdEntry.id||wdEntry.title} entry={wdEntry} onClose={()=>setWearingInfo(null)}/>}
+                                  {wdEntry&&<LibCardPopup key={wdEntry.id||wdEntry.title} entry={wdEntry} extra={libSpellPanel(wdEntry,"c_"+(wdEntry.id||wdEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -32181,7 +32172,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         })()}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.wandItems||[])];a.splice(idx,1);return {...p,wandItems:a};})}>X</button>
-                        {libSpellChips(wdEntry,"wd"+idx)}
                       </div>
                     );
                   })}
@@ -32229,7 +32219,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               {wearingInfo===infoKey&&(
                                 <>
                                   <div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
-                                  {potEntry&&<LibCardPopup key={potEntry.id||potEntry.title} entry={potEntry} onClose={()=>setWearingInfo(null)}/>}
+                                  {potEntry&&<LibCardPopup key={potEntry.id||potEntry.title} entry={potEntry} extra={libSpellPanel(potEntry,"c_"+(potEntry.id||potEntry.title))} onClose={()=>setWearingInfo(null)}/>}
                                 </>
                               )}
                             </div>
@@ -32237,7 +32227,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         })()}
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.potionItems||[])];a.splice(idx,1);return {...p,potionItems:a};})}>X</button>
-                        {libSpellChips(potEntry,"pt"+idx)}
                       </div>
                     );
                   })}
@@ -32293,6 +32282,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                       <div style={{fontSize:11,fontWeight:700,color:"var(--accent)"}}>{scEntry.title}</div>
                                       {scEntry.desc&&<div style={{fontSize:11,color:"var(--text)",lineHeight:1.5}}>{scEntry.desc}</div>}
                                       {scEntry.notes&&<div style={{fontSize:10,color:"var(--muted)",lineHeight:1.5}}>{scEntry.notes}</div>}
+                                      {libSpellPanel(scEntry,"scl"+idx)}
                                       <div style={{display:"flex",gap:6,alignItems:"center",justifyContent:"flex-end",flexWrap:"wrap"}}>
                                         {item&&item.used?<>
                                           <span style={{fontSize:11,fontWeight:700,color:"var(--muted)"}}>✓ Used</span>
@@ -32311,7 +32301,6 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         <button style={{fontSize:14,color:"var(--red)",background:"none",border:"none",cursor:"pointer",padding:"0 4px",lineHeight:1}}
  onClick={()=>setCharSaving(p=>{const a=[...(p.scrollItems||[])];a.splice(idx,1);return {...p,scrollItems:a};})}>X</button>
                       </div>
-                      {libSpellChips(scEntry,"scl"+idx)}
                       {isSpellScroll&&scSpells.length>0&&(
                         <div style={{marginLeft:32,marginTop:3,borderLeft:"2px solid rgba(var(--accent-rgb),0.2)",paddingLeft:8}}>
                           {scSpells.map((spName,si)=>{
@@ -40223,7 +40212,7 @@ function lcItalic(text){
 const LIB_CROP_KEY = "dnd5e_libphotocrop_v1";
 function libCropGet(id){ try{ const c=(JSON.parse(localStorage.getItem(LIB_CROP_KEY)||"{}")||{})[id]; return c?{x:+c.x||50,y:+c.y||50,z:Math.max(1,+c.z||1)}:{x:50,y:50,z:1}; }catch(_){ return {x:50,y:50,z:1}; } }
 function libCropSet(id,c){ try{ const m=JSON.parse(localStorage.getItem(LIB_CROP_KEY)||"{}")||{}; if(c) m[id]=c; else delete m[id]; localStorage.setItem(LIB_CROP_KEY,JSON.stringify(m)); }catch(_){} }
-function LibCardPopup({ entry, onClose }) {
+function LibCardPopup({ entry, onClose, extra }) {
   const [photo, setPhoto] = useState(() => libPhotoGet(entry.id||entry.title));
   const [crop, setCrop] = useState(() => libCropGet(entry.id||entry.title));
   const [cropping, setCropping] = useState(false);
@@ -40287,6 +40276,7 @@ function LibCardPopup({ entry, onClose }) {
             {lcItalic(entry.desc) || "No description yet."}
             {entry.notes && <div className="lc-notes">{entry.notes}</div>}
           </div>
+          {extra && <div style={{margin:"10px 4px 0"}}>{extra}</div>}
         </div>
         <button className="lc-x" aria-label="Close card" onClick={onClose}>✕</button>
       </div>
