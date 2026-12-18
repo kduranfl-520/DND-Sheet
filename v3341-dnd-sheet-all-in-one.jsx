@@ -2841,7 +2841,9 @@ const CURRENCY = ["PP","GP","EP","SP","CP"];
 const CURRENCY_RATES = {CP:"x100=1GP",SP:"x10=1GP",EP:"x2=1GP",GP:"base",PP:"=10GP"};
 
 const abilityMod = s => Math.floor((s-10)/2);
-const profBonus  = l => Math.ceil(l/4)+1;
+// _libPbAdd: proficiency bonus added by active magic items (set by the open sheet each render; 0 when no sheet is open).
+let _libPbAdd = 0;
+const profBonus  = l => Math.ceil(l/4)+1+_libPbAdd;
 const fmt        = n => n>=0 ? `+${n}` : `${n}`;
 
 const BLANK = {
@@ -2892,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3340";
+const SHEET_VERSION = "v3341";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6290,7 +6292,7 @@ function App({onHome}) {
  const wizIsNecro=()=>isCls(char,"Wizard")&&char.wizTradition==="School of Necromancy (Wizard)";
  const wizBSOn=()=>isCls(char,"Wizard")&&char.wizTradition==="Bladesinging (Wizard)"&&clsLevelOf(char,"Wizard")>=2&&!!char.wizBladesongOn;
  const wizBSAC=()=>wizBSOn()?Math.max(1,abilityMod(eff.INT||10)):0;
- const artACParts=()=>{ if(!isCls(char,"Artificer")) return []; const lv=clsLevelOf(char,"Artificer"); const on=n=>(Array.isArray(char.artInfused)?char.artInfused:[]).some(x=>x&&x.inf===n&&x.on); const out=[]; if(on("Enhanced Defense")) out.push({n:"Enhanced Defense",v:lv>=10?2:1}); if(on("Repulsion Shield")) out.push({n:"Repulsion Shield",v:1}); return out; };
+ const artACParts=()=>{ const out=[...libAct.ac]; if(!isCls(char,"Artificer")) return out; const lv=clsLevelOf(char,"Artificer"); const on=n=>(Array.isArray(char.artInfused)?char.artInfused:[]).some(x=>x&&x.inf===n&&x.on); if(on("Enhanced Defense")) out.push({n:"Enhanced Defense",v:lv>=10?2:1}); if(on("Repulsion Shield")) out.push({n:"Repulsion Shield",v:1}); return out; };
  const artEDAC=()=>artACParts().reduce((a,x)=>a+x.v,0);
  const wizWMOn=()=>isCls(char,"Wizard")&&char.wizTradition==="War Magic (Wizard)";
  const wizWMLvl=()=>clsLevelOf(char,"Wizard");
@@ -6334,9 +6336,19 @@ function App({onHome}) {
    if(!entry) return null;
    const itv=entry.interactive; const hasBox=!!itv&&entry.category!=="Weapon"&&!!((itv.uses&&itv.uses.max>0)||(itv.roll&&itv.roll.dice)||(itv.duration&&itv.duration.total>0)||itv.toggle);
    const sp=libSpellPanel(entry,kb);
-   if(!hasBox&&!sp) return null;
+   const bl=(Array.isArray(entry.activeBonus)?entry.activeBonus:[]).map(libBonusText).filter(Boolean); const note=(entry.activeNote||"").trim();
+   const mi=entry.category==="Magic Item"&&(bl.length||note)?(char.magicItemItems||[]).find(i=>i&&typeof i==="object"&&i.name===entry.title):null;
+   const live=!!mi&&!!mi.on&&(!libNeedsAttune(entry)||!!mi.attuned);
+   const bon=entry.category==="Magic Item"&&(bl.length||note)?(
+     <div style={{background:"var(--card)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:8,padding:"7px 9px",fontSize:12,lineHeight:1.5}}>
+       <span style={{fontSize:10,fontWeight:700,color:live?"var(--green)":"var(--muted)",textTransform:"uppercase",letterSpacing:".05em"}}>{live?"On — applied now":mi&&mi.on?"On, but not attuned — not applied":"While on"}</span>
+       {bl.length>0&&<div style={{fontWeight:700}}>{bl.join(" · ")}</div>}
+       {note&&<div style={{color:"var(--muted)"}}>{note}</div>}
+     </div>):null;
+   if(!hasBox&&!sp&&!bon) return null;
    return (<div onClick={e=>e.stopPropagation()} style={{display:"flex",flexDirection:"column",gap:6,fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left"}}>
      {hasBox && <div style={{marginTop:-6}}><LibItemCard noText noAct entry={entry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/></div>}
+     {bon}
      {sp}
    </div>);
  };
@@ -6866,6 +6878,9 @@ function App({onHome}) {
  const diceColor = DICE_COLOR_IDS.includes(char.diceColor) ? char.diceColor : (()=>{ try{ const v=localStorage.getItem("dnd5e_dice_color"); return DICE_COLOR_IDS.includes(v)?v:"blue"; }catch(e){ return "blue"; } })();
  const setDiceColor = (c)=>setCharSaving(p=>({...p,diceColor:c}));
  const [libEntries, setLibEntries] = useState(() => libLoadSheet());
+ const libAct = libActiveBonus(char, libEntries);
+ _libPbAdd = libAct.prof;
+ React.useEffect(()=>()=>{ _libPbAdd=0; },[]);
  // A weapon already on the Gear tab picks up the magic level set on its Library entry (once per change of that level).
  React.useEffect(()=>{
    const ws=charRaw&&charRaw.weaponItems; if(!Array.isArray(ws)) return;
@@ -8403,8 +8418,10 @@ function App({onHome}) {
  })();
  const stoneConSave = isCls(char,"Wizard")&&char.wizTradition==="School of Transmutation (Wizard)"&&clsLevelOf(char,"Wizard")>=6&&char.wizStone==="Constitution Saves"&&!char.wizStoneGone;
  const elegantCourtierAbilities = (stoneConSave&&!_ecBase.has("CON"))?new Set([..._ecBase,"CON"]):_ecBase;
+ // Active magic items (Gear tab → Magic Items → On): ability score bonuses, never lowering a score and never past the item's maximum
+ libAct.ab.forEach(b=>{ const cur=eff[b.ab]||10; eff[b.ab]=Math.max(cur, b.max?Math.min(b.max,cur+b.n):cur+b.n); });
  if(typeof window!=="undefined") window.__DND_EFF = eff;
- const svBonus = k => wizDMB() + abilityMod(eff[k]) + ((cls?.savingThrows?.includes(k)||(resilientAbilities.has(k)&&!cls?.savingThrows?.includes(k))||(elegantCourtierAbilities.has(k)&&!cls?.savingThrows?.includes(k)&&!resilientAbilities.has(k))) ? pb : 0);
+ const svBonus = k => libAct.save + wizDMB() + abilityMod(eff[k]) + ((cls?.savingThrows?.includes(k)||(resilientAbilities.has(k)&&!cls?.savingThrows?.includes(k))||(elegantCourtierAbilities.has(k)&&!cls?.savingThrows?.includes(k)&&!resilientAbilities.has(k))) ? pb : 0);
 
  const racialSpellAbility = RACIAL_SPELL_ABILITY[char.species] || RACIAL_SPELL_ABILITY[char.subrace] || null;
  const isEK = (isCls(char,"Fighter") && char.martialArchetype==="Eldritch Knight (Fighter)" && clsLevelOf(char,"Fighter")>=3) || (isCls(char,"Rogue") && char.rogueArchetype==="Arcane Trickster (Rogue)" && clsLevelOf(char,"Fighter")>=3);
@@ -29868,7 +29885,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     <div style={{display:"flex",alignItems:"center",gap:5,cursor:"pointer",flex:1,minWidth:0}} onClick={()=>setOpenArmor(o=>!o)}>
                       <span style={{fontSize:13,flexShrink:0}}>🥋</span>
                       <span style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",flexShrink:0}}>Armor</span>
-                      {(()=>{const arAC=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonus=libShieldAC(char,libEntries);const dhACG=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;const defenseBonusG=(arAC!=null&&hasDefenseFightingStyle)?1:0;const plBonusG=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;const totalAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonusG):dhACG!=null?(dhACG+shieldBonus):char.ac)+plBonusG;return <span style={{fontSize:11,fontWeight:800,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"0 5px",flexShrink:0}}>AC {totalAC}</span>;})()}
+                      {(()=>{const arAC=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonus=libShieldAC(char,libEntries);const dhACG=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;const defenseBonusG=(arAC!=null&&hasDefenseFightingStyle)?1:0;const plBonusG=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;const totalAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonusG):dhACG!=null?(dhACG+shieldBonus):char.ac)+plBonusG+libAct.ac.reduce((a,x)=>a+x.v,0);return <span style={{fontSize:11,fontWeight:800,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"0 5px",flexShrink:0}}>AC {totalAC}</span>;})()}
                       {(()=>{
                         const hasHeavilyArmoredFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Heavily Armored");
                         const hasLightlyArmoredFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Lightly Armored");
@@ -30575,7 +30592,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   const attunedArmor=(char.armorItems||[]).filter(i=>typeof i==="object"&&i.attuned).length;
                   const attunedShield=(char.shieldItems||[]).filter(i=>typeof i==="object"&&i.attuned).length;
                   const attunedWeapons=(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&!i.pact&&i.attuned).length+((char.warBladeBond&&char.warBladeBond.attuned)?1:0);
-                  const totalAttuned=attunedArmor+attunedShield+attunedFromWearing+attunedWeapons;
+                  const attunedMagic=(char.magicItemItems||[]).filter(i=>typeof i==="object"&&i&&i.name&&i.attuned).length;
+                  const totalAttuned=attunedArmor+attunedShield+attunedFromWearing+attunedWeapons+attunedMagic;
                   const overLimit=totalAttuned>3;
                   return (
                     <span title={overLimit?"Over the standard attunement limit":"Attuned items"} onClick={e=>e.stopPropagation()} style={{fontSize:10,fontWeight:700,color:overLimit?"var(--red)":"var(--muted)",background:overLimit?"rgba(239,68,68,0.1)":"transparent",border:overLimit?"1px solid rgba(239,68,68,0.3)":"none",borderRadius:4,padding:overLimit?"1px 5px":0,whiteSpace:"nowrap"}}>
@@ -31728,6 +31746,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
  return (
                       <div key={idx}>
                       <div style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}>
+                        {miName&&(()=>{ const on=typeof item==="object"&&!!item.on, at=typeof item==="object"&&!!item.attuned; const bs={fontSize:10,fontWeight:800,padding:"2px 5px",borderRadius:5,border:"1px solid",flexShrink:0,cursor:"pointer"};
+                          return (<>
+                            <button title={on?"On — its effects apply":"Off"} aria-pressed={on} style={{...bs,background:on?"rgba(34,197,94,0.12)":"var(--input)",borderColor:on?"rgba(34,197,94,0.4)":"var(--border)",color:on?"var(--green)":"var(--muted)"}} onClick={()=>updateMi({on:!on})}>ON</button>
+                            <button title={at?"Attuned":"Not attuned"} aria-pressed={at} style={{...bs,background:at?"rgba(220,38,38,0.12)":"var(--input)",borderColor:at?"rgba(220,38,38,0.4)":"var(--border)",color:at?"#dc2626":"var(--muted)"}} onClick={()=>updateMi({attuned:!at})}>AT</button>
+                          </>); })()}
                         <input type="number" min={1}
  style={{width:28,flexShrink:0,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:700,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 2px",textAlign:"center",outline:"none",color:"var(--accent)"}}
  value={qty} onChange={e=>updateMi({qty:Math.max(1,Number(e.target.value)||1)})}/>
@@ -40181,7 +40204,26 @@ const LIB_SEED_SPELLS={
   wr_staff_swarming:{spells:["Giant Insect","Insect Plague"],spellUse:_lsC(10,"1d6+4"),spellCost:{"Giant Insect":4,"Insect Plague":5},spellDC:17},
   wr_staff_woodlands:{spells:["Animal Friendship","Awaken","Barkskin","Locate Animals or Plants","Speak with Animals","Speak with Plants","Wall of Thorns"],spellUse:_lsC(10,"1d6+4"),spellCost:{"Awaken":5,"Barkskin":2,"Locate Animals or Plants":2,"Speak with Plants":3,"Wall of Thorns":6},spellDC:17},
 };
-const libSeedSpells=list=>list.map(e=>e&&LIB_SEED_SPELLS[e.id]&&e.spells==null?{...e,...LIB_SEED_SPELLS[e.id]}:e);
+// Bonuses a magic item gives while it is switched On on the Gear tab (entry.activeBonus), plus an optional reminder line (entry.activeNote).
+// Each bonus: {type:"ability",ab,n,max} | {type:"prof",n} | {type:"ac",n} | {type:"save",n}. Built-in Ioun stones are pre-filled from their own text.
+const _lbA=ab=>({activeBonus:[{type:"ability",ab,n:2,max:20}]});
+const LIB_SEED_BONUS={ mi_ioun_agility:_lbA("DEX"), mi_ioun_fortitude:_lbA("CON"), mi_ioun_insight:_lbA("WIS"), mi_ioun_intellect:_lbA("INT"), mi_ioun_leadership:_lbA("CHA"), mi_ioun_strength:_lbA("STR"), mi_ioun_mastery:{activeBonus:[{type:"prof",n:1}]} };
+const libSeedSpells=list=>list.map(e=>{ if(!e) return e; let o=e; if(LIB_SEED_SPELLS[e.id]&&e.spells==null) o={...o,...LIB_SEED_SPELLS[e.id]}; if(LIB_SEED_BONUS[e.id]&&e.activeBonus==null) o={...o,...LIB_SEED_BONUS[e.id]}; return o; });
+const libNeedsAttune=e=>{ const t=((e&&e.notes)||"")+" "+((e&&e.desc)||""); return /attune(ment)?:\s*(?!no\b)\S/i.test(t)||/requires attunement/i.test(t); };
+const libBonusText=b=>b.type==="ability"?b.ab+" +"+b.n+(b.max?" (max "+b.max+")":""):b.type==="prof"?"Proficiency bonus +"+b.n:b.type==="ac"?"AC +"+b.n:b.type==="save"?"Saving throws +"+b.n:"";
+// Totals from every magic item that is On (and attuned, when it needs attunement).
+function libActiveBonus(char,libEntries){
+  const out={ab:[],prof:0,ac:[],save:0};
+  ((char&&char.magicItemItems)||[]).forEach(i=>{
+    if(!i||typeof i!=="object"||!i.on||!i.name) return;
+    const e=(libEntries||[]).find(x=>x.title===i.name&&x.category==="Magic Item"); if(!e||!Array.isArray(e.activeBonus)) return;
+    if(libNeedsAttune(e)&&!i.attuned) return;
+    e.activeBonus.forEach(b=>{ const n=parseInt(b&&b.n)||0; if(!n) return;
+      if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
+      else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
+  });
+  return out;
+}
 // Roll a "regains" amount such as "1d6+1", "1d3" or "1".
 function libRegainRoll(r){ const m=String(r||"").replace(/\s/g,"").match(/^(?:(\d+)d(\d+))?(?:\+?(\d+))?$/i); if(!m||(!m[1]&&!m[3])) return null; let t=parseInt(m[3])||0; for(let i=0;i<(parseInt(m[1])||0);i++) t+=Math.floor(Math.random()*parseInt(m[2]))+1; return t; }
 // Tapping a number box in the Library selects what is in it, so the next digit typed replaces it instead of being added on.
@@ -40936,6 +40978,26 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                     <input className="lp-in" type="number" min="1" style={{width:58}} aria-label={"Charges "+n+" costs"} value={cost[n]||1} onChange={e=>upd(entry.id,"spellCost",{...cost,[n]:Math.max(1,parseInt(e.target.value)||1)})}/>
                                   </div>)}
                                 </>); })()}
+                            </div> ); })()}
+                          {entry.category==="Magic Item" && (()=>{
+ const bl=Array.isArray(entry.activeBonus)?entry.activeBonus:[]; const setB=n=>upd(entry.id,"activeBonus",n);
+ const setAt=(i,p)=>setB(bl.map((b,j)=>j===i?{...b,...p}:b));
+ return (
+                            <div style={{border:"1px dashed var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",flexDirection:"column",gap:6}}>
+                              <div style={{fontSize:12,fontWeight:700,color:"var(--text)"}}>Bonuses while active <span style={{fontWeight:400,color:"var(--muted)"}}>(optional — applied when the item is On on the Gear tab)</span></div>
+                              {bl.map((b,i)=>(
+                                <div key={i} style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+                                  <select className="lp-in" style={{flex:1,minWidth:130}} aria-label="Bonus type" value={b.type||"ability"} onChange={e=>setAt(i,e.target.value==="ability"?{type:"ability",ab:b.ab||"STR",max:b.max||20}:{type:e.target.value})}>
+                                    <option value="ability">Ability score</option><option value="prof">Proficiency bonus</option><option value="ac">AC</option><option value="save">Saving throws (all)</option>
+                                  </select>
+                                  {(b.type||"ability")==="ability" && <select className="lp-in" style={{width:76}} aria-label="Ability" value={b.ab||"STR"} onChange={e=>setAt(i,{ab:e.target.value})}>{["STR","DEX","CON","INT","WIS","CHA"].map(a=><option key={a} value={a}>{a}</option>)}</select>}
+                                  <span style={{fontSize:12,color:"var(--muted)"}}>add</span>
+                                  <input className="lp-in" type="number" min="1" style={{width:58}} aria-label="Bonus amount" value={b.n||1} onChange={e=>setAt(i,{n:Math.max(1,parseInt(e.target.value)||1)})}/>
+                                  {(b.type||"ability")==="ability" && <><span style={{fontSize:12,color:"var(--muted)"}}>max</span><input className="lp-in" type="number" min="1" style={{width:58}} aria-label="Maximum score" value={b.max||20} onChange={e=>setAt(i,{max:Math.max(1,parseInt(e.target.value)||20)})}/></>}
+                                  <button onClick={()=>setB(bl.filter((_,j)=>j!==i))} aria-label="Remove this bonus" style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 4px"}}>X</button>
+                                </div>))}
+                              <button onClick={()=>setB([...bl,{type:"ability",ab:"STR",n:2,max:20}])} style={{alignSelf:"flex-start",fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.3)",background:"rgba(var(--accent-rgb),0.08)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add a bonus</button>
+                              <input className="lp-in" placeholder="Reminder shown while on (optional)" aria-label="Reminder shown while on" value={entry.activeNote||""} onChange={e=>upd(entry.id,"activeNote",e.target.value)}/>
                             </div> ); })()}
                           {(()=>{
  const itv = entry.interactive || null;
