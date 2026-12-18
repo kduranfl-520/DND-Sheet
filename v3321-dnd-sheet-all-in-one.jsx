@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3320";
+const SHEET_VERSION = "v3321";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -31655,7 +31655,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 t.includes("gauntlet")||t.includes("glove")||
                                 t.includes("belt")||t.includes("girdle")||
                                 t.includes("boot")||t.includes("slipper")||t.includes("sandal");
-                              return e.category==="Magic Item"&&!inWearingSlot&&(!wornNamesLower.has(t)||e.title===miName);
+                              // Items you added yourself always show here (unless made for a Wearing slot); the name-based "worn item" guess is only for the built-in list
+                              const mine=/^c_/.test(e.id||"")&&!e.phb;
+                              const forSlot=mine?/(^|,)\s*wear:/i.test(e.tags||""):inWearingSlot;
+                              return e.category==="Magic Item"&&!forSlot&&(!wornNamesLower.has(t)||e.title===miName);
                             }).sort((a,b)=>a.title.localeCompare(b.title)).map(e=>(
                               <option key={e.id} value={e.title}>{e.title}</option>
                             ));
