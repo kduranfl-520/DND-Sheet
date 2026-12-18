@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3333";
+const SHEET_VERSION = "v3334";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40167,6 +40167,10 @@ const LIB_SEED_SPELLS={
 const libSeedSpells=list=>list.map(e=>e&&LIB_SEED_SPELLS[e.id]&&e.spells==null?{...e,...LIB_SEED_SPELLS[e.id]}:e);
 // Roll a "regains" amount such as "1d6+1", "1d3" or "1".
 function libRegainRoll(r){ const m=String(r||"").replace(/\s/g,"").match(/^(?:(\d+)d(\d+))?(?:\+?(\d+))?$/i); if(!m||(!m[1]&&!m[3])) return null; let t=parseInt(m[3])||0; for(let i=0;i<(parseInt(m[1])||0);i++) t+=Math.floor(Math.random()*parseInt(m[2]))+1; return t; }
+// Built-in (book) entries can be edited in the Library. An edited one is marked _edited so later sheet updates don't overwrite it; "Restore original" puts the book version back.
+let _libSeedIds=null;
+const libIsSeed=id=>{ if(!_libSeedIds) _libSeedIds=new Set(LIB_SEED.map(e=>e.id)); return _libSeedIds.has(id); };
+const libSeedOriginal=id=>{ const o=LIB_SEED.find(e=>e.id===id); return o?libSeedSpells([o])[0]:null; };
 function libLoad() {
  try {
  const raw = localStorage.getItem(LIB_KEY);
@@ -40177,7 +40181,7 @@ function libLoad() {
  const missing = LIB_SEED.filter(e => !ids.has(e.id));
       // Also refresh any seed entries that have been updated (by id match)
  const seedById = Object.fromEntries(LIB_SEED.map(e => [e.id, e]));
- const refreshed = parsed.map(e => seedById[e.id] && (e.phb || /(^|,)(TCE|XGE|SCAG)(,|$)/.test(e.tags||"") || /^(cl_mystic|ft_mys|sc_mystic)/.test(e.id)) ? seedById[e.id] : e);
+ const refreshed = parsed.map(e => seedById[e.id] && !e._edited && (e.phb || /(^|,)(TCE|XGE|SCAG)(,|$)/.test(e.tags||"") || /^(cl_mystic|ft_mys|sc_mystic)/.test(e.id)) ? seedById[e.id] : e);
  return libSeedSpells([...refreshed, ...missing]);
     }
   } catch(_) {}
@@ -40675,8 +40679,10 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  commit([...entries, {id, title:"New Entry", category:nc, desc:"", notes:"", tags:""}]);
  setQ(""); setCat("All"); setOpenCat(nc); setEditing(id);
   };
- const upd = (id, k, v) => commit(entries.map(e => e.id===id ? {...e,[k]:v} : e));
- const updMany = (id, patch) => commit(entries.map(e => e.id===id ? {...e,...patch} : e));
+ const mark = id => libIsSeed(id) ? {_edited:true} : {};
+ const upd = (id, k, v) => commit(entries.map(e => e.id===id ? {...e,[k]:v,...mark(id)} : e));
+ const updMany = (id, patch) => commit(entries.map(e => e.id===id ? {...e,...patch,...mark(id)} : e));
+ const restore = id => { const o=libSeedOriginal(id); if(o) commit(entries.map(e => e.id===id ? o : e)); };
  const scanCard = async (entry, file) => {
    if(!file) return;
    try{
@@ -40732,7 +40738,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
       <div className="lp-hdr">
         <div>
           <div className="lp-title">📚 D&amp;D Library</div>
-          <div className="lp-sub">{entries.length} entries . PHB entries are read-only</div>
+          <div className="lp-sub">{entries.length} entries</div>
         </div>
         <div style={{display:"flex",gap:8,alignItems:"center"}}>
           <button className="lp-add" onClick={addNew}>+ New</button>
@@ -40796,7 +40802,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                 </div>
                 <div className="lp-book-contents-entries">
                 {group.map(entry => {
- const isEditing  = editing===entry.id && !entry.phb && !(entry.tags||"").includes("TCE") && !(entry.tags||"").includes("XGE") && !(entry.tags||"").includes("SCAG") && !(entry.tags||"").includes("DMG");
+ const isEditing  = editing===entry.id;
  const isExpanded = expanded[entry.id];
  const spSch = entry.category==="Spells" ? ((entry.notes||"").match(/School:\s*([A-Za-z]+)/)||[])[1] : null;
  const spCol = spSch ? (SCHOOL_COLORS[spSch]||null) : null;
@@ -41006,7 +41012,9 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                           })()}
                           <div className="lp-form-btns">
                             <button className="lp-btn lp-done" onClick={()=>setEditing(null)}>ok Done</button>
-                            <button className="lp-btn lp-del" onClick={()=>del(entry.id)}>🗑</button>
+                            {libIsSeed(entry.id)
+                              ? (entry._edited ? <button className="lp-btn" onClick={()=>restore(entry.id)}>↺ Restore original</button> : null)
+                              : <button className="lp-btn lp-del" onClick={()=>del(entry.id)}>🗑</button>}
                           </div>
                         </div>
                       ) : (
@@ -41039,8 +41047,10 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                                   : (entry.tags||"").includes("SCAG") ? <span className="lp-tce-lbl" style={{color:"#2563eb"}}>📖 Sword Coast Adventurer's Guide</span>
                                   : (entry.tags||"").includes("XGE") ? <span className="lp-tce-lbl" style={{color:"#7c3aed"}}>📖 Xanathar's Guide to Everything</span>
                                   : (entry.tags||"").includes("TCE") ? <span className="lp-tce-lbl">📖 Tasha's Cauldron of Everything</span>
-                                  : <button className="lp-edit-link" onClick={()=>setEditing(entry.id)}>✏ Edit</button>
+                                  : null
                                 }
+                                {entry._edited && <span style={{fontSize:10,color:"var(--muted)",fontStyle:"italic",marginLeft:8}}>edited</span>}
+                                <button className="lp-edit-link" style={{marginLeft:10}} onClick={()=>setEditing(entry.id)}>✏ Edit</button>
                               </div>
                             </div>
                           )}
@@ -41058,7 +41068,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
 
       {cardId && entries.find(e=>e.id===cardId) && (()=>{ const ce=entries.find(e=>e.id===cardId); const iv=ce.interactive; const box=!!iv&&!!((iv.uses&&iv.uses.max>0)||(iv.roll&&iv.roll.dice)||(iv.duration&&iv.duration.total>0)||iv.toggle);
         return <LibCardPopup key={cardId} entry={ce} extra={box?<div onClick={e=>e.stopPropagation()} style={{marginTop:-6,fontFamily:"'DM Sans',system-ui,sans-serif",textAlign:"left"}}><LibItemCard noText noAct entry={ce} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/></div>:null} onClose={()=>setCardId(null)}/>; })()}
-      <div className="lp-foot">Changes auto-save . PHB entries are read-only</div>
+      <div className="lp-foot">Changes auto-save . Edited book entries can be restored</div>
     </div>
   );
 }
