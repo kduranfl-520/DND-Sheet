@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3339";
+const SHEET_VERSION = "v3340";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8987,6 +8987,7 @@ function App({onHome}) {
  else if(acStr.includes("+DEX")) ac = (parseInt(acStr)||10) + dex;
  else if(/^\d+$/.test(acStr)) ac = parseInt(acStr);
  else ac = parseInt(acStr)||10;
+ ac += libMagicLvl(entry)||0;
  if(ac > best) best = ac;
     });
  return best > 0 ? best : null;
@@ -9966,10 +9967,10 @@ function App({onHome}) {
                         </div>
                         {(()=>{
                           const arAC=computeArmorAC(char.armorItems,eff,libEntries,char);
-                          const shieldBonus=char.shield?2:0;
+                          const shieldBonus=libShieldAC(char,libEntries);
                           const dhAC=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;
                           const defenseBonus=(arAC!=null&&hasDefenseFightingStyle)?1:0;
-                          const displayAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonus):dhAC!=null?(dhAC+(char.shield?2:0)):char.ac)+dwBonus+plBonus+astralACBonus+agileParryACBonus+maDefBonus+wizBSAC()+wizDMB()+wizADAC()+artEDAC();
+                          const displayAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonus):dhAC!=null?(dhAC+(libShieldAC(char,libEntries))):char.ac)+dwBonus+plBonus+astralACBonus+agileParryACBonus+maDefBonus+wizBSAC()+wizDMB()+wizADAC()+artEDAC();
                           const hasACBonus=dwBonus>0||plBonus>0||astralACBonus>0||agileParryACBonus>0||maDefBonus>0||wizBSAC()>0||wizDMB()>0||wizADAC()>0||artEDAC()>0;
                           return <input className="cstat-val cstat-input" type="number" value={displayAC}
                             readOnly={arAC!=null||dhAC!=null||dwBonus>0||plBonus>0}
@@ -19199,7 +19200,7 @@ function App({onHome}) {
                                               const dfRoll=char.bardDFRoll||0;
                                               // Compute current AC inline
                                               const arACBF=computeArmorAC(char.armorItems,eff,libEntries,char);
-                                              const baseDFAC=(arACBF!=null?(arACBF+(char.shield?2:0)):(char.ac||10));
+                                              const baseDFAC=(arACBF!=null?(arACBF+(libShieldAC(char,libEntries))):(char.ac||10));
                                               const newDFAC=baseDFAC+(dfRoll||0);
                                               const sfRoll=char.bardSFRoll||0;
                                               const mfRoll=char.bardMFRoll||0;
@@ -26931,7 +26932,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                               <div key={i} className="ft-note-tag" style={{display:"flex",flexDirection:"column",gap:4,width:"100%",boxSizing:"border-box"}}>
                                                 <span>{b}</span>
                                                 {isUnarmored
-                                                  ?<span style={{fontSize:11,color:"var(--green)",fontWeight:600}}>✓ Active — AC {dhACVal+(char.shield?2:0)}</span>
+                                                  ?<span style={{fontSize:11,color:"var(--green)",fontWeight:600}}>✓ Active — AC {dhACVal+(libShieldAC(char,libEntries))}</span>
                                                   :<span style={{fontSize:11,color:"var(--muted)",fontStyle:"italic"}}>Currently wearing armor — not active</span>}
                                               </div>
                                             );
@@ -29867,7 +29868,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     <div style={{display:"flex",alignItems:"center",gap:5,cursor:"pointer",flex:1,minWidth:0}} onClick={()=>setOpenArmor(o=>!o)}>
                       <span style={{fontSize:13,flexShrink:0}}>🥋</span>
                       <span style={{fontSize:11,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",flexShrink:0}}>Armor</span>
-                      {(()=>{const arAC=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonus=char.shield?2:0;const dhACG=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;const defenseBonusG=(arAC!=null&&hasDefenseFightingStyle)?1:0;const plBonusG=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;const totalAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonusG):dhACG!=null?(dhACG+shieldBonus):char.ac)+plBonusG;return <span style={{fontSize:11,fontWeight:800,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"0 5px",flexShrink:0}}>AC {totalAC}</span>;})()}
+                      {(()=>{const arAC=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonus=libShieldAC(char,libEntries);const dhACG=hasDragonHide&&arAC==null?(13+abilityMod(eff.DEX)):null;const defenseBonusG=(arAC!=null&&hasDefenseFightingStyle)?1:0;const plBonusG=(isCls(char,"Barbarian")&&char.primalPath==="Path of Wild Magic (Barbarian)"&&char.rageActive&&(char.wildSurgeResult||0)===6)?1:0;const totalAC=(arAC!=null?(arAC+shieldBonus+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+defenseBonusG):dhACG!=null?(dhACG+shieldBonus):char.ac)+plBonusG;return <span style={{fontSize:11,fontWeight:800,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.08)",border:"1px solid rgba(var(--accent-rgb),0.2)",borderRadius:4,padding:"0 5px",flexShrink:0}}>AC {totalAC}</span>;})()}
                       {(()=>{
                         const hasHeavilyArmoredFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Heavily Armored");
                         const hasLightlyArmoredFeat=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Lightly Armored");
@@ -32977,7 +32978,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   const astralACBonusR=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Astral Self (Monk)"&&char.monkAstralAwakened)?2:0;
                   const agileParryACBonusR=(isCls(char,"Monk")&&char.monasticTradition==="Way of the Kensei (Monk)"&&char.monkAgileParryActive)?2:0;
                   const maDefBonusR=(isCls(char,"Ranger")&&char.rangerArchetype==="Hunter (Ranger)"&&char.rangerDefensiveTactics==="Multiattack Defense"&&char.rangerMADefActive)?4:0;
-                  const displayACR=(arACR!=null?(arACR+(char.shield?2:0)+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+((arACR!=null&&hasDefenseFightingStyle)?1:0)):dhACR!=null?(dhACR+(char.shield?2:0)):char.ac)+dwBonusR+plBonusR+astralACBonusR+agileParryACBonusR+maDefBonusR+wizBSAC()+wizDMB()+wizADAC()+artEDAC();
+                  const displayACR=(arACR!=null?(arACR+(libShieldAC(char,libEntries))+medArmorMasterBonus+soulOfForgeBonus+blessingForgeACBonus+((arACR!=null&&hasDefenseFightingStyle)?1:0)):dhACR!=null?(dhACR+(libShieldAC(char,libEntries))):char.ac)+dwBonusR+plBonusR+astralACBonusR+agileParryACBonusR+maDefBonusR+wizBSAC()+wizDMB()+wizADAC()+artEDAC();
                   const hasBreakdownR = equippedArmorR.length>0 || isBarbUnarmoredR || isMonkUnarmoredR || char.shield || dwBonusR>0 || plBonusR>0 || astralACBonusR>0 || agileParryACBonusR>0 || maDefBonusR>0 || wizBSAC()>0 || wizDMB()>0 || wizADAC()>0 || artEDAC()>0 || soulOfForgeBonus>0 || blessingForgeACBonus>0 || (hasDragonHideR&&!equippedArmorR.length);
                   return(
                     <>
@@ -33589,7 +33590,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                       "Charger — Shove (push 10 feet)":"After Dashing at least 10 feet in a straight line, attempt to shove a creature as a bonus action. Make an Athletics check vs target's Athletics or Acrobatics to push them up to 10 feet away.",
                                       "Charger — Melee Attack or Shove":"After Dashing at least 10 feet in a straight line, make one melee weapon attack (+5 damage) or shove a creature (push 10 feet) as a bonus action.",
                                       "Crossbow Expert — Hand Crossbow Attack":"After attacking with your equipped one-handed weapon this turn, use a bonus action to make one attack with your equipped hand crossbow.",
-                                      ["Defensive Duelist (AC "+((()=>{const arACN=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonusN=char.shield?2:0;const hasDWN=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");const rhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;const lhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;const meleeOkN=(name)=>{if(!name)return false;const entry=libEntries.find(e=>e.title===name&&e.category==="Weapon");const tL=(entry?.tags||"").toLowerCase();const nL=(entry?.notes||"").toLowerCase();return !tL.includes("ranged")&&!nL.includes("two-handed");};const dwOnN=hasDWN&&rhN&&lhN&&meleeOkN(rhN.name)&&meleeOkN(lhN.name)&&!char.shield;return (arACN!=null?(arACN+shieldBonusN+medArmorMasterBonus):(char.ac||10))+(dwOnN?1:0);})())+" \u2192 "+((()=>{const arACN=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonusN=char.shield?2:0;const hasDWN=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");const rhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;const lhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;const meleeOkN=(name)=>{if(!name)return false;const entry=libEntries.find(e=>e.title===name&&e.category==="Weapon");const tL=(entry?.tags||"").toLowerCase();const nL=(entry?.notes||"").toLowerCase();return !tL.includes("ranged")&&!nL.includes("two-handed");};const dwOnN=hasDWN&&rhN&&lhN&&meleeOkN(rhN.name)&&meleeOkN(lhN.name)&&!char.shield;return (arACN!=null?(arACN+shieldBonusN+medArmorMasterBonus):(char.ac||10))+(dwOnN?1:0)+pbR;})())+")"]:"When a creature hits you with a melee attack while you are wielding a finesse weapon, use your reaction to add your proficiency bonus to your AC for that attack — potentially causing the attack to miss.",
+                                      ["Defensive Duelist (AC "+((()=>{const arACN=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonusN=libShieldAC(char,libEntries);const hasDWN=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");const rhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;const lhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;const meleeOkN=(name)=>{if(!name)return false;const entry=libEntries.find(e=>e.title===name&&e.category==="Weapon");const tL=(entry?.tags||"").toLowerCase();const nL=(entry?.notes||"").toLowerCase();return !tL.includes("ranged")&&!nL.includes("two-handed");};const dwOnN=hasDWN&&rhN&&lhN&&meleeOkN(rhN.name)&&meleeOkN(lhN.name)&&!char.shield;return (arACN!=null?(arACN+shieldBonusN+medArmorMasterBonus):(char.ac||10))+(dwOnN?1:0);})())+" \u2192 "+((()=>{const arACN=computeArmorAC(char.armorItems,eff,libEntries,char);const shieldBonusN=libShieldAC(char,libEntries);const hasDWN=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");const rhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;const lhN=hasDWN?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;const meleeOkN=(name)=>{if(!name)return false;const entry=libEntries.find(e=>e.title===name&&e.category==="Weapon");const tL=(entry?.tags||"").toLowerCase();const nL=(entry?.notes||"").toLowerCase();return !tL.includes("ranged")&&!nL.includes("two-handed");};const dwOnN=hasDWN&&rhN&&lhN&&meleeOkN(rhN.name)&&meleeOkN(lhN.name)&&!char.shield;return (arACN!=null?(arACN+shieldBonusN+medArmorMasterBonus):(char.ac||10))+(dwOnN?1:0)+pbR;})())+")"]:"When a creature hits you with a melee attack while you are wielding a finesse weapon, use your reaction to add your proficiency bonus to your AC for that attack — potentially causing the attack to miss.",
                                       "Reckless Attack":"Declare before your first attack. You have advantage on melee weapon attack rolls using STR this turn. Attack rolls against you also have advantage until your next turn.",
                                       ["Intimidating Presence (DC "+ipDC+")"]:"Choose one creature you can see within 30 feet. It must make a WIS saving throw (DC "+ipDC+") or be frightened until the end of your next turn. On a success, it is immune for 24 hours.",
                                       "Frenzy":"Make one melee weapon attack as a bonus action. When your rage ends, you suffer one level of exhaustion.",
@@ -38508,7 +38509,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     const pbDD=Math.ceil(1+(char.__tl||char.level||1)/4);
                     // Compute current AC the same way the core/rounds tabs do (armor + shield + Dual Wielder)
                     const arACDD=computeArmorAC(char.armorItems,eff,libEntries,char);
-                    const shieldBonusDD=char.shield?2:0;
+                    const shieldBonusDD=libShieldAC(char,libEntries);
                     const hasDualWielderDD=Object.values(char.asiChoices||{}).some(v=>v.choice==="feat"&&v.feat==="Dual Wielder");
                     const rhWeaponDD=hasDualWielderDD?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="RH"&&i.name):null;
                     const lhWeaponDD=hasDualWielderDD?(char.weaponItems||[]).find(i=>typeof i==="object"&&i.equipped&&i.hand==="LH"&&i.name):null;
@@ -40185,6 +40186,14 @@ const libSeedSpells=list=>list.map(e=>e&&LIB_SEED_SPELLS[e.id]&&e.spells==null?{
 function libRegainRoll(r){ const m=String(r||"").replace(/\s/g,"").match(/^(?:(\d+)d(\d+))?(?:\+?(\d+))?$/i); if(!m||(!m[1]&&!m[3])) return null; let t=parseInt(m[3])||0; for(let i=0;i<(parseInt(m[1])||0);i++) t+=Math.floor(Math.random()*parseInt(m[2]))+1; return t; }
 // Tapping a number box in the Library selects what is in it, so the next digit typed replaces it instead of being added on.
 const libNumFocus=e=>{ const t=e.target; if(t&&t.tagName==="INPUT"&&t.type==="number") setTimeout(()=>{ try{ t.select(); }catch(x){} },0); };
+// Magic level set on a Library entry (entry.magicLvl: 0 = magical with no bonus, 1-3 = +1/+2/+3); null when not set.
+const libMagicLvl=e=>e&&e.magicLvl!=null&&e.magicLvl!==""?Math.max(0,Math.min(3,parseInt(e.magicLvl)||0)):null;
+// AC from a carried shield: 2, plus the magic level of the best equipped shield that has one set in the Library.
+function libShieldAC(char,libEntries){
+  if(!char||!char.shield) return 0;
+  let best=0; (char.shieldItems||[]).forEach(i=>{ if(!i||typeof i!=="object"||!i.equipped||!i.name) return; const l=libMagicLvl((libEntries||[]).find(e=>e.title===i.name&&e.category==="Shield")); if(l>best) best=l; });
+  return 2+best;
+}
 // Built-in (book) entries can be edited in the Library. An edited one is marked _edited so later sheet updates don't overwrite it; "Restore original" puts the book version back.
 let _libSeedIds=null;
 const libIsSeed=id=>{ if(!_libSeedIds) _libSeedIds=new Set(LIB_SEED.map(e=>e.id)); return _libSeedIds.has(id); };
@@ -40579,7 +40588,7 @@ function CardScanModal({src, onClose, onSaved}){
     const title=(f.title||"").trim(); if(!title) return;
     const id="c_"+Date.now();
     const bits=[]; if(f.rarity) bits.push("Rarity: "+f.rarity); bits.push("Attune: "+(f.attune?"Yes":"No"));
-    const entry={id,title,category:book||"Magic Item",phb:false,tags:book==="Weapon"?wRange:"",...(book==="Weapon"&&wBase?{baseWeapon:wBase}:{}),...(book==="Weapon"&&wMagic!==""?{magicLvl:parseInt(wMagic)}:{}),desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
+    const entry={id,title,category:book||"Magic Item",phb:false,tags:book==="Weapon"?wRange:"",...(book==="Weapon"&&wBase?{baseWeapon:wBase}:{}),...(["Weapon","Armor","Shield"].includes(book)&&wMagic!==""?{magicLvl:parseInt(wMagic)}:{}),desc:(f.desc||"").trim(),notes:bits.join(". ")+"."};
     if(spList.length){ entry.spells=spList.slice(); { const lv={}; spList.forEach(n=>{ const v=parseInt(spLvl[n])||0; if(SPELL_DATA[n]&&v>SPELL_DATA[n].level) lv[n]=v; }); if(Object.keys(lv).length) entry.spellLevel=lv; } if(spUse.mode!=="free"){ entry.spellUse={mode:spUse.mode,charges:Math.max(1,parseInt(spUse.charges)||1),reset:spUse.reset||"dawn"}; if(spUse.mode==="charges"){ const c={}; spList.forEach(n=>{ if((parseInt(spCost[n])||1)>1) c[n]=parseInt(spCost[n]); }); if(Object.keys(c).length) entry.spellCost=c; } } }
     if(rl){ const c=Math.max(1,parseInt(rl.count)||1), sd=parseInt(rl.sides)||6; const ex=(rl.extra||[]).map(x=>({count:Math.max(1,parseInt(x.count)||1),sides:parseInt(x.sides)||6,bonus:0,type:(x.type||"").trim()})); entry.interactive={activation:"",roll:{dice:c+"d"+sd,count:c,sides:sd,bonus:0,type:(rl.type||"").trim(),...(ex.length?{extra:ex}:{})}}; }
     try{ libSave([...libLoad(),entry]); libPhotoSet(id,src); }catch(e){ setErr("Could not save: "+((e&&e.message)||"storage full")); return; }
@@ -40609,7 +40618,7 @@ function CardScanModal({src, onClose, onSaved}){
             <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Base weapon</span>
             <select style={{...inp,flex:1}} value={wBase} onChange={e=>{ const v=e.target.value; setWBase(v); const b=libLoad().find(x=>x.title===v&&x.category==="Weapon"); const r=libRangeOf(b&&b.tags); if(r) setWRange(r); }}><option value="">Not set</option>{baseList.map(t=><option key={t} value={t}>{t}</option>)}</select>
           </div>}
-          {book==="Weapon" && <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          {["Weapon","Armor","Shield"].includes(book) && <div style={{display:"flex",gap:8,alignItems:"center"}}>
             <span style={{fontSize:12,fontWeight:700,color:"var(--muted)",flexShrink:0}}>Magic bonus</span>
             <select style={{...inp,flex:1}} aria-label="Magic weapon bonus" value={wMagic} onChange={e=>setWMagic(e.target.value)}><option value="">Not magical</option><option value="0">Magical, no bonus</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option></select>
           </div>}
@@ -40871,9 +40880,9 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                             <option value="">Base weapon (not set)</option>
                             {entries.filter(x=>x.category==="Weapon"&&x.phb&&x.id!==entry.id).map(x=>x.title).sort().map(t=><option key={t} value={t}>{t}</option>)}
                           </select>}
-                          {entry.category==="Weapon" && <select className="lp-in" aria-label="Magic weapon bonus" value={entry.magicLvl==null?"":String(entry.magicLvl)} onChange={e=>upd(entry.id,"magicLvl",e.target.value===""?null:parseInt(e.target.value))}>
-                            <option value="">Magic weapon? (not set)</option><option value="0">Magical, no bonus</option><option value="1">+1 magic weapon</option><option value="2">+2 magic weapon</option><option value="3">+3 magic weapon</option>
-                          </select>}
+                          {["Weapon","Armor","Shield"].includes(entry.category) && (()=>{ const w=entry.category.toLowerCase(); return <select className="lp-in" aria-label={"Magic "+w+" bonus"} value={entry.magicLvl==null?"":String(entry.magicLvl)} onChange={e=>upd(entry.id,"magicLvl",e.target.value===""?null:parseInt(e.target.value))}>
+                            <option value="">Magic {w}? (not set)</option><option value="0">Magical, no bonus</option><option value="1">+1 magic {w}</option><option value="2">+2 magic {w}</option><option value="3">+3 magic {w}</option>
+                          </select>; })()}
                           {entry.category==="Weapon" && <select className="lp-in" aria-label="Melee or ranged weapon" value={libRangeOf(entry.tags)} onChange={e=>upd(entry.id,"tags",libRangeSet(entry.tags,e.target.value))}>
                             <option value="">Melee or ranged? (not set)</option><option value="melee">Melee weapon</option><option value="ranged">Ranged weapon</option>
                           </select>}
