@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3335";
+const SHEET_VERSION = "v3336";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40174,6 +40174,8 @@ const LIB_SEED_SPELLS={
 const libSeedSpells=list=>list.map(e=>e&&LIB_SEED_SPELLS[e.id]&&e.spells==null?{...e,...LIB_SEED_SPELLS[e.id]}:e);
 // Roll a "regains" amount such as "1d6+1", "1d3" or "1".
 function libRegainRoll(r){ const m=String(r||"").replace(/\s/g,"").match(/^(?:(\d+)d(\d+))?(?:\+?(\d+))?$/i); if(!m||(!m[1]&&!m[3])) return null; let t=parseInt(m[3])||0; for(let i=0;i<(parseInt(m[1])||0);i++) t+=Math.floor(Math.random()*parseInt(m[2]))+1; return t; }
+// Tapping a number box in the Library selects what is in it, so the next digit typed replaces it instead of being added on.
+const libNumFocus=e=>{ const t=e.target; if(t&&t.tagName==="INPUT"&&t.type==="number") setTimeout(()=>{ try{ t.select(); }catch(x){} },0); };
 // Built-in (book) entries can be edited in the Library. An edited one is marked _edited so later sheet updates don't overwrite it; "Restore original" puts the book version back.
 let _libSeedIds=null;
 const libIsSeed=id=>{ if(!_libSeedIds) _libSeedIds=new Set(LIB_SEED.map(e=>e.id)); return _libSeedIds.has(id); };
@@ -40562,7 +40564,7 @@ function CardScanModal({src, onClose, onSaved}){
   const inp={width:"100%",boxSizing:"border-box",padding:"8px 10px",borderRadius:8,border:"1px solid var(--border)",background:"var(--input)",color:"var(--text)",fontFamily:"inherit",fontSize:14};
   return (
     <div style={{position:"fixed",inset:0,zIndex:100001,background:"rgba(0,0,0,.6)",display:"flex",alignItems:"center",justifyContent:"center",padding:12}}>
-      <div onClick={e=>e.stopPropagation()} style={{width:"min(94vw,520px)",maxHeight:"90vh",overflowY:"auto",background:"var(--card,#fff)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:14,padding:14,display:"flex",flexDirection:"column",gap:8}}>
+      <div onClick={e=>e.stopPropagation()} onFocus={libNumFocus} style={{width:"min(94vw,520px)",maxHeight:"90vh",overflowY:"auto",background:"var(--card,#fff)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:14,padding:14,display:"flex",flexDirection:"column",gap:8}}>
         <div style={{fontWeight:700,fontSize:15}}>📷 Add card to Library</div>
         <img src={src} alt="Card" style={{maxHeight:160,objectFit:"contain",borderRadius:8,alignSelf:"center"}}/>
         {!ready && <div style={{fontSize:12,color:"var(--muted)"}}>{st}</div>}
@@ -40818,7 +40820,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                     <div key={entry.id} className="lp-entry"
  style={{background:spCol?spCol+"14":undefined,borderLeft:spCol?"4px solid "+spCol:entry.phb?"3px solid rgba(212,163,83,0.55)":(entry.tags||"").includes("XGE")?"3px solid rgba(124,58,237,0.55)":(entry.tags||"").includes("TCE")?"3px solid rgba(8,145,178,0.55)":(entry.tags||"").includes("SCAG")?"3px solid rgba(37,99,235,0.55)":(entry.tags||"").includes("DMG")?"3px solid rgba(220,38,38,0.55)":"3px solid var(--border-focus)"}}>
                       {isEditing ? (
-                        <div className="lp-form">
+                        <div className="lp-form" onFocus={libNumFocus}>
                           <input className="lp-in lp-in-title" value={entry.title||""} placeholder="Title"
  onFocus={e=>{ if(e.target.value==="New Entry"){ const t=e.target; setTimeout(()=>{try{t.select();}catch(x){}},0); } }}
  onChange={e=>upd(entry.id,"title",e.target.value)}/>
