@@ -2892,7 +2892,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3328";
+const SHEET_VERSION = "v3329";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40712,7 +40712,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
  value={entry.notes||""} onChange={e=>upd(entry.id,"notes",e.target.value)}/>
                           <input className="lp-in" placeholder="Tags (comma separated)"
  value={entry.tags||""} onChange={e=>upd(entry.id,"tags",e.target.value)}/>
-                          {["Magic Item","Wand & Rod","Scroll","Potion","Weapon"].includes(entry.category) && (()=>{
+                          {(()=>{
  const list=Array.isArray(entry.spells)?entry.spells:[]; const ql=spQ.trim().toLowerCase();
  const hits=ql?Object.keys(SPELL_DATA).filter(n=>n.toLowerCase().includes(ql)&&!list.includes(n)).sort().slice(0,8):[];
  const lv=l=>l===0?"Cantrip":l===1?"1st":l===2?"2nd":l===3?"3rd":l+"th";
