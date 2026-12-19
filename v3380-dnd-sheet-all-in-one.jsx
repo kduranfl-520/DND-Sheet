@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3379";
+const SHEET_VERSION = "v3380";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7089,16 +7089,18 @@ function App({onHome}) {
  const sessWords=()=>sessQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const qMark=v=>{ const ws=sessWords(); if(!ws.length||!v) return {}; const t=String(v).toLowerCase(); return ws.some(w=>t.includes(w))?{background:"rgba(253,224,71,0.45)",borderRadius:4}:{}; };
  // (window.CSS: the sheet has its own CSS text constant with the same name)
+ // One Highlight object is kept and emptied before each search, so marks from earlier letters typed (b, bu, bug…) never linger
  React.useEffect(()=>{
-   if(!window.CSS||!window.CSS.highlights||typeof Highlight==="undefined") return;
-   const ws=sessWords(); if(!ws.length){ window.CSS.highlights.delete("sess-q"); return; }
+   const reg=window.CSS&&window.CSS.highlights; if(!reg||typeof Highlight==="undefined") return;
+   let h=reg.get("sess-q"); if(!h){ h=new Highlight(); reg.set("sess-q",h); }
+   h.clear();
+   const ws=sessWords(); if(!ws.length) return;
    const t=setTimeout(()=>{
-     const ranges=[];
+     h.clear();
      document.querySelectorAll("[data-sess-i] .rte-editor").forEach(ed=>{ const tw=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT); let n;
-       while((n=tw.nextNode())){ const txt=n.nodeValue.toLowerCase(); ws.forEach(w=>{ let k=txt.indexOf(w); while(k>=0){ const r=new Range(); r.setStart(n,k); r.setEnd(n,k+w.length); ranges.push(r); k=txt.indexOf(w,k+w.length); } }); } });
-     if(ranges.length) window.CSS.highlights.set("sess-q",new Highlight(...ranges)); else window.CSS.highlights.delete("sess-q");
-   },30);
-   return ()=>clearTimeout(t);
+       while((n=tw.nextNode())){ const txt=n.nodeValue.toLowerCase(); ws.forEach(w=>{ let k=txt.indexOf(w); while(k>=0){ const r=new Range(); r.setStart(n,k); r.setEnd(n,k+w.length); h.add(r); k=txt.indexOf(w,k+w.length); } }); } });
+   },60);
+   return ()=>{ clearTimeout(t); h.clear(); };
  },[sessQ,char.sessions,tab]);
  const sessTint=c=>c?{background:"color-mix(in srgb, "+c+" 16%, var(--surface))"}:{};
  // One session's contents (diary, treasure, defeated). Used for a plain session and for each session inside a chapter folder.
@@ -32818,7 +32820,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
               <SecHead icon="*" title="Session Notes" style={{marginBottom:0}}/>
               {(char.sessions||[]).length>0&&<div style={{flex:1,display:"flex",alignItems:"center",gap:6,margin:"0 10px",minWidth:0,maxWidth:320}}>
-                <input type="search" className="gi" value={sessQ} onChange={e=>setSessQ(e.target.value)} placeholder="🔍 Search notes…" aria-label="Search session notes" style={{flex:1,minWidth:0,padding:"5px 9px",fontSize:13}}/>
+                <div style={{position:"relative",flex:1,minWidth:0,display:"flex"}}>
+                  <input type="text" className="gi" value={sessQ} onChange={e=>setSessQ(e.target.value)} onKeyDown={e=>{ if(e.key==="Escape") setSessQ(""); }} placeholder="🔍 Search notes…" aria-label="Search session notes" autoComplete="off" autoCorrect="off" spellCheck={false} style={{flex:1,minWidth:0,padding:"5px 30px 5px 9px",fontSize:13}}/>
+                  {sessQ&&<button aria-label="Clear search" title="Clear search" onClick={()=>setSessQ("")} style={{position:"absolute",right:4,top:"50%",transform:"translateY(-50%)",width:22,height:22,borderRadius:"50%",border:"none",background:"var(--muted)",color:"var(--card)",fontSize:12,fontWeight:800,lineHeight:"22px",padding:0,cursor:"pointer",fontFamily:"inherit"}}>✕</button>}
+                </div>
               </div>}
               <button onClick={()=>{
                 const newSession={id:Date.now(),date:new Date().toLocaleDateString(),diary:"",treasure:"",defeated:"",collapsed:false};
