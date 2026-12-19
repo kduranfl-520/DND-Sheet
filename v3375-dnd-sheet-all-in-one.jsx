@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3374";
+const SHEET_VERSION = "v3375";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -8610,7 +8610,8 @@ function App({onHome}) {
  const stoneConSave = isCls(char,"Wizard")&&char.wizTradition==="School of Transmutation (Wizard)"&&clsLevelOf(char,"Wizard")>=6&&char.wizStone==="Constitution Saves"&&!char.wizStoneGone;
  const elegantCourtierAbilities = (stoneConSave&&!_ecBase.has("CON"))?new Set([..._ecBase,"CON"]):_ecBase;
  // Active magic items (Gear tab → Magic Items → On): ability score bonuses, never lowering a score and never past the item's maximum
- libAct.ab.forEach(b=>{ const cur=eff[b.ab]||10; eff[b.ab]=Math.max(cur, b.max?Math.min(b.max,cur+b.n):cur+b.n); });
+ libAct.abGain=[];
+ libAct.ab.forEach(b=>{ const cur=eff[b.ab]||10; eff[b.ab]=Math.max(cur, b.max?Math.min(b.max,cur+b.n):cur+b.n); libAct.abGain.push({ab:b.ab,label:b.label,gain:eff[b.ab]-cur,capped:eff[b.ab]-cur<b.n,max:b.max}); });
  if(typeof window!=="undefined") window.__DND_EFF = eff;
  const svBonus = k => libAct.save + wizDMB() + abilityMod(eff[k]) + ((cls?.savingThrows?.includes(k)||(resilientAbilities.has(k)&&!cls?.savingThrows?.includes(k))||(elegantCourtierAbilities.has(k)&&!cls?.savingThrows?.includes(k)&&!resilientAbilities.has(k))) ? pb : 0);
 
@@ -9982,7 +9983,8 @@ function App({onHome}) {
                               if(v.ab2===k) asiOnly += 1;
                             }
                           });
-                          const hasBonus = bonus!==0 || asiOnly>0 || featBonus>0 || hasPrimalChampionAb;
+                          const itemGains = (libAct.abGain||[]).filter(g=>g.ab===k);
+                          const hasBonus = bonus!==0 || asiOnly>0 || featBonus>0 || hasPrimalChampionAb || itemGains.length>0;
                           return(
                             <div className={hasBonus?"ab-mod-hover-wrap":""} style={{position:"relative"}}
                               onClick={hasBonus?(ev=>{ev.stopPropagation();setWearingInfo(wearingInfo===("abBonus_"+k)?null:("abBonus_"+k));}):undefined}>
@@ -9997,6 +9999,7 @@ function App({onHome}) {
                                   {asiOnly>0&&<span style={{color:"var(--accent)"}}>+{asiOnly} ASI</span>}
                                   {allFeatEntries.map((v,fi)=><span key={fi} style={{color:"#a855f7"}}>+1 {v.feat||"feat"}</span>)}
                                   {hasPrimalChampionAb&&<span style={{color:"var(--green)"}}>+4 Primal Champion</span>}
+                                  {itemGains.map((g,gi)=><span key={"it"+gi} style={{color:"var(--amber)"}}>+{g.gain} {g.label}{g.capped?(g.gain===0?" (already at max "+g.max+")":" (max "+g.max+")"):""}</span>)}
                                 </div>
                                 </>
                               )}
@@ -10065,8 +10068,8 @@ function App({onHome}) {
  const hasGiantsMightSave=isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&k==="STR"&&char.runeKnightGiantActive;
  return (
                         <div className={`ab-save-row ${(isClassSave||(resilientAbilities.has(k)&&!isClassSave)||isECSave)?"ab-save-prof":""}`}
- onClick={()=>rollCheck(`${ABILITY_NAMES[k]} Save${wizDMB()?" (+"+wizDMB()+" Durable Magic)":""}`, svBonus(k))}
- title={((isClassSave||(resilientAbilities.has(k)&&!isClassSave)||isECSave)?"Proficient - click to roll":"No proficiency")+(hasGiantsMightSave?" — Giant's Might: advantage":"")}>
+ onClick={()=>rollCheck(`${ABILITY_NAMES[k]} Save${wizDMB()?" (+"+wizDMB()+" Durable Magic)":""}${libAct.saveSrc.map(x=>" (+"+x.v+" "+x.n+")").join("")}`, svBonus(k))}
+ title={((isClassSave||(resilientAbilities.has(k)&&!isClassSave)||isECSave)?"Proficient - click to roll":"No proficiency")+(hasGiantsMightSave?" — Giant's Might: advantage":"")+libAct.saveSrc.map(x=>" · +"+x.v+" "+x.n).join("")}>
                           <div className={`ab-sk-dot ${(isClassSave||(resilientAbilities.has(k)&&!isClassSave)||isECSave)?"ab-sk-dot-p":"ab-sk-dot-empty"}`}/>
                           <span className="ab-save-label">Saving Throw</span>
                           {isClassSave && <span className="ab-save-class-tag">class</span>}
@@ -10411,7 +10414,16 @@ function App({onHome}) {
                   <div style={{display:"flex",alignItems:"stretch",gap:0,width:"100%"}}>
                     <div style={{flex:"1 1 0",minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",gap:1,padding:"4px 6px"}}>
                       <div className="cstat-label" style={{whiteSpace:"nowrap"}}>PROF BONUS <span className="cstat-auto">AUTO</span></div>
-                      <div className="cstat-val">{fmt(pb)}</div>
+                      {libAct.profSrc.length>0 ? (
+                        <div className="ab-mod-hover-wrap" style={{position:"relative"}} onClick={ev=>{ev.stopPropagation();setWearingInfo(wearingInfo==="corePB"?null:"corePB");}}>
+                          <div className="cstat-val" style={{cursor:"default"}}>{fmt(pb)}</div>
+                          {wearingInfo==="corePB"&&<div className="ft-info-backdrop" onClick={ev=>{ev.stopPropagation();setWearingInfo(null);}}/>}
+                          <div className={"ab-mod-hover-tip"+(wearingInfo==="corePB"?" ab-mod-hover-tip-open":"")} style={{position:"absolute",top:"100%",left:"50%",transform:"translateX(-50%)",marginTop:4,background:"var(--card)",border:"1px solid var(--border)",borderRadius:8,padding:"6px 10px",fontSize:11,fontWeight:600,whiteSpace:"nowrap",zIndex:50,display:"flex",flexDirection:"column",gap:2,textAlign:"left"}}>
+                            <span style={{color:"var(--text)"}}>+{pb-libAct.prof} level {char.level||1}</span>
+                            {libAct.profSrc.map((x,xi)=><span key={xi} style={{color:"var(--amber)"}}>+{x.v} {x.n}</span>)}
+                          </div>
+                        </div>
+                      ) : <div className="cstat-val">{fmt(pb)}</div>}
                     </div>
                     <div style={{width:1,alignSelf:"stretch",background:"var(--divider)",flexShrink:0}}/>
                     <div style={{flex:"1 1 0",minWidth:0,display:"flex",flexDirection:"column",alignItems:"center",gap:1,padding:"4px 6px"}}>
@@ -40541,12 +40553,12 @@ const libHoldsItems=(entry,name)=>{ if(entry&&entry.storeItems===true) return tr
   return LIB_HOLD_RE.test((name||"")+" "+((entry&&entry.title)||"")+" "+((entry&&entry.desc)||"")+" "+((entry&&entry.notes)||"")+" "+((entry&&entry.tags)||"")); };
 // Totals from every magic item that is On (and attuned, when it needs attunement).
 function libActiveBonus(char,libEntries){
-  const out={ab:[],prof:0,ac:[],save:0,res:[]};
+  const out={ab:[],prof:0,ac:[],save:0,res:[],profSrc:[],saveSrc:[]};
   const add=(e,i)=>e.activeBonus.forEach(b=>{ if(!b) return;
     if(b.type==="resist"){ const d=b.dmg==="choice"?(i&&i.resType)||"":b.dmg; if(d) out.res.push({type:b.kind==="Immunity"||b.kind==="Vulnerability"?b.kind:"Resistance",damage:d,label:e.title}); return; }
     const n=parseInt(b.n)||0; if(!n) return;
-    if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0});
-    else if(b.type==="prof") out.prof+=n; else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save") out.save+=n; });
+    if(b.type==="ability"&&b.ab) out.ab.push({ab:b.ab,n,max:parseInt(b.max)||0,label:e.title});
+    else if(b.type==="prof"){ out.prof+=n; out.profSrc.push({n:e.title,v:n}); } else if(b.type==="ac") out.ac.push({n:e.title,v:n}); else if(b.type==="save"){ out.save+=n; out.saveSrc.push({n:e.title,v:n}); } });
   [["magicItemItems","Magic Item"],["jewelryItems","Jewelry"]].forEach(([key,cat])=>((char&&char[key])||[]).forEach(i=>{
     if(!i||typeof i!=="object"||!i.on||!i.name) return;
     const e=(libEntries||[]).find(x=>x.title===i.name&&x.category===cat); if(!e||!Array.isArray(e.activeBonus)) return;
