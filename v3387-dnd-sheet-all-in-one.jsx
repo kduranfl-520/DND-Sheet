@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3386";
+const SHEET_VERSION = "v3387";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7124,18 +7124,18 @@ function App({onHome}) {
                       // A long list scrolls inside its own box (about 7 rows tall) under the Party Treasure title; + Add Item stays below it
                       return (<div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:6}}>
                         <div data-sess-loot="" style={{display:"flex",flexDirection:"column",gap:4,...(loot.length>7?{maxHeight:252,overflowY:"auto",WebkitOverflowScrolling:"touch",paddingRight:4,borderTop:"1px solid var(--divider)",borderBottom:"1px solid var(--divider)",padding:"4px 4px 4px 0"}:{})}}>
-                        {loot.map((it,li)=>{ const isKeep=it.keep!==false; const opts=it.who&&!who.includes(it.who)&&it.who!=="Party"?[...who,it.who]:who;
+                        {loot.map((it,li)=>{ const isCash=it.keep==="cash"; const isKeep=!isCash&&it.keep!==false; const opts=it.who&&!who.includes(it.who)&&it.who!=="Party"?[...who,it.who]:who;
                           return (<div key={it.id||li} style={{display:"flex",gap:5,alignItems:"center"}}>
-                            <button onClick={()=>updL(li,"keep",!isKeep)} aria-label={isKeep?"Keep (tap for sell)":"Sell (tap for keep)"}
+                            <button onClick={()=>updL(li,"keep",isKeep?false:isCash?true:"cash")} aria-label={isKeep?"Keep (tap for sell)":isCash?"Money (tap for keep)":"Sell (tap for money)"}
                               style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 8px",borderRadius:20,border:"1px solid",cursor:"pointer",fontFamily:"inherit",minWidth:42,textAlign:"center",
-                                background:isKeep?"rgba(52,211,153,0.15)":"rgba(245,158,11,0.15)",borderColor:isKeep?"rgba(52,211,153,0.5)":"rgba(245,158,11,0.5)",color:isKeep?"#34d399":"#f59e0b"}}>{isKeep?"KEEP":"SELL"}</button>
+                                background:isCash?"rgba(250,204,21,0.15)":isKeep?"rgba(52,211,153,0.15)":"rgba(245,158,11,0.15)",borderColor:isCash?"rgba(250,204,21,0.5)":isKeep?"rgba(52,211,153,0.5)":"rgba(245,158,11,0.5)",color:isCash?"#facc15":isKeep?"#34d399":"#f59e0b"}}>{isCash?"$":isKeep?"KEEP":"SELL"}</button>
                             <input value={it.qty||""} onChange={e=>updL(li,"qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric" aria-label="Quantity" style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
                             <input value={it.name||""} onChange={e=>updL(li,"name",e.target.value)} placeholder="Item" className="gi" aria-label="Item" style={{flex:1,minWidth:60,padding:"4px 6px",fontSize:13,...qMark(it.name)}}/>
                             <select value={it.who||""} onChange={e=>updL(li,"who",e.target.value)} className="gi" aria-label="Who has it" style={{flex:"0 1 130px",minWidth:80,padding:"4px 4px",fontSize:12,color:it.who?"var(--text)":"var(--subtle)"}}>
                               <option value="">— who —</option><option value="Party">Party</option>{opts.map(n=><option key={n} value={n}>{n}</option>)}
                             </select>
                             {(parseInt(it.qty)||0)>1&&<button title="Split one off onto its own row (for a different person)" aria-label="Split one off"
-                              onClick={()=>{ const q=parseInt(it.qty)||0; const a=[...loot]; a[li]={...it,qty:String(q-1)}; a.splice(li+1,0,{id:Date.now(),qty:"1",name:it.name||"",who:"",keep:it.keep!==false}); setL(a); }}
+                              onClick={()=>{ const q=parseInt(it.qty)||0; const a=[...loot]; a[li]={...it,qty:String(q-1)}; a.splice(li+1,0,{id:Date.now(),qty:"1",name:it.name||"",who:"",keep:it.keep===undefined?true:it.keep}); setL(a); }}
                               style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 6px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",fontFamily:"inherit",lineHeight:1}}>½</button>}
                             <button onClick={()=>setL(loot.filter((_,j)=>j!==li))} aria-label="Remove item" style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 2px",lineHeight:1,flexShrink:0}}>X</button>
                           </div>); })}
@@ -7143,7 +7143,8 @@ function App({onHome}) {
                         <button onClick={e=>{ const box=e.currentTarget.parentElement.querySelector("[data-sess-loot]"); setL([...loot,{id:Date.now(),qty:"",name:"",who:"",keep:true}]); setTimeout(()=>{ try{ box.scrollTop=box.scrollHeight; const ins=box.querySelectorAll('input[aria-label="Item"]'); ins[ins.length-1]&&ins[ins.length-1].focus(); }catch(_){} },50); }} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>
                         {loot.length>0&&who.length===0&&<div style={{fontSize:11,color:"var(--muted)"}}>Add names under Party Members to choose who has each item.</div>}
                       </div>); })()}
-                    <RichTextArea value={sess.treasure} onChange={v=>upd("treasure",v)} placeholder={(Array.isArray(sess.loot)&&sess.loot.length)?"Other notes...":"Gold, items, magic loot found this session..."} minH={40}/>
+                    {/* The old free-typing treasure box shows only on sessions that already have text in it */}
+                    {String(sess.treasure||"").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").trim()!==""&&<RichTextArea value={sess.treasure} onChange={v=>upd("treasure",v)} placeholder="Other notes..." minH={40}/>}
                   </div>
                   <div>
                     <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>⚔️ Defeated</div>
