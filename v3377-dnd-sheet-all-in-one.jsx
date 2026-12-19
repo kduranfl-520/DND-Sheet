@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3376";
+const SHEET_VERSION = "v3377";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7070,6 +7070,19 @@ function App({onHome}) {
  // Session notes: drag the ≡ handle to reorder. Works with touch and mouse (pointer events), scrolling the page when dragged near the top or bottom.
  const sessDrag = useRef(null);
  const [sessDragI, setSessDragI] = useState(null);
+ // Color tag for a session or chapter: a dot button that opens a small palette; the color tints the card's header and edge
+ const SESS_COLORS=[["","None"],["#ef4444","Red"],["#f97316","Orange"],["#eab308","Yellow"],["#22c55e","Green"],["#14b8a6","Teal"],["#3b82f6","Blue"],["#8b5cf6","Purple"],["#ec4899","Pink"],["#78716c","Stone"]];
+ const sessColorBtn=(val,onPick,key)=>{ const pk="_scol_"+key;
+   return (<div style={{position:"relative",flexShrink:0}} onClick={e=>e.stopPropagation()}>
+     <button aria-label="Color" title="Color" onClick={()=>setWearingInfo(wearingInfo===pk?null:pk)}
+       style={{width:18,height:18,borderRadius:"50%",border:"2px solid "+(val||"var(--border)"),background:val||"transparent",cursor:"pointer",padding:0,display:"block",boxShadow:val?"inset 0 0 0 2px var(--card)":"none"}}/>
+     {wearingInfo===pk&&(<><div className="ft-info-backdrop" onClick={()=>setWearingInfo(null)}/>
+       <SmartPopup desc={<div style={{display:"grid",gridTemplateColumns:"repeat(5,28px)",gap:6}}>
+         {SESS_COLORS.map(([c,n])=><button key={n} title={n} aria-label={n} onClick={()=>{onPick(c);setWearingInfo(null);}}
+           style={{width:28,height:28,borderRadius:"50%",cursor:"pointer",padding:0,background:c||"transparent",border:c?(c===val?"3px solid var(--text)":"2px solid "+c):"2px dashed var(--muted)",fontSize:12,color:"var(--muted)"}}>{c?"":"✕"}</button>)}
+       </div>}/></>)}
+   </div>); };
+ const sessTint=c=>c?{background:"color-mix(in srgb, "+c+" 16%, var(--surface))"}:{};
  // One session's contents (diary, treasure, defeated). Used for a plain session and for each session inside a chapter folder.
  const sessBody=(sess,upd)=>(
                 <div style={{padding:"12px 14px",display:"flex",flexDirection:"column",gap:12}}>
@@ -7133,9 +7146,9 @@ function App({onHome}) {
  );
  // Turn a session into a chapter folder (its notes become the folder's first session), or back when the folder holds one session
  const sessToggleFolder=i=>setCharSaving(p=>{ const a=[...(p.sessions||[])]; const s0=a[i]; if(!s0) return p;
-   if(!s0.isFolder){ a[i]={id:s0.id,title:s0.title||"",date:s0.date||"",collapsed:false,isFolder:true,parts:[{id:Date.now(),title:"",date:s0.date||"",diary:s0.diary||"",treasure:s0.treasure||"",enemies:s0.enemies||[],partyCount:s0.partyCount||"",collapsed:false}]}; return {...p,sessions:a}; }
+   if(!s0.isFolder){ a[i]={id:s0.id,title:s0.title||"",date:s0.date||"",color:s0.color||"",collapsed:false,isFolder:true,parts:[{id:Date.now(),title:"",date:s0.date||"",diary:s0.diary||"",treasure:s0.treasure||"",enemies:s0.enemies||[],partyCount:s0.partyCount||"",collapsed:false}]}; return {...p,sessions:a}; }
    const parts=s0.parts||[]; if(parts.length>1){ window.alert("This chapter has "+parts.length+" sessions. Delete all but one to turn it back into a single session."); return p; }
-   const pt=parts[0]||{}; a[i]={id:s0.id,title:s0.title||pt.title||"",date:s0.date||pt.date||"",collapsed:false,diary:pt.diary||"",treasure:pt.treasure||"",enemies:pt.enemies||[],partyCount:pt.partyCount||""}; return {...p,sessions:a}; });
+   const pt=parts[0]||{}; a[i]={id:s0.id,title:s0.title||pt.title||"",date:s0.date||pt.date||"",color:s0.color||pt.color||"",collapsed:false,diary:pt.diary||"",treasure:pt.treasure||"",enemies:pt.enemies||[],partyCount:pt.partyCount||""}; return {...p,sessions:a}; });
  const sessDragStart = (ev,i) => { ev.stopPropagation(); ev.preventDefault(); sessDrag.current={i}; try{ ev.currentTarget.setPointerCapture(ev.pointerId); }catch(_){} setSessDragI(i); };
  const sessDragMove = ev => {
    const d=sessDrag.current; if(!d) return;
@@ -32801,9 +32814,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               const upd=(field,val)=>setCharSaving(p=>{const s=[...(p.sessions||[])];s[i]={...s[i],[field]:val};return{...p,sessions:s};});
               return(
               <div key={sess.id||i} data-sess-i={i}>
-              <Card style={{marginBottom:12,padding:0,overflow:"hidden",...(sessDragI===i?{outline:"2px solid var(--accent)",opacity:.85}:{})}}>
+              <Card style={{marginBottom:12,padding:0,overflow:"hidden",...(sess.color?{borderLeft:"5px solid "+sess.color}:{}),...(sessDragI===i?{outline:"2px solid var(--accent)",opacity:.85}:{})}}>
                 {/* Session header */}
-                <div onClick={()=>upd("collapsed",!sess.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",cursor:"pointer",background:"var(--surface)",borderBottom:sess.collapsed?"none":"1px solid var(--divider)",userSelect:"none"}}>
+                <div onClick={()=>upd("collapsed",!sess.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",cursor:"pointer",background:"var(--surface)",borderBottom:sess.collapsed?"none":"1px solid var(--divider)",userSelect:"none",...sessTint(sess.color)}}>
                   <span role="button" aria-label={"Drag to reorder session "+(i+1)} onClick={e=>e.stopPropagation()}
                     onPointerDown={e=>sessDragStart(e,i)} onPointerMove={sessDragMove} onPointerUp={sessDragEnd} onPointerCancel={sessDragEnd}
                     style={{flexShrink:0,cursor:"grab",touchAction:"none",fontSize:18,lineHeight:1,color:"var(--muted)",padding:"8px 4px",userSelect:"none",WebkitUserSelect:"none"}}>≡</span>
@@ -32815,6 +32828,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     <input value={sess.title||""} onChange={e=>upd("title",e.target.value)} placeholder={(sess.isFolder?"Chapter ":"Session ")+(i+1)+" -- tap to name"} style={{background:"transparent",border:"none",outline:"none",fontSize:14,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
                     <input value={sess.date||""} onChange={e=>upd("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:12,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
                   </div>
+                  {sessColorBtn(sess.color||"",c=>upd("color",c),"s"+i)}
                   {sess.isFolder&&<span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{(sess.parts||[]).length} session{(sess.parts||[]).length===1?"":"s"}</span>}
                   <button aria-pressed={!!sess.isFolder} title={sess.isFolder?"Chapter folder (tap to turn back into one session)":"Make this a chapter folder that holds several sessions"} onClick={e=>{e.stopPropagation();sessToggleFolder(i);}}
                     style={{flexShrink:0,fontSize:11,fontWeight:700,padding:"3px 7px",borderRadius:6,border:"1px solid "+(sess.isFolder?"rgba(var(--accent-rgb),0.4)":"var(--border)"),background:sess.isFolder?"rgba(var(--accent-rgb),0.12)":"var(--input)",color:sess.isFolder?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>📁{sess.isFolder?" Chapter":""}</button>
@@ -32824,13 +32838,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 <div style={{padding:"10px 12px",display:"flex",flexDirection:"column",gap:8}}>
                   {(sess.parts||[]).map((pt,pi)=>{ const updP=(f,v)=>upd("parts",(sess.parts||[]).map((x,j)=>j===pi?{...x,[f]:v}:x));
                     return (
-                    <div key={pt.id||pi} style={{border:"1px solid var(--border)",borderRadius:8,overflow:"hidden"}}>
-                      <div onClick={()=>updP("collapsed",!pt.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:"var(--input)",cursor:"pointer",borderBottom:pt.collapsed?"none":"1px solid var(--divider)"}}>
+                    <div key={pt.id||pi} style={{border:"1px solid var(--border)",borderRadius:8,overflow:"hidden",...(pt.color?{borderLeft:"5px solid "+pt.color}:{})}}>
+                      <div onClick={()=>updP("collapsed",!pt.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:"var(--input)",cursor:"pointer",borderBottom:pt.collapsed?"none":"1px solid var(--divider)",...sessTint(pt.color)}}>
                         <span style={{fontSize:11,fontWeight:900,color:"var(--accent)",opacity:.7,flexShrink:0}}>{"#"+(i+1)+"."+(pi+1)}</span>
                         <div style={{flex:1,display:"flex",flexDirection:"column",gap:1,overflow:"hidden"}} onClick={e=>e.stopPropagation()}>
                           <input value={pt.title||""} onChange={e=>updP("title",e.target.value)} placeholder={"Session "+(pi+1)+" -- tap to name"} style={{background:"transparent",border:"none",outline:"none",fontSize:13,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%",padding:0}}/>
                           <input value={pt.date||""} onChange={e=>updP("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:11,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%",padding:0}}/>
                         </div>
+                        {sessColorBtn(pt.color||"",c=>updP("color",c),"p"+i+"_"+pi)}
                         <button aria-label={"Delete session "+(i+1)+"."+(pi+1)} onClick={e=>{e.stopPropagation();if(window.confirm("Delete: "+(pt.title||"Session "+(i+1)+"."+(pi+1))+"?"))upd("parts",(sess.parts||[]).filter((_,j)=>j!==pi));}} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 4px",lineHeight:1,flexShrink:0}}>X</button>
                         <span style={{fontSize:12,color:"var(--muted)",flexShrink:0}}>{pt.collapsed?"+":"-"}</span>
                       </div>
