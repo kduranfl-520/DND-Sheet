@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3380";
+const SHEET_VERSION = "v3381";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7102,6 +7102,11 @@ function App({onHome}) {
    },60);
    return ()=>{ clearTimeout(t); h.clear(); };
  },[sessQ,char.sessions,tab]);
+ // A chapter's dates: earliest to latest of its sessions' dates (dates that can't be read as dates keep the sessions' order)
+ const chapterRange=parts=>{ const ds=(parts||[]).map(x=>String(x&&x.date||"").trim()).filter(Boolean); if(!ds.length) return "";
+   const parsed=ds.map(d=>({d,t:Date.parse(d)})); const ok=parsed.every(x=>!isNaN(x.t));
+   const first=ok?parsed.reduce((a,b)=>b.t<a.t?b:a).d:ds[0], last=ok?parsed.reduce((a,b)=>b.t>a.t?b:a).d:ds[ds.length-1];
+   return first===last?first:first+" – "+last; };
  const sessTint=c=>c?{background:"color-mix(in srgb, "+c+" 16%, var(--surface))"}:{};
  // One session's contents (diary, treasure, defeated). Used for a plain session and for each session inside a chapter folder.
  const sessBody=(sess,upd)=>(
@@ -32859,7 +32864,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   </div>
                   <div style={{flex:1,display:"flex",flexDirection:"column",gap:2,overflow:"hidden"}} onClick={e=>e.stopPropagation()}>
                     <input value={sess.title||""} onChange={e=>upd("title",e.target.value)} placeholder={(sess.isFolder?"Chapter ":"Session ")+(i+1)+" -- tap to name"} style={{...qMark(sess.title),background:"transparent",border:"none",outline:"none",fontSize:14,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
-                    <input value={sess.date||""} onChange={e=>upd("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:12,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
+                    {sess.isFolder
+                      ? <span title="From the dates of the sessions in this chapter" style={{fontSize:12,color:"var(--muted)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{chapterRange(sess.parts)||"No dates yet"}</span>
+                      : <input value={sess.date||""} onChange={e=>upd("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:12,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>}
                   </div>
                   {sessColorBtn(sess.color||"",c=>upd("color",c),"s"+i)}
                   {sess.isFolder&&<span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{(sess.parts||[]).length} session{(sess.parts||[]).length===1?"":"s"}</span>}
