@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3391";
+const SHEET_VERSION = "v3392";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7084,6 +7084,8 @@ function App({onHome}) {
    </div>); };
  // Session search: a session matches when its name, date, diary, treasure or defeated enemies contain every word typed
  const [sessQ,setSessQ]=useState("");
+ const [sessArchOpen,setSessArchOpen]=usePersistOpen("sessArchOpen",false);
+ const [sessArchShow,setSessArchShow]=useState(null); // id of the archived chapter/session opened from the Archive list
  const sessText=x=>[x.title,x.date,x.diary,x.treasure,...((x.enemies||[]).map(en=>en&&en.name)),...((Array.isArray(x.loot)?x.loot:[]).map(l=>l&&((l.name||"")+" "+(l.who||""))))].map(v=>String(v||"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&")).join(" ").toLowerCase();
  const sessHit=(x,q)=>{ const t=sessText(x); return q.split(/\s+/).filter(Boolean).every(w=>t.includes(w)); };
  const sessWords=()=>sessQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -32883,14 +32885,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             )}
             {sessQ.trim()&&(()=>{ const q=sessQ.trim().toLowerCase(); const n=(char.sessions||[]).reduce((t,x)=>t+(x.isFolder?(sessHit({title:x.title,date:x.date},q)?(x.parts||[]).length:(x.parts||[]).filter(pt=>sessHit(pt,q)).length):(sessHit(x,q)?1:0)),0);
               return <div style={{fontSize:12,color:"var(--muted)",margin:"0 0 8px 2px"}}>{n===0?"No sessions match “"+sessQ.trim()+"”.":n+(n===1?" session matches":" sessions match")+" “"+sessQ.trim()+"”"}</div>; })()}
-            {(char.sessions||[]).slice().reverse().map((sess0,ri)=>{
-              const i=(char.sessions||[]).length-1-ri;
-              const q=sessQ.trim().toLowerCase();
+            {(()=>{ const renderSess=(sess0,i,fromArch)=>{
+              const q=fromArch?"":sessQ.trim().toLowerCase();
               const chHit=q&&sess0.isFolder&&sessHit({title:sess0.title,date:sess0.date},q);
               const partsShown=sess0.isFolder?(sess0.parts||[]).map((pt,pi)=>({pt,pi})).filter(({pt})=>!q||chHit||sessHit(pt,q)):[];
               if(q&&(sess0.isFolder?partsShown.length===0:!sessHit(sess0,q))) return null;
               const sess=q?{...sess0,collapsed:false}:sess0;
               const upd=(field,val)=>setCharSaving(p=>{const s=[...(p.sessions||[])];s[i]={...s[i],[field]:val};return{...p,sessions:s};});
+              const archBtn=<button title={sess.archived?"Take out of the Archive":"Move to the Archive (rolled up at the bottom)"} aria-label={sess.archived?"Restore from archive":"Archive"} onClick={e=>{e.stopPropagation(); if(sess.archived&&sessArchShow===sess.id) setSessArchShow(null); upd("archived",!sess.archived);}}
+                    style={{flexShrink:0,fontSize:11,fontWeight:700,padding:"3px 7px",borderRadius:6,border:"1px solid "+(sess.archived?"rgba(52,211,153,0.5)":"var(--border)"),background:sess.archived?"rgba(52,211,153,0.15)":"var(--input)",color:sess.archived?"#34d399":"var(--muted)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>{sess.archived?"↩ Restore":"🗄"}</button>;
               return(
               <div key={sess.id||i} data-sess-i={i}>
               <Card style={{marginBottom:12,padding:0,overflow:"hidden",...(sess.color?{borderLeft:"5px solid "+sess.color}:{}),...(sessDragI===i?{outline:"2px solid var(--accent)",opacity:.85}:{})}}>
@@ -32913,6 +32916,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                   {sess.isFolder&&<span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{(sess.parts||[]).length} session{(sess.parts||[]).length===1?"":"s"}</span>}
                   <button aria-pressed={!!sess.isFolder} title={sess.isFolder?"Chapter folder (tap to turn back into one session)":"Make this a chapter folder that holds several sessions"} onClick={e=>{e.stopPropagation();sessToggleFolder(i);}}
                     style={{flexShrink:0,fontSize:11,fontWeight:700,padding:"3px 7px",borderRadius:6,border:"1px solid "+(sess.isFolder?"rgba(var(--accent-rgb),0.4)":"var(--border)"),background:sess.isFolder?"rgba(var(--accent-rgb),0.12)":"var(--input)",color:sess.isFolder?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>📁{sess.isFolder?" Chapter":""}</button>
+                  {archBtn}
                   <span style={{fontSize:12,color:"var(--muted)",flexShrink:0}}>{sess.collapsed?"+":"-"}</span>
                 </div>
                 {!sess.collapsed&&(sess.isFolder ? (
@@ -32938,7 +32942,37 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
               </Card>
               </div>
               );
-            })}
+            };
+              // Main list: newest first; archived ones are left out (a search still shows archived matches here)
+              const all=char.sessions||[]; const q=sessQ.trim();
+              const main=all.map((x,i)=>({x,i})).reverse().filter(({x})=>q||!x.archived).map(({x,i})=>renderSess(x,i,false));
+              const arch=all.map((x,i)=>({x,i})).filter(({x})=>x.archived).reverse();
+              const shortDate=x=>x.isFolder?chapterRange(x.parts):String(x.date||"");
+              return (<>{main}
+                {!q&&arch.length>0&&(
+                  <div style={{border:"1px dashed var(--border)",borderRadius:10,padding:"8px 12px",marginBottom:12}}>
+                    <div onClick={()=>setSessArchOpen(!sessArchOpen)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",cursor:"pointer",userSelect:"none"}}>
+                      <span style={{fontSize:13,fontWeight:700,color:"var(--muted)"}}>{"🗄 Archive ("+arch.length+")"}</span>
+                      <span style={{fontSize:12,color:"var(--muted)"}}>{sessArchOpen?"-":"+"}</span>
+                    </div>
+                    {sessArchOpen&&<div style={{display:"flex",flexDirection:"column",marginTop:6}}>
+                      {arch.map(({x,i},k)=>{ const open=sessArchShow===x.id;
+                        return (<div key={x.id||i} style={{borderTop:k?"1px solid var(--divider)":"none",padding:"5px 0"}}>
+                          <div style={{display:"flex",alignItems:"center",gap:8}}>
+                            <div onClick={()=>setSessArchShow(open?null:x.id)} style={{flex:1,minWidth:0,cursor:"pointer",display:"flex",alignItems:"center",gap:6,overflow:"hidden"}}>
+                              {x.color&&<span style={{width:8,height:8,borderRadius:"50%",background:x.color,flexShrink:0}}/>}
+                              <span style={{fontSize:13,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{(x.isFolder?"📁 ":"")+(x.title||(x.isFolder?"Chapter ":"Session ")+(i+1))}</span>
+                              <span style={{fontSize:11,color:"var(--muted)",whiteSpace:"nowrap"}}>{shortDate(x)}{x.isFolder?" · "+(x.parts||[]).length:""}</span>
+                              <span style={{fontSize:11,color:"var(--muted)",marginLeft:"auto",flexShrink:0}}>{open?"▾":"▸"}</span>
+                            </div>
+                            <button onClick={()=>{ if(open) setSessArchShow(null); setCharSaving(p=>{const a=[...(p.sessions||[])]; a[i]={...a[i],archived:false}; return {...p,sessions:a};}); }} aria-label="Restore from archive"
+                              style={{flexShrink:0,fontSize:11,fontWeight:700,padding:"3px 9px",borderRadius:20,border:"1px solid rgba(52,211,153,0.5)",background:"rgba(52,211,153,0.15)",color:"#34d399",cursor:"pointer",fontFamily:"inherit"}}>Restore</button>
+                          </div>
+                          {open&&<div style={{marginTop:6}}>{renderSess(x,i,true)}</div>}
+                        </div>); })}
+                    </div>}
+                  </div>)}
+              </>); })()}
             <div style={{height:4}}/>
 
             {/* Two-col: Left (Party Members, Background Story) | Right (Party Treasure, Character Background) */}
