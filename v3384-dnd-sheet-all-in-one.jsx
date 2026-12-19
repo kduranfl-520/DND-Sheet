@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3383";
+const SHEET_VERSION = "v3384";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7131,6 +7131,9 @@ function App({onHome}) {
                             <select value={it.who||""} onChange={e=>updL(li,"who",e.target.value)} className="gi" aria-label="Who has it" style={{flex:"0 1 130px",minWidth:80,padding:"4px 4px",fontSize:12,color:it.who?"var(--text)":"var(--subtle)"}}>
                               <option value="">— who —</option><option value="Party">Party</option>{opts.map(n=><option key={n} value={n}>{n}</option>)}
                             </select>
+                            {(parseInt(it.qty)||0)>1&&<button title="Split one off onto its own row (for a different person)" aria-label="Split one off"
+                              onClick={()=>{ const q=parseInt(it.qty)||0; const a=[...loot]; a[li]={...it,qty:String(q-1)}; a.splice(li+1,0,{id:Date.now(),qty:"1",name:it.name||"",who:"",keep:it.keep!==false}); setL(a); }}
+                              style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 6px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",fontFamily:"inherit",lineHeight:1}}>½</button>}
                             <button onClick={()=>setL(loot.filter((_,j)=>j!==li))} aria-label="Remove item" style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 2px",lineHeight:1,flexShrink:0}}>X</button>
                           </div>); })}
                         <button onClick={()=>setL([...loot,{id:Date.now(),qty:"",name:"",who:"",keep:true}])} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>
