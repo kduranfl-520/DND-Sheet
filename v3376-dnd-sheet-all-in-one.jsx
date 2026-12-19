@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3375";
+const SHEET_VERSION = "v3376";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7070,6 +7070,72 @@ function App({onHome}) {
  // Session notes: drag the ≡ handle to reorder. Works with touch and mouse (pointer events), scrolling the page when dragged near the top or bottom.
  const sessDrag = useRef(null);
  const [sessDragI, setSessDragI] = useState(null);
+ // One session's contents (diary, treasure, defeated). Used for a plain session and for each session inside a chapter folder.
+ const sessBody=(sess,upd)=>(
+                <div style={{padding:"12px 14px",display:"flex",flexDirection:"column",gap:12}}>
+                  <div>
+                    <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>📓 Diary</div>
+                    <RichTextArea value={sess.diary} onChange={v=>upd("diary",v)} placeholder="What happened this session? Key events, NPCs met, decisions made..." minH={56}/>
+                  </div>
+                  <div>
+                    <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>💰 Party Treasure</div>
+                    <RichTextArea value={sess.treasure} onChange={v=>upd("treasure",v)} placeholder="Gold, items, magic loot found this session..." minH={40}/>
+                  </div>
+                  <div>
+                    <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>⚔️ Defeated</div>
+                    {/* Enemy rows */}
+                    <div style={{display:"flex",flexDirection:"column",gap:4}}>
+                      {/* Header row */}
+                      <div style={{display:"grid",gridTemplateColumns:"48px 1fr 72px 72px 28px",gap:4,alignItems:"center"}}>
+                        <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase",textAlign:"center"}}>Qty</span>
+                        <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase"}}>Enemy</span>
+                        <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase",textAlign:"center"}}>XP ea.</span>
+                        <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase",textAlign:"center"}}>Total XP</span>
+                        <span/>
+                      </div>
+                      {(sess.enemies||[]).map((en,ei)=>{
+                        const qty=Number(en.qty)||0;
+                        const xp=Number(en.xp)||0;
+                        const total=qty*xp;
+                        const updEn=(field,val)=>upd("enemies",(sess.enemies||[]).map((e2,j)=>j===ei?{...e2,[field]:val}:e2));
+                        return(
+                        <div key={ei} style={{display:"grid",gridTemplateColumns:"48px 1fr 72px 72px 28px",gap:4,alignItems:"center"}}>
+                          <input type="number" min="0" value={en.qty||""} onChange={e=>updEn("qty",e.target.value)} placeholder="1" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
+                          <input value={en.name||""} onChange={e=>updEn("name",e.target.value)} placeholder="Enemy name..." className="gi" style={{padding:"4px 6px",fontSize:13,width:"100%"}}/>
+                          <input type="number" min="0" value={en.xp||""} onChange={e=>updEn("xp",e.target.value)} placeholder="0" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
+                          <div style={{textAlign:"center",fontSize:13,fontWeight:700,color:total>0?"var(--accent)":"var(--muted)",padding:"4px 2px",background:"var(--input)",borderRadius:5,border:"1px solid var(--border)"}}>{total>0?total.toLocaleString():"--"}</div>
+                          <button onClick={()=>upd("enemies",(sess.enemies||[]).filter((_,j)=>j!==ei))} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:0,lineHeight:1}}>X</button>
+                        </div>
+                        );
+                      })}
+                      {/* Add row + total */}
+                      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:2,gap:8,flexWrap:"wrap"}}>
+                        <button onClick={()=>upd("enemies",[...(sess.enemies||[]),{qty:"",name:"",xp:""}])} style={{fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Enemy</button>
+                        {(sess.enemies||[]).length>0&&(()=>{
+                          const tot=(sess.enemies||[]).reduce((s,en)=>(Number(en.qty)||0)*(Number(en.xp)||0)+s,0);
+                          if(tot<=0) return null;
+                          const party=Number(sess.partyCount)||0;
+                          const per=party>0?Math.floor(tot/party):null;
+                          return(
+                          <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                            <div style={{display:"flex",flexDirection:"column",gap:2}}>
+                              <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase"}}>Number in Party</span>
+                              <input type="number" min="1" value={sess.partyCount||""} onChange={e=>upd("partyCount",e.target.value)} placeholder="1" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:72}}/>
+                            </div>
+                            <div style={{fontSize:13,fontWeight:800,color:"var(--accent)"}}>{"Total XP: "+tot.toLocaleString()+(per!==null?" / "+per.toLocaleString()+" per person":"")}</div>
+                          </div>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+ );
+ // Turn a session into a chapter folder (its notes become the folder's first session), or back when the folder holds one session
+ const sessToggleFolder=i=>setCharSaving(p=>{ const a=[...(p.sessions||[])]; const s0=a[i]; if(!s0) return p;
+   if(!s0.isFolder){ a[i]={id:s0.id,title:s0.title||"",date:s0.date||"",collapsed:false,isFolder:true,parts:[{id:Date.now(),title:"",date:s0.date||"",diary:s0.diary||"",treasure:s0.treasure||"",enemies:s0.enemies||[],partyCount:s0.partyCount||"",collapsed:false}]}; return {...p,sessions:a}; }
+   const parts=s0.parts||[]; if(parts.length>1){ window.alert("This chapter has "+parts.length+" sessions. Delete all but one to turn it back into a single session."); return p; }
+   const pt=parts[0]||{}; a[i]={id:s0.id,title:s0.title||pt.title||"",date:s0.date||pt.date||"",collapsed:false,diary:pt.diary||"",treasure:pt.treasure||"",enemies:pt.enemies||[],partyCount:pt.partyCount||""}; return {...p,sessions:a}; });
  const sessDragStart = (ev,i) => { ev.stopPropagation(); ev.preventDefault(); sessDrag.current={i}; try{ ev.currentTarget.setPointerCapture(ev.pointerId); }catch(_){} setSessDragI(i); };
  const sessDragMove = ev => {
    const d=sessDrag.current; if(!d) return;
@@ -32746,71 +32812,33 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     <button onClick={e=>{e.stopPropagation();if(window.confirm("Delete: "+(sess.title||"Session "+(i+1))+"?"))setCharSaving(p=>{const s=[...(p.sessions||[])];s.splice(i,1);return{...p,sessions:s};});}} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:15,padding:"2px 6px",lineHeight:1,flexShrink:0}}>X</button>
                   </div>
                   <div style={{flex:1,display:"flex",flexDirection:"column",gap:2,overflow:"hidden"}} onClick={e=>e.stopPropagation()}>
-                    <input value={sess.title||""} onChange={e=>upd("title",e.target.value)} placeholder={"Session "+(i+1)+" -- tap to name"} style={{background:"transparent",border:"none",outline:"none",fontSize:14,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
+                    <input value={sess.title||""} onChange={e=>upd("title",e.target.value)} placeholder={(sess.isFolder?"Chapter ":"Session ")+(i+1)+" -- tap to name"} style={{background:"transparent",border:"none",outline:"none",fontSize:14,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
                     <input value={sess.date||""} onChange={e=>upd("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:12,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
                   </div>
+                  {sess.isFolder&&<span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{(sess.parts||[]).length} session{(sess.parts||[]).length===1?"":"s"}</span>}
+                  <button aria-pressed={!!sess.isFolder} title={sess.isFolder?"Chapter folder (tap to turn back into one session)":"Make this a chapter folder that holds several sessions"} onClick={e=>{e.stopPropagation();sessToggleFolder(i);}}
+                    style={{flexShrink:0,fontSize:11,fontWeight:700,padding:"3px 7px",borderRadius:6,border:"1px solid "+(sess.isFolder?"rgba(var(--accent-rgb),0.4)":"var(--border)"),background:sess.isFolder?"rgba(var(--accent-rgb),0.12)":"var(--input)",color:sess.isFolder?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit",whiteSpace:"nowrap"}}>📁{sess.isFolder?" Chapter":""}</button>
                   <span style={{fontSize:12,color:"var(--muted)",flexShrink:0}}>{sess.collapsed?"+":"-"}</span>
                 </div>
-                {!sess.collapsed&&(
-                <div style={{padding:"12px 14px",display:"flex",flexDirection:"column",gap:12}}>
-                  <div>
-                    <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>📓 Diary</div>
-                    <RichTextArea value={sess.diary} onChange={v=>upd("diary",v)} placeholder="What happened this session? Key events, NPCs met, decisions made..." minH={56}/>
-                  </div>
-                  <div>
-                    <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>💰 Party Treasure</div>
-                    <RichTextArea value={sess.treasure} onChange={v=>upd("treasure",v)} placeholder="Gold, items, magic loot found this session..." minH={40}/>
-                  </div>
-                  <div>
-                    <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>⚔️ Defeated</div>
-                    {/* Enemy rows */}
-                    <div style={{display:"flex",flexDirection:"column",gap:4}}>
-                      {/* Header row */}
-                      <div style={{display:"grid",gridTemplateColumns:"48px 1fr 72px 72px 28px",gap:4,alignItems:"center"}}>
-                        <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase",textAlign:"center"}}>Qty</span>
-                        <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase"}}>Enemy</span>
-                        <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase",textAlign:"center"}}>XP ea.</span>
-                        <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase",textAlign:"center"}}>Total XP</span>
-                        <span/>
-                      </div>
-                      {(sess.enemies||[]).map((en,ei)=>{
-                        const qty=Number(en.qty)||0;
-                        const xp=Number(en.xp)||0;
-                        const total=qty*xp;
-                        const updEn=(field,val)=>upd("enemies",(sess.enemies||[]).map((e2,j)=>j===ei?{...e2,[field]:val}:e2));
-                        return(
-                        <div key={ei} style={{display:"grid",gridTemplateColumns:"48px 1fr 72px 72px 28px",gap:4,alignItems:"center"}}>
-                          <input type="number" min="0" value={en.qty||""} onChange={e=>updEn("qty",e.target.value)} placeholder="1" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
-                          <input value={en.name||""} onChange={e=>updEn("name",e.target.value)} placeholder="Enemy name..." className="gi" style={{padding:"4px 6px",fontSize:13,width:"100%"}}/>
-                          <input type="number" min="0" value={en.xp||""} onChange={e=>updEn("xp",e.target.value)} placeholder="0" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
-                          <div style={{textAlign:"center",fontSize:13,fontWeight:700,color:total>0?"var(--accent)":"var(--muted)",padding:"4px 2px",background:"var(--input)",borderRadius:5,border:"1px solid var(--border)"}}>{total>0?total.toLocaleString():"--"}</div>
-                          <button onClick={()=>upd("enemies",(sess.enemies||[]).filter((_,j)=>j!==ei))} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:0,lineHeight:1}}>X</button>
+                {!sess.collapsed&&(sess.isFolder ? (
+                <div style={{padding:"10px 12px",display:"flex",flexDirection:"column",gap:8}}>
+                  {(sess.parts||[]).map((pt,pi)=>{ const updP=(f,v)=>upd("parts",(sess.parts||[]).map((x,j)=>j===pi?{...x,[f]:v}:x));
+                    return (
+                    <div key={pt.id||pi} style={{border:"1px solid var(--border)",borderRadius:8,overflow:"hidden"}}>
+                      <div onClick={()=>updP("collapsed",!pt.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:"var(--input)",cursor:"pointer",borderBottom:pt.collapsed?"none":"1px solid var(--divider)"}}>
+                        <span style={{fontSize:11,fontWeight:900,color:"var(--accent)",opacity:.7,flexShrink:0}}>{"#"+(i+1)+"."+(pi+1)}</span>
+                        <div style={{flex:1,display:"flex",flexDirection:"column",gap:1,overflow:"hidden"}} onClick={e=>e.stopPropagation()}>
+                          <input value={pt.title||""} onChange={e=>updP("title",e.target.value)} placeholder={"Session "+(pi+1)+" -- tap to name"} style={{background:"transparent",border:"none",outline:"none",fontSize:13,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%",padding:0}}/>
+                          <input value={pt.date||""} onChange={e=>updP("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:11,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%",padding:0}}/>
                         </div>
-                        );
-                      })}
-                      {/* Add row + total */}
-                      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:2,gap:8,flexWrap:"wrap"}}>
-                        <button onClick={()=>upd("enemies",[...(sess.enemies||[]),{qty:"",name:"",xp:""}])} style={{fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Enemy</button>
-                        {(sess.enemies||[]).length>0&&(()=>{
-                          const tot=(sess.enemies||[]).reduce((s,en)=>(Number(en.qty)||0)*(Number(en.xp)||0)+s,0);
-                          if(tot<=0) return null;
-                          const party=Number(sess.partyCount)||0;
-                          const per=party>0?Math.floor(tot/party):null;
-                          return(
-                          <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-                            <div style={{display:"flex",flexDirection:"column",gap:2}}>
-                              <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase"}}>Number in Party</span>
-                              <input type="number" min="1" value={sess.partyCount||""} onChange={e=>upd("partyCount",e.target.value)} placeholder="1" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:72}}/>
-                            </div>
-                            <div style={{fontSize:13,fontWeight:800,color:"var(--accent)"}}>{"Total XP: "+tot.toLocaleString()+(per!==null?" / "+per.toLocaleString()+" per person":"")}</div>
-                          </div>
-                          );
-                        })()}
+                        <button aria-label={"Delete session "+(i+1)+"."+(pi+1)} onClick={e=>{e.stopPropagation();if(window.confirm("Delete: "+(pt.title||"Session "+(i+1)+"."+(pi+1))+"?"))upd("parts",(sess.parts||[]).filter((_,j)=>j!==pi));}} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 4px",lineHeight:1,flexShrink:0}}>X</button>
+                        <span style={{fontSize:12,color:"var(--muted)",flexShrink:0}}>{pt.collapsed?"+":"-"}</span>
                       </div>
-                    </div>
-                  </div>
+                      {!pt.collapsed&&sessBody(pt,updP)}
+                    </div> ); })}
+                  <button onClick={()=>upd("parts",[...(sess.parts||[]),{id:Date.now(),date:new Date().toLocaleDateString(),title:"",diary:"",treasure:"",enemies:[],collapsed:false}])} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"5px 12px",borderRadius:7,background:"rgba(var(--accent-rgb),0.12)",border:"1px solid rgba(var(--accent-rgb),0.35)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add session to this chapter</button>
                 </div>
-                )}
+                ) : sessBody(sess,upd))}
               </Card>
               </div>
               );
