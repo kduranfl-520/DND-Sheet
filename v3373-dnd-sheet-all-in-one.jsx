@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3372";
+const SHEET_VERSION = "v3373";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6377,6 +6377,13 @@ function App({onHome}) {
      {bon}
      {sp}
    </div>);
+ };
+ // Library roll button for a weapon row whose Library entry has its own roller (to hit first). Drawn in the damage slot when the weapon has no plain damage dice.
+ const weaponLibBtn=(item,name)=>{ const le=libEntries.find(e=>e.title===name&&e.category==="Weapon"); if(!le||!le.interactive) return null;
+                              const _wA=(typeof item==="object"?item.abilityMod:"")||"STR", _tg=(le.tags||"").toLowerCase(), _rg=_tg.includes("ranged");
+                              const _ab=_wA==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[_wA]||10);
+                              const _atk={bonus:_ab+pb+((_rg&&hasFS(char,"Archery"))?2:0)+((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item),crit:critThreshold(char),ranged:_rg};
+                              return le&&le.interactive&&!le._rollAsDmg ? <LibItemCard compact atk={_atk} entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null;
  };
  // Child list under an item that holds other items; the contents live on the Gear row as item.held=[{qty,name}].
  // Every item-type Library entry (any book), by name, for the "Stored inside" search
@@ -30697,20 +30704,16 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                         });
                                       }}>{dmgDice}{(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB)!==0?(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB>0?" +":" ")+(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB):""}{rageBonus>0?<span style={{fontSize:9,color:"var(--amber)",marginLeft:2}}>🔥</span>:null}{chargerBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚡+5</span>:null}{duelingBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚔️+2</span>:null}{thrownWeaponBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>🪃+2</span>:null}{sporeEligible?<span style={{fontSize:9,color:"#a78bfa",marginLeft:2}}>🍄+1d6</span>:null}</button>
                                     </div>
-                                  ) : (
+                                  ) : ((!dmgDice&&!isAmmo&&weaponLibBtn(item,name)) || (
                                     <span style={{flexShrink:0,fontSize:11,fontWeight:700,color:"var(--text)",background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 5px",fontFamily:"'DM Mono',monospace"}}>{dmgDice||"--"}</span>
-                                  )}
+                                  ))}
                                   <span style={{flexShrink:0,fontSize:11,color:"var(--amber)",background:"rgba(245,158,11,0.08)",border:"1px solid rgba(245,158,11,0.3)",borderRadius:6,padding:"2px 5px",whiteSpace:"nowrap"}}>{typeVal||"--"}</span>
                                 </>
                               );
                             })()}
                             {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
                             {name&&!isAmmo&&!isProficient&&<span title="Not proficient" aria-label="Not proficient" style={{fontSize:13,color:"var(--red)",fontWeight:700,flexShrink:0,lineHeight:1,cursor:"help"}}>⚠</span>}
-                            {name&&!isAmmo&&(()=>{ const le=libEntries.find(e=>e.title===name&&e.category==="Weapon"); if(!le||!le.interactive) return null;
-                              const _wA=(typeof item==="object"?item.abilityMod:"")||"STR", _tg=(le.tags||"").toLowerCase(), _rg=_tg.includes("ranged");
-                              const _ab=_wA==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[_wA]||10);
-                              const _atk={bonus:_ab+pb+((_rg&&hasFS(char,"Archery"))?2:0)+((typeof item==="object"&&item&&(!item.pact||item.bonded))?(Number(item.magicBonus)||0):0)+ipwB(item),crit:critThreshold(char),ranged:_rg};
-                              return le&&le.interactive&&!le._rollAsDmg ? <LibItemCard compact atk={_atk} entry={le} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/> : null; })()}
+                            {name&&!isAmmo&&(()=>{ const le=libEntries.find(e=>e.title===name&&e.category==="Weapon"); return le&&/Dmg:/i.test(le.notes||"")?weaponLibBtn(item,name):null; })()}
                             {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                               const inscriptions=char.runeKnightInscriptions||{};
                               const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
