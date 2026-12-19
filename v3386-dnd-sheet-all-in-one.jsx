@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3385";
+const SHEET_VERSION = "v3386";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7121,7 +7121,9 @@ function App({onHome}) {
                     {/* Item rows: keep/sell, quantity, item, who has it (party members from the Party Members list) */}
                     {(()=>{ const loot=Array.isArray(sess.loot)?sess.loot:[]; const setL=a=>upd("loot",a); const updL=(li,k,v)=>setL(loot.map((x,j)=>j===li?{...x,[k]:v}:x));
                       const who=[...new Set([char.name,...(Array.isArray(char.partyList)?char.partyList.map(m=>(m&&(m.name||m.player))||""):[])].map(x=>String(x||"").trim()).filter(Boolean))];
+                      // A long list scrolls inside its own box (about 7 rows tall) under the Party Treasure title; + Add Item stays below it
                       return (<div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:6}}>
+                        <div data-sess-loot="" style={{display:"flex",flexDirection:"column",gap:4,...(loot.length>7?{maxHeight:252,overflowY:"auto",WebkitOverflowScrolling:"touch",paddingRight:4,borderTop:"1px solid var(--divider)",borderBottom:"1px solid var(--divider)",padding:"4px 4px 4px 0"}:{})}}>
                         {loot.map((it,li)=>{ const isKeep=it.keep!==false; const opts=it.who&&!who.includes(it.who)&&it.who!=="Party"?[...who,it.who]:who;
                           return (<div key={it.id||li} style={{display:"flex",gap:5,alignItems:"center"}}>
                             <button onClick={()=>updL(li,"keep",!isKeep)} aria-label={isKeep?"Keep (tap for sell)":"Sell (tap for keep)"}
@@ -7137,7 +7139,8 @@ function App({onHome}) {
                               style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 6px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",fontFamily:"inherit",lineHeight:1}}>½</button>}
                             <button onClick={()=>setL(loot.filter((_,j)=>j!==li))} aria-label="Remove item" style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 2px",lineHeight:1,flexShrink:0}}>X</button>
                           </div>); })}
-                        <button onClick={()=>setL([...loot,{id:Date.now(),qty:"",name:"",who:"",keep:true}])} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>
+                        </div>
+                        <button onClick={e=>{ const box=e.currentTarget.parentElement.querySelector("[data-sess-loot]"); setL([...loot,{id:Date.now(),qty:"",name:"",who:"",keep:true}]); setTimeout(()=>{ try{ box.scrollTop=box.scrollHeight; const ins=box.querySelectorAll('input[aria-label="Item"]'); ins[ins.length-1]&&ins[ins.length-1].focus(); }catch(_){} },50); }} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>
                         {loot.length>0&&who.length===0&&<div style={{fontSize:11,color:"var(--muted)"}}>Add names under Party Members to choose who has each item.</div>}
                       </div>); })()}
                     <RichTextArea value={sess.treasure} onChange={v=>upd("treasure",v)} placeholder={(Array.isArray(sess.loot)&&sess.loot.length)?"Other notes...":"Gold, items, magic loot found this session..."} minH={40}/>
