@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3388";
+const SHEET_VERSION = "v3389";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7127,7 +7127,7 @@ function App({onHome}) {
                         {loot.map((it,li)=>{ const isCash=it.keep==="cash"; const isKeep=!isCash&&it.keep!==false; const opts=it.who&&!who.includes(it.who)&&it.who!=="Party"?[...who,it.who]:who;
                           return (<div key={it.id||li} style={{display:"flex",gap:5,alignItems:"center"}}>
                             <button onClick={()=>updL(li,"keep",isKeep?false:isCash?true:"cash")} aria-label={isKeep?"Keep (tap for sell)":isCash?"Money (tap for keep)":"Sell (tap for money)"}
-                              style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 8px",borderRadius:20,border:"1px solid",cursor:"pointer",fontFamily:"inherit",minWidth:42,textAlign:"center",
+                              style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 0",borderRadius:20,border:"1px solid",cursor:"pointer",fontFamily:"inherit",width:54,boxSizing:"border-box",textAlign:"center",
                                 background:isCash?"rgba(250,204,21,0.15)":isKeep?"rgba(52,211,153,0.15)":"rgba(245,158,11,0.15)",borderColor:isCash?"rgba(250,204,21,0.5)":isKeep?"rgba(52,211,153,0.5)":"rgba(245,158,11,0.5)",color:isCash?"#facc15":isKeep?"#34d399":"#f59e0b"}}>{isCash?"$":isKeep?"KEEP":"SELL"}</button>
                             <input value={it.qty||""} onChange={e=>updL(li,"qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric" aria-label="Quantity" style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
                             <input value={it.name||""} onChange={e=>updL(li,"name",e.target.value)} placeholder="Item" className="gi" aria-label="Item" style={{flex:1,minWidth:60,padding:"4px 6px",fontSize:13,...qMark(it.name)}}/>
