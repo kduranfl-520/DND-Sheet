@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3389";
+const SHEET_VERSION = "v3390";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7107,6 +7107,7 @@ function App({onHome}) {
    const parsed=ds.map(d=>({d,t:Date.parse(d)})); const ok=parsed.every(x=>!isNaN(x.t));
    const first=ok?parsed.reduce((a,b)=>b.t<a.t?b:a).d:ds[0], last=ok?parsed.reduce((a,b)=>b.t>a.t?b:a).d:ds[ds.length-1];
    return first===last?first:first+" – "+last; };
+ React.useEffect(()=>{ if(sessPartySync(charRaw)!==charRaw) setCharSaving(q=>sessPartySync(q)); },[charRaw.sessions,charRaw.treasureItems,charRaw.sessLedger]);
  React.useEffect(()=>{ if(tab!=="notes") return; document.addEventListener("beforeinput",notesTabInput,true); return ()=>document.removeEventListener("beforeinput",notesTabInput,true); },[tab]);
  const sessTint=c=>c?{background:"color-mix(in srgb, "+c+" 16%, var(--surface))"}:{};
  // One session's contents (diary, treasure, defeated). Used for a plain session and for each session inside a chapter folder.
@@ -7125,7 +7126,7 @@ function App({onHome}) {
                       return (<div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:6}}>
                         <div data-sess-loot="" style={{display:"flex",flexDirection:"column",gap:4,...(loot.length>7?{maxHeight:252,overflowY:"auto",WebkitOverflowScrolling:"touch",paddingRight:4,borderTop:"1px solid var(--divider)",borderBottom:"1px solid var(--divider)",padding:"4px 4px 4px 0"}:{})}}>
                         {loot.map((it,li)=>{ const isCash=it.keep==="cash"; const isKeep=!isCash&&it.keep!==false; const opts=it.who&&!who.includes(it.who)&&it.who!=="Party"?[...who,it.who]:who;
-                          return (<div key={it.id||li} style={{display:"flex",gap:5,alignItems:"center"}}>
+                          return (<React.Fragment key={it.id||li}><div style={{display:"flex",gap:5,alignItems:"center"}}>
                             <button onClick={()=>updL(li,"keep",isKeep?false:isCash?true:"cash")} aria-label={isKeep?"Keep (tap for sell)":isCash?"Money (tap for keep)":"Sell (tap for money)"}
                               style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 0",borderRadius:20,border:"1px solid",cursor:"pointer",fontFamily:"inherit",width:54,boxSizing:"border-box",textAlign:"center",
                                 background:isCash?"rgba(250,204,21,0.15)":isKeep?"rgba(52,211,153,0.15)":"rgba(245,158,11,0.15)",borderColor:isCash?"rgba(250,204,21,0.5)":isKeep?"rgba(52,211,153,0.5)":"rgba(245,158,11,0.5)",color:isCash?"#facc15":isKeep?"#34d399":"#f59e0b"}}>{isCash?"$":isKeep?"KEEP":"SELL"}</button>
@@ -7138,7 +7139,9 @@ function App({onHome}) {
                               onClick={()=>{ const q=parseInt(it.qty)||0; const a=[...loot]; a[li]={...it,qty:String(q-1)}; a.splice(li+1,0,{id:Date.now(),qty:"1",name:it.name||"",who:"",keep:it.keep===undefined?true:it.keep}); setL(a); }}
                               style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 6px",borderRadius:6,border:"1px solid var(--border)",background:"var(--input)",color:"var(--muted)",cursor:"pointer",fontFamily:"inherit",lineHeight:1}}>½</button>}
                             <button onClick={()=>setL(loot.filter((_,j)=>j!==li))} aria-label="Remove item" style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 2px",lineHeight:1,flexShrink:0}}>X</button>
-                          </div>); })}
+                          </div>
+                          {it.who==="Party"&&it.keep==="cash"&&String(it.name||"").trim()&&!sessCoinOf(it)&&<div style={{fontSize:11,color:"var(--muted)",margin:"-1px 0 2px 59px"}}>Add a coin type to the name (gp, sp, cp, ep or pp) to add it to Party currency.</div>}
+                          </React.Fragment>); })}
                         </div>
                         <button onClick={e=>{ const box=e.currentTarget.parentElement.querySelector("[data-sess-loot]"); setL([...loot,{id:Date.now(),qty:"",name:"",who:"",keep:true}]); setTimeout(()=>{ try{ box.scrollTop=box.scrollHeight; const ins=box.querySelectorAll('input[aria-label="Item"]'); ins[ins.length-1]&&ins[ins.length-1].focus(); }catch(_){} },50); }} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>
                         {loot.length>0&&who.length===0&&<div style={{fontSize:11,color:"var(--muted)"}}>Add names under Party Members to choose who has each item.</div>}
@@ -40656,6 +40659,46 @@ function libRenameSaved(snap){
 }
 // Notes tab: Tab / Shift+Tab jump straight to the next / previous place to type (text boxes, dropdowns and the rich-text notes),
 // skipping buttons, so it moves Diary → Party Treasure → Defeated and on to the next session. (iPad Safari otherwise skips the rich-text notes.)
+// Session Party Treasure rows set to "Party": items are copied into the Notes-tab Loot list, and $ rows are added to Party currency.
+// A ledger (char.sessLedger, by row id) remembers what was done, so edits adjust it, and changing the row away from Party or removing it undoes it.
+// A Loot item removed from the Loot list is not put back. Rows already set to Party before this feature are only recorded, not copied or added.
+function sessCoinOf(it){
+  const nm=String(it.name||"").toLowerCase(); const m=nm.match(/\b(cp|sp|ep|gp|pp|copper|silver|electrum|gold|platinum)\b/); if(!m) return null;
+  const cur={cp:"CP",copper:"CP",sp:"SP",silver:"SP",ep:"EP",electrum:"EP",gp:"GP",gold:"GP",pp:"PP",platinum:"PP"}[m[1]];
+  const inName=nm.match(/(\d[\d,]*)\s*(?:x\s*)?(?:cp|sp|ep|gp|pp|copper|silver|electrum|gold|platinum)\b/);
+  const q=parseInt(String(it.qty||"").replace(/,/g,""));
+  const n=inName?parseInt(inName[1].replace(/,/g,""))*(q>0?q:1):(q>0?q:0);
+  return n>0?{cur,n}:null;
+}
+function sessPartyRows(sessions){ const out=[]; (sessions||[]).forEach(s=>{ if(!s) return; (s.isFolder?(s.parts||[]):[s]).forEach(x=>{ (Array.isArray(x&&x.loot)?x.loot:[]).forEach(it=>{ if(it&&it.id!=null) out.push(it); }); }); }); return out; }
+function sessPartySync(p){
+  const rows=sessPartyRows(p.sessions); const first=!p.sessLedger;
+  const led={...(p.sessLedger||{})}; let items=[...(p.treasureItems||[])]; const pc={...(p.partyCurrency||{})}; let ch=first;
+  const want=it=>{ if(it.who!=="Party") return null; if(it.keep==="cash") return {cash:sessCoinOf(it)}; return String(it.name||"").trim()?{loot:true}:null; };
+  const seen=new Set();
+  rows.forEach(it=>{ const k=String(it.id); seen.add(k); const w=want(it); const L=led[k];
+    if(first){ if(w) led[k]={base:true,...(w.cash?{cur:w.cash.cur,n:w.cash.n}:{})}; return; }
+    // undo cash that no longer applies or changed coin
+    if(L&&L.cur&&(!w||!w.cash||w.cash.cur!==L.cur)){ if(!L.base) pc[L.cur]=Math.max(0,(Number(pc[L.cur])||0)-L.n); const {cur,n,...r}=L; led[k]=r; ch=true; }
+    // undo loot when no longer a Party item
+    if(L&&L.lootId!=null&&(!w||!w.loot)){ const b=items.length; items=items.filter(x=>x.id!==L.lootId); if(items.length!==b) ch=true; const {lootId,...r}=led[k]; led[k]=r; ch=true; }
+    if(!w){ if(led[k]){ delete led[k]; ch=true; } return; }
+    const E=led[k]||{};
+    if(w.cash){ const cur=w.cash.cur, n=w.cash.n, had=E.cur===cur?E.n:0; if(n!==had||E.cur!==cur){ pc[cur]=Math.max(0,(Number(pc[cur])||0)+n-had); led[k]={...E,cur,n}; ch=true; } else if(!led[k]){ led[k]=E; ch=true; } }
+    else if(w.cash===null){ if(!led[k]){ led[k]={}; ch=true; } }
+    if(w.loot){ const keep=it.keep!==false;
+      if(E.lootId==null&&!E.base&&!E.lootGone){ const id=Date.now()+Math.floor(Math.random()*1e6); items.push({id,qty:String(it.qty||""),name:String(it.name||""),worth:"",keep,fromSession:true}); led[k]={...E,lootId:id}; ch=true; }
+      else if(E.lootId!=null){ const j=items.findIndex(x=>x.id===E.lootId);
+        if(j<0){ const {lootId,...r}=E; led[k]={...r,lootGone:true}; ch=true; }
+        else { const x=items[j]; if(x.name!==String(it.name||"")||String(x.qty??"")!==String(it.qty||"")||(x.keep!==false)!==keep){ items[j]={...x,name:String(it.name||""),qty:String(it.qty||""),keep}; ch=true; } } } }
+  });
+  // rows that were removed: undo what they did
+  Object.keys(led).forEach(k=>{ if(seen.has(k)) return; const L=led[k];
+    if(L.cur&&!L.base){ pc[L.cur]=Math.max(0,(Number(pc[L.cur])||0)-L.n); }
+    if(L.lootId!=null) items=items.filter(x=>x.id!==L.lootId);
+    delete led[k]; ch=true; });
+  return ch?{...p,sessLedger:led,treasureItems:items,partyCurrency:pc}:p;
+}
 function notesMoveFocus(root,cur,back){
   const all=[...root.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),.rte-editor')]
     .filter(el=>el.offsetParent!==null&&getComputedStyle(el).visibility!=="hidden");
