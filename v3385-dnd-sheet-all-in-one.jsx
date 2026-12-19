@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3384";
+const SHEET_VERSION = "v3385";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7107,6 +7107,7 @@ function App({onHome}) {
    const parsed=ds.map(d=>({d,t:Date.parse(d)})); const ok=parsed.every(x=>!isNaN(x.t));
    const first=ok?parsed.reduce((a,b)=>b.t<a.t?b:a).d:ds[0], last=ok?parsed.reduce((a,b)=>b.t>a.t?b:a).d:ds[ds.length-1];
    return first===last?first:first+" – "+last; };
+ React.useEffect(()=>{ if(tab!=="notes") return; document.addEventListener("beforeinput",notesTabInput,true); return ()=>document.removeEventListener("beforeinput",notesTabInput,true); },[tab]);
  const sessTint=c=>c?{background:"color-mix(in srgb, "+c+" 16%, var(--surface))"}:{};
  // One session's contents (diary, treasure, defeated). Used for a plain session and for each session inside a chapter folder.
  const sessBody=(sess,upd)=>(
@@ -32842,7 +32843,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
 
         {/* NOTES */}
         {tab==="notes" && (
-          <div className="panel" onKeyDown={notesTabKey}>
+          <div className="panel" data-notes-panel="" onKeyDown={notesTabKey}>
             {/* Full-width Session Notes */}
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
               <SecHead icon="*" title="Session Notes" style={{marginBottom:0}}/>
@@ -40646,15 +40647,27 @@ function libRenameSaved(snap){
 }
 // Notes tab: Tab / Shift+Tab jump straight to the next / previous place to type (text boxes, dropdowns and the rich-text notes),
 // skipping buttons, so it moves Diary → Party Treasure → Defeated and on to the next session. (iPad Safari otherwise skips the rich-text notes.)
-function notesTabKey(e){
-  if(e.key!=="Tab"||e.altKey||e.ctrlKey||e.metaKey) return;
-  const root=e.currentTarget; const all=[...root.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),.rte-editor')]
+function notesMoveFocus(root,cur,back){
+  const all=[...root.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),.rte-editor')]
     .filter(el=>el.offsetParent!==null&&getComputedStyle(el).visibility!=="hidden");
-  const cur=document.activeElement; const i=all.indexOf(cur); if(i<0) return;
-  const nx=all[i+(e.shiftKey?-1:1)]; if(!nx) return;
-  e.preventDefault(); nx.focus();
+  const i=all.indexOf(cur); if(i<0) return false;
+  const nx=all[i+(back?-1:1)]; if(!nx) return false;
+  nx.focus();
   if(nx.classList&&nx.classList.contains("rte-editor")){ try{ const r=document.createRange(); r.selectNodeContents(nx); r.collapse(false); const sl=window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }catch(_){} }
   else if(nx.select&&nx.tagName==="INPUT"){ try{ nx.select(); }catch(_){} }
+  return true;
+}
+// Hardware keyboards send a Tab key press; the iPad's on-screen "tab" key instead types a tab character, which is caught before it is typed.
+function notesTabKey(e){
+  if(!(e.key==="Tab"||e.keyCode===9)||e.altKey||e.ctrlKey||e.metaKey) return;
+  const root=e.currentTarget, cur=document.activeElement;
+  if(notesMoveFocus(root,cur&&cur.closest&&cur.closest(".rte-editor")||cur,e.shiftKey)) e.preventDefault();
+}
+function notesTabInput(e){
+  const t=e.target; const root=t&&t.closest&&t.closest("[data-notes-panel]"); if(!root) return;
+  if(!(e.data==="\t"||e.inputType==="insertTab")) return;
+  const cur=t.closest(".rte-editor")||t;
+  if(notesMoveFocus(root,cur,false)) e.preventDefault();
 }
 // Equipment named with its count ("Caltrops (bag of 20)", "Spikes, Iron (10)", "Rations (10 days)") → plain name and that count, for Tools & Equipment.
 // Lengths, weights and prices ("(50 ft)", "(1 oz bottle)", "(100 gp each)") are left alone.
