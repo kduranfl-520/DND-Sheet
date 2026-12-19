@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3387";
+const SHEET_VERSION = "v3388";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7179,13 +7179,18 @@ function App({onHome}) {
                         {(sess.enemies||[]).length>0&&(()=>{
                           const tot=(sess.enemies||[]).reduce((s,en)=>(Number(en.qty)||0)*(Number(en.xp)||0)+s,0);
                           if(tot<=0) return null;
-                          const party=Number(sess.partyCount)||0;
+                          // Party size = Party Members list + your character, unless a different number was typed for this session
+                          const autoParty=(Array.isArray(char.partyList)?char.partyList.filter(m=>m&&String(m.name||m.player||"").trim()).length:0)+1;
+                          const party=Number(sess.partyCount)||autoParty;
                           const per=party>0?Math.floor(tot/party):null;
                           return(
                           <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
                             <div style={{display:"flex",flexDirection:"column",gap:2}}>
                               <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase"}}>Number in Party</span>
-                              <input type="number" min="1" value={sess.partyCount||""} onChange={e=>upd("partyCount",e.target.value)} placeholder="1" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:72}}/>
+                              <div style={{display:"flex",alignItems:"center",gap:4}}>
+                                <input type="number" min="1" value={sess.partyCount||autoParty} onChange={e=>upd("partyCount",e.target.value)} className="gi" aria-label="Number in party" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:72}}/>
+                                {sess.partyCount!==undefined&&sess.partyCount!==""&&Number(sess.partyCount)!==autoParty&&<button onClick={()=>upd("partyCount","")} title={"Use Party Members + you ("+autoParty+")"} aria-label="Use party size" style={{fontSize:11,fontWeight:700,padding:"3px 7px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>{"↺ "+autoParty}</button>}
+                              </div>
                             </div>
                             <div style={{fontSize:13,fontWeight:800,color:"var(--accent)"}}>{"Total XP: "+tot.toLocaleString()+(per!==null?" / "+per.toLocaleString()+" per person":"")}</div>
                           </div>
