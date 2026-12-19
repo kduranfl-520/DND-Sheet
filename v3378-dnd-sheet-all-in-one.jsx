@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3377";
+const SHEET_VERSION = "v3378";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7082,6 +7082,10 @@ function App({onHome}) {
            style={{width:28,height:28,borderRadius:"50%",cursor:"pointer",padding:0,background:c||"transparent",border:c?(c===val?"3px solid var(--text)":"2px solid "+c):"2px dashed var(--muted)",fontSize:12,color:"var(--muted)"}}>{c?"":"✕"}</button>)}
        </div>}/></>)}
    </div>); };
+ // Session search: a session matches when its name, date, diary, treasure or defeated enemies contain every word typed
+ const [sessQ,setSessQ]=useState("");
+ const sessText=x=>[x.title,x.date,x.diary,x.treasure,...((x.enemies||[]).map(en=>en&&en.name))].map(v=>String(v||"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&")).join(" ").toLowerCase();
+ const sessHit=(x,q)=>{ const t=sessText(x); return q.split(/\s+/).filter(Boolean).every(w=>t.includes(w)); };
  const sessTint=c=>c?{background:"color-mix(in srgb, "+c+" 16%, var(--surface))"}:{};
  // One session's contents (diary, treasure, defeated). Used for a plain session and for each session inside a chapter folder.
  const sessBody=(sess,upd)=>(
@@ -32799,6 +32803,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             {/* Full-width Session Notes */}
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
               <SecHead icon="*" title="Session Notes" style={{marginBottom:0}}/>
+              {(char.sessions||[]).length>0&&<div style={{flex:1,display:"flex",alignItems:"center",gap:6,margin:"0 10px",minWidth:0,maxWidth:320}}>
+                <input type="search" className="gi" value={sessQ} onChange={e=>setSessQ(e.target.value)} placeholder="🔍 Search notes…" aria-label="Search session notes" style={{flex:1,minWidth:0,padding:"5px 9px",fontSize:13}}/>
+              </div>}
               <button onClick={()=>{
                 const newSession={id:Date.now(),date:new Date().toLocaleDateString(),diary:"",treasure:"",defeated:"",collapsed:false};
                 setCharSaving(p=>({...p,sessions:[...(p.sessions||[]),newSession]}));
@@ -32809,8 +32816,15 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 <div style={{fontSize:14,color:"var(--muted)"}}>No sessions yet -- tap <b style={{color:"var(--accent)"}}>+ Add Session</b> to log your first adventure!</div>
               </Card>
             )}
-            {(char.sessions||[]).slice().reverse().map((sess,ri)=>{
+            {sessQ.trim()&&(()=>{ const q=sessQ.trim().toLowerCase(); const n=(char.sessions||[]).reduce((t,x)=>t+(x.isFolder?(sessHit({title:x.title,date:x.date},q)?(x.parts||[]).length:(x.parts||[]).filter(pt=>sessHit(pt,q)).length):(sessHit(x,q)?1:0)),0);
+              return <div style={{fontSize:12,color:"var(--muted)",margin:"0 0 8px 2px"}}>{n===0?"No sessions match “"+sessQ.trim()+"”.":n+(n===1?" session matches":" sessions match")+" “"+sessQ.trim()+"”"}</div>; })()}
+            {(char.sessions||[]).slice().reverse().map((sess0,ri)=>{
               const i=(char.sessions||[]).length-1-ri;
+              const q=sessQ.trim().toLowerCase();
+              const chHit=q&&sess0.isFolder&&sessHit({title:sess0.title,date:sess0.date},q);
+              const partsShown=sess0.isFolder?(sess0.parts||[]).map((pt,pi)=>({pt,pi})).filter(({pt})=>!q||chHit||sessHit(pt,q)):[];
+              if(q&&(sess0.isFolder?partsShown.length===0:!sessHit(sess0,q))) return null;
+              const sess=q?{...sess0,collapsed:false}:sess0;
               const upd=(field,val)=>setCharSaving(p=>{const s=[...(p.sessions||[])];s[i]={...s[i],[field]:val};return{...p,sessions:s};});
               return(
               <div key={sess.id||i} data-sess-i={i}>
@@ -32836,7 +32850,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 </div>
                 {!sess.collapsed&&(sess.isFolder ? (
                 <div style={{padding:"10px 12px",display:"flex",flexDirection:"column",gap:8}}>
-                  {(sess.parts||[]).map((pt,pi)=>{ const updP=(f,v)=>upd("parts",(sess.parts||[]).map((x,j)=>j===pi?{...x,[f]:v}:x));
+                  {partsShown.map(({pt:pt0,pi})=>{ const pt=q?{...pt0,collapsed:false}:pt0; const updP=(f,v)=>upd("parts",(sess.parts||[]).map((x,j)=>j===pi?{...x,[f]:v}:x));
                     return (
                     <div key={pt.id||pi} style={{border:"1px solid var(--border)",borderRadius:8,overflow:"hidden",...(pt.color?{borderLeft:"5px solid "+pt.color}:{})}}>
                       <div onClick={()=>updP("collapsed",!pt.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:"var(--input)",cursor:"pointer",borderBottom:pt.collapsed?"none":"1px solid var(--divider)",...sessTint(pt.color)}}>
