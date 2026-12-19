@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3382";
+const SHEET_VERSION = "v3383";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -32839,7 +32839,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
 
         {/* NOTES */}
         {tab==="notes" && (
-          <div className="panel">
+          <div className="panel" onKeyDown={notesTabKey}>
             {/* Full-width Session Notes */}
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
               <SecHead icon="*" title="Session Notes" style={{marginBottom:0}}/>
@@ -40640,6 +40640,18 @@ function libRenameSaved(snap){
   if(!Object.keys(map).length) return;
   try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||!(k.startsWith("dnd5e_char_")||k==="dnd5e_character_v1")) continue;
     let o=null; try{ o=JSON.parse(localStorage.getItem(k)); }catch(_){} if(!o||typeof o!=="object") continue; const r=charRenameItems(o,map); if(r!==o) localStorage.setItem(k,JSON.stringify(r)); } }catch(_){}
+}
+// Notes tab: Tab / Shift+Tab jump straight to the next / previous place to type (text boxes, dropdowns and the rich-text notes),
+// skipping buttons, so it moves Diary → Party Treasure → Defeated and on to the next session. (iPad Safari otherwise skips the rich-text notes.)
+function notesTabKey(e){
+  if(e.key!=="Tab"||e.altKey||e.ctrlKey||e.metaKey) return;
+  const root=e.currentTarget; const all=[...root.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),.rte-editor')]
+    .filter(el=>el.offsetParent!==null&&getComputedStyle(el).visibility!=="hidden");
+  const cur=document.activeElement; const i=all.indexOf(cur); if(i<0) return;
+  const nx=all[i+(e.shiftKey?-1:1)]; if(!nx) return;
+  e.preventDefault(); nx.focus();
+  if(nx.classList&&nx.classList.contains("rte-editor")){ try{ const r=document.createRange(); r.selectNodeContents(nx); r.collapse(false); const sl=window.getSelection(); sl.removeAllRanges(); sl.addRange(r); }catch(_){} }
+  else if(nx.select&&nx.tagName==="INPUT"){ try{ nx.select(); }catch(_){} }
 }
 // Equipment named with its count ("Caltrops (bag of 20)", "Spikes, Iron (10)", "Rations (10 days)") → plain name and that count, for Tools & Equipment.
 // Lengths, weights and prices ("(50 ft)", "(1 oz bottle)", "(100 gp each)") are left alone.
