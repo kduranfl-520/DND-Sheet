@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3371";
+const SHEET_VERSION = "v3372";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3834,10 +3834,14 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
   // Compact: just the roll button, for rows that already show the item's details elsewhere (weapons on the Gear tab)
   const rollOnly = noAct && hasRoll && !hasUses && !hasDuration && !hasToggle;
   if(noAct && !hasRoll && !hasUses && !hasDuration && !hasToggle) return null;
+  // Label: one roll shows its dice and type ("2d6 lightning"); a roll with extra damage shows only the dice ("2d4/1d4"), full detail on hover
+  const rlEx = hasRoll ? libRollExtras(itv.roll) : [];
+  const rlFull = hasRoll ? libRollDice(itv.roll,char).dice+(itv.roll.type?" "+itv.roll.type:"")+rlEx.map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("") : "";
+  const rlShort = hasRoll ? (rlEx.length ? [libRollDice(itv.roll,char).dice,...rlEx.map(x=>x.count+"d"+x.sides)].join("/") : rlFull) : "";
   const rollBtn = hasRoll ? (
-    <button disabled={hasUses&&usesLeft<=0} onClick={doRoll}
+    <button disabled={hasUses&&usesLeft<=0} onClick={doRoll} title={rlFull}
       style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+color.border,background:color.bg,color:color.fg,cursor:(hasUses&&usesLeft<=0)?"not-allowed":"pointer",opacity:(hasUses&&usesLeft<=0)?0.4:1,fontFamily:"inherit",flexShrink:0}}>
-      🎲 {rollOnly?"Roll ":""}{libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
+      🎲 {rollOnly?"Roll ":""}{rlShort}
     </button>
   ) : null;
   if(rollOnly) return <div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}><span style={{display:"inline-flex",background:"var(--card)",borderRadius:6}}>{rollBtn}</span></div>;
@@ -3876,7 +3880,7 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
         {hasRoll ? (
           <button disabled={hasUses&&usesLeft<=0} onClick={doRoll}
             style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,border:"1px solid "+color.border,background:color.bg,color:color.fg,cursor:(hasUses&&usesLeft<=0)?"not-allowed":"pointer",opacity:(hasUses&&usesLeft<=0)?0.4:1,fontFamily:"inherit"}}>
-            🎲 Roll {libRollDice(itv.roll,char).dice}{itv.roll.type?" "+itv.roll.type:""}{libRollExtras(itv.roll).map(x=>(x.per?", then "+x.count+"d"+x.sides+(x.type?" "+x.type:"")+" each":" + "+x.count+"d"+x.sides+(x.type?" "+x.type:""))).join("")}
+            🎲 Roll {rlShort}
           </button>
         ) : hasToggle ? (
           <button disabled={!state.active&&hasUses&&usesLeft<=0} onClick={doToggle}
