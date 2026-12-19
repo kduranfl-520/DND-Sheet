@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3390";
+const SHEET_VERSION = "v3391";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7132,6 +7132,12 @@ function App({onHome}) {
                                 background:isCash?"rgba(250,204,21,0.15)":isKeep?"rgba(52,211,153,0.15)":"rgba(245,158,11,0.15)",borderColor:isCash?"rgba(250,204,21,0.5)":isKeep?"rgba(52,211,153,0.5)":"rgba(245,158,11,0.5)",color:isCash?"#facc15":isKeep?"#34d399":"#f59e0b"}}>{isCash?"$":isKeep?"KEEP":"SELL"}</button>
                             <input value={it.qty||""} onChange={e=>updL(li,"qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric" aria-label="Quantity" style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
                             <input value={it.name||""} onChange={e=>updL(li,"name",e.target.value)} placeholder="Item" className="gi" aria-label="Item" style={{flex:1,minWidth:60,padding:"4px 6px",fontSize:13,...qMark(it.name)}}/>
+                            {it.who==="Party"?<button onClick={()=>updL(li,"sent",!(it.sent===true||(it.sent===undefined&&!!(char.sessLedger&&char.sessLedger[String(it.id)]&&!char.sessLedger[String(it.id)].base&&(char.sessLedger[String(it.id)].lootId!=null||char.sessLedger[String(it.id)].cur)))))}
+                              aria-label="Added to party treasure" title="Tick to add this to the party's Loot or Party currency; untick to take it back out"
+                              style={(()=>{ const on=it.sent===true||(it.sent===undefined&&!!(char.sessLedger&&char.sessLedger[String(it.id)]&&!char.sessLedger[String(it.id)].base&&(char.sessLedger[String(it.id)].lootId!=null||char.sessLedger[String(it.id)].cur))); return {flexShrink:0,width:24,height:24,borderRadius:6,cursor:"pointer",fontFamily:"inherit",fontSize:14,fontWeight:900,lineHeight:1,padding:0,
+                                border:"1.5px solid "+(on?"#34d399":"var(--border)"),background:on?"rgba(52,211,153,0.18)":"transparent",color:"#34d399"}; })()}>
+                              {(it.sent===true||(it.sent===undefined&&!!(char.sessLedger&&char.sessLedger[String(it.id)]&&!char.sessLedger[String(it.id)].base&&(char.sessLedger[String(it.id)].lootId!=null||char.sessLedger[String(it.id)].cur))))?"✓":""}</button>
+                              :<span style={{width:24,flexShrink:0}}/>}
                             <select value={it.who||""} onChange={e=>updL(li,"who",e.target.value)} className="gi" aria-label="Who has it" style={{flex:"0 1 130px",minWidth:80,padding:"4px 4px",fontSize:12,color:it.who?"var(--text)":"var(--subtle)"}}>
                               <option value="">— who —</option><option value="Party">Party</option>{opts.map(n=><option key={n} value={n}>{n}</option>)}
                             </select>
@@ -40659,7 +40665,7 @@ function libRenameSaved(snap){
 }
 // Notes tab: Tab / Shift+Tab jump straight to the next / previous place to type (text boxes, dropdowns and the rich-text notes),
 // skipping buttons, so it moves Diary → Party Treasure → Defeated and on to the next session. (iPad Safari otherwise skips the rich-text notes.)
-// Session Party Treasure rows set to "Party": items are copied into the Notes-tab Loot list, and $ rows are added to Party currency.
+// Session Party Treasure rows set to "Party" AND ticked (it.sent): items are copied into the Notes-tab Loot list, and $ rows are added to Party currency.
 // A ledger (char.sessLedger, by row id) remembers what was done, so edits adjust it, and changing the row away from Party or removing it undoes it.
 // A Loot item removed from the Loot list is not put back. Rows already set to Party before this feature are only recorded, not copied or added.
 function sessCoinOf(it){
@@ -40674,16 +40680,18 @@ function sessPartyRows(sessions){ const out=[]; (sessions||[]).forEach(s=>{ if(!
 function sessPartySync(p){
   const rows=sessPartyRows(p.sessions); const first=!p.sessLedger;
   const led={...(p.sessLedger||{})}; let items=[...(p.treasureItems||[])]; const pc={...(p.partyCurrency||{})}; let ch=first;
-  const want=it=>{ if(it.who!=="Party") return null; if(it.keep==="cash") return {cash:sessCoinOf(it)}; return String(it.name||"").trim()?{loot:true}:null; };
+  const want=(it,L)=>{ if(it.who!=="Party") return null;
+    // only ticked rows; rows sent by v3390 before the tick existed count as ticked
+    if(!(it.sent===true||(it.sent===undefined&&L&&!L.base&&(L.lootId!=null||L.cur)))) return null; if(it.keep==="cash") return {cash:sessCoinOf(it)}; return String(it.name||"").trim()?{loot:true}:null; };
   const seen=new Set();
-  rows.forEach(it=>{ const k=String(it.id); seen.add(k); const w=want(it); const L=led[k];
+  rows.forEach(it=>{ const k=String(it.id); seen.add(k); const L=led[k]; const w=want(it,L);
     if(first){ if(w) led[k]={base:true,...(w.cash?{cur:w.cash.cur,n:w.cash.n}:{})}; return; }
     // undo cash that no longer applies or changed coin
     if(L&&L.cur&&(!w||!w.cash||w.cash.cur!==L.cur)){ if(!L.base) pc[L.cur]=Math.max(0,(Number(pc[L.cur])||0)-L.n); const {cur,n,...r}=L; led[k]=r; ch=true; }
     // undo loot when no longer a Party item
     if(L&&L.lootId!=null&&(!w||!w.loot)){ const b=items.length; items=items.filter(x=>x.id!==L.lootId); if(items.length!==b) ch=true; const {lootId,...r}=led[k]; led[k]=r; ch=true; }
     if(!w){ if(led[k]){ delete led[k]; ch=true; } return; }
-    const E=led[k]||{};
+    let E=led[k]||{}; if(E.base){ E={}; led[k]=E; ch=true; } // ticked by hand: send it even if it was only recorded before
     if(w.cash){ const cur=w.cash.cur, n=w.cash.n, had=E.cur===cur?E.n:0; if(n!==had||E.cur!==cur){ pc[cur]=Math.max(0,(Number(pc[cur])||0)+n-had); led[k]={...E,cur,n}; ch=true; } else if(!led[k]){ led[k]=E; ch=true; } }
     else if(w.cash===null){ if(!led[k]){ led[k]={}; ch=true; } }
     if(w.loot){ const keep=it.keep!==false;
