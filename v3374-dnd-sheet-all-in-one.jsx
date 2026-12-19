@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3373";
+const SHEET_VERSION = "v3374";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -30702,7 +30702,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           allDmgRolls:dmgRolls,diceSides:sides,
                                           baseDiceCount:diceCount,brutalDice,isMelee,
                                         });
-                                      }}>{dmgDice}{(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB)!==0?(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB>0?" +":" ")+(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB):""}{rageBonus>0?<span style={{fontSize:9,color:"var(--amber)",marginLeft:2}}>🔥</span>:null}{chargerBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚡+5</span>:null}{duelingBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚔️+2</span>:null}{thrownWeaponBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>🪃+2</span>:null}{sporeEligible?<span style={{fontSize:9,color:"#a78bfa",marginLeft:2}}>🍄+1d6</span>:null}</button>
+                                      }}>{dmgDice}{(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB+magicB)!==0?(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB+magicB>0?" +":" ")+(dmgBonus+rageBonus+chargerBonus+duelingBonus+thrownWeaponBonus+bsVicB+magicB):""}{rageBonus>0?<span style={{fontSize:9,color:"var(--amber)",marginLeft:2}}>🔥</span>:null}{chargerBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚡+5</span>:null}{duelingBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>⚔️+2</span>:null}{thrownWeaponBonus>0?<span style={{fontSize:9,color:"var(--accent)",marginLeft:2}}>🪃+2</span>:null}{sporeEligible?<span style={{fontSize:9,color:"#a78bfa",marginLeft:2}}>🍄+1d6</span>:null}</button>
                                     </div>
                                   ) : ((!dmgDice&&!isAmmo&&weaponLibBtn(item,name)) || (
                                     <span style={{flexShrink:0,fontSize:11,fontWeight:700,color:"var(--text)",background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 5px",fontFamily:"'DM Mono',monospace"}}>{dmgDice||"--"}</span>
