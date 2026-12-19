@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3381";
+const SHEET_VERSION = "v3382";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7084,7 +7084,7 @@ function App({onHome}) {
    </div>); };
  // Session search: a session matches when its name, date, diary, treasure or defeated enemies contain every word typed
  const [sessQ,setSessQ]=useState("");
- const sessText=x=>[x.title,x.date,x.diary,x.treasure,...((x.enemies||[]).map(en=>en&&en.name))].map(v=>String(v||"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&")).join(" ").toLowerCase();
+ const sessText=x=>[x.title,x.date,x.diary,x.treasure,...((x.enemies||[]).map(en=>en&&en.name)),...((Array.isArray(x.loot)?x.loot:[]).map(l=>l&&((l.name||"")+" "+(l.who||""))))].map(v=>String(v||"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&")).join(" ").toLowerCase();
  const sessHit=(x,q)=>{ const t=sessText(x); return q.split(/\s+/).filter(Boolean).every(w=>t.includes(w)); };
  const sessWords=()=>sessQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const qMark=v=>{ const ws=sessWords(); if(!ws.length||!v) return {}; const t=String(v).toLowerCase(); return ws.some(w=>t.includes(w))?{background:"rgba(253,224,71,0.45)",borderRadius:4}:{}; };
@@ -7117,7 +7117,26 @@ function App({onHome}) {
                   </div>
                   <div>
                     <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>💰 Party Treasure</div>
-                    <RichTextArea value={sess.treasure} onChange={v=>upd("treasure",v)} placeholder="Gold, items, magic loot found this session..." minH={40}/>
+                    {/* Item rows: keep/sell, quantity, item, who has it (party members from the Party Members list) */}
+                    {(()=>{ const loot=Array.isArray(sess.loot)?sess.loot:[]; const setL=a=>upd("loot",a); const updL=(li,k,v)=>setL(loot.map((x,j)=>j===li?{...x,[k]:v}:x));
+                      const who=[...new Set([char.name,...(Array.isArray(char.partyList)?char.partyList.map(m=>(m&&(m.name||m.player))||""):[])].map(x=>String(x||"").trim()).filter(Boolean))];
+                      return (<div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:6}}>
+                        {loot.map((it,li)=>{ const isKeep=it.keep!==false; const opts=it.who&&!who.includes(it.who)&&it.who!=="Party"?[...who,it.who]:who;
+                          return (<div key={it.id||li} style={{display:"flex",gap:5,alignItems:"center"}}>
+                            <button onClick={()=>updL(li,"keep",!isKeep)} aria-label={isKeep?"Keep (tap for sell)":"Sell (tap for keep)"}
+                              style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 8px",borderRadius:20,border:"1px solid",cursor:"pointer",fontFamily:"inherit",minWidth:42,textAlign:"center",
+                                background:isKeep?"rgba(52,211,153,0.15)":"rgba(245,158,11,0.15)",borderColor:isKeep?"rgba(52,211,153,0.5)":"rgba(245,158,11,0.5)",color:isKeep?"#34d399":"#f59e0b"}}>{isKeep?"KEEP":"SELL"}</button>
+                            <input value={it.qty||""} onChange={e=>updL(li,"qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric" aria-label="Quantity" style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
+                            <input value={it.name||""} onChange={e=>updL(li,"name",e.target.value)} placeholder="Item" className="gi" aria-label="Item" style={{flex:1,minWidth:60,padding:"4px 6px",fontSize:13,...qMark(it.name)}}/>
+                            <select value={it.who||""} onChange={e=>updL(li,"who",e.target.value)} className="gi" aria-label="Who has it" style={{flex:"0 1 130px",minWidth:80,padding:"4px 4px",fontSize:12,color:it.who?"var(--text)":"var(--subtle)"}}>
+                              <option value="">— who —</option><option value="Party">Party</option>{opts.map(n=><option key={n} value={n}>{n}</option>)}
+                            </select>
+                            <button onClick={()=>setL(loot.filter((_,j)=>j!==li))} aria-label="Remove item" style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 2px",lineHeight:1,flexShrink:0}}>X</button>
+                          </div>); })}
+                        <button onClick={()=>setL([...loot,{id:Date.now(),qty:"",name:"",who:"",keep:true}])} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>
+                        {loot.length>0&&who.length===0&&<div style={{fontSize:11,color:"var(--muted)"}}>Add names under Party Members to choose who has each item.</div>}
+                      </div>); })()}
+                    <RichTextArea value={sess.treasure} onChange={v=>upd("treasure",v)} placeholder={(Array.isArray(sess.loot)&&sess.loot.length)?"Other notes...":"Gold, items, magic loot found this session..."} minH={40}/>
                   </div>
                   <div>
                     <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>⚔️ Defeated</div>
@@ -7171,9 +7190,9 @@ function App({onHome}) {
  );
  // Turn a session into a chapter folder (its notes become the folder's first session), or back when the folder holds one session
  const sessToggleFolder=i=>setCharSaving(p=>{ const a=[...(p.sessions||[])]; const s0=a[i]; if(!s0) return p;
-   if(!s0.isFolder){ a[i]={id:s0.id,title:s0.title||"",date:s0.date||"",color:s0.color||"",collapsed:false,isFolder:true,parts:[{id:Date.now(),title:"",date:s0.date||"",diary:s0.diary||"",treasure:s0.treasure||"",enemies:s0.enemies||[],partyCount:s0.partyCount||"",collapsed:false}]}; return {...p,sessions:a}; }
+   if(!s0.isFolder){ a[i]={id:s0.id,title:s0.title||"",date:s0.date||"",color:s0.color||"",collapsed:false,isFolder:true,parts:[{id:Date.now(),title:"",date:s0.date||"",diary:s0.diary||"",treasure:s0.treasure||"",loot:s0.loot||[],enemies:s0.enemies||[],partyCount:s0.partyCount||"",collapsed:false}]}; return {...p,sessions:a}; }
    const parts=s0.parts||[]; if(parts.length>1){ window.alert("This chapter has "+parts.length+" sessions. Delete all but one to turn it back into a single session."); return p; }
-   const pt=parts[0]||{}; a[i]={id:s0.id,title:s0.title||pt.title||"",date:s0.date||pt.date||"",color:s0.color||pt.color||"",collapsed:false,diary:pt.diary||"",treasure:pt.treasure||"",enemies:pt.enemies||[],partyCount:pt.partyCount||""}; return {...p,sessions:a}; });
+   const pt=parts[0]||{}; a[i]={id:s0.id,title:s0.title||pt.title||"",date:s0.date||pt.date||"",color:s0.color||pt.color||"",collapsed:false,diary:pt.diary||"",treasure:pt.treasure||"",loot:pt.loot||[],enemies:pt.enemies||[],partyCount:pt.partyCount||""}; return {...p,sessions:a}; });
  const sessDragStart = (ev,i) => { ev.stopPropagation(); ev.preventDefault(); sessDrag.current={i}; try{ ev.currentTarget.setPointerCapture(ev.pointerId); }catch(_){} setSessDragI(i); };
  const sessDragMove = ev => {
    const d=sessDrag.current; if(!d) return;
