@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3393";
+const SHEET_VERSION = "v3394";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6881,6 +6881,7 @@ function App({onHome}) {
   const [openDefensesSection, setOpenDefensesSection] = usePersistOpen("openDefensesSection",false);
   const [openWearingSection, setOpenWearingSection] = usePersistOpen("openWearingSection",false);
   const [openInvSection, setOpenInvSection] = usePersistOpen("openInvSection",true);
+  const [openGearNotes, setOpenGearNotes] = usePersistOpen("openGearNotes",true);
   const [openWearing_wearing_head, setOpenWearing_wearing_head] = usePersistOpen("openWearing_wearing_head",false);
   const [openWearing_wearing_neck, setOpenWearing_wearing_neck] = usePersistOpen("openWearing_wearing_neck",false);
   const [openWearing_wearing_shoulders, setOpenWearing_wearing_shoulders] = usePersistOpen("openWearing_wearing_shoulders",false);
@@ -32860,11 +32861,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
             </div>}
             {/* Free-form gear notes, at the very bottom of the Gear tab */}
             <div className="card-wrap" style={{padding:"10px 12px",marginTop:12}}>
-              <div style={{display:"flex",alignItems:"center",gap:5,marginBottom:6}}>
+              <div role="button" aria-expanded={openGearNotes} onClick={()=>setOpenGearNotes(o=>!o)} style={{display:"flex",alignItems:"center",gap:5,marginBottom:openGearNotes?6:0,cursor:"pointer",userSelect:"none"}}>
                 <span style={{fontSize:12}}>📝</span>
-                <span style={{fontSize:10,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)"}}>Notes</span>
+                <span style={{fontSize:10,fontWeight:700,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",flex:1}}>Notes</span>
+                <span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{openGearNotes?"^":"v"}</span>
               </div>
-              <RichTextArea value={char.gearNotes||""} onChange={v=>setF("gearNotes",v)} placeholder="Notes about your gear..." minH={60}/>
+              {openGearNotes&&<RichTextArea value={char.gearNotes||""} onChange={v=>setF("gearNotes",v)} placeholder="Notes about your gear..." minH={60}/>}
             </div>
           </div>
         )}
