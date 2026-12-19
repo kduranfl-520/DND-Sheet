@@ -483,7 +483,7 @@ window.DND_LIBRARY = {
  {id:"wr_staff_frost",title:"Staff of Frost",category:"Wand & Rod",phb:false,tags:"staff,cold,DMG",desc:"10 charges. While holding: resistance to cold. Spells (save DC 17): Cone of Cold (5), Fog Cloud (1), Ice Storm (4), Wall of Ice (4). Regains 1d6+4 at dawn.",notes:"Rarity: Very Rare. Attune: Yes (druid, sorcerer, warlock, or wizard). DMG p.202."},
  {id:"wr_staff_striking",title:"Staff of Striking",category:"Wand & Rod",phb:false,tags:"staff,melee,DMG",desc:"10 charges. +3 magic quarterstaff. Expend 1-3 charges on hit: deal extra 1d6 force per charge. Regains 1d6+4 at dawn.",notes:"Rarity: Very Rare. Attune: Yes. DMG p.203."},
  {id:"wr_staff_swarming",title:"Staff of Swarming Insects",category:"Wand & Rod",phb:false,tags:"staff,nature,DMG",desc:"10 charges. Spells (save DC 17): Giant Insect (4), Insect Plague (5). Action: 1 charge -- swarm of insects surrounds you in 5ft radius for 10 minutes (disadvantage on attacks against you, DEX save or blinded). Regains 1d6+4 at dawn.",notes:"Rarity: Rare. Attune: Yes (druid, shaman, or warlock). DMG p.203."},
- {id:"wr_staff_thunder_lightning",title:"Staff of Thunder and Lightning",category:"Wand & Rod",phb:false,tags:"staff,lightning,thunder,DMG",desc:"Lightning (1 charge, +9 atk, 9d6 lightning), Thunder (1 charge, 2d6 thunder + DC 17 STR or stunned), Lightning Strike (1 charge, 9d6 lightning in 5ft wide 120ft line, DC 17 DEX half), Thunderclap (1 charge, 40ft cube, DC 17 CON or deaf 1 min), Thunder & Lightning (2 charges, both effects). Regains all charges at dawn.",notes:"Rarity: Very Rare. Attune: Yes. DMG p.204."},
+ {id:"wr_staff_thunder_lightning",title:"Staff of Thunder and Lightning",category:"Wand & Rod",phb:false,tags:"staff,lightning,thunder,DMG",desc:"Magic quarterstaff: +2 to attack and damage rolls made with it. Each property below can be used once, then not again until the next dawn.\n\nLightning. When you hit with a melee attack using the staff, the target takes an extra 2d6 lightning damage.\n\nThunder. When you hit with a melee attack using the staff, it lets out a crack of thunder heard up to 300 ft away. The target must succeed on a DC 17 CON save or be stunned until the end of your next turn.\n\nLightning Strike. Action: a bolt of lightning 5 ft wide and 120 ft long leaps from the staff's tip. Each creature in the line makes a DC 17 DEX save, taking 9d6 lightning damage on a failure or half on a success.\n\nThunderclap. Action: the staff lets out a thunderclap heard up to 600 ft away. Each creature within 60 ft of you (not you) makes a DC 17 CON save. On a failure it takes 2d6 thunder damage and is deafened for 1 minute; on a success it takes half damage and isn't deafened.\n\nThunder and Lightning. Action: use Lightning Strike and Thunderclap at the same time. This uses only this property's daily use, not theirs.",notes:"Rarity: Very Rare. Attune: Yes. DMG p.204."},
  {id:"wr_staff_woodlands",title:"Staff of the Woodlands",category:"Wand & Rod",phb:false,tags:"staff,nature,DMG",desc:"10 charges. +2 quarterstaff. Spells (save DC 17): Animal Friendship (1), Awaken (5), Barkskin (2), Locate Animals or Plants (2), Speak with Animals (1), Speak with Plants (3), Wall of Thorns (6). Plant form: 1 charge -- transform into Large tree for up to 1 hour. Regains 1d6+4 at dawn.",notes:"Rarity: Rare. Attune: Yes (druid). DMG p.204."},
  {id:"wr_staff_magi",title:"Staff of the Magi",category:"Wand & Rod",phb:false,tags:"staff,arcane,DMG",desc:"50 charges. +2 quarterstaff. Absorb spells (regain charges = spell level). 20+ spells castable. Retributive Strike: break staff for 16d6 force damage in 30ft (DC 17 DEX for half). Regains 4d6+2 at dawn.",notes:"Rarity: Legendary. Attune: Yes (sorcerer, warlock, or wizard). DMG p.203."},
  {id:"rd_security",title:"Rod of Security",category:"Wand & Rod",phb:false,tags:"rod,utility,DMG",desc:"1/10 days: Transport you + up to 199 willing creatures to paradise demiplane.",notes:"Rarity: Very Rare. No attune."},
@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3394";
+const SHEET_VERSION = "v3395";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40935,7 +40935,8 @@ const LC_CSS = `
 .lc-photo.lc-nophoto .lc-ph-empty{padding:14px 24px}
 .lc-photo-act{display:flex;justify-content:center;gap:12px;margin-top:2px;min-height:18px}
 .lc-photo-act button{background:none;border:none;color:#5e3a12;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 4px;font-family:inherit}
-.lc-desc{margin:8px 4px 0;font-size:21px;line-height:1.18;text-align:center;white-space:pre-wrap;font-weight:400;color:#0f0703}
+.lc-desc{margin:8px 4px 0;font-size:21px;line-height:1.18;text-align:center;white-space:pre-wrap;font-weight:400;color:#0f0703;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
+.lc-desc.lc-long{text-align:left}
 .lc-desc .lc-notes{margin-top:12px;padding-top:10px;border-top:1px solid rgba(90,45,5,.4);font-size:16px;line-height:1.25}
 .lc-x{position:absolute;top:-12px;right:-9px;z-index:5;width:34px;height:34px;border-radius:50%;border:2px solid #444;background:#c4c4c4;color:#1a1a1a;font-size:16px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 `;
@@ -41046,7 +41047,7 @@ function LibCardPopup({ entry, onClose, extra }) {
             {photo && cropping && <button onClick={cropDone} style={{fontWeight:700}}>Done</button>}
           </div>
           <input ref={fileRef} type="file" accept="image/*" style={{display:"none"}} onChange={onFile}/>
-          <div className="lc-desc">
+          <div className={"lc-desc"+(String(entry.desc||"").length>280?" lc-long":"")} onClick={e=>e.stopPropagation()}>
             {lcItalic(entry.desc) || "No description yet."}
             {entry.notes && <div className="lc-notes">{entry.notes}</div>}
           </div>
