@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3370";
+const SHEET_VERSION = "v3371";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -30178,7 +30178,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 {name&&hasLightlyArmoredFeat&&arType==="light"&&<span style={{fontSize:10,fontWeight:700,color:"#14b8a6",background:"rgba(20,184,166,0.1)",border:"1px solid rgba(20,184,166,0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Lightly Armored</span>}
                                 {name&&hasModeratelyArmoredFeat&&arType==="medium"&&!(cls?.armorProf||[]).some(p=>p.toLowerCase().includes("medium"))&&<span style={{fontSize:10,fontWeight:700,color:"#14b8a6",background:"rgba(20,184,166,0.1)",border:"1px solid rgba(20,184,166,0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Moderately Armored</span>}
                                 {name&&clericDomainHeavyArmor2&&arType==="heavy"&&!(cls?.armorProf||[]).some(p=>p.toLowerCase().includes("heavy"))&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Bonus Proficiency</span>}
-                          {name&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
+                          {name&&!isProficient&&<span title="Not proficient" aria-label="Not proficient" style={{fontSize:13,color:"var(--red)",fontWeight:700,flexShrink:0,lineHeight:1,cursor:"help"}}>⚠</span>}
                           {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
@@ -30307,7 +30307,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           </GearPick>
                           {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
                           {name&&hasModArmoredFeatS&&!classHasShield&&<span style={{fontSize:10,fontWeight:700,color:"#14b8a6",background:"rgba(20,184,166,0.1)",border:"1px solid rgba(20,184,166,0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>Moderately Armored</span>}
-                          {name&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
+                          {name&&!isProficient&&<span title="Not proficient" aria-label="Not proficient" style={{fontSize:13,color:"var(--red)",fontWeight:700,flexShrink:0,lineHeight:1,cursor:"help"}}>⚠</span>}
                           {name&&isCls(char,"Fighter")&&char.martialArchetype==="Rune Knight (Fighter)"&&(()=>{
                             const inscriptions=char.runeKnightInscriptions||{};
                             const runeName=Object.keys(inscriptions).find(r=>inscriptions[r]===name);
@@ -30701,7 +30701,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               );
                             })()}
                             {name&&(typeof item==="object"&&item.source==="class")&&<span style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 4px",flexShrink:0}}>class</span>}
-                            {name&&!isAmmo&&!isProficient&&<span style={{fontSize:10,color:"var(--red)",fontWeight:700,flexShrink:0,whiteSpace:"nowrap"}}>⚠ Not proficient</span>}
+                            {name&&!isAmmo&&!isProficient&&<span title="Not proficient" aria-label="Not proficient" style={{fontSize:13,color:"var(--red)",fontWeight:700,flexShrink:0,lineHeight:1,cursor:"help"}}>⚠</span>}
                             {name&&!isAmmo&&(()=>{ const le=libEntries.find(e=>e.title===name&&e.category==="Weapon"); if(!le||!le.interactive) return null;
                               const _wA=(typeof item==="object"?item.abilityMod:"")||"STR", _tg=(le.tags||"").toLowerCase(), _rg=_tg.includes("ranged");
                               const _ab=_wA==="DEX/STR"?Math.max(abilityMod(eff.STR||10),abilityMod(eff.DEX||10)):abilityMod(eff[_wA]||10);
