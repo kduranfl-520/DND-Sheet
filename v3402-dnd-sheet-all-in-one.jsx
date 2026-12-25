@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3401";
+const SHEET_VERSION = "v3402";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5958,19 +5958,11 @@ const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
     resize(e.target);
     onChange(e.target.innerHTML);
   }, [onChange, resize]);
-  // B / I / U buttons show while you're typing in the box (Cmd/Ctrl+B, I, U also work)
-  const [focused,setFocused]=useState(false); const [on,setOn]=useState({});
-  useEffect(()=>{ if(!focused) return; const h=()=>{ try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline")}); }catch(_){} }; h(); document.addEventListener("selectionchange",h); return ()=>document.removeEventListener("selectionchange",h); },[focused]);
-  const fmt=cmd=>ev=>{ ev.preventDefault(); ev.stopPropagation(); const el=ref.current; if(!el) return; if(document.activeElement!==el) el.focus();
-    try{ document.execCommand(cmd,false,null); }catch(_){}
-    onChange(el.innerHTML); try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline")}); }catch(_){} };
-  const tb=(k,cmd,lbl,st)=>(<button key={k} type="button" tabIndex={-1} aria-label={cmd} aria-pressed={!!on[k]} onPointerDown={fmt(cmd)} onMouseDown={e=>e.preventDefault()} onClick={e=>e.preventDefault()}
-    style={{width:26,height:22,padding:0,borderRadius:5,border:"1px solid "+(on[k]?"var(--accent)":"var(--border)"),background:on[k]?"rgba(var(--accent-rgb),0.18)":"var(--card)",color:on[k]?"var(--accent)":"var(--text)",fontSize:13,lineHeight:1,cursor:"pointer",fontFamily:"Georgia,serif",...st}}>{lbl}</button>);
+  // Bold / italic / underline by keyboard: Cmd (or Ctrl) + B, I, U
+  const onKey=e=>{ if(!(e.metaKey||e.ctrlKey)||e.altKey) return; const k=String(e.key||"").toLowerCase(); const cmd=k==="b"?"bold":k==="i"?"italic":k==="u"?"underline":null; if(!cmd) return;
+    e.preventDefault(); try{ document.execCommand(cmd,false,null); }catch(_){} const el=ref.current; if(el) onChange(el.innerHTML); };
   return (
     <div style={{position:"relative",width:"100%"}}>
-      {focused&&<div className="rte-tb" style={{position:"absolute",top:-25,right:4,zIndex:5,display:"flex",gap:3,padding:2,borderRadius:7,background:"var(--surface)",border:"1px solid var(--border)",boxShadow:"0 2px 8px rgba(0,0,0,0.25)"}}>
-        {tb("b","bold","B",{fontWeight:800})}{tb("i","italic","I",{fontStyle:"italic"})}{tb("u","underline","U",{textDecoration:"underline"})}
-      </div>}
       <div
         ref={ref}
         className="rte-editor"
@@ -5978,8 +5970,7 @@ const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
         suppressContentEditableWarning={true}
         data-placeholder={placeholder||""}
         onInput={onInput}
-        onFocus={()=>setFocused(true)}
-        onBlur={()=>setFocused(false)}
+        onKeyDown={onKey}
         style={{minHeight:minH,...style}}
       />
     </div>
