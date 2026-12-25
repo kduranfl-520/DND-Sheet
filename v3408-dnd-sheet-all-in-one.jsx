@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3407";
+const SHEET_VERSION = "v3408";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5943,12 +5943,8 @@ const AutoTextarea = ({value,onChange,placeholder,minH=56,style={}}) => {
 // Toolbar buttons use onMouseDown+preventDefault so the editor never loses focus.
 const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
   const ref = useRef(null);
-  // The box grows to fit everything (borders included), so it never scrolls on its own and a swipe on it scrolls the page
-  const resize = useCallback((el) => {
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = Math.max(minH, el.scrollHeight + (el.offsetHeight - el.clientHeight)) + "px";
-  }, [minH]);
+  // The box simply grows with its text (no measuring while you type, which made typing slow); it never scrolls on its own, so a swipe on it scrolls the page
+  const resize = useCallback((el) => { if (el && el.style.height) el.style.height = ""; }, []);
   // Typing is saved after a short pause (and when you leave the box), not on every key, so long notes stay quick to type in
   const pendRef=useRef(null), timerRef=useRef(0), chRef=useRef(onChange); chRef.current=onChange;
   const flush=useCallback(()=>{ clearTimeout(timerRef.current); if(pendRef.current!==null){ const h=pendRef.current; pendRef.current=null; chRef.current(h); } },[]);
@@ -5964,14 +5960,14 @@ const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
   }, [value]);
   const onInput = useCallback((e) => {
     resize(e.target);
-    pendRef.current=e.target.innerHTML; clearTimeout(timerRef.current); timerRef.current=setTimeout(flush,400);
+    pendRef.current=e.target.innerHTML; clearTimeout(timerRef.current); timerRef.current=setTimeout(flush,1200);
   }, [resize, flush]);
   // B / I / U buttons show under the box while you're typing in it (Cmd/Ctrl+B, I, U also work)
   const [focused,setFocused]=useState(false); const [on,setOn]=useState({});
-  useEffect(()=>{ if(!focused) return; const h=()=>{ try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}); }catch(_){} }; h(); document.addEventListener("selectionchange",h); return ()=>document.removeEventListener("selectionchange",h); },[focused]);
+  useEffect(()=>{ if(!focused) return; const h=()=>{ try{ setOn(o=>{ const n={b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}; return (o.b===n.b&&o.i===n.i&&o.u===n.u&&o.s===n.s)?o:n; }); }catch(_){} }; h(); document.addEventListener("selectionchange",h); return ()=>document.removeEventListener("selectionchange",h); },[focused]);
   const fmt=cmd=>ev=>{ ev.preventDefault(); ev.stopPropagation(); const el=ref.current; if(!el) return; if(document.activeElement!==el) el.focus();
     try{ document.execCommand(cmd,false,null); }catch(_){}
-    commit(el.innerHTML); try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}); }catch(_){} };
+    commit(el.innerHTML); try{ setOn(o=>{ const n={b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}; return (o.b===n.b&&o.i===n.i&&o.u===n.u&&o.s===n.s)?o:n; }); }catch(_){} };
   const tb=(k,cmd,lbl,st)=>(<button key={k} type="button" tabIndex={-1} aria-label={cmd} aria-pressed={!!on[k]} onPointerDown={fmt(cmd)} onMouseDown={e=>e.preventDefault()} onClick={e=>e.preventDefault()}
     style={{width:26,height:22,padding:0,borderRadius:5,border:"1px solid "+(on[k]?"var(--accent)":"var(--border)"),background:on[k]?"rgba(var(--accent-rgb),0.18)":"var(--card)",color:on[k]?"var(--accent)":"var(--text)",fontSize:13,lineHeight:1,cursor:"pointer",fontFamily:"Georgia,serif",...st}}>{lbl}</button>);
   // Bold / italic / underline / strikethrough by keyboard: Cmd (or Ctrl) + B, I, U, and Cmd + Shift + X
