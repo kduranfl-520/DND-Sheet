@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3395";
+const SHEET_VERSION = "v3396";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -33190,8 +33190,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             >{isKeep?"KEEP":"SELL"}</button>
                             <input value={tQty} onChange={e=>updParts("qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric"
                               style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
-                            <input value={tName} onChange={e=>updParts("name",e.target.value)} placeholder="Item name" className="gi"
-                              style={{flex:1,minWidth:0,padding:"4px 8px",fontSize:13}}/>
+                            {/* Searchable over every Library entry; "Use" keeps a typed name that isn't in the Library */}
+                            <GearPick className="gi" aria-label="Loot item" style={{flex:1,minWidth:0,padding:"4px 8px",fontSize:13}} value={tName} onChange={e=>updParts("name",e.target.value)} onCreate={()=>{}} createLabel="Use">
+                              <option value="">-- item name --</option>
+                              {(()=>{ const seen=new Set(); return libEntries.filter(e=>e&&e.title&&!seen.has(e.title)&&seen.add(e.title)).map(e=>e.title).sort((a,b)=>a.localeCompare(b)); })().map(t=><option key={t} value={t}>{t}</option>)}
+                            </GearPick>
                             <input value={tWorth} onChange={e=>updParts("worth",e.target.value)} placeholder="Worth" className="gi"
                               style={{width:92,flexShrink:0,padding:"4px 6px",fontSize:13}}/>
                             {(()=>{ // info button when the loot name matches a Library item (exact name, ignoring case; or without a plural "s")
