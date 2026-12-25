@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3411";
+const SHEET_VERSION = "v3412";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5941,6 +5941,15 @@ const AutoTextarea = ({value,onChange,placeholder,minH=56,style={}}) => {
 // Rich text editor with Bold/Italic/Underline toolbar.
 // Stores and receives HTML strings. Auto-grows to fit content.
 // Toolbar buttons use onMouseDown+preventDefault so the editor never loses focus.
+// A text box that keeps what you type to itself and saves it after a short pause (or when you leave it), so typing never waits on the whole sheet redrawing
+const LazyInput = ({value, onChange, delay=700, onBlur, ...rest}) => {
+  const [v,setV]=useState(value??""); const pend=useRef(false), cur=useRef(value??""), t=useRef(0), ch=useRef(onChange); ch.current=onChange;
+  const flush=useCallback(()=>{ clearTimeout(t.current); if(pend.current){ pend.current=false; const x=cur.current; ch.current&&ch.current({target:{value:x},currentTarget:{value:x}}); } },[]);
+  useEffect(()=>{ if(!pend.current){ setV(value??""); cur.current=value??""; } },[value]);
+  useEffect(()=>{ const h=()=>{ if(document.visibilityState!=="visible") flush(); }; document.addEventListener("visibilitychange",h); window.addEventListener("pagehide",flush);
+    return ()=>{ document.removeEventListener("visibilitychange",h); window.removeEventListener("pagehide",flush); flush(); }; },[flush]);
+  return <input {...rest} value={v} onChange={e=>{ const x=e.target.value; setV(x); cur.current=x; pend.current=true; clearTimeout(t.current); t.current=setTimeout(flush,delay); }} onBlur={e=>{ flush(); onBlur&&onBlur(e); }}/>;
+};
 const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
   const ref = useRef(null);
   // The box simply grows with its text (no measuring while you type, which made typing slow); it never scrolls on its own, so a swipe on it scrolls the page
@@ -7186,8 +7195,8 @@ function App({onHome}) {
                             <button onClick={()=>updL(li,"keep",isKeep?false:isCash?true:"cash")} aria-label={isKeep?"Keep (tap for sell)":isCash?"Money (tap for keep)":"Sell (tap for money)"}
                               style={{flexShrink:0,fontSize:11,fontWeight:800,padding:"3px 0",borderRadius:20,border:"1px solid",cursor:"pointer",fontFamily:"inherit",width:54,boxSizing:"border-box",textAlign:"center",
                                 background:isCash?"rgba(250,204,21,0.15)":isKeep?"rgba(52,211,153,0.15)":"rgba(245,158,11,0.15)",borderColor:isCash?"rgba(250,204,21,0.5)":isKeep?"rgba(52,211,153,0.5)":"rgba(245,158,11,0.5)",color:isCash?"#facc15":isKeep?"#34d399":"#f59e0b"}}>{isCash?"$":isKeep?"KEEP":"SELL"}</button>
-                            <input value={it.qty||""} onChange={e=>updL(li,"qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric" aria-label="Quantity" style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
-                            <input value={it.name||""} onChange={e=>updL(li,"name",e.target.value)} placeholder="Item" className="gi" aria-label="Item" style={{flex:1,minWidth:60,padding:"4px 6px",fontSize:13,...qMark(it.name)}}/>
+                            <LazyInput value={it.qty||""} onChange={e=>updL(li,"qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric" aria-label="Quantity" style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
+                            <LazyInput value={it.name||""} onChange={e=>updL(li,"name",e.target.value)} placeholder="Item" className="gi" aria-label="Item" style={{flex:1,minWidth:60,padding:"4px 6px",fontSize:13,...qMark(it.name)}}/>
                             {it.who==="Party"?<button onClick={()=>updL(li,"sent",!(it.sent===true||(it.sent===undefined&&!!(char.sessLedger&&char.sessLedger[String(it.id)]&&!char.sessLedger[String(it.id)].base&&(char.sessLedger[String(it.id)].lootId!=null||char.sessLedger[String(it.id)].cur)))))}
                               aria-label="Added to party treasure" title="Tick to add this to the party's Loot or Party currency; untick to take it back out"
                               style={(()=>{ const on=it.sent===true||(it.sent===undefined&&!!(char.sessLedger&&char.sessLedger[String(it.id)]&&!char.sessLedger[String(it.id)].base&&(char.sessLedger[String(it.id)].lootId!=null||char.sessLedger[String(it.id)].cur))); return {flexShrink:0,width:24,height:24,borderRadius:6,cursor:"pointer",fontFamily:"inherit",fontSize:14,fontWeight:900,lineHeight:1,padding:0,
@@ -7230,9 +7239,9 @@ function App({onHome}) {
                         const updEn=(field,val)=>upd("enemies",(sess.enemies||[]).map((e2,j)=>j===ei?{...e2,[field]:val}:e2));
                         return(
                         <div key={ei} style={{display:"grid",gridTemplateColumns:"48px 1fr 72px 72px 28px",gap:4,alignItems:"center"}}>
-                          <input type="number" min="0" value={en.qty||""} onChange={e=>updEn("qty",e.target.value)} placeholder="1" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
-                          <input value={en.name||""} onChange={e=>updEn("name",e.target.value)} placeholder="Enemy name..." className="gi" style={{...qMark(en.name),padding:"4px 6px",fontSize:13,width:"100%"}}/>
-                          <input type="number" min="0" value={en.xp||""} onChange={e=>updEn("xp",e.target.value)} placeholder="0" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
+                          <LazyInput type="number" min="0" value={en.qty||""} onChange={e=>updEn("qty",e.target.value)} placeholder="1" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
+                          <LazyInput value={en.name||""} onChange={e=>updEn("name",e.target.value)} placeholder="Enemy name..." className="gi" style={{...qMark(en.name),padding:"4px 6px",fontSize:13,width:"100%"}}/>
+                          <LazyInput type="number" min="0" value={en.xp||""} onChange={e=>updEn("xp",e.target.value)} placeholder="0" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
                           <div style={{textAlign:"center",fontSize:13,fontWeight:700,color:total>0?"var(--accent)":"var(--muted)",padding:"4px 2px",background:"var(--input)",borderRadius:5,border:"1px solid var(--border)"}}>{total>0?total.toLocaleString():"--"}</div>
                           <button onClick={()=>upd("enemies",(sess.enemies||[]).filter((_,j)=>j!==ei))} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:0,lineHeight:1}}>X</button>
                         </div>
@@ -7253,7 +7262,7 @@ function App({onHome}) {
                             <div style={{display:"flex",flexDirection:"column",gap:2}}>
                               <span style={{fontSize:10,fontWeight:800,color:"var(--muted)",textTransform:"uppercase"}}>Number in Party</span>
                               <div style={{display:"flex",alignItems:"center",gap:4}}>
-                                <input type="number" min="1" value={sess.partyCount||autoParty} onChange={e=>upd("partyCount",e.target.value)} className="gi" aria-label="Number in party" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:72}}/>
+                                <LazyInput type="number" min="1" value={sess.partyCount||autoParty} onChange={e=>upd("partyCount",e.target.value)} className="gi" aria-label="Number in party" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:72}}/>
                                 {sess.partyCount!==undefined&&sess.partyCount!==""&&Number(sess.partyCount)!==autoParty&&<button onClick={()=>upd("partyCount","")} title={"Use Party Members + you ("+autoParty+")"} aria-label="Use party size" style={{fontSize:11,fontWeight:700,padding:"3px 7px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>{"↺ "+autoParty}</button>}
                               </div>
                             </div>
@@ -32970,10 +32979,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     <button onClick={e=>{e.stopPropagation();if(window.confirm("Delete: "+(sess.title||"Session "+(i+1))+"?"))setCharSaving(p=>{const s=[...(p.sessions||[])];s.splice(i,1);return{...p,sessions:s};});}} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:15,padding:"2px 6px",lineHeight:1,flexShrink:0}}>X</button>
                   </div>
                   <div style={{flex:1,display:"flex",flexDirection:"column",gap:2,overflow:"hidden"}} onClick={e=>e.stopPropagation()}>
-                    <input value={sess.title||""} onChange={e=>upd("title",e.target.value)} placeholder={(sess.isFolder?"Chapter ":"Session ")+(i+1)+" -- tap to name"} style={{...qMark(sess.title),background:"transparent",border:"none",outline:"none",fontSize:14,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
+                    <LazyInput value={sess.title||""} onChange={e=>upd("title",e.target.value)} placeholder={(sess.isFolder?"Chapter ":"Session ")+(i+1)+" -- tap to name"} style={{...qMark(sess.title),background:"transparent",border:"none",outline:"none",fontSize:14,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>
                     {sess.isFolder
                       ? <span title="From the dates of the sessions in this chapter" style={{fontSize:12,color:"var(--muted)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{chapterRange(sess.parts)||"No dates yet"}</span>
-                      : <input value={sess.date||""} onChange={e=>upd("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:12,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>}
+                      : <LazyInput value={sess.date||""} onChange={e=>upd("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:12,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%"}}/>}
                   </div>
                   {sessColorBtn(sess.color||"",c=>upd("color",c),"s"+i)}
                   {sess.isFolder&&<span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{(sess.parts||[]).length} session{(sess.parts||[]).length===1?"":"s"}</span>}
@@ -32990,8 +32999,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       <div onClick={()=>updP("collapsed",!pt.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:"var(--input)",cursor:"pointer",borderBottom:pt.collapsed?"none":"1px solid var(--divider)",...sessTint(pt.color)}}>
                         <span style={{fontSize:11,fontWeight:900,color:"var(--accent)",opacity:.7,flexShrink:0}}>{"#"+(i+1)+"."+(pi+1)}</span>
                         <div style={{flex:1,display:"flex",flexDirection:"column",gap:1,overflow:"hidden"}} onClick={e=>e.stopPropagation()}>
-                          <input value={pt.title||""} onChange={e=>updP("title",e.target.value)} placeholder={"Session "+(pi+1)+" -- tap to name"} style={{...qMark(pt.title),background:"transparent",border:"none",outline:"none",fontSize:13,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%",padding:0}}/>
-                          <input value={pt.date||""} onChange={e=>updP("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:11,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%",padding:0}}/>
+                          <LazyInput value={pt.title||""} onChange={e=>updP("title",e.target.value)} placeholder={"Session "+(pi+1)+" -- tap to name"} style={{...qMark(pt.title),background:"transparent",border:"none",outline:"none",fontSize:13,fontWeight:700,color:"var(--text)",fontFamily:"inherit",cursor:"text",width:"100%",padding:0}}/>
+                          <LazyInput value={pt.date||""} onChange={e=>updP("date",e.target.value)} placeholder="Date..." style={{background:"transparent",border:"none",outline:"none",fontSize:11,color:"var(--muted)",fontFamily:"inherit",cursor:"text",width:"100%",padding:0}}/>
                         </div>
                         {sessColorBtn(pt.color||"",c=>updP("color",c),"p"+i+"_"+pi)}
                         <button aria-label={"Delete session "+(i+1)+"."+(pi+1)} onClick={e=>{e.stopPropagation();if(window.confirm("Delete: "+(pt.title||"Session "+(i+1)+"."+(pi+1))+"?"))upd("parts",(sess.parts||[]).filter((_,j)=>j!==pi));}} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:"0 4px",lineHeight:1,flexShrink:0}}>X</button>
@@ -33068,7 +33077,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     </div>}
                     {rows.map((r,ri)=>(
                       <div key={r.id||ri} style={{display:"flex",gap:4,alignItems:"center",marginBottom:4}}>
-                        {COLS.map(c=><input key={c[0]} className="gi" value={r[c[0]]||""} placeholder={c[1]} aria-label={c[1]+" for party member "+(ri+1)} onChange={e=>setCell(ri,c[0],e.target.value)} style={inp}/>)}
+                        {COLS.map(c=><LazyInput key={c[0]} className="gi" value={r[c[0]]||""} placeholder={c[1]} aria-label={c[1]+" for party member "+(ri+1)} onChange={e=>setCell(ri,c[0],e.target.value)} style={inp}/>)}
                         <button aria-label={"Remove party member "+(ri+1)} onClick={()=>save(a=>a.filter((_,x)=>x!==ri))} style={{width:18,flexShrink:0,background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:0,lineHeight:1}}>X</button>
                       </div>
                     ))}
@@ -33241,14 +33250,14 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 color:isKeep?"#34d399":"#f59e0b",
                                 minWidth:42,textAlign:"center"}}
                             >{isKeep?"KEEP":"SELL"}</button>
-                            <input value={tQty} onChange={e=>updParts("qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric"
+                            <LazyInput value={tQty} onChange={e=>updParts("qty",e.target.value)} placeholder="Qty" className="gi" inputMode="numeric"
                               style={{width:44,flexShrink:0,padding:"4px 4px",fontSize:13,textAlign:"center"}}/>
                             {/* Searchable over every Library entry; "Use" keeps a typed name that isn't in the Library */}
                             <GearPick className="gi" aria-label="Loot item" style={{flex:1,minWidth:0,padding:"4px 8px",fontSize:13}} value={tName} onChange={e=>updParts("name",e.target.value)} onCreate={()=>{}} createLabel="Use">
                               <option value="">-- item name --</option>
                               {(()=>{ const seen=new Set(); return libEntries.filter(e=>e&&e.title&&!seen.has(e.title)&&seen.add(e.title)).map(e=>e.title).sort((a,b)=>a.localeCompare(b)); })().map(t=><option key={t} value={t}>{t}</option>)}
                             </GearPick>
-                            <input value={tWorth} onChange={e=>updParts("worth",e.target.value)} placeholder="Worth" className="gi"
+                            <LazyInput value={tWorth} onChange={e=>updParts("worth",e.target.value)} placeholder="Worth" className="gi"
                               style={{width:92,flexShrink:0,padding:"4px 6px",fontSize:13}}/>
                             {(()=>{ // info button when the loot name matches a Library item (exact name, ignoring case; or without a plural "s")
                               const nm=String(tName||"").trim().toLowerCase(); if(!nm) return <span style={{width:18,flexShrink:0}}/>;
