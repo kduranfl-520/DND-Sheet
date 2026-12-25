@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3408";
+const SHEET_VERSION = "v3409";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6846,7 +6846,8 @@ function App({onHome}) {
      } finally { document.documentElement.classList.remove("fs-measuring"); }
    };
    const sched=()=>{ if(!raf) raf=requestAnimationFrame(run); };
-   const mo=new MutationObserver(recs=>{ if(recs.some(r=>{const n=r.target.nodeType===1?r.target:r.target.parentElement;return n&&n.closest&&n.closest(".tab-body");})) sched(); });
+   // Typing inside a note box changes only that box, so it doesn't re-run the shrink-to-fit pass over the whole tab (that made typing lag on the iPad)
+   const mo=new MutationObserver(recs=>{ if(recs.some(r=>{const n=r.target.nodeType===1?r.target:r.target.parentElement;return n&&n.closest&&n.closest(".tab-body")&&!n.closest(".rte-editor,[contenteditable]");})) sched(); });
    mo.observe(document.body,{childList:true,subtree:true,characterData:true});
    window.addEventListener("resize",sched);
    sched();
@@ -9360,7 +9361,7 @@ function App({onHome}) {
        }catch(e){}
      };
      let pend=false; const sched=()=>{ if(pend) return; pend=true; requestAnimationFrame(()=>{pend=false;mark();}); };
-     new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
+     new MutationObserver(recs=>{ if(recs.some(r=>{const n=r.target.nodeType===1?r.target:r.target.parentElement;return !(n&&n.closest&&n.closest(".rte-editor,[contenteditable]"));})) sched(); }).observe(document.body,{childList:true,subtree:true}); // typing in a note box doesn't re-check spell lists
      sched();
    }
  }
