@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3403";
+const SHEET_VERSION = "v3404";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -4977,21 +4977,21 @@ function AlignmentSelect({ value, onChange }) {
 // Library descriptions can carry <b>, <i> and <u> (from the Library editor's B / I / U buttons); everything else stays plain text.
 function richLite(text, inner){
   if(typeof text!=="string") return text;
-  if(!/<\/?[biu]>/i.test(text)) return inner?inner(text):text;
-  const out=[]; const st={b:0,i:0,u:0}; let k=0;
-  text.split(/(<\/?[biu]>)/i).forEach(part=>{ const m=part.match(/^<(\/?)([biu])>$/i);
+  if(!/<\/?[bius]>/i.test(text)) return inner?inner(text):text;
+  const out=[]; const st={b:0,i:0,u:0,s:0}; let k=0;
+  text.split(/(<\/?[bius]>)/i).forEach(part=>{ const m=part.match(/^<(\/?)([bius])>$/i);
     if(m){ const t=m[2].toLowerCase(); st[t]=Math.max(0,st[t]+(m[1]?-1:1)); return; }
     if(!part) return; let node=inner?inner(part):part;
-    if(st.u) node=<u key={"u"+k}>{node}</u>; if(st.i) node=<i key={"i"+k}>{node}</i>; if(st.b) node=<b key={"b"+k}>{node}</b>;
+    if(st.s) node=<s key={"s"+k}>{node}</s>; if(st.u) node=<u key={"u"+k}>{node}</u>; if(st.i) node=<i key={"i"+k}>{node}</i>; if(st.b) node=<b key={"b"+k}>{node}</b>;
     out.push(<React.Fragment key={k++}>{node}</React.Fragment>); });
   return out;
 }
-const plainLite=t=>String(t||"").replace(/<\/?[biu]>/gi,"");
+const plainLite=t=>String(t||"").replace(/<\/?[bius]>/gi,"");
 // Library editor: plain text (with b/i/u) <-> the rich text box's HTML
-const liteToHtml=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/&lt;(\/?)([biu])&gt;/gi,"<$1$2>").replace(/\n/g,"<br>");
-const htmlToLite=h=>String(h||"").replace(/<(\/?)strong\b[^>]*>/gi,"<$1b>").replace(/<(\/?)em\b[^>]*>/gi,"<$1i>")
+const liteToHtml=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/&lt;(\/?)([bius])&gt;/gi,"<$1$2>").replace(/\n/g,"<br>");
+const htmlToLite=h=>String(h||"").replace(/<(\/?)strong\b[^>]*>/gi,"<$1b>").replace(/<(\/?)em\b[^>]*>/gi,"<$1i>").replace(/<(\/?)(?:strike|del)\b[^>]*>/gi,"<$1s>")
   .replace(/<br\s*\/?>/gi,"\n").replace(/<\/div>\s*<div[^>]*>/gi,"\n").replace(/<div[^>]*>/gi,"\n").replace(/<\/div>/gi,"").replace(/<\/p>\s*<p[^>]*>/gi,"\n")
-  .replace(/<(\/?)([biu])\b[^>]*>/gi,"\u0001$1$2\u0002").replace(/<[^>]+>/g,"").replace(/\u0001(\/?)([biu])\u0002/gi,"<$1$2>")
+  .replace(/<(\/?)([bius])\b[^>]*>/gi,"\u0001$1$2\u0002").replace(/<[^>]+>/g,"").replace(/\u0001(\/?)([bius])\u0002/gi,"<$1$2>")
   .replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/^\n/,"");
 const LibRichDesc=({value,onChange,placeholder,minH=64})=>{
   const [html,setHtml]=useState(()=>liteToHtml(value));
@@ -5960,19 +5960,19 @@ const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
   }, [onChange, resize]);
   // B / I / U buttons show under the box while you're typing in it (Cmd/Ctrl+B, I, U also work)
   const [focused,setFocused]=useState(false); const [on,setOn]=useState({});
-  useEffect(()=>{ if(!focused) return; const h=()=>{ try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline")}); }catch(_){} }; h(); document.addEventListener("selectionchange",h); return ()=>document.removeEventListener("selectionchange",h); },[focused]);
+  useEffect(()=>{ if(!focused) return; const h=()=>{ try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}); }catch(_){} }; h(); document.addEventListener("selectionchange",h); return ()=>document.removeEventListener("selectionchange",h); },[focused]);
   const fmt=cmd=>ev=>{ ev.preventDefault(); ev.stopPropagation(); const el=ref.current; if(!el) return; if(document.activeElement!==el) el.focus();
     try{ document.execCommand(cmd,false,null); }catch(_){}
-    onChange(el.innerHTML); try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline")}); }catch(_){} };
+    onChange(el.innerHTML); try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}); }catch(_){} };
   const tb=(k,cmd,lbl,st)=>(<button key={k} type="button" tabIndex={-1} aria-label={cmd} aria-pressed={!!on[k]} onPointerDown={fmt(cmd)} onMouseDown={e=>e.preventDefault()} onClick={e=>e.preventDefault()}
     style={{width:26,height:22,padding:0,borderRadius:5,border:"1px solid "+(on[k]?"var(--accent)":"var(--border)"),background:on[k]?"rgba(var(--accent-rgb),0.18)":"var(--card)",color:on[k]?"var(--accent)":"var(--text)",fontSize:13,lineHeight:1,cursor:"pointer",fontFamily:"Georgia,serif",...st}}>{lbl}</button>);
-  // Bold / italic / underline by keyboard: Cmd (or Ctrl) + B, I, U
-  const onKey=e=>{ if(!(e.metaKey||e.ctrlKey)||e.altKey) return; const k=String(e.key||"").toLowerCase(); const cmd=k==="b"?"bold":k==="i"?"italic":k==="u"?"underline":null; if(!cmd) return;
+  // Bold / italic / underline / strikethrough by keyboard: Cmd (or Ctrl) + B, I, U, and Cmd + Shift + X
+  const onKey=e=>{ if(!(e.metaKey||e.ctrlKey)||e.altKey) return; const k=String(e.key||"").toLowerCase(); const cmd=e.shiftKey?(k==="x"?"strikeThrough":null):(k==="b"?"bold":k==="i"?"italic":k==="u"?"underline":null); if(!cmd) return;
     e.preventDefault(); try{ document.execCommand(cmd,false,null); }catch(_){} const el=ref.current; if(el) onChange(el.innerHTML); };
   return (
     <div style={{position:"relative",width:"100%"}}>
       {focused&&<div className="rte-tb" style={{position:"absolute",top:"calc(100% + 3px)",right:4,zIndex:5,display:"flex",gap:3,padding:2,borderRadius:7,background:"var(--surface)",border:"1px solid var(--border)",boxShadow:"0 2px 8px rgba(0,0,0,0.25)"}}>
-        {tb("b","bold","B",{fontWeight:800})}{tb("i","italic","I",{fontStyle:"italic"})}{tb("u","underline","U",{textDecoration:"underline"})}
+        {tb("b","bold","B",{fontWeight:800})}{tb("i","italic","I",{fontStyle:"italic"})}{tb("u","underline","U",{textDecoration:"underline"})}{tb("s","strikeThrough","S",{textDecoration:"line-through"})}
       </div>}
       <div
         ref={ref}
