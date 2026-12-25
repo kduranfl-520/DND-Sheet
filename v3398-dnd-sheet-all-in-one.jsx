@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3397";
+const SHEET_VERSION = "v3398";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -35390,7 +35390,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                       }
                                       return null;
                                     })()}
-                                        {libEntry?.interactive&&<LibItemCard entry={libEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                                        {libEntry?.interactive&&!(()=>{ // a weapon's plain damage roller is already in the to-hit + damage Roll below, so don't show it twice
+                                            if(libEntry.category!=="Weapon") return false; if(libEntry._rollAsDmg) return true;
+                                            const r=libEntry.interactive.roll; if(!r||r.save||(r.extra&&r.extra.length)||!libDmg) return false;
+                                            const c=Math.max(1,parseInt(r.count)||parseInt(String(r.dice||"").split("d")[0])||1), sd=parseInt(r.sides)||parseInt(String(r.dice||"").split("d")[1])||0;
+                                            return (c+"d"+sd)===String(libDmg.dice).toLowerCase(); })()&&<LibItemCard entry={libEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                                         {isEmbodimentItem&&(()=>{
                                           const eolKnown=char.spellsKnown||[];
                                           const eolSpells=eolKnown.filter(name=>{
