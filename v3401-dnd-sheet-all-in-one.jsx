@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3400";
+const SHEET_VERSION = "v3401";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -3860,7 +3860,7 @@ function LibItemCard({entry, char, setF, setCharSaving, setSkillRoll, openFeat, 
         </div>
         {hasDuration && <DurationBadge id={durId} short={itv.duration.total+" "+itv.duration.unit} full={"Duration: "+itv.duration.total+" "+itv.duration.unit+"."} total={itv.duration.total} unit={itv.duration.unit} openFeat={openFeat} setOpenFeat={setOpenFeat} char={char} setF={setF}/>}
       </div>
-      {entry.desc && !noText && <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>{entry.desc}</div>}
+      {entry.desc && !noText && <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>{richLite(entry.desc)}</div>}
       {hasRoll && (()=>{ const sv=libRollDC(itv.roll,char); const hi=(itv.roll.higher||[]).filter(t=>t&&t.level>0&&t.count>0).sort((a,b)=>a.level-b.level);
         if(!sv&&!hi.length) return null;
         return <div style={{fontSize:11,color:"var(--muted)",lineHeight:1.5,marginBottom:6}}>
@@ -4974,6 +4974,30 @@ function AlignmentSelect({ value, onChange }) {
   );
 }
 
+// Library descriptions can carry <b>, <i> and <u> (from the Library editor's B / I / U buttons); everything else stays plain text.
+function richLite(text, inner){
+  if(typeof text!=="string") return text;
+  if(!/<\/?[biu]>/i.test(text)) return inner?inner(text):text;
+  const out=[]; const st={b:0,i:0,u:0}; let k=0;
+  text.split(/(<\/?[biu]>)/i).forEach(part=>{ const m=part.match(/^<(\/?)([biu])>$/i);
+    if(m){ const t=m[2].toLowerCase(); st[t]=Math.max(0,st[t]+(m[1]?-1:1)); return; }
+    if(!part) return; let node=inner?inner(part):part;
+    if(st.u) node=<u key={"u"+k}>{node}</u>; if(st.i) node=<i key={"i"+k}>{node}</i>; if(st.b) node=<b key={"b"+k}>{node}</b>;
+    out.push(<React.Fragment key={k++}>{node}</React.Fragment>); });
+  return out;
+}
+const plainLite=t=>String(t||"").replace(/<\/?[biu]>/gi,"");
+// Library editor: plain text (with b/i/u) <-> the rich text box's HTML
+const liteToHtml=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/&lt;(\/?)([biu])&gt;/gi,"<$1$2>").replace(/\n/g,"<br>");
+const htmlToLite=h=>String(h||"").replace(/<(\/?)strong\b[^>]*>/gi,"<$1b>").replace(/<(\/?)em\b[^>]*>/gi,"<$1i>")
+  .replace(/<br\s*\/?>/gi,"\n").replace(/<\/div>\s*<div[^>]*>/gi,"\n").replace(/<div[^>]*>/gi,"\n").replace(/<\/div>/gi,"").replace(/<\/p>\s*<p[^>]*>/gi,"\n")
+  .replace(/<(\/?)([biu])\b[^>]*>/gi,"\u0001$1$2\u0002").replace(/<[^>]+>/g,"").replace(/\u0001(\/?)([biu])\u0002/gi,"<$1$2>")
+  .replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/^\n/,"");
+const LibRichDesc=({value,onChange,placeholder,minH=64})=>{
+  const [html,setHtml]=useState(()=>liteToHtml(value));
+  useEffect(()=>{ if(htmlToLite(html)!==String(value||"")) setHtml(liteToHtml(value)); },[value]); // text filled in from outside (e.g. a card scan)
+  return <RichTextArea value={html} onChange={h=>{ setHtml(h); onChange(htmlToLite(h)); }} placeholder={placeholder} minH={minH}/>;
+};
 function SmartPopup({desc}) {
  const ref = React.useRef(null);
   // Placed next to the icon that opened it, and kept fully on screen: if the content grows (e.g. a spell is opened inside it)
@@ -5013,7 +5037,7 @@ function SmartPopup({desc}) {
   },[]);
   return (
     <div ref={ref} className="ft-info-popup" style={{WebkitOverflowScrolling:"touch",overscrollBehavior:"contain"}}>
-      <div className="ft-info-popup-body">{desc}</div>
+      <div className="ft-info-popup-body">{richLite(desc)}</div>
     </div>
   );
 }
@@ -11552,7 +11576,7 @@ function App({onHome}) {
  return (
               <div className="ft-lib-entry">
                 {!titleHidden&&<div className="ft-lib-entry-hdr"><div className="ft-lib-entry-title">{title}</div></div>}
-                {desc&&<div className="ft-lib-desc">{desc}</div>}
+                {desc&&<div className="ft-lib-desc">{richLite(desc)}</div>}
                 {entry?.notes&&<NoteTags notes={entry.notes} traits={traits||spc?.traits} extra={cantripExtra} exclude={["Languages","Tool Proficiency","Size","Parent Race","Breath Weapon"]}/>}
                 {(!entry?.notes)&&cantripExtra&&<div style={{marginTop:6}}>{cantripExtra}</div>}
                 {!entry&&traits&&traits.map((t,i)=>(
@@ -11883,7 +11907,7 @@ function App({onHome}) {
                         </div>
                         {isOpen&&(
                           <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                            {libCls?.desc&&<div className="ft-lib-desc">{libCls.desc}</div>}
+                            {libCls?.desc&&<div className="ft-lib-desc">{richLite(libCls.desc)}</div>}
                             {/* Single row of purple stat tags below description */}
                             <div className="ft-cls-stat-row">
                               {cls.hitDie&&<span className="ft-cls-stat-tag">Hit Die: d{cls.hitDie}</span>}
@@ -12420,9 +12444,9 @@ function App({onHome}) {
                               </div>
                               {isOpen&&(
                                 <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                  {feat!=="Wild Shape"&&feat!=="Rage"&&feat!=="Extra Attack"&&!feat.startsWith("Bardic Inspiration")&&feat!=="Song of Rest"&&feat!=="Countercharm"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Stunning Strike"&&feat!=="Slow Fall"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&!(feat==="Lay on Hands"&&isCls(char,"Paladin"))&&!((feat==="Aura of Protection"||feat==="Aura of Courage")&&isCls(char,"Paladin"))&&!(isCls(char,"Ranger")&&(feat==="Favored Enemy"||feat==="Natural Explorer"||feat==="Primeval Awareness"||feat==="Hide in Plain Sight"))&&libFeat?.desc&&<div className="ft-lib-desc">{libFeat.desc}</div>}
+                                  {feat!=="Wild Shape"&&feat!=="Rage"&&feat!=="Extra Attack"&&!feat.startsWith("Bardic Inspiration")&&feat!=="Song of Rest"&&feat!=="Countercharm"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Stunning Strike"&&feat!=="Slow Fall"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&!(feat==="Lay on Hands"&&isCls(char,"Paladin"))&&!((feat==="Aura of Protection"||feat==="Aura of Courage")&&isCls(char,"Paladin"))&&!(isCls(char,"Ranger")&&(feat==="Favored Enemy"||feat==="Natural Explorer"||feat==="Primeval Awareness"||feat==="Hide in Plain Sight"))&&libFeat?.desc&&<div className="ft-lib-desc">{richLite(libFeat.desc)}</div>}
                                   {feat==="Extra Attack"&&libFeat?.desc&&(
-                                    <div className="ft-lib-desc">{isCls(char,"Fighter")?libFeat.desc:libFeat.desc.replace(" Fighter is unique in scaling further, reaching three attacks at 11th level and four at 20th.","")}</div>
+                                    <div className="ft-lib-desc">{richLite(isCls(char,"Fighter")?libFeat.desc:libFeat.desc.replace(" Fighter is unique in scaling further, reaching three attacks at 11th level and four at 20th.",""))}</div>
                                   )}
                                   {feat==="Rage"&&isCls(char,"Barbarian")&&libFeat?.desc&&(
                                     <div className="ft-lib-desc">
@@ -13290,7 +13314,7 @@ function App({onHome}) {
                                     );
                                   })()}
                                   {!(isCls(char,"Ranger")&&(feat==="Hide in Plain Sight"||feat==="Land's Stride"||feat==="Vanish"||feat==="Feral Senses"||feat==="Foe Slayer"))&&feat!=="Ability Score Increase"&&feat!=="Wild Shape"&&feat!=="Druid Circle"&&feat!=="Fighting Style"&&feat!=="Second Wind"&&feat!=="Action Surge"&&feat!=="Relentless Rage"&&feat!=="Divine Domain"&&feat!=="Martial Arts"&&feat!=="Ki"&&feat!=="Deflect Missiles"&&feat!=="Slow Fall"&&feat!=="Stunning Strike"&&feat!=="Diamond Soul"&&feat!=="Empty Body"&&feat!=="Unarmored Movement"&&feat!=="Ki-Empowered Strikes"&&feat!=="Evasion"&&feat!=="Stillness of Mind"&&feat!=="Purity of Body"&&feat!=="Tongue of the Sun and Moon"&&!(feat==="Timeless Body"&&isCls(char,"Monk"))&&feat!=="Perfect Self"&&feat!=="Monastic Tradition"&&feat!=="Martial Archetype"&&feat!=="Lay on Hands"&&feat!=="Divine Smite"&&feat!=="Aura of Protection"&&feat!=="Aura of Courage"&&feat!=="Divine Sense"&&feat!=="Cleansing Touch"&&feat!=="Improved Divine Smite"&&feat!=="Harness Divine Power"&&libFeat?.notes&&<NoteTags notes={libFeat.notes} traits={[]} exclude={feat.startsWith("Channel Divinity")?["Domain Spells","Domains","Activation","Uses","Benefit","Effect","Notes"]:["Domain Spells","Domains"]}/>}
-                                  {feat!=="Ability Score Increase"&&!libFeat&&det&&<div className="ft-lib-desc">{det}</div>}
+                                  {feat!=="Ability Score Increase"&&!libFeat&&det&&<div className="ft-lib-desc">{richLite(det)}</div>}
                                   {/* ===== CLERIC FEATURES ===== */}
                                   {/* Channel Divinity — pip tracker + effect picker (Turn Undead or domain option) */}
                                   {feat.startsWith("Channel Divinity")&&isCls(char,"Cleric")&&(()=>{
@@ -15238,7 +15262,7 @@ function App({onHome}) {
                                           };
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {pathEntry.desc&&<div className="ft-lib-desc">{pathEntry.desc}</div>}
+                                              {pathEntry.desc&&<div className="ft-lib-desc">{richLite(pathEntry.desc)}</div>}
                                               {Object.entries(BERSERKER_FEATURES).map(([featName,data])=>{
                                                 if(lvl<data.minLevel) return null;
                                                 return(
@@ -15400,7 +15424,7 @@ function App({onHome}) {
                                           ];
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {pathEntry.desc&&<div className="ft-lib-desc">{pathEntry.desc}</div>}
+                                              {pathEntry.desc&&<div className="ft-lib-desc">{richLite(pathEntry.desc)}</div>}
                                               {ANCESTRAL_FEATURES.map(f=>{
                                                 if(lvl<f.minLevel) return null;
                                                 return(
@@ -16463,7 +16487,7 @@ function App({onHome}) {
                                           const items=pathEntry.notes.split(' | ').map(s=>s.trim()).filter(Boolean);
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {pathEntry.desc&&<div className="ft-lib-desc">{pathEntry.desc}</div>}
+                                              {pathEntry.desc&&<div className="ft-lib-desc">{richLite(pathEntry.desc)}</div>}
                                               {items.map((item,i)=>{
                                                 const ci=item.indexOf(':');
                                                 const label=ci>-1?item.slice(0,ci).trim():"";
@@ -16507,7 +16531,7 @@ function App({onHome}) {
                                           };
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               {Object.entries(CHAMPION_FEATURES).filter(([,data])=>data.minLevel<10).map(([featName,data])=>{
                                                 if(lvl<data.minLevel) return null;
                                                 return(
@@ -16584,7 +16608,7 @@ function App({onHome}) {
                                           };
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}}>
                                                   <span style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase"}}>Superiority Dice (d{dieSize})</span>
@@ -16753,7 +16777,7 @@ function App({onHome}) {
                                           const ownedWeapons=(char.weaponItems||[]).filter(w=>typeof w==="object"&&w.name).map(w=>w.name);
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:8,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
                                                 <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}}>
                                                   <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase"}}>Weapon Bond</div>
@@ -16806,7 +16830,7 @@ function App({onHome}) {
                                           const BONUS_PROF_OPTS=["History","Insight","Performance","Persuasion","A language of your choice"];
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
                                                 <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase",marginBottom:6}}>Bonus Proficiency (3rd)</div>
                                                 <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>You gain proficiency in one of the following skills, or you learn one language of your choice instead.</div>
@@ -16985,7 +17009,7 @@ function App({onHome}) {
                                           const ROYAL_ENVOY_SKILLS=["Animal Handling","Insight","Intimidation","Performance"];
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               <div style={{fontSize:12,color:"var(--muted)",fontStyle:"italic",lineHeight:1.5}}>Most of this subclass's features trigger automatically off Second Wind, Action Surge, and Indomitable — no separate tracker needed. Reminder text below for each.</div>
                                               {PDK_FEATURES_EARLY.filter(f=>lvl>=f.min).map(f=>(
                                                 <div key={f.name} style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
@@ -17046,7 +17070,7 @@ function App({onHome}) {
                                           const curvingUsed=char.arcaneArcherCurvingShotUsed||false;
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
                                                 <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase",marginBottom:6}}>Arcane Archer Lore (3rd)</div>
                                                 <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>You gain proficiency in one of the following skills, and you learn one of the following cantrips.</div>
@@ -17457,7 +17481,7 @@ function App({onHome}) {
                                           const fcRes=char.saveResults?.ferociousCharger;
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
                                                 <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase",marginBottom:6}}>Bonus Proficiency (3rd)</div>
                                                 <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5,marginBottom:6}}>You gain proficiency in one of the following skills of your choice. Alternatively, you learn one language of your choice.</div>
@@ -17701,7 +17725,7 @@ function App({onHome}) {
                                           };
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",flexDirection:"column",gap:8}}>
                                                 <div>
                                                   <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase",marginBottom:6}}>Psionic Power (3rd)</div>
@@ -17899,7 +17923,7 @@ function App({onHome}) {
                                           ];
                                           return(
                                             <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                              {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                               <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:8,padding:"8px 10px"}}>
                                                 <div style={{fontSize:11,fontWeight:700,color:"var(--accent)",letterSpacing:".05em",textTransform:"uppercase",marginBottom:4}}>Bonus Proficiencies (3rd)</div>
                                                 <div style={{fontSize:12,color:"var(--text)",lineHeight:1.5}}>You gain proficiency with smith's tools, and you can speak, read, and write Giant.</div>
@@ -18278,7 +18302,7 @@ function App({onHome}) {
                                           );
                                         })():(
                                           <div style={{display:"flex",flexDirection:"column",gap:6,marginTop:4}}>
-                                            {archetypeEntry.desc&&<div className="ft-lib-desc">{archetypeEntry.desc}</div>}
+                                            {archetypeEntry.desc&&<div className="ft-lib-desc">{richLite(archetypeEntry.desc)}</div>}
                                             {archetypeEntry.notes&&<div className="ft-lib-notes">{archetypeEntry.notes}</div>}
                                             <div style={{fontSize:12,color:"var(--subtle)",fontStyle:"italic",padding:"8px 0"}}>Full interactive feature cards for {char.martialArchetype} haven't been built yet — check back after a future pass, or track its abilities manually in Notes for now.</div>
                                           </div>
@@ -18299,7 +18323,7 @@ function App({onHome}) {
                                     </div>
                                     {openTrait("clericSubclass")&&domainEntry2&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {domainEntry2.desc&&<div className="ft-lib-desc">{domainEntry2.desc}</div>}
+                                        {domainEntry2.desc&&<div className="ft-lib-desc">{richLite(domainEntry2.desc)}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
@@ -19407,7 +19431,7 @@ function App({onHome}) {
                                     </div>
                                     {openTrait("bardSubclass")&&bardCollegeEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {bardCollegeEntry.desc&&<div className="ft-lib-desc">{bardCollegeEntry.desc}</div>}
+                                        {bardCollegeEntry.desc&&<div className="ft-lib-desc">{richLite(bardCollegeEntry.desc)}</div>}
                                         {/* College of Lore — Zealot-style feature cards */}
                                         {char.bardCollege==="College of Glamour (Bard)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
@@ -20542,7 +20566,7 @@ function App({onHome}) {
                                     </div>
                                     {openTrait("monkSubclass")&&monasticTraditionEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {monasticTraditionEntry.desc&&<div className="ft-lib-desc">{monasticTraditionEntry.desc}</div>}
+                                        {monasticTraditionEntry.desc&&<div className="ft-lib-desc">{richLite(monasticTraditionEntry.desc)}</div>}
                                         {char.monasticTradition==="Way of the Open Hand (Monk)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const wisMod=abilityMod(char.abilities?.WIS||10);
@@ -21840,7 +21864,7 @@ function App({onHome}) {
                                     </div>
                                     {openTrait("druidSubclass")&&druidCircleEntry2&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {druidCircleEntry2.desc&&<div className="ft-lib-desc">{druidCircleEntry2.desc}</div>}
+                                        {druidCircleEntry2.desc&&<div className="ft-lib-desc">{richLite(druidCircleEntry2.desc)}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const circle=char.druidCircle||"";
@@ -22849,7 +22873,7 @@ function App({onHome}) {
                                     </div>
                                     {openTrait("rangerArchetypeSubclass")&&rangerArchetypeEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {rangerArchetypeEntry.desc&&<div className="ft-lib-desc">{rangerArchetypeEntry.desc}</div>}
+                                        {rangerArchetypeEntry.desc&&<div className="ft-lib-desc">{richLite(rangerArchetypeEntry.desc)}</div>}
                                         {char.rangerArchetype==="Hunter (Ranger)"?(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
@@ -23881,7 +23905,7 @@ function App({onHome}) {
                                     </div>
                                     {openTrait("rogueArchetypeSubclass")&&rogueArchetypeEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {rogueArchetypeEntry.desc&&<div className="ft-lib-desc">{rogueArchetypeEntry.desc}</div>}
+                                        {rogueArchetypeEntry.desc&&<div className="ft-lib-desc">{richLite(rogueArchetypeEntry.desc)}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const arch=char.rogueArchetype;
@@ -24427,7 +24451,7 @@ function App({onHome}) {
                                     </div>
                                     {openTrait("sorcOriginSubclass")&&sorcOriginEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {sorcOriginEntry.desc&&<div className="ft-lib-desc">{sorcOriginEntry.desc}</div>}
+                                        {sorcOriginEntry.desc&&<div className="ft-lib-desc">{richLite(sorcOriginEntry.desc)}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const orig=char.sorcOrigin;
@@ -24973,7 +24997,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                     </div>
                                     {openTrait("wizTraditionSubclass")&&wizTraditionEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {wizTraditionEntry.desc&&<div className="ft-lib-desc">{wizTraditionEntry.desc}</div>}
+                                        {wizTraditionEntry.desc&&<div className="ft-lib-desc">{richLite(wizTraditionEntry.desc)}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const trad=char.wizTradition;
@@ -25697,7 +25721,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                     </div>
                                     {openTrait("warPatronSubclass")&&warPatronEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {warPatronEntry.desc&&<div className="ft-lib-desc">{warPatronEntry.desc}</div>}
+                                        {warPatronEntry.desc&&<div className="ft-lib-desc">{richLite(warPatronEntry.desc)}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const pat=char.warPatron;
@@ -26177,7 +26201,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                     </div>
                                     {openTrait("sacredOathSubclass")&&sacredOathEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                                        {sacredOathEntry.desc&&<div className="ft-lib-desc">{sacredOathEntry.desc}</div>}
+                                        {sacredOathEntry.desc&&<div className="ft-lib-desc">{richLite(sacredOathEntry.desc)}</div>}
                                         {(()=>{
                                           const lvl=char.multiClassLevel>0?char.classLevel:char.level||1;
                                           const pb=Math.ceil(1+(char.__tl||char.level||1)/4);
@@ -26957,7 +26981,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                         </div>
                         {isOpen&&(
                           <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                            {libMc?.desc&&<div className="ft-lib-desc">{libMc.desc}</div>}
+                            {libMc?.desc&&<div className="ft-lib-desc">{richLite(libMc.desc)}</div>}
                             {libMc?.notes&&<NoteTags notes={libMc.notes} traits={[]} exclude={["Hit Die","Primary","Saves","Multiclass Prereq","Multiclass Gains","Spellcasting","Armor","Weapons","Weapon","Tools","Key Features"]}/>}
                           </div>
                         )}
@@ -26978,7 +27002,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                         </div>
                         {isOpen&&bg&&(
                           <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
-                            {bg.desc&&<div className="ft-lib-desc">{(char.bgVariant&&BG_VARIANTS[char.background]?.variantDesc)||bg.desc}</div>}
+                            {bg.desc&&<div className="ft-lib-desc">{richLite((char.bgVariant&&BG_VARIANTS[char.background]?.variantDesc)||bg.desc)}</div>}
                             {bg.notes&&<NoteTags notes={bg.notes} traits={[]} exclude={["Languages","Feature","Equipment","Tools","Skills"]}/>}
                             {/* Skills + Tools — single line, label text + pills */}
                             {(()=>{
@@ -27629,7 +27653,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                           </div>
                           {isOpen&&(
                             <div className="ft-lib-entry">
-                              {featEntry?.desc&&<div className="ft-lib-desc">{featEntry.desc}</div>}
+                              {featEntry?.desc&&<div className="ft-lib-desc">{richLite(featEntry.desc)}</div>}
                               {featEntry?.notes&&(()=>{
                                 const rawNotes=v.feat==="Actor"?(()=>{const chaMod2=Math.floor(((char.abilities?.CHA||10)-10)/2);const pb2=Math.ceil(1+(char.__tl||char.level||1)/4);const dc2=8+pb2+chaMod2;return featEntry.notes.replace("[ACTOR_DC]",dc2);})():featEntry.notes;
                                 const items=rawNotes.split(/\s*\|\s*/).map(s=>s.trim()).filter(Boolean);
@@ -30709,7 +30733,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   const wType = (wEntry?.tags||"").toLowerCase().includes("finesse")?"DEX/STR":(wEntry?.tags||"").toLowerCase().includes("ranged")?"DEX":"STR";
                                   const isTwoHanded = (wEntry?.notes||"").toLowerCase().includes("two-handed");
                                   const wIsMagic=(wEntry?.tags||"").toLowerCase().split(",").includes("magic")&&wEntry?.category==="Weapon";
-                                  const wBonusM=wIsMagic?((wEntry.desc||"").match(/^\+(\d)\b/)||(wEntry.desc||"").match(/You gain a \+(\d) bonus/)||(wEntry.notes||"").match(/Bonus: \+(\d) atk/)):null;
+                                  const wBonusM=wIsMagic?(plainLite(wEntry.desc).match(/^\+(\d)\b/)||plainLite(wEntry.desc).match(/You gain a \+(\d) bonus/)||(wEntry.notes||"").match(/Bonus: \+(\d) atk/)):null;
                                   updateWeapon({name:e.target.value, damage:dmg, abilityMod:wType, weaponType:wEntry?.notes?.match(/Type: ([^.]+)/)?.[1]?.trim()||"", magic:wIsMagic, magicBonus:wBonusM?Number(wBonusM[1]):0, attuned:false, kind:"", ...(isTwoHanded?{hand:"BH"}:{})});
                                 }}>
                                 <option value="">{placeholder}</option>
@@ -33065,7 +33089,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </select>
                         {entry&&(
                           <div style={{marginBottom:10,padding:"8px 10px",background:"rgba(59,130,246,0.04)",border:"1px solid rgba(59,130,246,0.15)",borderRadius:7}}>
-                            {entry.desc&&<div style={{fontSize:13,color:"var(--text)",marginBottom:4}}>{entry.desc}</div>}
+                            {entry.desc&&<div style={{fontSize:13,color:"var(--text)",marginBottom:4}}>{richLite(entry.desc)}</div>}
                             {entry.notes&&<div style={{fontSize:12,color:"var(--muted)",lineHeight:1.6}}>{entry.notes}</div>}
                           </div>
                         )}
@@ -33097,7 +33121,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         </select>
                         {entry&&(
                           <div style={{marginBottom:10,padding:"8px 10px",background:"rgba(245,158,11,0.04)",border:"1px solid rgba(245,158,11,0.15)",borderRadius:7}}>
-                            {entry.desc&&<div style={{fontSize:13,color:"var(--text)",marginBottom:4}}>{entry.desc}</div>}
+                            {entry.desc&&<div style={{fontSize:13,color:"var(--text)",marginBottom:4}}>{richLite(entry.desc)}</div>}
                             {entry.notes&&<div style={{fontSize:12,color:"var(--muted)",lineHeight:1.6}}>{entry.notes}</div>}
                           </div>
                         )}
@@ -41103,7 +41127,7 @@ function LibCardPopup({ entry, onClose, extra }) {
           </div>
           <input ref={fileRef} type="file" accept="image/*" style={{display:"none"}} onChange={onFile}/>
           <div className={"lc-desc"+(String(entry.desc||"").length>280?" lc-long":"")} onClick={e=>e.stopPropagation()}>
-            {lcItalic(entry.desc) || "No description yet."}
+            {richLite(entry.desc,lcItalic) || "No description yet."}
             {entry.notes && <div className="lc-notes">{entry.notes}</div>}
           </div>
           {extra && <div style={{margin:"10px 4px 0"}}>{extra}</div>}
@@ -41155,7 +41179,7 @@ function LibBody({entry}){
         <div style={{display:"flex",flexDirection:"column",gap:3,fontSize:15,lineHeight:1.4}}>
           {[...first,...rest].map((r,i)=><div key={i}><b style={{color:"var(--text)"}}>{r.k}:</b> <span style={{color:"var(--muted)"}}>{fx(r.k,r.v)}</span></div>)}
         </div>
-        {entry.desc && <div style={{borderTop:"1px solid var(--border)",marginTop:10,paddingTop:10,fontSize:15,lineHeight:1.6,color:"var(--text)"}}>{entry.desc}</div>}
+        {entry.desc && <div style={{borderTop:"1px solid var(--border)",marginTop:10,paddingTop:10,fontSize:15,lineHeight:1.6,color:"var(--text)"}}>{richLite(entry.desc)}</div>}
       </div>
     );
   }
@@ -41192,7 +41216,7 @@ function LibBody({entry}){
   return (
     <div style={{display:"flex",flexDirection:"column",gap:9}}>
       {pills.length>0 && <div style={{display:"flex",flexWrap:"wrap",gap:6}}>{pills}</div>}
-      {desc && <div style={{fontSize:14,lineHeight:1.55,color:"var(--text)",borderLeft:schoolCol?"4px solid "+schoolCol:"3px solid var(--border)",background:schoolCol?schoolCol+"12":"transparent",borderRadius:schoolCol?6:0,padding:schoolCol?"8px 10px":"0 0 0 10px"}}>{desc}</div>}
+      {desc && <div style={{fontSize:14,lineHeight:1.55,color:"var(--text)",borderLeft:schoolCol?"4px solid "+schoolCol:"3px solid var(--border)",background:schoolCol?schoolCol+"12":"transparent",borderRadius:schoolCol?6:0,padding:schoolCol?"8px 10px":"0 0 0 10px"}}>{richLite(desc)}</div>}
       {note && <div style={{fontSize:13,lineHeight:1.5,color:"var(--muted)"}}>{note}</div>}
       {tiles.length>0 && <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6}}>{tiles.map((t,i)=><LibStat key={i} k={t.k} v={t.v}/>)}</div>}
       {chips.map((c,i)=>(
@@ -41334,7 +41358,7 @@ function CardScanModal({src, onClose, onSaved}){
             </select>
             <label style={{display:"flex",alignItems:"center",gap:6,fontSize:13,cursor:"pointer"}}><input type="checkbox" checked={f.attune} onChange={e=>setF({...f,attune:e.target.checked})}/>Requires attunement</label>
           </div>
-          <textarea rows={6} style={{...inp,resize:"vertical"}} placeholder="Description" value={f.desc} onChange={e=>setF({...f,desc:e.target.value})}/>
+          <LibRichDesc placeholder="Description" value={f.desc} onChange={v=>setF(o=>({...o,desc:v}))} minH={110}/>
           {(()=>{
             const box={border:"1px dashed var(--border)",borderRadius:8,padding:"8px 10px",display:"flex",flexDirection:"column",gap:6};
             const head={display:"flex",alignItems:"center",gap:6,fontSize:12,fontWeight:700,color:"var(--text)",cursor:"pointer",background:"none",border:"none",padding:0,fontFamily:"inherit",textAlign:"left",width:"100%"};
@@ -41636,8 +41660,7 @@ function LibraryPanel({ onClose, char, setF, setCharSaving, setSkillRoll, openFe
                           {entry.category==="Weapon" && <select className="lp-in" aria-label="Melee or ranged weapon" value={libRangeOf(entry.tags)} onChange={e=>upd(entry.id,"tags",libRangeSet(entry.tags,e.target.value))}>
                             <option value="">Melee or ranged? (not set)</option><option value="melee">Melee weapon</option><option value="ranged">Ranged weapon</option>
                           </select>}
-                          <textarea className="lp-in lp-ta" rows={3} placeholder="Description..."
- value={entry.desc||""} onChange={e=>upd(entry.id,"desc",e.target.value)}/>
+                          <LibRichDesc key={"desc_"+entry.id} placeholder="Description..." value={entry.desc||""} onChange={v=>upd(entry.id,"desc",v)}/>
                           <textarea className="lp-in lp-ta" rows={3} placeholder="Notes / stats / rules..."
  value={entry.notes||""} onChange={e=>upd(entry.id,"notes",e.target.value)}/>
                           <input className="lp-in" placeholder="Tags (comma separated)"
