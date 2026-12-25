@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3409";
+const SHEET_VERSION = "v3410";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -40800,6 +40800,8 @@ function libRenameSaved(snap){
 // Session Party Treasure rows set to "Party" AND ticked (it.sent): items are copied into the Notes-tab Loot list, and $ rows are added to Party currency.
 // A ledger (char.sessLedger, by row id) remembers what was done, so edits adjust it, and changing the row away from Party or removing it undoes it.
 // A Loot item removed from the Loot list is not put back. Rows already set to Party before this feature are only recorded, not copied or added.
+// A treasure row whose name is only coins ("500 GP", "gold", "75 silver pieces") counts as money even if it's marked KEEP or SELL
+const sessPureCoin=it=>/^\s*[\d,]*\s*(cp|sp|ep|gp|pp|copper|silver|electrum|gold|platinum)(\s*pieces?)?\s*$/i.test(String(it&&it.name||""));
 function sessCoinOf(it){
   const nm=String(it.name||"").toLowerCase(); const m=nm.match(/\b(cp|sp|ep|gp|pp|copper|silver|electrum|gold|platinum)\b/); if(!m) return null;
   const cur={cp:"CP",copper:"CP",sp:"SP",silver:"SP",ep:"EP",electrum:"EP",gp:"GP",gold:"GP",pp:"PP",platinum:"PP"}[m[1]];
@@ -40814,7 +40816,7 @@ function sessPartySync(p){
   const led={...(p.sessLedger||{})}; let items=[...(p.treasureItems||[])]; const pc={...(p.partyCurrency||{})}; let ch=first;
   const want=(it,L)=>{ if(it.who!=="Party") return null;
     // only ticked rows; rows sent by v3390 before the tick existed count as ticked
-    if(!(it.sent===true||(it.sent===undefined&&L&&!L.base&&(L.lootId!=null||L.cur)))) return null; if(it.keep==="cash") return {cash:sessCoinOf(it)}; return String(it.name||"").trim()?{loot:true}:null; };
+    if(!(it.sent===true||(it.sent===undefined&&L&&!L.base&&(L.lootId!=null||L.cur)))) return null; if(it.keep==="cash"||sessPureCoin(it)) return {cash:sessCoinOf(it)}; return String(it.name||"").trim()?{loot:true}:null; };
   const seen=new Set();
   rows.forEach(it=>{ const k=String(it.id); seen.add(k); const L=led[k]; const w=want(it,L);
     if(first){ if(w) led[k]={base:true,...(w.cash?{cur:w.cash.cur,n:w.cash.n}:{})}; return; }
