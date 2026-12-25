@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3406";
+const SHEET_VERSION = "v3407";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5949,27 +5949,34 @@ const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
     el.style.height = "auto";
     el.style.height = Math.max(minH, el.scrollHeight + (el.offsetHeight - el.clientHeight)) + "px";
   }, [minH]);
+  // Typing is saved after a short pause (and when you leave the box), not on every key, so long notes stay quick to type in
+  const pendRef=useRef(null), timerRef=useRef(0), chRef=useRef(onChange); chRef.current=onChange;
+  const flush=useCallback(()=>{ clearTimeout(timerRef.current); if(pendRef.current!==null){ const h=pendRef.current; pendRef.current=null; chRef.current(h); } },[]);
+  const commit=useCallback(h=>{ pendRef.current=h; flush(); },[flush]);
+  useEffect(()=>{ const h=()=>{ if(document.visibilityState!=="visible") flush(); }; document.addEventListener("visibilitychange",h); window.addEventListener("pagehide",flush);
+    return ()=>{ document.removeEventListener("visibilitychange",h); window.removeEventListener("pagehide",flush); flush(); }; },[flush]); // also save when the app is closed or switched away
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (pendRef.current!==null) return; // unsaved typing in the box: keep it
     if (el.innerHTML !== (value||"")) el.innerHTML = value||"";
     resize(el);
   }, [value]);
   const onInput = useCallback((e) => {
     resize(e.target);
-    onChange(e.target.innerHTML);
-  }, [onChange, resize]);
+    pendRef.current=e.target.innerHTML; clearTimeout(timerRef.current); timerRef.current=setTimeout(flush,400);
+  }, [resize, flush]);
   // B / I / U buttons show under the box while you're typing in it (Cmd/Ctrl+B, I, U also work)
   const [focused,setFocused]=useState(false); const [on,setOn]=useState({});
   useEffect(()=>{ if(!focused) return; const h=()=>{ try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}); }catch(_){} }; h(); document.addEventListener("selectionchange",h); return ()=>document.removeEventListener("selectionchange",h); },[focused]);
   const fmt=cmd=>ev=>{ ev.preventDefault(); ev.stopPropagation(); const el=ref.current; if(!el) return; if(document.activeElement!==el) el.focus();
     try{ document.execCommand(cmd,false,null); }catch(_){}
-    onChange(el.innerHTML); try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}); }catch(_){} };
+    commit(el.innerHTML); try{ setOn({b:document.queryCommandState("bold"),i:document.queryCommandState("italic"),u:document.queryCommandState("underline"),s:document.queryCommandState("strikeThrough")}); }catch(_){} };
   const tb=(k,cmd,lbl,st)=>(<button key={k} type="button" tabIndex={-1} aria-label={cmd} aria-pressed={!!on[k]} onPointerDown={fmt(cmd)} onMouseDown={e=>e.preventDefault()} onClick={e=>e.preventDefault()}
     style={{width:26,height:22,padding:0,borderRadius:5,border:"1px solid "+(on[k]?"var(--accent)":"var(--border)"),background:on[k]?"rgba(var(--accent-rgb),0.18)":"var(--card)",color:on[k]?"var(--accent)":"var(--text)",fontSize:13,lineHeight:1,cursor:"pointer",fontFamily:"Georgia,serif",...st}}>{lbl}</button>);
   // Bold / italic / underline / strikethrough by keyboard: Cmd (or Ctrl) + B, I, U, and Cmd + Shift + X
   const onKey=e=>{ if(!(e.metaKey||e.ctrlKey)||e.altKey) return; const k=String(e.key||"").toLowerCase(); const cmd=e.shiftKey?(k==="x"?"strikeThrough":null):(k==="b"?"bold":k==="i"?"italic":k==="u"?"underline":null); if(!cmd) return;
-    e.preventDefault(); try{ document.execCommand(cmd,false,null); }catch(_){} const el=ref.current; if(el) onChange(el.innerHTML); };
+    e.preventDefault(); try{ document.execCommand(cmd,false,null); }catch(_){} const el=ref.current; if(el) commit(el.innerHTML); };
   return (
     <div style={{position:"relative",width:"100%"}}>
       {focused&&<div className="rte-tb" style={{position:"absolute",top:"calc(100% + 3px)",right:4,zIndex:5,display:"flex",gap:3,padding:2,borderRadius:7,background:"var(--surface)",border:"1px solid var(--border)",boxShadow:"0 2px 8px rgba(0,0,0,0.25)"}}>
@@ -5984,7 +5991,7 @@ const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
         onInput={onInput}
         onKeyDown={onKey}
         onFocus={()=>setFocused(true)}
-        onBlur={()=>setFocused(false)}
+        onBlur={()=>{ setFocused(false); flush(); }}
         style={{minHeight:minH,...style}}
       />
     </div>
