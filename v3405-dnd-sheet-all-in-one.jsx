@@ -2897,8 +2897,8 @@ const BLANK = {
 };
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
-const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3404";
+const SHEET_UPDATED = "Dec 25, 2026";
+const SHEET_VERSION = "v3405";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
