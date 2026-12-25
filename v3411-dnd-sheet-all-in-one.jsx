@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3410";
+const SHEET_VERSION = "v3411";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7163,7 +7163,8 @@ function App({onHome}) {
    const first=ok?parsed.reduce((a,b)=>b.t<a.t?b:a).d:ds[0], last=ok?parsed.reduce((a,b)=>b.t>a.t?b:a).d:ds[ds.length-1];
    return first===last?first:first+" – "+last; };
  React.useEffect(()=>{ if(sessPartySync(charRaw)!==charRaw) setCharSaving(q=>sessPartySync(q)); },[charRaw.sessions,charRaw.treasureItems,charRaw.sessLedger]);
- React.useEffect(()=>{ if(tab!=="notes") return; document.addEventListener("beforeinput",notesTabInput,true); return ()=>document.removeEventListener("beforeinput",notesTabInput,true); },[tab]);
+ React.useEffect(()=>{ if(tab!=="notes") return; document.addEventListener("beforeinput",notesTabInput,true); window.addEventListener("keydown",notesTabKey,true);
+   return ()=>{ document.removeEventListener("beforeinput",notesTabInput,true); window.removeEventListener("keydown",notesTabKey,true); }; },[tab]);
  const sessTint=c=>c?{background:"color-mix(in srgb, "+c+" 16%, var(--surface))"}:{};
  // One session's contents (diary, treasure, defeated). Used for a plain session and for each session inside a chapter folder.
  const sessBody=(sess,upd)=>(
@@ -32925,7 +32926,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
 
         {/* NOTES */}
         {tab==="notes" && (
-          <div className="panel" data-notes-panel="" onKeyDown={notesTabKey}>
+          <div className="panel" data-notes-panel="">
             {/* Full-width Session Notes */}
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
               <SecHead icon="*" title="Session Notes" style={{marginBottom:0}}/>
@@ -40852,16 +40853,21 @@ function notesMoveFocus(root,cur,back){
   return true;
 }
 // Hardware keyboards send a Tab key press; the iPad's on-screen "tab" key instead types a tab character, which is caught before it is typed.
+// Temporary Tab check: a small note at the bottom of the screen says when a Tab press reaches the sheet (to find why Tab doesn't move on the iPad)
+function notesTabDiag(msg){ try{ let d=document.getElementById("tab-diag"); if(!d){ d=document.createElement("div"); d.id="tab-diag"; d.style.cssText="position:fixed;left:10px;bottom:10px;z-index:200000;background:#111;color:#fde047;border:1px solid #fde047;border-radius:8px;padding:5px 10px;font:600 13px system-ui;pointer-events:none"; document.body.appendChild(d); }
+  d.textContent=msg; d.style.display="block"; clearTimeout(d._t); d._t=setTimeout(()=>{ d.style.display="none"; },2500); }catch(_){} }
 function notesTabKey(e){
   if(!(e.key==="Tab"||e.keyCode===9)||e.altKey||e.ctrlKey||e.metaKey) return;
-  const root=e.currentTarget, cur=document.activeElement;
-  if(notesMoveFocus(root,cur&&cur.closest&&cur.closest(".rte-editor")||cur,e.shiftKey)) e.preventDefault();
+  const cur=document.activeElement; const root=cur&&cur.closest&&cur.closest("[data-notes-panel]"); if(!root){ notesTabDiag("Tab reached the sheet (outside the Notes boxes)"); return; }
+  const ok=notesMoveFocus(root,cur.closest(".rte-editor")||cur,e.shiftKey); if(ok) e.preventDefault();
+  notesTabDiag("Tab reached the sheet "+(ok?"→ moved to the next box":"→ but no next box found"));
 }
 function notesTabInput(e){
   const t=e.target; const root=t&&t.closest&&t.closest("[data-notes-panel]"); if(!root) return;
   if(!(e.data==="\t"||e.inputType==="insertTab")) return;
   const cur=t.closest(".rte-editor")||t;
-  if(notesMoveFocus(root,cur,false)) e.preventDefault();
+  const ok=notesMoveFocus(root,cur,false); if(ok) e.preventDefault();
+  notesTabDiag("Tab (typed) reached the sheet "+(ok?"→ moved":"→ no next box"));
 }
 // Equipment named with its count ("Caltrops (bag of 20)", "Spikes, Iron (10)", "Rations (10 days)") → plain name and that count, for Tools & Equipment.
 // Lengths, weights and prices ("(50 ft)", "(1 oz bottle)", "(100 gp each)") are left alone.
