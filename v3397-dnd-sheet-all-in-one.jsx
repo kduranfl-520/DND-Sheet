@@ -2894,7 +2894,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3396";
+const SHEET_VERSION = "v3397";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -33960,7 +33960,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         {/* Header with + Add and dmg filter */}
                         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"8px 12px",borderBottom:"1px solid var(--divider)"}}>
                           <span style={{fontSize:12,fontWeight:600,color:"var(--muted)",flex:1,minWidth:0,overflow:"hidden",whiteSpace:"nowrap"}}>
-                            {items.length>0?items.map(i=>(i.name.replace(/^⚡\s*/,"").split(" — ")[0].split(" (")[0].trim())||i.name).join(", "):"--"}
+                            {items.length>0?items.map((i,k)=>{ const nm=(i.name.replace(/^⚡\s*/,"").split(" — ")[0].split(" (")[0].trim())||i.name; const au=String(i.id).startsWith("auto-");
+                              return <React.Fragment key={i.id||k}>{k?", ":""}<span style={au?{fontStyle:"italic",fontWeight:500,opacity:.7}:{color:"var(--text)"}}>{nm}</span></React.Fragment>; }):"--"}
                           </span>
                           <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
                             {/* Action Dice badge on Reaction card — clickable roller */}
@@ -34025,7 +34026,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                 libDmg={...libDmg,dice:hasAnyOtherWeaponOrShieldR?"1d6":"1d8",type:"bludgeoning"};
                               }
                               return(
-                                <div key={item.id} style={{background:"var(--surface)",border:"1px solid var(--border)",...(sd&&sd.school?{borderLeft:"4px solid "+schoolColor(sd.school)}:{}),borderRadius:10,padding:"10px 12px",fontSize:13}}>
+                                <div key={item.id} style={{position:"relative",background:"var(--surface)",border:"1px solid var(--border)",...(sd&&sd.school?{borderLeft:"4px solid "+schoolColor(sd.school)}:{}),borderRadius:10,padding:"10px 12px",fontSize:13,
+                                  ...(String(item.id).startsWith("auto-")?{background:"transparent",borderStyle:"dashed",opacity:.8}:{})}}>
+                                  {/* Items the sheet lists on its own are reminders of what you can still use this turn, not something used */}
+                                  {String(item.id).startsWith("auto-")&&<span title="Listed as a reminder: you can still use this. It isn't marked as used." style={{position:"absolute",top:-8,right:10,fontSize:9,fontWeight:800,letterSpacing:".06em",textTransform:"uppercase",padding:"1px 7px",borderRadius:20,background:"var(--card)",border:"1px dashed var(--border)",color:"var(--muted)"}}>Available</span>}
                                   {/* Header row */}
                                   {(()=>{
                                     // Feature notes lookup for class features
