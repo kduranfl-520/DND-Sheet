@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3413";
+const SHEET_VERSION = "v3414";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7183,7 +7183,12 @@ function App({onHome}) {
                     <RichTextArea value={sess.diary} onChange={v=>upd("diary",v)} placeholder="What happened this session? Key events, NPCs met, decisions made..." minH={56}/>
                   </div>
                   <div>
-                    <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>💰 Party Treasure</div>
+                    {/* Tap the title to fold this session's Party Treasure away (remembered per session) */}
+                    <div role="button" aria-expanded={!sess.treasureClosed} onClick={()=>upd("treasureClosed",!sess.treasureClosed)} style={{display:"flex",alignItems:"center",gap:6,cursor:"pointer",userSelect:"none",marginBottom:sess.treasureClosed?0:4}}>
+                      <span style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",flex:1}}>💰 Party Treasure{sess.treasureClosed&&Array.isArray(sess.loot)&&sess.loot.length?<span style={{fontWeight:600,textTransform:"none",letterSpacing:0}}>{" · "+sess.loot.length+(sess.loot.length===1?" item":" items")}</span>:null}</span>
+                      <span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{sess.treasureClosed?"v":"^"}</span>
+                    </div>
+                    {!sess.treasureClosed&&(<>
                     {/* Item rows: keep/sell, quantity, item, who has it (party members from the Party Members list) */}
                     {(()=>{ const loot=Array.isArray(sess.loot)?sess.loot:[]; const setL=a=>upd("loot",a); const updL=(li,k,v)=>setL(loot.map((x,j)=>j===li?{...x,[k]:v}:x));
                       const who=[...new Set([char.name,...(Array.isArray(char.partyList)?char.partyList.map(m=>(m&&(m.name||m.player))||""):[])].map(x=>String(x||"").trim()).filter(Boolean))];
@@ -7219,6 +7224,7 @@ function App({onHome}) {
                       </div>); })()}
                     {/* The old free-typing treasure box shows only on sessions that already have text in it */}
                     {String(sess.treasure||"").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").trim()!==""&&<RichTextArea value={sess.treasure} onChange={v=>upd("treasure",v)} placeholder="Other notes..." minH={40}/>}
+                    </>)}
                   </div>
                   <div>
                     <div style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",marginBottom:4}}>⚔️ Defeated</div>
