@@ -2689,9 +2689,9 @@ const MAGIC_EXTRA={
  "Vicious Weapon *":[{k:"vic",label:"Vicious",flat:7,type:"weapon",mode:"nat20",tip:"Extra 7 damage on a roll of 20"}],
  "Sword of Life Stealing *":[{k:"ls",label:"Life Stealing",flat:10,type:"necrotic",mode:"nat20",tip:"On a roll of 20: extra 10 necrotic (not constructs or undead) and you gain 10 temp HP"}]
 };
-const magicExtraRoll=(name,onMap,d20,isCrit,wType)=>{
+const magicExtraRoll=(name,onMap,d20,isCrit,wType,more)=>{
   const out={rolls:[],total:0,types:[],labels:[]};
-  (MAGIC_EXTRA[name]||[]).forEach(x=>{
+  [...(MAGIC_EXTRA[name]||[]),...(more||[])].forEach(x=>{
     const on=x.mode==="always"||(x.mode==="toggle"&&onMap&&onMap[name+":"+x.k])||(x.mode==="nat20"&&d20===20);
     if(!on) return;
     let r=[];
@@ -2702,6 +2702,10 @@ const magicExtraRoll=(name,onMap,d20,isCrit,wType)=>{
   return out;
 };
 const MAGIC_DMG_TYPE={"Sun Blade *":"radiant"};
+// Staffs that can be wielded as a magic quarterstaff (bonus to attack and damage rolls); the Rounds tab gives them a to-hit + damage Roll
+// A spell's attack type, read from its text when the spell data doesn't say (e.g. Contagion, Dispel Evil and Good)
+const spAtkT=sd=>!sd?"":((sd.atkType==="melee"||sd.atkType==="ranged")?sd.atkType:(/melee spell attack/i.test(sd.desc||"")?"melee":/ranged spell attack/i.test(sd.desc||"")?"ranged":""));
+const STAFF_QS={"Staff of Power":2,"Staff of the Magi":2,"Staff of Striking":3,"Staff of Thunder and Lightning":2,"Staff of the Woodlands":2,"Staff of Withering":0};
 const magicBaseName=(item)=>{ if(!item||typeof item!=="object") return ""; return item.baseWeapon||MAGIC_BASE[item.name]||_libBase[item.name]||""; };
 const mergeMagicBase=(entry,baseEntry)=>{ if(!entry||!baseEntry||entry._baseMerged) return entry; let bn=baseEntry.notes||""; const t=MAGIC_DMG_TYPE[entry.title]; if(t) bn=bn.replace(/(Dmg: \S+ )\S+/,"$1"+t); return {...entry,tags:(baseEntry.tags||"")+","+(entry.tags||""),notes:bn+" "+(entry.notes||"")}; };
 // Warlock patron Expanded Spell Lists: [spell level, [spells]] (PHB)
@@ -2894,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 15, 2026";
-const SHEET_VERSION = "v3398";
+const SHEET_VERSION = "v3399";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -34018,7 +34022,17 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               const libEntry0=libEntries.find(e=>e.title===item.name&&(e.category==="Weapon"||e.category==="Magic Item"||e.category==="Equipment"||e.category==="Wand & Rod"||e.category==="Armor"||e.category==="Shield"||e.category==="Potion"||e.category==="Scroll"||!!e.interactive));
                               const libEntry=(()=>{ if(!libEntry0||libEntry0.category!=="Weapon") return libEntry0; const bn=magicBaseName((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.name===item.name)); return bn?mergeMagicBase(libEntry0,libEntries.find(e=>e.title===bn&&e.category==="Weapon")):libEntry0; })();
                               // Parse dice from library entry notes e.g. "Dmg: 1d8 slashing"
-                              let libDmg=libEntry?(()=>{const m=(libEntry.notes||"").match(/Dmg[^:]*:\s*([\dd+\-\/]+)\s*(\w+)/i);return m?{dice:m[1].split("/")[0],type:m[2]}:null;})():null;
+                              let libDmg=(libEntry&&STAFF_QS[libEntry.title]!=null)?(()=>{ const q=libEntries.find(x=>x.title==="Quarterstaff"&&x.category==="Weapon"); const m=(q&&q.notes||"").match(/Dmg[^:]*:\s*([\dd+\-\/]+)\s*(\w+)/i); return m?{dice:m[1].split("/")[0],type:m[2]}:{dice:"1d6",type:"bludgeoning"}; })():libEntry?(()=>{const m=(libEntry.notes||"").match(/Dmg[^:]*:\s*([\dd+\-\/]+)\s*(\w+)/i);return m?{dice:m[1].split("/")[0],type:m[2]}:null;})():null;
+                              // A weapon's own Library dice roller: its damage when the weapon has no other damage, otherwise extra damage folded into the Roll
+                              let libXtra=null;
+                              if(libEntry&&libEntry.category==="Weapon"&&!libEntry._rollAsDmg&&libEntry.interactive&&libEntry.interactive.roll&&!libEntry.interactive.roll.save&&(libEntry.interactive.roll.dice||libEntry.interactive.roll.sides)){
+                                const r=libEntry.interactive.roll; const c=Math.max(1,parseInt(r.count)||parseInt(String(r.dice||"").split("d")[0])||1), sdx=parseInt(r.sides)||parseInt(String(r.dice||"").split("d")[1])||6;
+                                const ty=String(r.type||"").replace(/\./g,"").trim().toLowerCase();
+                                const ex=(r.extra||[]).map((x,xi)=>{ const xt=String(x.type||"").replace(/\./g,"").trim().toLowerCase(); const xn=Math.max(1,parseInt(x.count)||parseInt(String(x.dice||"").split("d")[0])||1), xd=parseInt(x.sides)||parseInt(String(x.dice||"").split("d")[1])||6; return {k:"lx"+xi,label:xt||"extra",n:xn,d:xd,type:xt||"weapon",mode:"always"}; });
+                                if(!libDmg){ libDmg={dice:c+"d"+sdx,type:ty||"damage"}; libXtra=ex.length?ex:null; }
+                                else if((c+"d"+sdx)!==String(libDmg.dice).toLowerCase()) libXtra=[{k:"lr",label:ty||"extra",n:c,d:sdx,type:ty||"weapon",mode:"always"},...ex];
+                                else libXtra=ex.length?ex:null;
+                              }
                               // Unarmed Fighting style overrides Unarmed Strike's base 1-point damage with a real die
                               const hasUnarmedFightingStyleR=hasFS(char,"Unarmed Fighting");
                               const hasAnyOtherWeaponOrShieldR=char.shield||(char.weaponItems||[]).some(i=>typeof i==="object"&&i.equipped&&i.name&&i.name!=="Unarmed Strike");
@@ -35392,7 +35406,8 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     })()}
                                         {libEntry?.interactive&&!(()=>{ // a weapon's plain damage roller is already in the to-hit + damage Roll below, so don't show it twice
                                             if(libEntry.category!=="Weapon") return false; if(libEntry._rollAsDmg) return true;
-                                            const r=libEntry.interactive.roll; if(!r||r.save||(r.extra&&r.extra.length)||!libDmg) return false;
+                                            const r=libEntry.interactive.roll; if(r&&!r.save&&libDmg) return true; // folded into the Roll (as its damage or as extra damage)
+                                            if(!r||r.save||(r.extra&&r.extra.length)||!libDmg) return false;
                                             const c=Math.max(1,parseInt(r.count)||parseInt(String(r.dice||"").split("d")[0])||1), sd=parseInt(r.sides)||parseInt(String(r.dice||"").split("d")[1])||0;
                                             return (c+"d"+sd)===String(libDmg.dice).toLowerCase(); })()&&<LibItemCard entry={libEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                                         {isEmbodimentItem&&(()=>{
@@ -37515,6 +37530,17 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                   {roundsSpellPopup===item.id&&libEntry&&(
                                     <LibCardPopup key={libEntry.id} entry={libEntry} onClose={()=>setRoundsSpellPopup(null)}/>
                                   )}
+                                  {/* A weapon with no damage (a Net, or a new weapon with no damage set yet): to-hit roll only */}
+                                  {!libDmg&&!sd&&libEntry&&libEntry.category==="Weapon"&&!/ammunition|\barrow\b/i.test((libEntry.tags||"")+" "+(libEntry.notes||""))&&(()=>{
+                                    const wt=(libEntry.tags||"").toLowerCase(); const strM=abilityMod((eff?.STR)||10), dexM=abilityMod((eff?.DEX)||10);
+                                    const row=(char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.name===item.name);
+                                    const md=(wt.includes("ranged")||libEntry.title==="Net"||(wt.includes("finesse")&&dexM>strM))?dexM:strM;
+                                    const ab=md+pb+(Number(row&&row.magicBonus)||0);
+                                    return (<div style={{display:"flex",alignItems:"center",gap:8,marginTop:8,paddingTop:8,borderTop:"1px solid var(--divider)",flexWrap:"wrap"}}>
+                                      <span style={{fontSize:11,color:"var(--muted)",flex:1}}><b style={{color:"var(--text)",fontFamily:"'DM Mono',monospace"}}>TO HIT</b>{" "}<span style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--green)"}}>{(ab>=0?"+":"")+ab}</span>{" "}<span style={{fontSize:10}}>no damage</span></span>
+                                      <button style={{fontSize:12,fontWeight:700,padding:"4px 12px",borderRadius:7,border:"1px solid rgba(34,197,94,0.35)",background:"rgba(34,197,94,0.1)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}}
+                                        onClick={e=>{e.stopPropagation(); const d20=Math.floor(Math.random()*20)+1; setSkillRoll({label:item.name+" — Attack",roll:d20,bonus:ab,total:d20+ab,hitRoll:d20,atkBonus:ab,hitTotal:d20+ab,isCrit:d20>=critThreshold(char),isFail:d20===1,sides:20,r1:d20,r2:null,isAdv:false,isDis:false});}}>🎲 Roll</button>
+                                    </div>); })()}
                                   {/* Weapon attack + damage rolls */}
                                   {libDmg&&!sd&&(()=>{
                                     const wEntry=(char.weapons||[]).find(w=>w.name===item.name)||(char.attackSpells||[]).find(a=>a.name===item.name);
@@ -37528,7 +37554,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     const blessedWeaponBonus=(isCls(char,"Cleric")&&char.divineDomain==="Forge Domain (Cleric)"&&char.clericBlessingForgeType==="weapon"&&char.clericBlessingForgeItem===item.name)?1:0;
                                     const archeryBonusR=((hasFS(char,"Archery"))&&isRanged)?2:0;
                                     const magicBR=ipwB((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.pact&&i.equipped&&i.name===item.name))+(Number(((char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.equipped&&(!i.pact||i.bonded)&&i.name===item.name)||{}).magicBonus)||0)+(isRanged?Math.max(0,...(char.weaponItems||[]).filter(i=>typeof i==="object"&&i&&libEntries.some(e=>e.title===i.name&&e.category==="Equipment"&&(e.tags||"").toLowerCase().includes("ammunition"))&&(!i.parentWeapon||i.parentWeapon===item.name)).map(i=>Number(i.magicBonus)||0)):0);
-                                    const atkBonusNum=(typeof atkBonus==="string"?parseInt(atkBonus)||0:atkBonus||0)+blessedWeaponBonus+archeryBonusR+magicBR;
+                                    const staffRow=(char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.name===item.name);
+                                    const staffB=(STAFF_QS[item.name]!=null&&!(staffRow&&Number(staffRow.magicBonus)))?STAFF_QS[item.name]:0;
+                                    const magicBRx=magicBR+staffB;
+                                    const atkBonusNum=(typeof atkBonus==="string"?parseInt(atkBonus)||0:atkBonus||0)+blessedWeaponBonus+archeryBonusR+magicBRx;
                                     const rageBonus=(char.rageActive&&!isRanged&&(!isFinesse||strMod>=dexMod))
                                       ?(clsLevelOf(char,"Barbarian")>=16?4:clsLevelOf(char,"Barbarian")>=9?3:2):0;
                                     const bsVicR=(wizBSOn()&&clsLevelOf(char,"Wizard")>=14&&!isRanged)?wizBSAC():0;
@@ -37569,11 +37598,11 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     // Without TWF, offhand gets no mod; with TWF, it gets full mod (already in totalDmgBonus)
                                     const twfModCorrection=isOffhand&&!hasTWF?-mod:0;
                                     const hexCurseBR=(isCls(char,"Warlock")&&char.warPatron==="The Hexblade (Warlock)"&&char.warHexCurseOn)?pb:0;
-                                    const totalDmgBonus=mod+diceFlatBonus+rageBonus+chargerBonusR+duelingBonus+thrownWeaponBonusR+twfModCorrection+blessedWeaponBonus+magicBR+hexCurseBR+bsVicR;
+                                    const totalDmgBonus=mod+diceFlatBonus+rageBonus+chargerBonusR+duelingBonus+thrownWeaponBonusR+twfModCorrection+blessedWeaponBonus+magicBRx+hexCurseBR+bsVicR;
                                     const dispBonus=totalDmgBonus!==0?(totalDmgBonus>0?" +"+totalDmgBonus:" "+totalDmgBonus):"";
                                     const isStrWeapon=!isFinesse||(strMod>=dexMod);
                                     const recklessAdv=char.recklessActive&&!isRanged&&isStrWeapon;
-                                    const dispDice=(m?m[1]+"d"+m[2]:libDmg.dice)+dispBonus+(rageBonus>0?" 🔥":"")+(chargerBonusR>0?" ⚡":"")+(duelingBonus>0?" ⚔️":"")+(thrownWeaponBonusR>0?" 🪃":"")+(blessedWeaponBonus>0?" 🔨":"")+(magicBR>0?" ✨":"");
+                                    const dispDice=(m?m[1]+"d"+m[2]:libDmg.dice)+dispBonus+(rageBonus>0?" 🔥":"")+(chargerBonusR>0?" ⚡":"")+(duelingBonus>0?" ⚔️":"")+(thrownWeaponBonusR>0?" 🪃":"")+(blessedWeaponBonus>0?" 🔨":"")+(magicBRx>0?" ✨":"");
                                     // Divine Strike (Cleric, 8th level, 8 domains) — extra weapon-hit damage of a different type, auto-attaches via toggle
                                     const DIV_STRIKE_TYPE={"Life Domain (Cleric)":"radiant","Nature Domain (Cleric)":"cold, fire, or lightning","Tempest Domain (Cleric)":"thunder","Trickery Domain (Cleric)":"poison","War Domain (Cleric)":"the weapon's type","Forge Domain (Cleric)":"fire","Order Domain (Cleric)":"psychic","Twilight Domain (Cleric)":"radiant"};
                                     const clsLvlDS=clsLevelOf(char,"Cleric");
@@ -37589,12 +37618,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                             <span style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--accent)"}}>{atkBonusNum>=0?"+":""}{atkBonusNum}</span>
                                             {archeryBonusR>0&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:4}}>Archery</span>}
                                             {blessedWeaponBonus>0&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:4}}>Blessing of the Forge</span>}
-                                            {magicBR>0&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:4}}>Magic weapon</span>}
+                                            {magicBRx>0&&<span style={{fontSize:10,color:"var(--accent)",marginLeft:4}}>Magic weapon</span>}
                                             {recklessAdv&&<span style={{fontSize:10,fontWeight:700,color:"var(--green)",background:"rgba(34,197,94,0.1)",border:"1px solid rgba(34,197,94,0.3)",borderRadius:4,padding:"1px 5px",marginLeft:4}}>⚡ ADV</span>}
                                           </span>
                                           <span style={{fontSize:12,color:"var(--muted)"}}>
                                             <b style={{color:"var(--text)"}}>DAMAGE</b>{" "}
-                                            <span title={(()=>{const L=["Ability modifier "+(mod>=0?"+":"")+(isOffhand&&!hasTWF?0:mod)];if(diceFlatBonus)L.push("Weapon bonus +"+diceFlatBonus);if(rageBonus>0)L.push("Rage +"+rageBonus);if(chargerBonusR>0)L.push("Charger +"+chargerBonusR);if(duelingBonus>0)L.push("Dueling +"+duelingBonus);if(thrownWeaponBonusR>0)L.push("Thrown Weapon Fighting +"+thrownWeaponBonusR);if(blessedWeaponBonus>0)L.push("Blessing of the Forge +"+blessedWeaponBonus);if(magicBR>0)L.push("Magic weapon +"+magicBR);if(hexCurseBR>0)L.push("Hexblade's Curse +"+hexCurseBR);if(bsVicR>0)L.push("Song of Victory (Bladesong) +"+bsVicR);return L.join(" · ");})()} style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--text)"}}>{dispDice}</span>
+                                            <span title={(()=>{const L=["Ability modifier "+(mod>=0?"+":"")+(isOffhand&&!hasTWF?0:mod)];if(diceFlatBonus)L.push("Weapon bonus +"+diceFlatBonus);if(rageBonus>0)L.push("Rage +"+rageBonus);if(chargerBonusR>0)L.push("Charger +"+chargerBonusR);if(duelingBonus>0)L.push("Dueling +"+duelingBonus);if(thrownWeaponBonusR>0)L.push("Thrown Weapon Fighting +"+thrownWeaponBonusR);if(blessedWeaponBonus>0)L.push("Blessing of the Forge +"+blessedWeaponBonus);if(magicBRx>0)L.push("Magic weapon +"+magicBRx);if(hexCurseBR>0)L.push("Hexblade's Curse +"+hexCurseBR);if(bsVicR>0)L.push("Song of Victory (Bladesong) +"+bsVicR);return L.join(" · ");})()} style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--text)"}}>{dispDice}</span>
                                             {" "}<span style={{color:"var(--muted)"}}>{libDmg.type}</span>
                                           </span>
                                           {rageBonus>0&&<span style={{fontSize:10,fontWeight:700,color:"var(--amber)",background:"rgba(245,158,11,0.1)",border:"1px solid rgba(245,158,11,0.3)",borderRadius:4,padding:"1px 5px"}}>🔥 RAGING</span>}
@@ -37602,7 +37631,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           {duelingBonus>0&&<span title="Dueling Fighting Style — +2 damage (one melee weapon, no other weapon in other hand)" style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 5px"}}>⚔️ DUELING +2</span>}
                                           {thrownWeaponBonusR>0&&<span title="Thrown Weapon Fighting — +2 damage on this weapon" style={{fontSize:10,fontWeight:700,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:4,padding:"1px 5px"}}>🪃 THROWN +2</span>}
                                           {sporeEligibleR&&<span title="Symbiotic Entity — extra 1d6 necrotic damage on melee weapon attacks" style={{fontSize:10,fontWeight:700,color:"#a78bfa",background:"rgba(167,139,250,0.1)",border:"1px solid rgba(167,139,250,0.3)",borderRadius:4,padding:"1px 5px"}}>🍄 SPORES +1d6</span>}
-                                          {(MAGIC_EXTRA[item.name]||[]).map(x=>{
+                                          {[...(MAGIC_EXTRA[item.name]||[]),...(libXtra||[])].map(x=>{
                                             const lbl="✨ "+x.label+" +"+(x.flat?x.flat:x.n+"d"+x.d)+(x.mode==="nat20"?" (nat 20)":"");
                                             const onK=item.name+":"+x.k; const isOn=x.mode==="toggle"&&!!(char.magicExtraOn&&char.magicExtraOn[onK]);
                                             if(x.mode==="toggle") return <button key={x.k} title={(x.tip||"")+" — tap to turn on for your next rolls"} onClick={e=>{e.stopPropagation();setCharSaving(p=>({...p,magicExtraOn:{...(p.magicExtraOn||{}),[onK]:!isOn}}));}}
@@ -37666,7 +37695,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                               spRolls=Array.from({length:isCrit?2:1},()=>Math.floor(Math.random()*6)+1);
                                               spTotal=spRolls.reduce((a,r)=>a+r,0);
                                             }
-                                            const mx=warLifedrinker(item,magicExtraRoll(item.name,char.magicExtraOn,d20,isCrit,libDmg.type));
+                                            const mx=warLifedrinker(item,magicExtraRoll(item.name,char.magicExtraOn,d20,isCrit,libDmg.type,libXtra));
                                             const bonusRollsCombined=[...dsRolls,...spRolls,...mx.rolls];
                                             const bonusTotalCombined=dsTotal+spTotal+mx.total;
                                             const bonusTypeCombined=[divStrikeArmed?divStrikeType:null,sporeEligibleR?"necrotic":null,...mx.types].filter(Boolean).join(" + ");
@@ -37692,10 +37721,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                       <button onClick={e=>{e.stopPropagation();doUseSpell(ikey,sd);}} style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,background:((slots[sd.level-1]||0)>((char.spellSlotsUsed||[])[sd.level-1]||0))?"rgba(var(--accent-rgb),0.1)":"var(--input)",border:"1px solid "+(((slots[sd.level-1]||0)>((char.spellSlotsUsed||[])[sd.level-1]||0))?"rgba(var(--accent-rgb),0.3)":"var(--border)"),color:((slots[sd.level-1]||0)>((char.spellSlotsUsed||[])[sd.level-1]||0))?"var(--accent)":"var(--muted)",cursor:"pointer",fontFamily:"inherit"}}>Use</button>
                                     </div>}
                                     {/* Attack roll */}
-                                    {(sd.atkType==="melee"||sd.atkType==="ranged")&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}>
+                                    {(spAtkT(sd)==="melee"||spAtkT(sd)==="ranged")&&(<div style={{borderTop:"1px solid var(--divider)",paddingTop:7,marginTop:4}}>
                                       <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
                                         <span style={{fontSize:11,fontWeight:700,color:"var(--muted)",letterSpacing:".05em",textTransform:"uppercase"}}>Attack</span>
-                                        <span style={{fontSize:12,color:"var(--muted)"}}>{sd.atkType==="melee"?"Melee Spell Atk":"Ranged Spell Atk"}</span>
+                                        <span style={{fontSize:12,color:"var(--muted)"}}>{spAtkT(sd)==="melee"?"Melee Spell Atk":"Ranged Spell Atk"}</span>
                                         <button onClick={e=>{e.stopPropagation();doSpellAtk(ikey,spModFor(ikey));}} style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>🎲 d20</button>
                                       </div>
                                       {spellAtkRoll[ikey]&&(<div style={{marginTop:6,display:"flex",alignItems:"baseline",gap:6,padding:"6px 8px",background:spellAtkRoll[ikey].crit?"rgba(34,197,94,0.1)":spellAtkRoll[ikey].miss?"rgba(239,68,68,0.08)":"rgba(var(--accent-rgb),0.07)",borderRadius:7}}>
