@@ -2900,7 +2900,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 26, 2026";
-const SHEET_VERSION = "v3426";
+const SHEET_VERSION = "v3427";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -33727,9 +33727,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     const moveUsed=c.moveUsed||0;
                     const hasData=allItems.length>0||moveUsed>0||dmgParts.length>0||actionDiceUsed>0;
                     const entry=hasData?{id:Date.now(),items:allItems,moveUsed,speed:c.speed||30,totalDmg,dmgParts,actionDiceUsed}:null;
+                    // A spell you're still concentrating on stays on its card for the next turn (its last rolls are cleared)
+                    const concN=String(c.concentrating||""); const keepC=a=>concN?(a||[]).filter(i=>i&&String(i.name||"").split(" (")[0].trim()===concN):[];
+                    if(concN) clearSpellRolls(concN);
                     setCharSaving(p=>({...p,
                       actionUsed:false,bonusActionUsed:false,reactionUsed:false,
-                      moveUsed:0,actionItems:[],bonusActionItems:[],reactionItems:[],dismissedAutoItems:[],
+                      moveUsed:0,actionItems:keepC(p.actionItems),bonusActionItems:keepC(p.bonusActionItems),reactionItems:keepC(p.reactionItems),dismissedAutoItems:[],
                       companions:(p.companions||[]).map(c=>({...c,actionUsed:false,bonusActionUsed:false,reactionUsed:false,actionItems:[],bonusActionItems:[],reactionItems:[]})),
                       _turnDmgMap:{},
                       _turnCastLvl:{},
