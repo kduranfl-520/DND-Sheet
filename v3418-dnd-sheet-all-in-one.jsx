@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3417";
+const SHEET_VERSION = "v3418";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7065,6 +7065,8 @@ function App({onHome}) {
  const breakdown=bonusLabels.length?r.breakdown+" + "+bonusLabels.join(" + "):r.breakdown;
  const awT=(wizScribeOn()&&sd.atkType!=="heal"&&sd.level>=1&&(char.wizAwakTypes||{})[key]&&awTypesFor(key,sl).includes(char.wizAwakTypes[key]))?char.wizAwakTypes[key]:"";
  setSpellRoll(p=>({...p,[key]:{total,breakdown,dice,slot:sl,awType:awT}}));
+ // Spell damage rolled on the Rounds tab counts toward this turn's damage in the Turn Log (re-rolling the same spell replaces it)
+ if(tab==="rounds"&&sd.atkType!=="heal"&&total>0) setCharSaving(p=>({...p,_turnDmgMap:{...(p._turnDmgMap||{}),["sp_"+key]:total}}));
  if(awT) setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[key]:""}}));
  if(psOn) setCharSaving(p=>({...p,wizSurgeArmed:false}));
  if(overOn){
