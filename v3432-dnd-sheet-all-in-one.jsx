@@ -2900,7 +2900,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 26, 2026";
-const SHEET_VERSION = "v3431";
+const SHEET_VERSION = "v3432";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5985,13 +5985,23 @@ const AutoTextarea = ({value,onChange,placeholder,minH=56,style={}}) => {
 // Rich text editor with Bold/Italic/Underline toolbar.
 // Stores and receives HTML strings. Auto-grows to fit content.
 // Toolbar buttons use onMouseDown+preventDefault so the editor never loses focus.
+// Number boxes that show thousands with commas (1,500) when you're not typing in them; while typing you see the plain digits
+const commaFmt=v=>{ const t=String(v??""); if(!/^-?\d+(\.\d+)?$/.test(t.replace(/,/g,""))) return t; const n=Number(t.replace(/,/g,"")); return isFinite(n)?n.toLocaleString("en-US"):t; };
+const CommaNum=({value,onChange,onFocus,onBlur,type,...rest})=>{
+  const [f,setF]=useState(false);
+  return <input {...rest} type="text" inputMode="numeric" value={f?String(value??"").replace(/,/g,""):commaFmt(value)}
+    onFocus={e=>{ setF(true); onFocus&&onFocus(e); }} onBlur={e=>{ setF(false); onBlur&&onBlur(e); }}
+    onChange={e=>{ const raw=e.target.value.replace(/,/g,"").replace(/[^\d.\-]/g,""); onChange&&onChange({target:{value:raw},currentTarget:{value:raw}}); }}/>;
+};
 // A text box that keeps what you type to itself and saves it after a short pause (or when you leave it), so typing never waits on the whole sheet redrawing
-const LazyInput = ({value, onChange, delay=700, onBlur, ...rest}) => {
-  const [v,setV]=useState(value??""); const pend=useRef(false), cur=useRef(value??""), t=useRef(0), ch=useRef(onChange); ch.current=onChange;
+const LazyInput = ({value, onChange, delay=700, onBlur, commas, ...rest}) => {
+  const [v,setV]=useState(value??""); const [foc,setFoc]=useState(false); const pend=useRef(false), cur=useRef(value??""), t=useRef(0), ch=useRef(onChange); ch.current=onChange;
   const flush=useCallback(()=>{ clearTimeout(t.current); if(pend.current){ pend.current=false; const x=cur.current; ch.current&&ch.current({target:{value:x},currentTarget:{value:x}}); } },[]);
   useEffect(()=>{ if(!pend.current){ setV(value??""); cur.current=value??""; } },[value]);
   useEffect(()=>{ const h=()=>{ if(document.visibilityState!=="visible") flush(); }; document.addEventListener("visibilitychange",h); window.addEventListener("pagehide",flush);
     return ()=>{ document.removeEventListener("visibilitychange",h); window.removeEventListener("pagehide",flush); flush(); }; },[flush]);
+  if(commas) return <input {...rest} type="text" inputMode="numeric" value={foc?String(v??"").replace(/,/g,""):commaFmt(v)} onFocus={e=>{ setFoc(true); rest.onFocus&&rest.onFocus(e); }}
+    onChange={e=>{ const x=e.target.value.replace(/,/g,"").replace(/[^\d.\-]/g,""); setV(x); cur.current=x; pend.current=true; clearTimeout(t.current); t.current=setTimeout(flush,delay); }} onBlur={e=>{ setFoc(false); flush(); onBlur&&onBlur(e); }}/>;
   return <input {...rest} value={v} onChange={e=>{ const x=e.target.value; setV(x); cur.current=x; pend.current=true; clearTimeout(t.current); t.current=setTimeout(flush,delay); }} onBlur={e=>{ flush(); onBlur&&onBlur(e); }}/>;
 };
 const RichTextArea = ({value, onChange, placeholder, minH=56, style={}}) => {
@@ -7306,7 +7316,7 @@ function App({onHome}) {
                         <div key={ei} style={{display:"grid",gridTemplateColumns:"48px 1fr 72px 72px 28px",gap:4,alignItems:"center"}}>
                           <LazyInput type="number" min="0" value={en.qty||""} onChange={e=>updEn("qty",e.target.value)} placeholder="1" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
                           <LazyInput value={en.name||""} onChange={e=>updEn("name",e.target.value)} placeholder="Enemy name..." className="gi" style={{...qMark(en.name),padding:"4px 6px",fontSize:13,width:"100%"}}/>
-                          <LazyInput type="number" min="0" value={en.xp||""} onChange={e=>updEn("xp",e.target.value)} placeholder="0" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
+                          <LazyInput commas min="0" value={en.xp||""} onChange={e=>updEn("xp",e.target.value)} placeholder="0" className="gi" style={{textAlign:"center",padding:"4px 2px",fontSize:13,width:"100%"}}/>
                           <div style={{textAlign:"center",fontSize:13,fontWeight:700,color:total>0?"var(--accent)":"var(--muted)",padding:"4px 2px",background:"var(--input)",borderRadius:5,border:"1px solid var(--border)"}}>{total>0?total.toLocaleString():"--"}</div>
                           <button onClick={()=>upd("enemies",(sess.enemies||[]).filter((_,j)=>j!==ei))} style={{background:"none",border:"none",color:"var(--red)",cursor:"pointer",fontSize:14,padding:0,lineHeight:1}}>X</button>
                         </div>
@@ -10064,7 +10074,7 @@ function App({onHome}) {
         {/* Single-line: XP [total] + [add] button */}
         <div className="hdr-xp-inline">
           <span className="hdr-xp-lbl">XP</span>
-          <input className="hdr-xp-in" type="number" value={char.xp===""?"":(char.xp||0)}
+          <CommaNum className="hdr-xp-in" value={char.xp===""?"":(char.xp||0)}
  onChange={e=>{
  const raw = e.target.value;
  setCharSaving(p=>({...p,xp:raw===""?"":Math.max(0,Number(raw)||0)}));
@@ -10100,7 +10110,7 @@ function App({onHome}) {
  }}
  placeholder="0"/>
           <span className="hdr-xp-plus">+</span>
-          <input className="hdr-xp-in" type="number" value={xpAdd}
+          <CommaNum className="hdr-xp-in" value={xpAdd}
  onChange={e=>setXpAdd(e.target.value)} placeholder="Add XP"
  onKeyDown={e=>{ if(e.key==="Enter"&&xpAdd) handleAddXp(); }}/>
           <button className="hdr-xp-add-btn" onClick={handleAddXp} disabled={!xpAdd}>Add</button>
@@ -32216,7 +32226,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           ))}
                         </GearPick>
                         {gemName&&<div style={{display:"flex",alignItems:"center",gap:2,flexShrink:0}}>
-                          <input type="number" min={0}
+                          <CommaNum min={0}
  style={{width:46,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:600,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 3px",textAlign:"center",outline:"none",color:"var(--amber)"}}
  value={(()=>{
  const stored = typeof item==="object"?item.gp:"";
@@ -32717,7 +32727,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                           ))}
                         </GearPick>
                         {jwlName&&<div style={{display:"flex",alignItems:"center",gap:2,flexShrink:0}}>
-                          <input type="number" min={0} aria-label="Worth in gp"
+                          <CommaNum min={0} aria-label="Worth in gp"
  style={{width:46,fontSize:12,fontFamily:"'DM Mono',monospace",fontWeight:600,background:"var(--input)",border:"1px solid var(--border)",borderRadius:6,padding:"2px 3px",textAlign:"center",outline:"none",color:"var(--amber)"}}
  value={(()=>{ // worth: what you typed, else the Library entry's value or cost
  const stored = typeof item==="object"?item.gp:"";
@@ -33328,7 +33338,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               <option value="">-- item name --</option>
                               {(()=>{ const seen=new Set(); return libEntries.filter(e=>e&&e.title&&!seen.has(e.title)&&seen.add(e.title)).map(e=>e.title).sort((a,b)=>a.localeCompare(b)); })().map(t=><option key={t} value={t}>{t}</option>)}
                             </GearPick>
-                            <LazyInput value={tWorth} onChange={e=>updParts("worth",e.target.value)} placeholder="Worth" className="gi"
+                            <LazyInput commas value={tWorth} onChange={e=>updParts("worth",e.target.value)} placeholder="Worth" className="gi"
                               style={{width:92,flexShrink:0,padding:"4px 6px",fontSize:13}}/>
                             {(()=>{ // info button when the loot name matches a Library item (exact name, ignoring case; or without a plural "s")
                               const nm=String(tName||"").trim().toLowerCase(); if(!nm) return <span style={{width:18,flexShrink:0}}/>;
