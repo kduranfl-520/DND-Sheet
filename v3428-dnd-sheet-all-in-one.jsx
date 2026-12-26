@@ -2900,7 +2900,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 26, 2026";
-const SHEET_VERSION = "v3427";
+const SHEET_VERSION = "v3428";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -33728,7 +33728,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     const hasData=allItems.length>0||moveUsed>0||dmgParts.length>0||actionDiceUsed>0;
                     const entry=hasData?{id:Date.now(),items:allItems,moveUsed,speed:c.speed||30,totalDmg,dmgParts,actionDiceUsed}:null;
                     // A spell you're still concentrating on stays on its card for the next turn (its last rolls are cleared)
-                    const concN=String(c.concentrating||""); const keepC=a=>concN?(a||[]).filter(i=>i&&String(i.name||"").split(" (")[0].trim()===concN):[];
+                    const concN=String(c.concentrating||""); const keepC=a=>concN?(a||[]).filter(i=>i&&String(i.name||"").split(" (")[0].trim()===concN).map(i=>({...i,concKept:true})):[];
                     if(concN) clearSpellRolls(concN);
                     setCharSaving(p=>({...p,
                       actionUsed:false,bonusActionUsed:false,reactionUsed:false,
@@ -34050,7 +34050,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         {/* Header with + Add and dmg filter */}
                         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"8px 12px",borderBottom:"1px solid var(--divider)"}}>
                           <span style={{fontSize:12,fontWeight:600,color:"var(--muted)",flex:1,minWidth:0,overflow:"hidden",whiteSpace:"nowrap"}}>
-                            {items.length>0?items.map((i,k)=>{ const nm=(i.name.replace(/^⚡\s*/,"").split(" — ")[0].split(" (")[0].trim())||i.name; const au=String(i.id).startsWith("auto-");
+                            {items.length>0?items.map((i,k)=>{ const nm=(i.name.replace(/^⚡\s*/,"").split(" — ")[0].split(" (")[0].trim())||i.name; const au=String(i.id).startsWith("auto-")||(i.concKept&&!spellRoll[i.name]&&!spellAtkRoll[i.name]);
                               return <React.Fragment key={i.id||k}>{k?", ":""}<span style={au?{fontStyle:"italic",fontWeight:500,opacity:.7}:{color:"var(--text)"}}>{nm}</span></React.Fragment>; }):"--"}
                           </span>
                           <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
@@ -34133,9 +34133,9 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               }
                               return(
                                 <div key={item.id} style={{position:"relative",background:"var(--surface)",border:"1px solid var(--border)",...(sd&&sd.school?{borderLeft:"4px solid "+schoolColor(sd.school)}:{}),borderRadius:10,padding:"10px 12px",fontSize:13,
-                                  ...(String(item.id).startsWith("auto-")?{background:"transparent",borderStyle:"dashed",opacity:.8}:{})}}>
-                                  {/* Items the sheet lists on its own are reminders of what you can still use this turn, not something used */}
-                                  {String(item.id).startsWith("auto-")&&<span title="Listed as a reminder: you can still use this. It isn't marked as used." style={{position:"absolute",top:-8,right:10,fontSize:9,fontWeight:800,letterSpacing:".06em",textTransform:"uppercase",padding:"1px 7px",borderRadius:20,background:"var(--card)",border:"1px dashed var(--border)",color:"var(--muted)"}}>Available</span>}
+                                  ...((String(item.id).startsWith("auto-")||(item.concKept&&!spellRoll[item.name]&&!spellAtkRoll[item.name]))?{background:"transparent",borderStyle:"dashed",opacity:.8}:{})}}>
+                                  {/* Items the sheet lists on its own (and a concentration spell carried into a new turn, until you roll it) are reminders of what you can still use this turn */}
+                                  {(String(item.id).startsWith("auto-")||(item.concKept&&!spellRoll[item.name]&&!spellAtkRoll[item.name]))&&<span title="Listed as a reminder: you can still use this. It isn't marked as used." style={{position:"absolute",top:-8,right:10,fontSize:9,fontWeight:800,letterSpacing:".06em",textTransform:"uppercase",padding:"1px 7px",borderRadius:20,background:"var(--card)",border:"1px dashed var(--border)",color:"var(--muted)"}}>Available</span>}
                                   {/* Header row */}
                                   {(()=>{
                                     // Feature notes lookup for class features
