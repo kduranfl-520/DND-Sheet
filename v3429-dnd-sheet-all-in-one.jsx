@@ -2900,7 +2900,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 26, 2026";
-const SHEET_VERSION = "v3428";
+const SHEET_VERSION = "v3429";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7198,6 +7198,11 @@ function App({onHome}) {
                     {/* Tap the title to fold this session's Party Treasure away (remembered per session) */}
                     <div role="button" aria-expanded={!sess.treasureClosed} onClick={()=>upd("treasureClosed",!sess.treasureClosed)} style={{display:"flex",alignItems:"center",gap:6,cursor:"pointer",userSelect:"none",marginBottom:sess.treasureClosed?0:4}}>
                       <span style={{fontSize:11,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)",flex:1}}>💰 Party Treasure{sess.treasureClosed&&Array.isArray(sess.loot)&&sess.loot.length?<span style={{fontWeight:600,textTransform:"none",letterSpacing:0}}>{" · "+sess.loot.length+(sess.loot.length===1?" item":" items")}</span>:null}</span>
+                      {/* + Add Item stays reachable when the treasure is folded: it adds a row and opens the list */}
+                      {sess.treasureClosed&&<button onClick={e=>{ e.stopPropagation(); const host=e.currentTarget.parentElement&&e.currentTarget.parentElement.parentElement; const lt=Array.isArray(sess.loot)?sess.loot:[];
+                          upd("loot",[...lt,{id:Date.now(),qty:"1",name:"",who:"",keep:true}]); upd("treasureClosed",false);
+                          setTimeout(()=>{ try{ const ins=host.querySelectorAll('input[aria-label="Item"]'); const box=host.querySelector('[data-sess-loot]'); if(box) box.scrollTop=box.scrollHeight; ins[ins.length-1]&&ins[ins.length-1].focus(); }catch(_){} },80); }}
+                        style={{flexShrink:0,fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:6,border:"1px solid rgba(var(--accent-rgb),0.35)",background:"rgba(var(--accent-rgb),0.1)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>}
                       <span style={{fontSize:11,color:"var(--muted)",flexShrink:0}}>{sess.treasureClosed?"v":"^"}</span>
                     </div>
                     {!sess.treasureClosed&&(<>
@@ -33016,7 +33021,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                 </div>
                 {!sess.collapsed&&(sess.isFolder ? (
                 <div style={{padding:"10px 12px",display:"flex",flexDirection:"column",gap:8}}>
-                  {partsShown.map(({pt:pt0,pi})=>{ const pt=q?{...pt0,collapsed:false}:pt0; const updP=(f,v)=>upd("parts",(sess.parts||[]).map((x,j)=>j===pi?{...x,[f]:v}:x));
+                  {partsShown.map(({pt:pt0,pi})=>{ const pt=q?{...pt0,collapsed:false}:pt0; const updP=(f,v)=>setCharSaving(p=>{ const s=[...(p.sessions||[])]; const parts=[...((s[i]&&s[i].parts)||[])]; parts[pi]={...parts[pi],[f]:v}; s[i]={...s[i],parts}; return {...p,sessions:s}; });
                     return (
                     <div key={pt.id||pi} style={{border:"1px solid var(--border)",borderRadius:8,overflow:"hidden",...(pt.color?{borderLeft:"5px solid "+pt.color}:{})}}>
                       <div onClick={()=>updP("collapsed",!pt.collapsed)} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:"var(--input)",cursor:"pointer",borderBottom:pt.collapsed?"none":"1px solid var(--divider)",...sessTint(pt.color)}}>
