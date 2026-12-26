@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3418";
+const SHEET_VERSION = "v3419";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -9133,6 +9133,9 @@ function App({onHome}) {
  const slotsBase = pactSlotsMC.length ? Array.from({length:Math.max(5,(mcSlotsFor(char)||[]).length)},(_,i)=>((mcSlotsFor(char)||[])[i]||0)+(pactSlotsMC[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)) : CLASSES[char.charClass]?.warlockCaster ? (SPELL_SLOTS_WARLOCK[clsLevelOf(char,char.charClass)]||[]) : (char.multiClassLevel>0 ? (mcSlotsFor(char)||[]) : (isEldritchKnightCaster ? (SPELL_SLOTS_THIRD[char.level]||[]) : ((CLASSES[char.charClass]?.artCaster ? SPELL_SLOTS_ART : CLASSES[char.charClass]?.halfCaster ? SPELL_SLOTS_HALF : SPELL_SLOTS)[char.level] || [])));
  const slots = (isCls(char,"Sorcerer")&&Array.isArray(char.sorcCreatedSlots)&&char.sorcCreatedSlots.some(x=>x>0)) ? Array.from({length:9},(_,i)=>(slotsBase[i]||0)+(char.sorcCreatedSlots[i]||0)).filter((_,i,a)=>a.slice(i).some(x=>x>0)||i<slotsBase.length) : slotsBase;
  // Highest slot level you actually have (multiclass slots add up), used for upcasting; maxSlot stays the highest spell level your class can learn
+ // "2 of 3 left" for a slot level — shown next to the level buttons on the Rounds tab
+ const slotLeftTag = (lv)=>{ const tot=(slots||[])[lv-1]||0; const used=((char.spellSlotsUsed||[])[lv-1])||0; const left=Math.max(0,tot-used);
+   return <span style={{flexShrink:0,marginLeft:6,fontSize:11,fontWeight:700,whiteSpace:"nowrap",alignSelf:"center",color:left>0?"var(--muted)":"var(--red)"}}>{"Lv "+lv+": "+left+" of "+tot+" left"}</span>; };
  const upcastMax = (()=>{ let m=0; (slots||[]).forEach((v,k)=>{ if(v>0) m=k+1; }); (pactSlotsMC||[]).forEach((v,k)=>{ if(v>0&&k+1>m) m=k+1; }); return m||maxSlot; })();
  const pactInfo = (()=>{ if(!pactSlotsMC.length) return null; const li=pactSlotsMC.findIndex(x=>x>0); if(li<0) return null; const total=pactSlotsMC[li]; const regTotal=Math.max(0,(slots[li]||0)-total); const u=((Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[])[li])||0; const used=Math.min(total,u,Math.max(char.pactUsed||0,u-regTotal)); return {li,total,regTotal,used}; })();
  const setPactUsed = (n)=>setCharSaving(p=>{ if(!pactInfo) return p; const s2=Array.from({length:9},(_,k)=>(Array.isArray(p.spellSlotsUsed)?p.spellSlotsUsed:[])[k]||0); const nn=Math.max(0,Math.min(pactInfo.total,n)); s2[pactInfo.li]=Math.max(0,s2[pactInfo.li]-pactInfo.used+nn); return {...p,spellSlotsUsed:s2,pactUsed:nn}; });
@@ -37822,6 +37825,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                             {lv}
                                           </button>
                                         ))}
+                                        {slotLeftTag(spellSlotSel[ikey]||(sd.scaleBase||sd.level||1))}
                                       </div>)}
                                       {sd.dmgScale&&!sd.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:2}}>+{sd.dmgScale} per {sd.scaleStep&&sd.scaleStep>1?sd.scaleStep+" slot levels":"level"} above {sd.scaleBase||1}</div>}
                                       {sd.cantripDie&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>Scales with character level (5/11/17)</div>}{sd.upcastNote&&<div style={{fontSize:11,color:"var(--subtle)",marginTop:3}}>📦 {sd.upcastNote}</div>}
@@ -37868,6 +37872,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                             {lv}
                                           </button>
                                         ))}
+                                        {slotLeftTag(spellSlotSel[ikey]||(sd.scaleBase||sd.level||1))}
                                         <button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[ikey]||(sd.scaleBase||sd.level||1);const si=sl-1;const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=sus[si]||0;if(us<(slots[si]||0)){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(slots[si]||0,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));}}}
                                           style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>Cast</button>
                                       </div>
