@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3414";
+const SHEET_VERSION = "v3415";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7219,7 +7219,7 @@ function App({onHome}) {
                           {it.who==="Party"&&it.keep==="cash"&&String(it.name||"").trim()&&!sessCoinOf(it)&&<div style={{fontSize:11,color:"var(--muted)",margin:"-1px 0 2px 59px"}}>Add a coin type to the name (gp, sp, cp, ep or pp) to add it to Party currency.</div>}
                           </React.Fragment>); })}
                         </div>
-                        <button onClick={e=>{ const box=e.currentTarget.parentElement.querySelector("[data-sess-loot]"); setL([...loot,{id:Date.now(),qty:"",name:"",who:"",keep:true}]); setTimeout(()=>{ try{ box.scrollTop=box.scrollHeight; const ins=box.querySelectorAll('input[aria-label="Item"]'); ins[ins.length-1]&&ins[ins.length-1].focus(); }catch(_){} },50); }} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>
+                        <button onClick={e=>{ const box=e.currentTarget.parentElement.querySelector("[data-sess-loot]"); setL([...loot,{id:Date.now(),qty:"1",name:"",who:"",keep:true}]); setTimeout(()=>{ try{ box.scrollTop=box.scrollHeight; const ins=box.querySelectorAll('input[aria-label="Item"]'); ins[ins.length-1]&&ins[ins.length-1].focus(); }catch(_){} },50); }} style={{alignSelf:"flex-start",fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.3)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Item</button>
                         {loot.length>0&&who.length===0&&<div style={{fontSize:11,color:"var(--muted)"}}>Add names under Party Members to choose who has each item.</div>}
                       </div>); })()}
                     {/* The old free-typing treasure box shows only on sessions that already have text in it */}
@@ -7239,7 +7239,7 @@ function App({onHome}) {
                         <span/>
                       </div>
                       {(sess.enemies||[]).map((en,ei)=>{
-                        const qty=Number(en.qty)||0;
+                        const qty=String(en.qty??"").trim()===""?1:(Number(en.qty)||0);
                         const xp=Number(en.xp)||0;
                         const total=qty*xp;
                         const updEn=(field,val)=>upd("enemies",(sess.enemies||[]).map((e2,j)=>j===ei?{...e2,[field]:val}:e2));
@@ -7255,9 +7255,9 @@ function App({onHome}) {
                       })}
                       {/* Add row + total */}
                       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:2,gap:8,flexWrap:"wrap"}}>
-                        <button onClick={()=>upd("enemies",[...(sess.enemies||[]),{qty:"",name:"",xp:""}])} style={{fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Enemy</button>
+                        <button onClick={()=>upd("enemies",[...(sess.enemies||[]),{qty:"1",name:"",xp:""}])} style={{fontSize:12,fontWeight:700,padding:"4px 10px",borderRadius:6,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>+ Add Enemy</button>
                         {(sess.enemies||[]).length>0&&(()=>{
-                          const tot=(sess.enemies||[]).reduce((s,en)=>(Number(en.qty)||0)*(Number(en.xp)||0)+s,0);
+                          const tot=(sess.enemies||[]).reduce((s,en)=>(String(en.qty??"").trim()===""?1:(Number(en.qty)||0))*(Number(en.xp)||0)+s,0);
                           if(tot<=0) return null;
                           // Party size = Party Members list + your character, unless a different number was typed for this session
                           const autoParty=(Array.isArray(char.partyList)?char.partyList.filter(m=>m&&String(m.name||m.player||"").trim()).length:0)+1;
