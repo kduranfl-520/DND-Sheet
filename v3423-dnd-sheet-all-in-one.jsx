@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3422";
+const SHEET_VERSION = "v3423";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7008,7 +7008,7 @@ function App({onHome}) {
  while(nu.length<=lv) nu.push(0);
  nu[lv]=Math.min(total,used+1);
  const isConc = sd.dur&&sd.dur.toLowerCase().includes("concentration");
- setCharSaving(p=>({...p,spellSlotsUsed:nu,...(isConc?{concentrating:key}:{})}));
+ setCharSaving(p=>({...p,spellSlotsUsed:nu,...(isConc?{concentrating:key,concentratingLvl:sd.level||1}:{})}));
  noteCast(key,sd.level||1);
  wizWardRegen(sd,sd.level||1);
  wizBenignRegen(sd,sd.level||1);
@@ -7025,7 +7025,9 @@ function App({onHome}) {
  const lv=char.level||1;
  const cMult=sd.cantripDie?(lv>=17?4:lv>=11?3:lv>=5?2:1):1;
  const baseDmg=sd.cantripDie?cMult+sd.cantripDie:sd.dmg;
- const sl=spellSlotSel[key]||(sd.scaleBase||sd.level||1);
+ // Still concentrating on this spell (e.g. calling Call Lightning again): no new slot, and it keeps the level it was cast at
+ const concAgain=!!(sd.level>0&&sd.dur&&/concentration/i.test(sd.dur)&&char.concentrating===key);
+ const sl=(concAgain&&char.concentratingLvl)?char.concentratingLvl:(spellSlotSel[key]||(sd.scaleBase||sd.level||1));
  const ebBeams=sd.ebBlast?(lv>=17?4:lv>=11?3:lv>=5?2:1):0;
  const dice=ebBeams?ebBeams+'d10':(sd.cantripDie?baseDmg:getScaledDice(baseDmg,sd.dmgScale,sd.scaleBase,sl,sd.scaleStep));
  const ebAgonizing=ebBeams>0&&isCls(char,'Warlock')&&(Array.isArray(char.warInv)?char.warInv:[]).includes('Agonizing Blast');
@@ -7085,17 +7087,17 @@ function App({onHome}) {
  const diceMatch=dice.match(/(\d+)d(\d+)/);
  const allRolls=diceMatch?Array.from({length:Number(diceMatch[1])},()=>(overOn?Number(diceMatch[2]):Math.floor(Math.random()*Number(diceMatch[2]))+1)):[];
  const rollTotal=allRolls.reduce((a,b)=>a+b,0)+modBonus;
- setSkillRoll({label:key+" — "+dice+(awT?" "+awT+" (Awakened Spellbook)":"")+(sd.saveAbl?" ("+sd.saveAbl+" Save)":"")+(enhancedBondRoll?" (+"+enhancedBondRoll+" Enhanced Bond)":""),roll:allRolls[0]||0,bonus:modBonus,total:rollTotal,allDmgRolls:allRolls,dmgRolls:allRolls,dmgTotal:rollTotal,dmgBonus:modBonus,dmgType:sd.dmgType||"",dmgDice:dice,diceSides:Number((dice.match(/d(\d+)/)||[0,6])[1]),baseDiceCount:Number((dice.match(/(\d+)d/)||[0,1])[1]),isCrit:false,isFail:false,sides:6,r1:allRolls[0]||0,r2:null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,saveHalf:Math.floor(rollTotal/2),saveDC:null,saveType:sd.saveAbl||null,spiritShield:false});
+ setSkillRoll({label:key+" — "+dice+(concAgain?" (concentrating, no slot used)":"")+(awT?" "+awT+" (Awakened Spellbook)":"")+(sd.saveAbl?" ("+sd.saveAbl+" Save)":"")+(enhancedBondRoll?" (+"+enhancedBondRoll+" Enhanced Bond)":""),roll:allRolls[0]||0,bonus:modBonus,total:rollTotal,allDmgRolls:allRolls,dmgRolls:allRolls,dmgTotal:rollTotal,dmgBonus:modBonus,dmgType:sd.dmgType||"",dmgDice:dice,diceSides:Number((dice.match(/d(\d+)/)||[0,6])[1]),baseDiceCount:Number((dice.match(/(\d+)d/)||[0,1])[1]),isCrit:false,isFail:false,sides:6,r1:allRolls[0]||0,r2:null,isAdv:false,isDis:false,isWeaponRoll:false,isSpellDmg:true,saveHalf:Math.floor(rollTotal/2),saveDC:null,saveType:sd.saveAbl||null,spiritShield:false});
  }
  if(char.psionicFreeCast===key){ setCharSaving(p=>({...p,psionicFreeCast:""})); }
- else if(!free&&!sd.cantripDie&&sd.level>0){
+ else if(!free&&!concAgain&&!sd.cantripDie&&sd.level>0){
  try{
  const si=sl-1;
  const tot=(slots[si]||0);
  const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];
  const us=(sus[si]||0);
  const isConc = sd.dur&&sd.dur.toLowerCase().includes("concentration");
- if(us<tot){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(tot,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu,...(isConc?{concentrating:key}:{})}));wizWardRegen(sd,sl);wizBenignRegen(sd,sl);wizExpertDiv(sd,sl);wizRaiseOffer(key,sd,sl);}
+ if(us<tot){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(tot,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu,...(isConc?{concentrating:key,concentratingLvl:sl}:{})}));wizWardRegen(sd,sl);wizBenignRegen(sd,sl);wizExpertDiv(sd,sl);wizRaiseOffer(key,sd,sl);}
  }catch(e){}
  }
   };
