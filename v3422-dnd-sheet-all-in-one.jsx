@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3421";
+const SHEET_VERSION = "v3422";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6995,6 +6995,8 @@ function App({onHome}) {
     if(bm && sm && bm[2]===sm[2]) return `${parseInt(bm[1])+parseInt(sm[1])*add}d${bm[2]}${bm[3]||''}`;
     return `${dmg}+${parseInt(sm?.[1]||1)*add}d${sm?.[2]||6}`;
   };
+  // Remember the slot level each spell was cast at this turn, for the Turn Log tag (Rounds tab only)
+  const noteCast = (key, lvl) => { if(tab!=="rounds"||!(lvl>0)) return; setCharSaving(p=>({...p,_turnCastLvl:{...(p._turnCastLvl||{}),[key]:lvl}})); };
   const doUseSpell = (key, sd) => {
  try{
  const lv=(sd.level||1)-1;
@@ -7007,6 +7009,7 @@ function App({onHome}) {
  nu[lv]=Math.min(total,used+1);
  const isConc = sd.dur&&sd.dur.toLowerCase().includes("concentration");
  setCharSaving(p=>({...p,spellSlotsUsed:nu,...(isConc?{concentrating:key}:{})}));
+ noteCast(key,sd.level||1);
  wizWardRegen(sd,sd.level||1);
  wizBenignRegen(sd,sd.level||1);
  wizExpertDiv(sd,sd.level||1);
@@ -7066,6 +7069,7 @@ function App({onHome}) {
  const awT=(wizScribeOn()&&sd.atkType!=="heal"&&sd.level>=1&&(char.wizAwakTypes||{})[key]&&awTypesFor(key,sl).includes(char.wizAwakTypes[key]))?char.wizAwakTypes[key]:"";
  setSpellRoll(p=>({...p,[key]:{total,breakdown,dice,slot:sl,awType:awT}}));
  // Spell damage rolled on the Rounds tab counts toward this turn's damage in the Turn Log (re-rolling the same spell replaces it)
+ if(sd.level>0) noteCast(key,sl);
  if(tab==="rounds"&&sd.atkType!=="heal"&&total>0) setCharSaving(p=>({...p,_turnDmgMap:{...(p._turnDmgMap||{}),["sp_"+key]:total}}));
  if(awT) setCharSaving(p=>({...p,wizAwakTypes:{...(p.wizAwakTypes||{}),[key]:""}}));
  if(psOn) setCharSaving(p=>({...p,wizSurgeArmed:false}));
@@ -33708,11 +33712,12 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                     const dmgParts = Object.values(dmgMap).filter(v=>v>0);
                     const totalDmg = dmgParts.reduce((a,b)=>a+b,0);
                     const actionDiceUsed = Math.max(0,(c._actionDiceStart||0)-(c.actionDiceCount||0));
+                    const cl=c._turnCastLvl||{};
                     const allItems=[
                       ...(c.actionItems||[]).map(i=>({...i,type:"Action"})),
                       ...(c.bonusActionItems||[]).map(i=>({...i,type:"Bonus"})),
                       ...(c.reactionItems||[]).map(i=>({...i,type:"Reaction"})),
-                    ];
+                    ].map(i=>cl[i.name]?{...i,castLvl:cl[i.name]}:i);
                     const moveUsed=c.moveUsed||0;
                     const hasData=allItems.length>0||moveUsed>0||dmgParts.length>0||actionDiceUsed>0;
                     const entry=hasData?{id:Date.now(),items:allItems,moveUsed,speed:c.speed||30,totalDmg,dmgParts,actionDiceUsed}:null;
@@ -33721,6 +33726,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       moveUsed:0,actionItems:[],bonusActionItems:[],reactionItems:[],dismissedAutoItems:[],
                       companions:(p.companions||[]).map(c=>({...c,actionUsed:false,bonusActionUsed:false,reactionUsed:false,actionItems:[],bonusActionItems:[],reactionItems:[]})),
                       _turnDmgMap:{},
+                      _turnCastLvl:{},
                       _actionDiceStart:p.actionDiceCount||0,
                       bardDFRoll:0,
                       bardSFRoll:0,
@@ -37873,7 +37879,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                           </button>
                                         ))}
                                         {slotLeftTag(spellSlotSel[ikey]||(sd.scaleBase||sd.level||1))}
-                                        <button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[ikey]||(sd.scaleBase||sd.level||1);const si=sl-1;const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=sus[si]||0;if(us<(slots[si]||0)){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(slots[si]||0,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));}}}
+                                        <button onClick={e=>{e.stopPropagation();const sl=spellSlotSel[ikey]||(sd.scaleBase||sd.level||1);const si=sl-1;const sus=Array.isArray(char.spellSlotsUsed)?char.spellSlotsUsed:[];const us=sus[si]||0;if(us<(slots[si]||0)){const nu=[...sus];while(nu.length<=si)nu.push(0);nu[si]=Math.min(slots[si]||0,us+1);setCharSaving(p=>({...p,spellSlotsUsed:nu}));noteCast(ikey,sl);}}}
                                           style={{marginLeft:"auto",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700,background:"rgba(var(--accent-rgb),0.1)",border:"1px solid rgba(var(--accent-rgb),0.25)",color:"var(--accent)",cursor:"pointer",fontFamily:"inherit"}}>Cast</button>
                                       </div>
                                       <div style={{fontSize:11,color:"var(--subtle)",marginTop:2}}>+{sd.dmgScale} per {sd.scaleStep&&sd.scaleStep>1?sd.scaleStep+" slot levels":"level"} above {sd.scaleBase||1}
@@ -39608,7 +39614,7 @@ const genieFlyOnR = isCls(char,"Warlock")&&char.warPatron==="The Genie (Warlock)
                               background:item.type==="Action"?"rgba(var(--accent-rgb),0.1)":item.type==="Bonus"?"rgba(245,158,11,0.1)":"rgba(34,197,94,0.1)",
                               border:"1px solid "+(item.type==="Action"?"rgba(var(--accent-rgb),0.3)":item.type==="Bonus"?"rgba(245,158,11,0.3)":"rgba(34,197,94,0.3)"),
                               color:item.type==="Action"?"var(--accent)":item.type==="Bonus"?"var(--amber)":"var(--green)"}}>
-                              {item.name}
+                              {item.name}{sdT&&sdT.level>0?<span style={{fontWeight:800,marginLeft:4,opacity:.85}}>{"· Lv "+(item.castLvl||sdT.level)}</span>:null}
                             </span>
                             {sdT&&spellPopup===pk&&(<><div className="ft-info-backdrop" onClick={e=>{e.stopPropagation();setSpellPopup(null);}}/><div className="ft-info-popup" style={{zIndex:999}} onClick={e=>e.stopPropagation()}>
                               <div style={{position:"relative",background:"var(--surface)",border:"1px solid var(--border)",borderRadius:10,padding:"10px 12px",boxShadow:"0 4px 20px rgba(0,0,0,0.18)",zIndex:300,fontSize:13}}>
