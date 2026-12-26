@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3415";
+const SHEET_VERSION = "v3416";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -38440,7 +38440,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                             setActionPickerOpen(null);
                           }}
                             style={{fontSize:12,fontWeight:600,padding:"4px 10px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",background:col,border:"1px solid "+brd,color:"var(--text)"}}>
-                            {name.split(' — ')[0].split(' (')[0].trim()||name}
+                            {pickLvlBadge(name)}{name.split(' — ')[0].split(' (')[0].trim()||name}
                           </button>
                         ))}
                       </div>
@@ -38957,7 +38957,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         }
                       }}
                         style={{fontSize:12,fontWeight:600,padding:"4px 10px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",background:name.startsWith("Rage 🔥")?"rgba(249,115,22,0.1)":"rgba(249,115,22,0.08)",border:"1px solid "+(name.startsWith("Rage 🔥")?"rgba(249,115,22,0.4)":"rgba(249,115,22,0.3)"),color:name.startsWith("Rage 🔥")?"#f97316":"var(--text)"}}>
-                        {name.split(' — ')[0].split(' (')[0].trim()||name}
+                        {pickLvlBadge(name)}{name.split(' — ')[0].split(' (')[0].trim()||name}
                       </button>
                     ))}
                       </div>
@@ -39310,7 +39310,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                         {opts.map(name=>(
                           <button key={name} onClick={()=>{setCharSaving(p=>({...p,[itemKey]:[...(p[itemKey]||[]),{id:Date.now(),name}]}));setActionPickerOpen(null);}}
                             style={{fontSize:12,fontWeight:600,padding:"4px 10px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",background:col,border:"1px solid "+brd,color:"var(--text)"}}>
-                            {name.split(' — ')[0].split(' (')[0].trim()||name}
+                            {pickLvlBadge(name)}{name.split(' — ')[0].split(' (')[0].trim()||name}
                           </button>
                         ))}
                       </div>
@@ -40857,6 +40857,9 @@ function sessPartySync(p){
     delete led[k]; ch=true; });
   return ch?{...p,sessLedger:led,treasureItems:items,partyCurrency:pc}:p;
 }
+// Spell level badge for Rounds "+ Add" lists — same round badge as the Spells tab (C = cantrip, 1–9 = level)
+const pickLvlBadge=name=>{ const base=String(name||"").replace(/^⚡\s*/,"").split(" — ")[0].split(" (")[0].trim(); const sd=SPELL_DATA[base]||SPELL_DATA[name]; if(!sd||sd.level===undefined) return null;
+  return <span style={{flexShrink:0,fontSize:10,fontWeight:800,color:"var(--accent)",background:"rgba(var(--accent-rgb),0.15)",border:"1px solid rgba(var(--accent-rgb),0.3)",borderRadius:"50%",width:16,height:16,display:"inline-flex",alignItems:"center",justifyContent:"center",marginRight:5,verticalAlign:"middle"}}>{sd.level===0?"C":String(sd.level)}</span>; };
 function notesMoveFocus(root,cur,back){
   const all=[...root.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([disabled]),select:not([disabled]),textarea:not([disabled]),.rte-editor')]
     .filter(el=>el.offsetParent!==null&&getComputedStyle(el).visibility!=="hidden");
