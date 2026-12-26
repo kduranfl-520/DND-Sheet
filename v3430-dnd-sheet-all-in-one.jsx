@@ -2900,7 +2900,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 26, 2026";
-const SHEET_VERSION = "v3429";
+const SHEET_VERSION = "v3430";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -5000,6 +5000,48 @@ const LibRichDesc=({value,onChange,placeholder,minH=64})=>{
   useEffect(()=>{ if(htmlToLite(html)!==String(value||"")) setHtml(liteToHtml(value)); },[value]); // text filled in from outside (e.g. a card scan)
   return <RichTextArea value={html} onChange={h=>{ setHtml(h); onChange(htmlToLite(h)); }} placeholder={placeholder} minH={minH}/>;
 };
+// Small calculator in the sheet's top bar (next to the dice tray, Home and Library). Works with taps or the keyboard (digits, + - * /, Enter, Backspace, Esc).
+function MiniCalc(){
+  const [open,setOpen]=useState(false); const [pos,setPos]=useState({top:60,right:10});
+  const [disp,setDisp]=useState("0"); const [acc,setAcc]=useState(null); const [op,setOp]=useState(null); const [fresh,setFresh]=useState(true); const [hist,setHist]=useState("");
+  const btnRef=useRef(null);
+  const fmt=n=>{ if(!isFinite(n)) return "Error"; const r=Math.round(n*1e8)/1e8; return String(r); };
+  const calc=(a,b,o)=>o==="+"?a+b:o==="−"?a-b:o==="×"?a*b:o==="÷"?(b===0?NaN:a/b):b;
+  const digit=d=>{ if(fresh||disp==="0"||disp==="Error"){ setDisp(d==="."?"0.":d); setFresh(false); } else { if(d==="."&&disp.includes(".")) return; if(disp.replace(/[^0-9]/g,"").length>=12) return; setDisp(disp+d); } };
+  const doOp=o=>{ const cur=parseFloat(disp); if(acc!==null&&op&&!fresh){ const r=calc(acc,cur,op); setAcc(r); setDisp(fmt(r)); setHist(fmt(r)+" "+o); } else { setAcc(isNaN(cur)?0:cur); setHist((isNaN(cur)?"0":fmt(cur))+" "+o); } setOp(o); setFresh(true); };
+  const eq=()=>{ if(acc===null||!op) return; const cur=parseFloat(disp); const r=calc(acc,cur,op); setHist(fmt(acc)+" "+op+" "+fmt(cur)+" ="); setDisp(fmt(r)); setAcc(null); setOp(null); setFresh(true); };
+  const clr=()=>{ setDisp("0"); setAcc(null); setOp(null); setFresh(true); setHist(""); };
+  const back=()=>{ if(fresh) return; setDisp(disp.length>1?disp.slice(0,-1):"0"); };
+  const neg=()=>{ if(disp==="0"||disp==="Error") return; setDisp(disp.startsWith("-")?disp.slice(1):"-"+disp); };
+  useEffect(()=>{ if(!open) return; const k=e=>{ const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable)) return;
+      const m=e.key; if(/^[0-9.]$/.test(m)) digit(m); else if(m==="+") doOp("+"); else if(m==="-") doOp("−"); else if(m==="*"||m==="x") doOp("×"); else if(m==="/") doOp("÷");
+      else if(m==="Enter"||m==="=") eq(); else if(m==="Backspace") back(); else if(m==="Escape") setOpen(false); else if(m==="c"||m==="C") clr(); else return; e.preventDefault(); };
+    window.addEventListener("keydown",k); return ()=>window.removeEventListener("keydown",k); });
+  const toggle=()=>{ if(!open&&btnRef.current){ const r=btnRef.current.getBoundingClientRect(); setPos({top:Math.round(r.bottom+6),right:Math.max(6,Math.round(window.innerWidth-r.right-60))}); } setOpen(!open); };
+  const K=({l,on,w,bg,col})=>(<button onClick={on} style={{gridColumn:w?"span "+w:undefined,height:40,borderRadius:9,border:"1px solid var(--border)",background:bg||"var(--input)",color:col||"var(--text)",fontSize:17,fontWeight:700,cursor:"pointer",fontFamily:"'DM Mono',monospace"}}>{l}</button>);
+  const opB=o=>({l:o,on:()=>doOp(o),bg:op===o&&fresh?"rgba(var(--accent-rgb),0.3)":"rgba(var(--accent-rgb),0.12)",col:"var(--accent)"});
+  return (<>
+    <button ref={btnRef} className="hdr-lib-btn" title="Calculator" aria-label="Calculator" aria-expanded={open} onClick={toggle}><span style={{fontSize:19,lineHeight:1}}>🧮</span></button>
+    {open&&<><div onClick={()=>setOpen(false)} style={{position:"fixed",inset:0,zIndex:99990}}/>
+      <div role="dialog" aria-label="Calculator" onClick={e=>e.stopPropagation()} style={{position:"fixed",top:pos.top,right:pos.right,zIndex:99991,width:230,background:"var(--card)",border:"1px solid var(--border)",borderRadius:14,boxShadow:"0 10px 30px rgba(0,0,0,0.35)",padding:10}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
+          <span style={{fontSize:10,fontWeight:800,letterSpacing:".07em",textTransform:"uppercase",color:"var(--muted)"}}>🧮 Calculator</span>
+          <button aria-label="Close calculator" onClick={()=>setOpen(false)} style={{border:"none",background:"none",color:"var(--muted)",fontSize:15,cursor:"pointer",padding:"0 2px"}}>✕</button>
+        </div>
+        <div style={{background:"var(--input)",border:"1px solid var(--border)",borderRadius:9,padding:"4px 10px",marginBottom:8,textAlign:"right",fontFamily:"'DM Mono',monospace"}}>
+          <div style={{fontSize:11,color:"var(--muted)",minHeight:15,overflow:"hidden",whiteSpace:"nowrap"}}>{hist}</div>
+          <div data-calc-display="" style={{fontSize:26,fontWeight:700,color:"var(--text)",overflow:"hidden",whiteSpace:"nowrap"}}>{disp}</div>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6}}>
+          <K l="C" on={clr} col="var(--red)"/><K l="±" on={neg}/><K l="⌫" on={back}/><K {...opB("÷")}/>
+          <K l="7" on={()=>digit("7")}/><K l="8" on={()=>digit("8")}/><K l="9" on={()=>digit("9")}/><K {...opB("×")}/>
+          <K l="4" on={()=>digit("4")}/><K l="5" on={()=>digit("5")}/><K l="6" on={()=>digit("6")}/><K {...opB("−")}/>
+          <K l="1" on={()=>digit("1")}/><K l="2" on={()=>digit("2")}/><K l="3" on={()=>digit("3")}/><K {...opB("+")}/>
+          <K l="0" on={()=>digit("0")} w={2}/><K l="." on={()=>digit(".")}/><K l="=" on={eq} bg="var(--accent)" col="#fff"/>
+        </div>
+      </div></>}
+  </>);
+}
 function SmartPopup({desc}) {
  const ref = React.useRef(null);
   // Placed next to the icon that opened it, and kept fully on screen: if the content grows (e.g. a spell is opened inside it)
@@ -9801,6 +9843,7 @@ function App({onHome}) {
         <button className="hdr-lib-btn" onClick={()=>toggleLibrary(!showLibrary)}>
           <span style={{fontSize:19,lineHeight:1}}>📚</span>
         </button>
+        <MiniCalc/>
 
         <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,flexShrink:0}}>
           <button
