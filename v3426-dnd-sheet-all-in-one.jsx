@@ -2900,7 +2900,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 26, 2026";
-const SHEET_VERSION = "v3425";
+const SHEET_VERSION = "v3426";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -34107,13 +34107,17 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               // Parse dice from library entry notes e.g. "Dmg: 1d8 slashing"
                               let libDmg=(libEntry&&STAFF_QS[libEntry.title]!=null)?(()=>{ const q=libEntries.find(x=>x.title==="Quarterstaff"&&x.category==="Weapon"); const m=(q&&q.notes||"").match(/Dmg[^:]*:\s*([\dd+\-\/]+)\s*(\w+)/i); return m?{dice:m[1].split("/")[0],type:m[2]}:{dice:"1d6",type:"bludgeoning"}; })():libEntry?(()=>{const m=(libEntry.notes||"").match(/Dmg[^:]*:\s*([\dd+\-\/]+)\s*(\w+)/i);return m?{dice:m[1].split("/")[0],type:m[2]}:null;})():null;
                               // A weapon's own Library dice roller: its damage when the weapon has no other damage, otherwise extra damage folded into the Roll
-                              let libXtra=null;
+                              let libXtra=null, libCounterAtk=null;
                               if(libEntry&&libEntry.category==="Weapon"&&!libEntry._rollAsDmg&&libEntry.interactive&&libEntry.interactive.roll&&!libEntry.interactive.roll.save&&(libEntry.interactive.roll.dice||libEntry.interactive.roll.sides)){
                                 const r=libEntry.interactive.roll; const c=Math.max(1,parseInt(r.count)||parseInt(String(r.dice||"").split("d")[0])||1), sdx=parseInt(r.sides)||parseInt(String(r.dice||"").split("d")[1])||6;
                                 const ty=String(r.type||"").replace(/\./g,"").trim().toLowerCase();
                                 const ex=(r.extra||[]).map((x,xi)=>{ const xt=String(x.type||"").replace(/\./g,"").trim().toLowerCase(); const xn=Math.max(1,parseInt(x.count)||parseInt(String(x.dice||"").split("d")[0])||1), xd=parseInt(x.sides)||parseInt(String(x.dice||"").split("d")[1])||6; return {k:"lx"+xi,label:(xt||"extra")+(x.per?" each":""),n:xn,d:xd,type:xt||"weapon",mode:"always",per:!!x.per}; });
                                 // A roller whose first roll counts something (e.g. 2d4 petals, each dealing 1d4 fire) isn't damage itself: keep its own roller (it handles the "each"), and the card gets a to-hit roll
-                                if(!LIB_DMG_WORDS.test(String(r.type||"").trim())&&(r.extra||[]).length){ libXtra=null; }
+                                if(!LIB_DMG_WORDS.test(String(r.type||"").trim())&&(r.extra||[]).length){ libXtra=null;
+                                  // its roller rolls to hit and the petals' damage together
+                                  const wt=(libEntry.tags||"").toLowerCase(); const strM=abilityMod((eff?.STR)||10), dexM=abilityMod((eff?.DEX)||10); const row=(char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.name===item.name);
+                                  const md=row&&row.abilityMod==="DEX"?dexM:row&&row.abilityMod==="STR"?strM:((wt.includes("ranged")||(wt.includes("finesse")&&dexM>strM))?dexM:strM);
+                                  libCounterAtk={bonus:md+pb+(Number(row&&row.magicBonus)||0),ranged:wt.includes("ranged"),crit:critThreshold(char)}; }
                                 else if(!libDmg){ libDmg={dice:c+"d"+sdx,type:ty||"damage"}; libXtra=ex.length?ex:null; }
                                 else if((c+"d"+sdx)!==String(libDmg.dice).toLowerCase()) libXtra=[{k:"lr",label:ty||"extra",n:c,d:sdx,type:ty||"weapon",mode:"always"},...ex];
                                 else libXtra=ex.length?ex:null;
@@ -35494,7 +35498,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                             const r=libEntry.interactive.roll; if(r&&!r.save&&libDmg) return true; // folded into the Roll (as its damage or as extra damage)
                                             if(!r||r.save||(r.extra&&r.extra.length)||!libDmg) return false;
                                             const c=Math.max(1,parseInt(r.count)||parseInt(String(r.dice||"").split("d")[0])||1), sd=parseInt(r.sides)||parseInt(String(r.dice||"").split("d")[1])||0;
-                                            return (c+"d"+sd)===String(libDmg.dice).toLowerCase(); })()&&<LibItemCard entry={libEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
+                                            return (c+"d"+sd)===String(libDmg.dice).toLowerCase(); })()&&<LibItemCard atk={libCounterAtk||undefined} entry={libEntry} char={char} setF={setF} setCharSaving={setCharSaving} setSkillRoll={setSkillRoll} openFeat={openFeat} setOpenFeat={setOpenFeat}/>}
                                         {isEmbodimentItem&&(()=>{
                                           const eolKnown=char.spellsKnown||[];
                                           const eolSpells=eolKnown.filter(name=>{
@@ -37616,7 +37620,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     <LibCardPopup key={libEntry.id} entry={libEntry} onClose={()=>setRoundsSpellPopup(null)}/>
                                   )}
                                   {/* A weapon with no damage (a Net, or a new weapon with no damage set yet): to-hit roll only */}
-                                  {!libDmg&&!sd&&libEntry&&libEntry.category==="Weapon"&&!/ammunition|\barrow\b/i.test((libEntry.tags||"")+" "+(libEntry.notes||""))&&(()=>{
+                                  {!libDmg&&!sd&&!libCounterAtk&&libEntry&&libEntry.category==="Weapon"&&!/ammunition|\barrow\b/i.test((libEntry.tags||"")+" "+(libEntry.notes||""))&&(()=>{
                                     const wt=(libEntry.tags||"").toLowerCase(); const strM=abilityMod((eff?.STR)||10), dexM=abilityMod((eff?.DEX)||10);
                                     const row=(char.weaponItems||[]).find(i=>typeof i==="object"&&i&&i.name===item.name);
                                     const md=(wt.includes("ranged")||libEntry.title==="Net"||(wt.includes("finesse")&&dexM>strM))?dexM:strM;
