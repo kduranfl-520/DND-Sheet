@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3423";
+const SHEET_VERSION = "v3424";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -6996,6 +6996,8 @@ function App({onHome}) {
     return `${dmg}+${parseInt(sm?.[1]||1)*add}d${sm?.[2]||6}`;
   };
   // Remember the slot level each spell was cast at this turn, for the Turn Log tag (Rounds tab only)
+  // Adding a spell to a Rounds card again starts it fresh: its last damage, attack and save results are cleared
+  const clearSpellRolls = (name) => { const k=String(name||""); setSpellRoll(p=>{ if(!p[k]) return p; const n={...p}; delete n[k]; return n; }); setSpellAtkRoll(p=>{ if(!p[k]) return p; const n={...p}; delete n[k]; return n; }); setRoundsSaveResult(p=>{ if(!p[k]) return p; const n={...p}; delete n[k]; return n; }); };
   const noteCast = (key, lvl) => { if(tab!=="rounds"||!(lvl>0)) return; setCharSaving(p=>({...p,_turnCastLvl:{...(p._turnCastLvl||{}),[key]:lvl}})); };
   const doUseSpell = (key, sd) => {
  try{
@@ -38441,7 +38443,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       <div style={{fontSize:10,fontWeight:700,color:"var(--muted)",letterSpacing:".07em",textTransform:"uppercase",marginBottom:5}}>{label}</div>
                       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
                         {opts.map(name=>(
-                          <button key={name} onClick={()=>{
+                          <button key={name} onClick={()=>{clearSpellRolls(name);
                             setCharSaving(p=>{
                               let next={...p,[itemKey]:[...(p[itemKey]||[]),{id:Date.now(),name}]};
                               if(label==="Weapons & Attacks"&&isCls(p,"Cleric")&&p.divineDomain==="War Domain (Cleric)"){
@@ -38960,7 +38962,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       <div style={{fontSize:10,fontWeight:700,color:"var(--muted)",letterSpacing:".07em",textTransform:"uppercase",marginBottom:5}}>{label}</div>
                       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
                         {opts.map(name=>(
-                          <button key={name} onClick={()=>{
+                          <button key={name} onClick={()=>{clearSpellRolls(name);
                             if(name.startsWith("Rage 🔥")){
                               const maxUses=clsLevelOf(char,"Barbarian")>=20?Infinity:clsLevelOf(char,"Barbarian")>=17?6:clsLevelOf(char,"Barbarian")>=12?5:clsLevelOf(char,"Barbarian")>=6?4:clsLevelOf(char,"Barbarian")>=3?3:2;
                               const used=char.rageUsed||0;
@@ -39325,7 +39327,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                       <div style={{fontSize:10,fontWeight:700,color:"var(--muted)",letterSpacing:".07em",textTransform:"uppercase",marginBottom:5}}>{label}</div>
                       <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
                         {opts.map(name=>(
-                          <button key={name} onClick={()=>{setCharSaving(p=>({...p,[itemKey]:[...(p[itemKey]||[]),{id:Date.now(),name}]}));setActionPickerOpen(null);}}
+                          <button key={name} onClick={()=>{clearSpellRolls(name);setCharSaving(p=>({...p,[itemKey]:[...(p[itemKey]||[]),{id:Date.now(),name}]}));setActionPickerOpen(null);}}
                             style={{fontSize:12,fontWeight:600,padding:"4px 10px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",background:col,border:"1px solid "+brd,color:"var(--text)"}}>
                             {pickLvlBadge(name)}{name.split(' — ')[0].split(' (')[0].trim()||name}
                           </button>
