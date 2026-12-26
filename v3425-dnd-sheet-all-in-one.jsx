@@ -2689,13 +2689,15 @@ const MAGIC_EXTRA={
  "Vicious Weapon *":[{k:"vic",label:"Vicious",flat:7,type:"weapon",mode:"nat20",tip:"Extra 7 damage on a roll of 20"}],
  "Sword of Life Stealing *":[{k:"ls",label:"Life Stealing",flat:10,type:"necrotic",mode:"nat20",tip:"On a roll of 20: extra 10 necrotic (not constructs or undead) and you gain 10 temp HP"}]
 };
-const magicExtraRoll=(name,onMap,d20,isCrit,wType,more)=>{
+// perBase: the weapon's damage roll total, for extras rolled "per" point of it (e.g. each petal of the Sakuretsusakura deals 1d4 fire)
+const magicExtraRoll=(name,onMap,d20,isCrit,wType,more,perBase)=>{
   const out={rolls:[],total:0,types:[],labels:[]};
   [...(MAGIC_EXTRA[name]||[]),...(more||[])].forEach(x=>{
     const on=x.mode==="always"||(x.mode==="toggle"&&onMap&&onMap[name+":"+x.k])||(x.mode==="nat20"&&d20===20);
     if(!on) return;
     let r=[];
-    if(x.flat) r=[x.flat]; else r=Array.from({length:x.n*(isCrit?2:1)},()=>Math.floor(Math.random()*x.d)+1);
+    const nn=x.per?x.n*Math.max(0,perBase||0):x.n;
+    if(x.flat) r=[x.flat]; else r=Array.from({length:nn*(isCrit?2:1)},()=>Math.floor(Math.random()*x.d)+1);
     out.rolls.push(...r); out.total+=r.reduce((a,b)=>a+b,0);
     out.types.push(x.type==="weapon"?(wType||"weapon's type"):x.type); out.labels.push(x.label);
   });
@@ -2897,8 +2899,8 @@ const BLANK = {
 };
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
-const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3424";
+const SHEET_UPDATED = "Dec 26, 2026";
+const SHEET_VERSION = "v3425";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -34109,8 +34111,10 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                               if(libEntry&&libEntry.category==="Weapon"&&!libEntry._rollAsDmg&&libEntry.interactive&&libEntry.interactive.roll&&!libEntry.interactive.roll.save&&(libEntry.interactive.roll.dice||libEntry.interactive.roll.sides)){
                                 const r=libEntry.interactive.roll; const c=Math.max(1,parseInt(r.count)||parseInt(String(r.dice||"").split("d")[0])||1), sdx=parseInt(r.sides)||parseInt(String(r.dice||"").split("d")[1])||6;
                                 const ty=String(r.type||"").replace(/\./g,"").trim().toLowerCase();
-                                const ex=(r.extra||[]).map((x,xi)=>{ const xt=String(x.type||"").replace(/\./g,"").trim().toLowerCase(); const xn=Math.max(1,parseInt(x.count)||parseInt(String(x.dice||"").split("d")[0])||1), xd=parseInt(x.sides)||parseInt(String(x.dice||"").split("d")[1])||6; return {k:"lx"+xi,label:xt||"extra",n:xn,d:xd,type:xt||"weapon",mode:"always"}; });
-                                if(!libDmg){ libDmg={dice:c+"d"+sdx,type:ty||"damage"}; libXtra=ex.length?ex:null; }
+                                const ex=(r.extra||[]).map((x,xi)=>{ const xt=String(x.type||"").replace(/\./g,"").trim().toLowerCase(); const xn=Math.max(1,parseInt(x.count)||parseInt(String(x.dice||"").split("d")[0])||1), xd=parseInt(x.sides)||parseInt(String(x.dice||"").split("d")[1])||6; return {k:"lx"+xi,label:(xt||"extra")+(x.per?" each":""),n:xn,d:xd,type:xt||"weapon",mode:"always",per:!!x.per}; });
+                                // A roller whose first roll counts something (e.g. 2d4 petals, each dealing 1d4 fire) isn't damage itself: keep its own roller (it handles the "each"), and the card gets a to-hit roll
+                                if(!LIB_DMG_WORDS.test(String(r.type||"").trim())&&(r.extra||[]).length){ libXtra=null; }
+                                else if(!libDmg){ libDmg={dice:c+"d"+sdx,type:ty||"damage"}; libXtra=ex.length?ex:null; }
                                 else if((c+"d"+sdx)!==String(libDmg.dice).toLowerCase()) libXtra=[{k:"lr",label:ty||"extra",n:c,d:sdx,type:ty||"weapon",mode:"always"},...ex];
                                 else libXtra=ex.length?ex:null;
                               }
@@ -37618,7 +37622,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                     const md=(wt.includes("ranged")||libEntry.title==="Net"||(wt.includes("finesse")&&dexM>strM))?dexM:strM;
                                     const ab=md+pb+(Number(row&&row.magicBonus)||0);
                                     return (<div style={{display:"flex",alignItems:"center",gap:8,marginTop:8,paddingTop:8,borderTop:"1px solid var(--divider)",flexWrap:"wrap"}}>
-                                      <span style={{fontSize:11,color:"var(--muted)",flex:1}}><b style={{color:"var(--text)",fontFamily:"'DM Mono',monospace"}}>TO HIT</b>{" "}<span style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--green)"}}>{(ab>=0?"+":"")+ab}</span>{" "}<span style={{fontSize:10}}>no damage</span></span>
+                                      <span style={{fontSize:11,color:"var(--muted)",flex:1}}><b style={{color:"var(--text)",fontFamily:"'DM Mono',monospace"}}>TO HIT</b>{" "}<span style={{fontFamily:"'DM Mono',monospace",fontWeight:700,color:"var(--green)"}}>{(ab>=0?"+":"")+ab}</span>{" "}<span style={{fontSize:10}}>{libEntry.interactive&&libEntry.interactive.roll&&!libEntry.interactive.roll.save?"damage: use the roller above":"no damage"}</span></span>
                                       <button style={{fontSize:12,fontWeight:700,padding:"4px 12px",borderRadius:7,border:"1px solid rgba(34,197,94,0.35)",background:"rgba(34,197,94,0.1)",color:"var(--green)",cursor:"pointer",fontFamily:"inherit"}}
                                         onClick={e=>{e.stopPropagation(); const d20=Math.floor(Math.random()*20)+1; setSkillRoll({label:item.name+" — Attack",roll:d20,bonus:ab,total:d20+ab,hitRoll:d20,atkBonus:ab,hitTotal:d20+ab,isCrit:d20>=critThreshold(char),isFail:d20===1,sides:20,r1:d20,r2:null,isAdv:false,isDis:false});}}>🎲 Roll</button>
                                     </div>); })()}
@@ -37776,7 +37780,7 @@ onClick={()=>{if(mhLocked)return;const _cp=CLASSES[sCls]?.cantripKnown,_m=_cp?(s
                                               spRolls=Array.from({length:isCrit?2:1},()=>Math.floor(Math.random()*6)+1);
                                               spTotal=spRolls.reduce((a,r)=>a+r,0);
                                             }
-                                            const mx=warLifedrinker(item,magicExtraRoll(item.name,char.magicExtraOn,d20,isCrit,libDmg.type,libXtra));
+                                            const mx=warLifedrinker(item,magicExtraRoll(item.name,char.magicExtraOn,d20,isCrit,libDmg.type,libXtra,dmgRolls.reduce((a,b)=>a+b,0)));
                                             const bonusRollsCombined=[...dsRolls,...spRolls,...mx.rolls];
                                             const bonusTotalCombined=dsTotal+spTotal+mx.total;
                                             const bonusTypeCombined=[divStrikeArmed?divStrikeType:null,sporeEligibleR?"necrotic":null,...mx.types].filter(Boolean).join(" + ");
