@@ -2898,7 +2898,7 @@ const BLANK = {
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
 const SHEET_UPDATED = "Dec 25, 2026";
-const SHEET_VERSION = "v3419";
+const SHEET_VERSION = "v3420";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -39599,14 +39599,28 @@ const genieFlyOnR = isCls(char,"Warlock")&&char.warPatron==="The Genie (Warlock)
                       {/* Items */}
                       {(entry.items||[]).length>0&&(
                         <div style={{display:"flex",flexWrap:"wrap",gap:3}}>
-                          {(entry.items||[]).map((item,ii)=>(
-                            <span key={ii} style={{fontSize:10,fontWeight:700,padding:"1px 6px",borderRadius:4,
+                          {(entry.items||[]).map((item,ii)=>{
+                            // A spell tag opens that spell's details (same pop-up as the Spells tab)
+                            const spN=String(item.name||"").replace(/^⚡\s*/,"").split(" — ")[0].split(" (")[0].trim(); const sdT=SPELL_DATA[spN]||SPELL_DATA[item.name]; const pk="tl_"+entry.id+"_"+ii;
+                            return (<span key={ii} style={{position:"relative",display:"inline-flex"}}>
+                            <span onClick={sdT?(e=>{e.stopPropagation();setSpellPopup(spellPopup===pk?null:pk);}):undefined} role={sdT?"button":undefined} title={sdT?"Spell details":undefined}
+                              style={{fontSize:10,fontWeight:700,padding:"1px 6px",borderRadius:4,cursor:sdT?"pointer":"default",textDecoration:sdT?"underline dotted":"none",textUnderlineOffset:2,
                               background:item.type==="Action"?"rgba(var(--accent-rgb),0.1)":item.type==="Bonus"?"rgba(245,158,11,0.1)":"rgba(34,197,94,0.1)",
                               border:"1px solid "+(item.type==="Action"?"rgba(var(--accent-rgb),0.3)":item.type==="Bonus"?"rgba(245,158,11,0.3)":"rgba(34,197,94,0.3)"),
                               color:item.type==="Action"?"var(--accent)":item.type==="Bonus"?"var(--amber)":"var(--green)"}}>
                               {item.name}
                             </span>
-                          ))}
+                            {sdT&&spellPopup===pk&&(<><div className="ft-info-backdrop" onClick={e=>{e.stopPropagation();setSpellPopup(null);}}/><div className="ft-info-popup" style={{zIndex:999}} onClick={e=>e.stopPropagation()}>
+                              <div style={{position:"relative",background:"var(--surface)",border:"1px solid var(--border)",borderRadius:10,padding:"10px 12px",boxShadow:"0 4px 20px rgba(0,0,0,0.18)",zIndex:300,fontSize:13}}>
+                                <div style={{fontWeight:700,color:"var(--text)",marginBottom:6,fontSize:14}}>{spN}</div>
+                                <div style={{display:"flex",flexDirection:"column",gap:2,marginBottom:8,color:"var(--muted)",fontSize:12}}>
+                                  <span><b style={{color:"var(--text)"}}>Level:</b> {sdT.level===0?"Cantrip":sdT.level===1?"1st":sdT.level===2?"2nd":sdT.level===3?"3rd":sdT.level+"th"} · <b style={{color:"var(--text)"}}>School:</b> {sdT.school}</span>
+                                  <span><b style={{color:"var(--text)"}}>Casting Time:</b> {sdT.cast} · <b style={{color:"var(--text)"}}>Range:</b> {sdT.range}</span>
+                                  <span><b style={{color:"var(--text)"}}>Components:</b> {sdT.comp} · <b style={{color:"var(--text)"}}>Duration:</b> {sdT.dur}</span>
+                                </div>
+                                <div style={{color:"var(--text)",lineHeight:1.5,fontSize:12,borderTop:"1px solid var(--divider)",paddingTop:6}}>{sdT.desc}</div>
+                              </div></div></>)}
+                            </span>); })}
                         </div>
                       )}
                       {/* Total damage */}
