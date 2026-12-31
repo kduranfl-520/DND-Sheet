@@ -2899,8 +2899,8 @@ const BLANK = {
 };
 
 // Footer date on the Core tab. Set this to the current date every time the file is versioned/updated.
-const SHEET_UPDATED = "Dec 26, 2026";
-const SHEET_VERSION = "v3432";
+const SHEET_UPDATED = "Dec 31, 2026";
+const SHEET_VERSION = "v3433";
 let CHAR_KEY = "dnd5e_character_v1";
 const BG_TRAITS = {
   "Acolyte":{
@@ -7017,6 +7017,11 @@ function App({onHome}) {
  const [openTraitSet, setOpenTraitSet] = useState(()=>{try{const a=JSON.parse(localStorage.getItem("dnd5e_open_traits")||"[]");return new Set(Array.isArray(a)?a:[]);}catch(e){return new Set();}});
  React.useEffect(()=>{try{localStorage.setItem("dnd5e_open_traits",JSON.stringify([...openTraitSet]));}catch(e){}},[openTraitSet]);
  const openTrait = (key) => openTraitSet.has(key);
+ // Clickable star beside a Features-tab section's arrow, to mark usable / damage features (saved with the character)
+ const featStar = (key) => { const on=!!(char.featStars&&char.featStars[key]);
+   return <button type="button" aria-label={on?"Starred — tap to unstar":"Star this feature"} aria-pressed={on} title={on?"Starred (usable / damage)":"Star as usable / damage"}
+     onClick={e=>{ e.stopPropagation(); setCharSaving(p=>{ const fs={...(p.featStars||{})}; if(fs[key]) delete fs[key]; else fs[key]=true; return {...p,featStars:fs}; }); }}
+     style={{flexShrink:0,background:"none",border:"none",padding:"0 4px",marginLeft:"auto",cursor:"pointer",fontSize:16,lineHeight:1,color:on?"#facc15":"var(--muted)",opacity:on?1:.55}}>{on?"★":"☆"}</button>; };
  const setOpenTrait = (key) => setOpenTraitSet(prev => {
    const next = new Set(prev);
    if(next.has(key)) next.delete(key); else next.add(key);
@@ -11736,7 +11741,7 @@ function App({onHome}) {
                           <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("race")?"":" ft-lib-section-hdr-collapsed")}
  onClick={()=>setOpenTrait("race")}>
                             <span>Racial Traits — {char.species}</span>
-                            <span className="ft-hdr-chev">{openTrait("race")?"^":"v"}</span>
+                            {featStar("race")}<span className="ft-hdr-chev">{openTrait("race")?"^":"v"}</span>
                           </div>
                           {openTrait("race")&&<RaceEntry title={char.species} entry={libRace} traits={spc.traits} titleHidden/>}
                           {openTrait("race")&&char.species==="Human"&&(()=>{
@@ -11817,7 +11822,7 @@ function App({onHome}) {
                               <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("subrace")?"":" ft-lib-section-hdr-collapsed")}
  onClick={()=>setOpenTrait("subrace")}>
                                 <span>Subrace — {char.subrace}</span>
-                                <span className="ft-hdr-chev">{openTrait("subrace")?"^":"v"}</span>
+                                {featStar("subrace")}<span className="ft-hdr-chev">{openTrait("subrace")?"^":"v"}</span>
                               </div>
                               {openTrait("subrace")&&(()=>{
  const subraceCantrip = SUBRACE_CANTRIPS[char.subrace];
@@ -12003,7 +12008,7 @@ function App({onHome}) {
                         <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
  onClick={()=>setOpenTrait("class"+sfx)}>
                           <span>{sfx?"Multiclass — ":"Class Features — "}{char.charClass} {char.multiClassLevel > 0 ? char.classLevel : char.level}</span>
-                          <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
+                          {featStar("class"+sfx)}<span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
                         </div>
                         {isOpen&&(
                           <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -12540,7 +12545,7 @@ function App({onHome}) {
                                     ));
                                   })()}
                                 </span>
-                                <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
+                                {featStar(key)}<span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
                               </div>
                               {isOpen&&(
                                 <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -15344,7 +15349,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(subclassOpen?"":" ft-lib-section-hdr-collapsed")}
  onClick={e=>{e.stopPropagation();setOpenTrait("subclass"+sfx);}}>
                                       <span>Primal Path — {char.primalPath}</span>
-                                      <span className="ft-hdr-chev">{subclassOpen?"^":"v"}</span>
+                                      {featStar("subclass"+sfx)}<span className="ft-hdr-chev">{subclassOpen?"^":"v"}</span>
                                     </div>
                                     {subclassOpen&&pathEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -16614,7 +16619,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(subclassOpen?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("subclass"+sfx);}}>
                                       <span>Martial Archetype — {char.martialArchetype}</span>
-                                      <span className="ft-hdr-chev">{subclassOpen?"^":"v"}</span>
+                                      {featStar("subclass"+sfx)}<span className="ft-hdr-chev">{subclassOpen?"^":"v"}</span>
                                     </div>
                                     {subclassOpen&&archetypeEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -18419,7 +18424,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("clericSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("clericSubclass");}}>
                                       <span>Divine Domain — {char.divineDomain.replace(/\s*\(Cleric\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("clericSubclass")?"^":"v"}</span>
+                                      {featStar("clericSubclass")}<span className="ft-hdr-chev">{openTrait("clericSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("clericSubclass")&&domainEntry2&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -19527,7 +19532,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("bardSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("bardSubclass");}}>
                                       <span>Bard College — {char.bardCollege.replace(/\s*\(Bard\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("bardSubclass")?"^":"v"}</span>
+                                      {featStar("bardSubclass")}<span className="ft-hdr-chev">{openTrait("bardSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("bardSubclass")&&bardCollegeEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -20662,7 +20667,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("monkSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("monkSubclass");}}>
                                       <span>{char.monasticTradition.replace(/\s*\(Monk\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("monkSubclass")?"^":"v"}</span>
+                                      {featStar("monkSubclass")}<span className="ft-hdr-chev">{openTrait("monkSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("monkSubclass")&&monasticTraditionEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -21960,7 +21965,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("druidSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("druidSubclass");}}>
                                       <span>Druid Circle — {char.druidCircle.replace(/\s*\(Druid\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("druidSubclass")?"^":"v"}</span>
+                                      {featStar("druidSubclass")}<span className="ft-hdr-chev">{openTrait("druidSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("druidSubclass")&&druidCircleEntry2&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -22969,7 +22974,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("rangerArchetypeSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("rangerArchetypeSubclass");}}>
                                       <span>{char.rangerArchetype.replace(/\s*\(Ranger\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("rangerArchetypeSubclass")?"^":"v"}</span>
+                                      {featStar("rangerArchetypeSubclass")}<span className="ft-hdr-chev">{openTrait("rangerArchetypeSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("rangerArchetypeSubclass")&&rangerArchetypeEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -24001,7 +24006,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("rogueArchetypeSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("rogueArchetypeSubclass");}}>
                                       <span>{char.rogueArchetype.replace(/\s*\(Rogue\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("rogueArchetypeSubclass")?"^":"v"}</span>
+                                      {featStar("rogueArchetypeSubclass")}<span className="ft-hdr-chev">{openTrait("rogueArchetypeSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("rogueArchetypeSubclass")&&rogueArchetypeEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -24547,7 +24552,7 @@ function App({onHome}) {
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("sorcOriginSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("sorcOriginSubclass");}}>
                                       <span>{char.sorcOrigin.replace(/\s*\(Sorcerer\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("sorcOriginSubclass")?"^":"v"}</span>
+                                      {featStar("sorcOriginSubclass")}<span className="ft-hdr-chev">{openTrait("sorcOriginSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("sorcOriginSubclass")&&sorcOriginEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -25093,7 +25098,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("wizTraditionSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("wizTraditionSubclass");}}>
                                       <span>{char.wizTradition.replace(/\s*\(Wizard\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("wizTraditionSubclass")?"^":"v"}</span>
+                                      {featStar("wizTraditionSubclass")}<span className="ft-hdr-chev">{openTrait("wizTraditionSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("wizTraditionSubclass")&&wizTraditionEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -25817,7 +25822,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("warPatronSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("warPatronSubclass");}}>
                                       <span>{char.warPatron.replace(/\s*\(Warlock\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("warPatronSubclass")?"^":"v"}</span>
+                                      {featStar("warPatronSubclass")}<span className="ft-hdr-chev">{openTrait("warPatronSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("warPatronSubclass")&&warPatronEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -26297,7 +26302,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                                     <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(openTrait("sacredOathSubclass")?"":" ft-lib-section-hdr-collapsed")}
                                       onClick={e=>{e.stopPropagation();setOpenTrait("sacredOathSubclass");}}>
                                       <span>{char.sacredOath.replace(/\s*\(Paladin\)\s*$/,"")}</span>
-                                      <span className="ft-hdr-chev">{openTrait("sacredOathSubclass")?"^":"v"}</span>
+                                      {featStar("sacredOathSubclass")}<span className="ft-hdr-chev">{openTrait("sacredOathSubclass")?"^":"v"}</span>
                                     </div>
                                     {openTrait("sacredOathSubclass")&&sacredOathEntry&&(
                                       <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -27077,7 +27082,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                         <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
  onClick={()=>setOpenTrait("mc")}>
                           <span>Multiclass — {char.multiClass} {char.multiClassLevel}</span>
-                          <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
+                          {featStar("mc")}<span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
                         </div>
                         {isOpen&&(
                           <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -27098,7 +27103,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                         <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
  onClick={()=>setOpenTrait("bg")}>
                           <span>Background — {char.background}{char.bgVariant&&BG_VARIANTS[char.background]?` (${BG_VARIANTS[char.background].name})`:""}</span>
-                          <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
+                          {featStar("bg")}<span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
                         </div>
                         {isOpen&&bg&&(
                           <div className="ft-lib-entry" onClick={e=>e.stopPropagation()}>
@@ -27749,7 +27754,7 @@ const FC=({label,minLvl,headerBadge,children})=>{
                           <div className={"ft-lib-section-hdr ft-lib-section-hdr-btn"+(isOpen?"":" ft-lib-section-hdr-collapsed")}
                             onClick={()=>setOpenTrait("feat-"+sfx+k)}>
                             <span>Feat — {v.feat}</span>
-                            <span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
+                            {featStar("feat-"+sfx+k)}<span className="ft-hdr-chev">{isOpen?"^":"v"}</span>
                           </div>
                           {isOpen&&(
                             <div className="ft-lib-entry">
